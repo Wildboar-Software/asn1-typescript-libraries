@@ -458,6 +458,15 @@ interface AttributeValuesAccumulator {
 type AccumulatedAttribute = Attribute | AttributeValuesAccumulator;
 type AccumulatedEntry = MatchedEntryInfo | Map<DotDelimitedOidString, AccumulatedAttribute>;
 
+/**
+ * @summary Deduplicate plain and contextual values within a single {@link Attribute} by reference.
+ * @param attr The matched attribute whose value lists may contain duplicate object references.
+ * @returns The original `attr` if no duplicate references were present, or a new {@link Attribute}
+ *  with duplicate plain and contextual value references removed.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
 function deduplicateSingleAttribute (attr: Attribute): Attribute {
     const vals = attr.values;
     const vwcs = attr.valuesWithContext;
@@ -491,6 +500,15 @@ function deduplicateSingleAttribute (attr: Attribute): Attribute {
         : new Attribute(attr.type_, dedupedVals);
 }
 
+/**
+ * @summary Append an attribute's plain and contextual values into a reference-deduplicating accumulator.
+ * @param acc The target accumulator for a single attribute type.
+ * @param attr The matched attribute whose values should be merged into `acc`.
+ * @returns Nothing.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
 function addValuesToAccumulator (
     acc: AttributeValuesAccumulator,
     attr: Attribute,
@@ -517,6 +535,16 @@ function addValuesToAccumulator (
     }
 }
 
+/**
+ * @summary Merge a matched {@link Attribute} into a per-type map, lazily promoting to sets on collision.
+ * @param byType Map keyed by dot-delimited attribute type OID holding either a single {@link Attribute}
+ *  or an {@link AttributeValuesAccumulator}.
+ * @param attr The matched attribute to insert or merge.
+ * @returns Nothing.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
 function addAttributeToAccumulator (
     byType: Map<DotDelimitedOidString, AccumulatedAttribute>,
     attr: Attribute,
@@ -542,6 +570,15 @@ function addAttributeToAccumulator (
     addValuesToAccumulator(existing, attr);
 }
 
+/**
+ * @summary Materialize a per-type accumulator map into deduplicated {@link Attribute} instances.
+ * @param byType Map of accumulated attributes keyed by dot-delimited attribute type OID.
+ * @returns An array of non-empty, reference-deduplicated {@link Attribute} instances with empty
+ *  `valuesWithContext` omitted.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
 function finalizeAccumulatedAttributes (
     byType: Map<DotDelimitedOidString, AccumulatedAttribute>,
 ): Attribute[] {
@@ -569,8 +606,13 @@ function finalizeAccumulatedAttributes (
 }
 
 /**
- * Merge matched attributes of the same type and deduplicate their plain and
- * contextual values by object identity.
+ * @summary Merge matched attributes of the same type and deduplicate their plain and contextual values by reference.
+ * @param attributes Matched attributes collected for a single entry.
+ * @returns An array containing at most one {@link Attribute} per attribute type, with duplicate
+ *  plain and contextual value references removed.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
  */
 function deduplicateMatchedAttributes (attributes: Attribute[]): Attribute[] {
     if (attributes.length === 0) {
@@ -588,8 +630,13 @@ function deduplicateMatchedAttributes (attributes: Attribute[]): Attribute[] {
 }
 
 /**
- * Merge matched entries by `entryIndex` and deduplicate their attributes and
- * values by object identity in a single pass at the root of `evaluateFilter`.
+ * @summary Merge matched entries by `entryIndex` and deduplicate their attributes and values by reference in a single pass.
+ * @param infos Raw {@link MatchedEntryInfo} items collected during {@link evaluateFilter} traversal.
+ * @returns An array containing at most one {@link MatchedEntryInfo} per family member, with each
+ *  member's attributes merged by type and values deduplicated by object identity.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
  */
 function deduplicateMatchedEntryInfos (infos: MatchedEntryInfo[]): MatchedEntryInfo[] {
     if (infos.length === 0) {
@@ -1037,6 +1084,21 @@ function evaluateMatchingRuleAssertion (
     );
 }
 
+/**
+ * @summary Internal implementation of {@link evaluateMatchingRuleAssertion} with explicit collection and deduplication controls.
+ * @param mra The `MatchingRuleAssertion` to evaluate.
+ * @param entry The directory entry against which to evaluate the assertion.
+ * @param options Filter evaluation settings and matcher callbacks.
+ * @param mode Whether to evaluate stored attributes, default values, or both.
+ * @param collectMatchedValues Whether to collect all matched attribute values instead of short-circuiting.
+ * @param deduplicate Whether to deduplicate collected attributes before returning; `evaluateFilter`
+ *  passes `false` and deduplicates once at the root.
+ * @returns Matched {@link Attribute} instances when collecting values, `true` on a value-less match,
+ *  an empty array on non-match, or `undefined` when indeterminate.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
 function evaluateMatchingRuleAssertionInternal (
     mra: MatchingRuleAssertion,
     entry: EntryInformation,
@@ -1234,6 +1296,20 @@ function evaluateAttributeTypeAssertion (
     );
 }
 
+/**
+ * @summary Internal implementation of {@link evaluateAttributeTypeAssertion} with explicit collection and deduplication controls.
+ * @param ata The `AttributeTypeAssertion` (`contextPresent`) to evaluate.
+ * @param entry The directory entry against which to evaluate the assertion.
+ * @param options Filter evaluation settings and context matcher callbacks.
+ * @param collectMatchedValues Whether to collect all context-matching attribute values instead of short-circuiting.
+ * @param deduplicate Whether to deduplicate collected attributes before returning; `evaluateFilter`
+ *  passes `false` and deduplicates once at the root.
+ * @returns Matched {@link Attribute} instances when collecting values, `true` on a value-less match,
+ *  `false` on non-match, or `undefined` when indeterminate.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
 function evaluateAttributeTypeAssertionInternal (
     ata: AttributeTypeAssertion,
     entry: EntryInformation,
@@ -1312,6 +1388,21 @@ function evaluateFilterItem (
     );
 }
 
+/**
+ * @summary Internal implementation of {@link evaluateFilterItem} with explicit collection and deduplication controls.
+ * @param filterItem The `FilterItem` to evaluate.
+ * @param entry The directory entry against which to evaluate the item.
+ * @param options Filter evaluation settings and matcher callbacks.
+ * @param mode Whether to evaluate stored attributes, default values, or both.
+ * @param collectMatchedValues Whether to collect all matched attribute values instead of short-circuiting.
+ * @param deduplicate Whether to deduplicate collected attributes before returning; `evaluateFilter`
+ *  passes `false` and deduplicates once at the root.
+ * @returns Matched {@link Attribute} instances when collecting values, a boolean match outcome,
+ *  an empty array on non-match, or `undefined` when indeterminate.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
 function evaluateFilterItemInternal (
     filterItem: FilterItem,
     entry: EntryInformation,
