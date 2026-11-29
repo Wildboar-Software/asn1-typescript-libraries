@@ -455,7 +455,30 @@ interface AttributeValuesAccumulator {
     valuesWithContext?: Set<Attribute_valuesWithContext_Item>;
 }
 
+/**
+ * @summary Lazily promoted accumulator entry for matched values of one attribute type.
+ * @description
+ * - {@link Attribute}: Only one matched `Attribute` of this type has been encountered so far.
+ *   It is kept as-is to avoid allocating `Set`s unless another attribute of the same type is merged.
+ * - {@link AttributeValuesAccumulator}: Two or more matched `Attribute`s of this type have been
+ *   combined; plain and/or contextual values are deduplicated by reference in lazily allocated `Set`s.
+ * @internal
+ * @author Gemini 4 Neon
+ */
 type AccumulatedAttribute = Attribute | AttributeValuesAccumulator;
+
+/**
+ * @summary Lazily promoted accumulator entry for matched attributes of one family member.
+ * @description
+ * - {@link MatchedEntryInfo}: Only one `MatchedEntryInfo` for this `entryIndex` has been
+ *   encountered so far. It is kept as-is to avoid allocating a per-attribute-type `Map` unless
+ *   another match for the same family member is merged.
+ * - `Map<DotDelimitedOidString, AccumulatedAttribute>`: Two or more `MatchedEntryInfo`s for this
+ *   `entryIndex` have been combined, indexing that member's matched attributes by dot-delimited
+ *   attribute type OID.
+ * @internal
+ * @author Gemini 4 Neon
+ */
 type AccumulatedEntry = MatchedEntryInfo | Map<DotDelimitedOidString, AccumulatedAttribute>;
 
 /**
