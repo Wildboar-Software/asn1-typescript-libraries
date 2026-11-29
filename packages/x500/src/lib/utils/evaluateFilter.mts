@@ -276,6 +276,30 @@ interface EvaluateFilterSettings {
         entry: EntryInformation,
         entryIndex: number,
     ) => boolean | undefined;
+
+    /**
+     * Referenced in ITU-T Recommendation X.511, Section 11.2.2
+     * (`checkOverspecified` / `overspecFilter`), when a `Set<Filter>` is
+     * provided, every `Filter` node (`item`, `and`, `or`, or `not`) that
+     * evaluates to `true` for the evaluated entry (or family) is added to this
+     * set by object reference.
+     *
+     * Tracking whole `Filter` nodes (rather than only `FilterItem` leaves)
+     * distinguishes whether compound combinations (`and`, `or`, `not`)
+     * actually succeeded as a whole, even when their individual leaf items
+     * matched separate entries.
+     *
+     * Supply the same `Set<Filter>` across all candidate entries in a search
+     * scope; if the search returns zero results, pass the original `Filter`
+     * and this set to `getOverspecFilter` to construct the `overspecFilter`.
+     *
+     * When this property is provided, `and` subfilters do not short-circuit on
+     * `false` so that remaining subfilters can still be evaluated and recorded.
+     *
+     * @readonly
+     * @property
+     */
+    readonly matchedFilters?: Set<Filter>;
 }
 
 type AnyFunction = (...args: any[]) => any;
@@ -1658,6 +1682,7 @@ function evaluateFilterItemInternal (
  * - `matchedValuesOnly`
  * - `dnAttributes`
  * - Family contribution tracking
+ * - `overspecFilter` tracking (`options.matchedFilters`)
  *
  * Though this implementation does not explicitly include support for the
  * `dontMatchFriends` and `noSubtypesMatch` service control options, these can
@@ -1719,7 +1744,29 @@ function evaluateFilter (
     return result;
 }
 
-/** Evaluate one node, passing a decreasing depth budget to its children. */
+/**
+ * @summary Evaluate one filter node, passing a decreasing depth budget to its children.
+ * @param filter The current `Filter` node to evaluate.
+ * @param family The entries of the family grouping being evaluated.
+ * @param options Filter evaluation settings and matcher callbacks.
+ * @param contributingEntries Set of family member indices contributing to a match.
+ * @param remainingDepth Remaining node depth budget on the current recursive path.
+ * @param matchedValuesSink Shared sink for `matchedValuesOnly` collection, or `undefined`
+ *  when values should not be collected for this branch.
+ * @param speculative Whether an enclosing `and` filter has already resolved to `false`,
+ *  meaning this subtree cannot affect the overall match outcome and is only being probed
+ *  to populate `options.matchedFilters`. When `true`, this node still computes its own
+ *  exact three-valued `matched` result (so compound `and`, `or`, and `not` nodes can be
+ *  accurately recorded in `options.matchedFilters`), while `matchedValues` and
+ *  `contributingEntries` are not updated, leaf family-member loops stop at the first
+ *  match, leaf children already in `options.matchedFilters` are skipped once their
+ *  parent `and`/`or` result is settled, and `CannotPerformExactly` is suppressed so
+ *  `matchedFilters` tracking cannot change whether `evaluateFilter` returns `false` or
+ *  throws.
+ * @returns Evaluation outcome for this filter node.
+ * @function
+ * @internal
+ */
 function evaluateFilterAtDepth (
     filter: Filter,
     family: EntryInformation[],
@@ -1727,6 +1774,7 @@ function evaluateFilterAtDepth (
     contributingEntries: Set<number>,
     remainingDepth: number,
     matchedValuesSink: MatchedEntryInfo[] | undefined,
+    speculative: boolean = false,
 ): EvaluateFilterReturn {
     if (remainingDepth <= 0) {
         return { matched: undefined, contributingEntries, matchedValues: [] };
@@ -1749,7 +1797,7 @@ function evaluateFilterAtDepth (
                     false,
                 );
             } catch (error) {
-                if (error instanceof CannotPerformExactly) {
+                if (!speculative && (error instanceof CannotPerformExactly)) {
                     throw error;
                 }
                 result = undefined;
@@ -1762,8 +1810,13 @@ function evaluateFilterAtDepth (
                 continue;
             }
             if ((result === true) || (result.length > 0)) {
-                contributingEntries.add(i);
+                if (!speculative) {
+                    contributingEntries.add(i);
+                }
                 matched = true;
+                if (speculative) {
+                    break;
+                }
             }
             if (matchedValuesSink && Array.isArray(result) && result.length > 0) {
                 matchedValuesSink.push(new MatchedEntryInfo(i, result));
@@ -1792,7 +1845,7 @@ function evaluateFilterAtDepth (
                     family,
                 );
             } catch (error) {
-                if (error instanceof CannotPerformExactly) {
+                if (!speculative && (error instanceof CannotPerformExactly)) {
                     throw error;
                 }
                 defaultResult = undefined;
@@ -1803,8 +1856,12 @@ function evaluateFilterAtDepth (
                 matched = true;
             }
         }
+        const finalMatched = matched || (undefinedResultFound ? undefined : false);
+        if (finalMatched === true) {
+            options.matchedFilters?.add(filter);
+        }
         return {
-            matched: matched || (undefinedResultFound ? undefined : false),
+            matched: finalMatched,
             contributingEntries,
             matchedValues: [],
         };
@@ -1818,24 +1875,37 @@ function evaluateFilterAtDepth (
          * child evaluates to `false` or `undefined`.
          */
         const checkpoint = matchedValuesSink?.length ?? 0;
+        let subresult_false: boolean = false;
         for (const subfilter of filter.and) {
+            if (subresult_false && ("item" in subfilter) && options.matchedFilters?.has(subfilter)) {
+                continue;
+            }
+            const childSpeculative = speculative || subresult_false;
             const result = evaluateFilterAtDepth(
                 subfilter,
                 family,
                 options,
                 new Set(),
                 remainingDepth - 1,
-                subresult_undefined ? undefined : matchedValuesSink,
+                (childSpeculative || subresult_undefined) ? undefined : matchedValuesSink,
+                childSpeculative,
             );
+            if (subresult_false) {
+                continue;
+            }
             if (result.matched === false) {
                 if (matchedValuesSink) {
                     matchedValuesSink.length = checkpoint;
                 }
-                return {
-                    matched: false,
-                    contributingEntries,
-                    matchedValues: [],
-                };
+                if (!options.matchedFilters) {
+                    return {
+                        matched: false,
+                        contributingEntries,
+                        matchedValues: [],
+                    };
+                }
+                subresult_false = true;
+                continue;
             }
             if (result.matched === undefined) {
                 subresult_undefined = true;
@@ -1844,9 +1914,18 @@ function evaluateFilterAtDepth (
                 }
                 continue;
             }
-            for (const ce of result.contributingEntries.values()) {
-                newContributingEntries.add(ce);
+            if (!speculative) {
+                for (const ce of result.contributingEntries.values()) {
+                    newContributingEntries.add(ce);
+                }
             }
+        }
+        if (subresult_false) {
+            return {
+                matched: false,
+                contributingEntries,
+                matchedValues: [],
+            };
         }
         if (subresult_undefined) {
             return {
@@ -1855,12 +1934,15 @@ function evaluateFilterAtDepth (
                 matchedValues: [],
             };
         }
-        for (const ce of contributingEntries.values()) {
-            newContributingEntries.add(ce);
+        options.matchedFilters?.add(filter);
+        if (!speculative) {
+            for (const ce of contributingEntries.values()) {
+                newContributingEntries.add(ce);
+            }
         }
         return {
             matched: true,
-            contributingEntries: newContributingEntries,
+            contributingEntries: speculative ? contributingEntries : newContributingEntries,
             matchedValues: [],
         };
     } else if ("or" in filter) {
@@ -1876,13 +1958,17 @@ function evaluateFilterAtDepth (
         we can determine if other entries contribute to the match or if other
         values match. */
         for (const subfilter of filter.or) {
+            if (speculative && matched && ("item" in subfilter) && options.matchedFilters?.has(subfilter)) {
+                continue;
+            }
             const result = evaluateFilterAtDepth(
                 subfilter,
                 family,
                 options,
                 new Set(),
                 remainingDepth - 1,
-                matchedValuesSink,
+                speculative ? undefined : matchedValuesSink,
+                speculative,
             );
             if (result.matched === false) {
                 continue;
@@ -1892,17 +1978,22 @@ function evaluateFilterAtDepth (
                 continue;
             }
             matched = true;
-            for (const ce of result.contributingEntries.values()) {
-                newContributingEntries.add(ce);
+            if (!speculative) {
+                for (const ce of result.contributingEntries.values()) {
+                    newContributingEntries.add(ce);
+                }
             }
         }
         if (matched) {
-            for (const ce of contributingEntries.values()) {
-                newContributingEntries.add(ce);
+            options.matchedFilters?.add(filter);
+            if (!speculative) {
+                for (const ce of contributingEntries.values()) {
+                    newContributingEntries.add(ce);
+                }
             }
             return {
                 matched: true,
-                contributingEntries: newContributingEntries,
+                contributingEntries: speculative ? contributingEntries : newContributingEntries,
                 matchedValues: [],
             };
         }
@@ -1927,6 +2018,7 @@ function evaluateFilterAtDepth (
             && ("extensibleMatch" in filter.not.item)
             && (filter.not.item.extensibleMatch.matchingRule[0]?.isEqualTo(id_mr_nullMatch))
         ) {
+            options.matchedFilters?.add(filter);
             return {
                 matched: true,
                 contributingEntries,
@@ -1939,6 +2031,7 @@ function evaluateFilterAtDepth (
             contributingEntries,
             remainingDepth - 1,
             undefined,
+            speculative,
         );
         if (result.matched === undefined) {
             return {
@@ -1956,7 +2049,8 @@ function evaluateFilterAtDepth (
          * That is what the following if-block does.
          */
         if (
-            (result.matched === false)
+            !speculative
+            && (result.matched === false)
             && ("item" in filter.not)
         ) {
             const negatedAttributeType = getAttributeTypesFromFilterItem(filter.not.item)[0];
@@ -1973,8 +2067,12 @@ function evaluateFilterAtDepth (
                 }
             }
         }
+        const matched = (result.matched === false);
+        if (matched) {
+            options.matchedFilters?.add(filter);
+        }
         return {
-            matched: (result.matched === false),
+            matched,
             contributingEntries,
         };
     } else {

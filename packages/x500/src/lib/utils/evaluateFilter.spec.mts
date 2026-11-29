@@ -11,6 +11,8 @@ import {
     type Matcher,
 } from "../types/matching.mjs";
 import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import { id_mr_nullMatch } from "../modules/SelectedAttributeTypes/id-mr-nullMatch.va.mjs";
+import { getOverspecFilter } from "./getOverspecFilter.mjs";
 import { AttributeValueAssertion } from "../modules/InformationFramework/AttributeValueAssertion.ta.mjs";
 import { AttributeTypeAssertion } from "../modules/InformationFramework/AttributeTypeAssertion.ta.mjs";
 import { Attribute } from "../modules/InformationFramework/Attribute.ta.mjs";
@@ -1825,5 +1827,424 @@ describe("requestAttributes defaultValues entryType", () => {
         expect(evaluateMatchingRuleAssertion(mra, entry, makeOpts(false))).toEqual([]);
         expect(evaluateFilterItem({ equality: ava }, entry, makeOpts(true))).toBe(true);
         expect(evaluateFilterItem({ equality: ava }, entry, makeOpts(false))).toEqual([]);
+    });
+});
+
+describe("overspecFilter / matchedFilters", () => {
+    const CN = ObjectIdentifier.fromString("2.5.4.3");
+    const SN = ObjectIdentifier.fromString("2.5.4.4");
+    const TITLE = ObjectIdentifier.fromString("2.5.4.12");
+    const DEPT = ObjectIdentifier.fromString("2.5.4.11");
+
+    const exactStringMatcher = createEqualityMatcher<string>(
+        (el) => el.utf8String,
+        (asserted, stored) => {
+            if (stored.utf8String === "unknown") {
+                return undefined;
+            }
+            return asserted === stored.utf8String;
+        },
+    );
+
+    function makeEntry (attrs: Array<[ObjectIdentifier, string[]]>): EntryInformation {
+        return new EntryInformation(
+            { rdnSequence: [] },
+            true,
+            attrs.map(([oid, vals]) => ({
+                attribute: new Attribute(oid, vals.map(value)),
+            })),
+        );
+    }
+
+    function eqFilter (oid: ObjectIdentifier, text: string): Filter {
+        return { item: { equality: new AttributeValueAssertion(oid, value(text)) } };
+    }
+
+    function exactOptions (overrides: Partial<EvaluateFilterSettings> = {}): EvaluateFilterSettings {
+        return {
+            ...settings("equality"),
+            getEqualityMatcher: () => exactStringMatcher,
+            ...overrides,
+        };
+    }
+
+    it("tracks matched Filter nodes across candidate entries without short-circuiting and", () => {
+        const cnAlice = eqFilter(CN, "Alice");
+        const snSmith = eqFilter(SN, "Smith");
+        const titleAstronaut = eqFilter(TITLE, "Astronaut");
+        const filter: Filter = {
+            and: [titleAstronaut, cnAlice, snSmith],
+        };
+        const entries = [
+            makeEntry([[CN, ["Alice"]], [SN, ["Jones"]], [TITLE, ["Engineer"]]]),
+            makeEntry([[CN, ["Bob"]], [SN, ["Smith"]], [TITLE, ["Manager"]]]),
+        ];
+
+        const matchedFilters = new Set<Filter>();
+        const opts = exactOptions({ matchedFilters, matchedValuesOnly: true });
+
+        for (const entry of entries) {
+            const res = evaluateFilter(filter, [entry], opts);
+            expect(res.matched).toBe(false);
+            expect(res.matchedValues).toEqual([]);
+            expect([...res.contributingEntries]).toEqual([]);
+        }
+
+        expect(matchedFilters.has(filter)).toBe(false);
+        expect(matchedFilters.has(titleAstronaut)).toBe(false);
+        expect(matchedFilters.has(cnAlice)).toBe(true);
+        expect(matchedFilters.has(snSmith)).toBe(true);
+
+        expect(getOverspecFilter(filter, matchedFilters)).toEqual({
+            and: [cnAlice, snSmith],
+        });
+    });
+
+    it("tracks compound and-combinations separately from their individual leaves", () => {
+        const cnAlice = eqFilter(CN, "Alice");
+        const snSmith = eqFilter(SN, "Smith");
+        const titleCEO = eqFilter(TITLE, "CEO");
+        const deptEng = eqFilter(DEPT, "Engineering");
+
+        const aliceSmith: Filter = { and: [cnAlice, snSmith] };
+        const orBranch: Filter = { or: [aliceSmith, titleCEO] };
+        const root: Filter = { and: [deptEng, orBranch] };
+
+        const entries = [
+            makeEntry([[CN, ["Alice"]], [SN, ["Jones"]], [TITLE, ["Intern"]], [DEPT, ["Sales"]]]),
+            makeEntry([[CN, ["Bob"]], [SN, ["Smith"]], [TITLE, ["Intern"]], [DEPT, ["Sales"]]]),
+            makeEntry([[CN, ["Charlie"]], [SN, ["Brown"]], [TITLE, ["CEO"]], [DEPT, ["Sales"]]]),
+            makeEntry([[CN, ["Dave"]], [SN, ["White"]], [TITLE, ["Intern"]], [DEPT, ["Engineering"]]]),
+        ];
+
+        const matchedFilters = new Set<Filter>();
+        const opts = exactOptions({ matchedFilters });
+        for (const entry of entries) {
+            expect(evaluateFilter(root, [entry], opts).matched).toBe(false);
+        }
+
+        // Individual items cnAlice and snSmith matched separate entries,
+        // but their AND combination never matched any single entry.
+        expect(matchedFilters.has(cnAlice)).toBe(true);
+        expect(matchedFilters.has(snSmith)).toBe(true);
+        expect(matchedFilters.has(aliceSmith)).toBe(false);
+        expect(matchedFilters.has(titleCEO)).toBe(true);
+        expect(matchedFilters.has(orBranch)).toBe(true);
+        expect(matchedFilters.has(deptEng)).toBe(true);
+        expect(matchedFilters.has(root)).toBe(false);
+
+        expect(getOverspecFilter(root, matchedFilters)).toEqual({
+            and: [deptEng, titleCEO],
+        });
+
+        // Now evaluate an entry where aliceSmith DOES match (even though deptEng fails, so root is false
+        // and aliceSmith runs speculatively after cnAlice and snSmith were already in matchedFilters).
+        const aliceSmithSales = makeEntry([[CN, ["Alice"]], [SN, ["Smith"]], [TITLE, ["Intern"]], [DEPT, ["Sales"]]]);
+        expect(evaluateFilter(root, [aliceSmithSales], opts).matched).toBe(false);
+        expect(matchedFilters.has(aliceSmith)).toBe(true);
+        expect(getOverspecFilter(root, matchedFilters)).toEqual({
+            and: [deptEng, { or: [{ and: [cnAlice, snSmith] }, titleCEO] }],
+        });
+    });
+
+    it("rolls back matchedValues when an earlier conjunct matches and a later one fails, while recording later matches", () => {
+        const cnAlice = eqFilter(CN, "Alice");
+        const titleAstronaut = eqFilter(TITLE, "Astronaut");
+        const snJones = eqFilter(SN, "Jones");
+        const filter: Filter = {
+            and: [cnAlice, titleAstronaut, snJones],
+        };
+        const entry = makeEntry([[CN, ["Alice"]], [SN, ["Jones"]], [TITLE, ["Engineer"]]]);
+        const matchedFilters = new Set<Filter>();
+        const res = evaluateFilter(filter, [entry], exactOptions({
+            matchedFilters,
+            matchedValuesOnly: true,
+        }));
+
+        expect(res.matched).toBe(false);
+        expect(res.matchedValues).toEqual([]);
+        expect([...res.contributingEntries]).toEqual([]);
+        expect(matchedFilters.has(filter)).toBe(false);
+        expect(matchedFilters.has(cnAlice)).toBe(true);
+        expect(matchedFilters.has(titleAstronaut)).toBe(false);
+        expect(matchedFilters.has(snJones)).toBe(true);
+    });
+
+    it("preserves FALSE dominance over UNDEFINED in and while recording matching subfilters", () => {
+        const cnUnknown = eqFilter(CN, "Alice");
+        const titleNo = eqFilter(TITLE, "Astronaut");
+        const snYes = eqFilter(SN, "Jones");
+        const filter: Filter = {
+            and: [cnUnknown, titleNo, snYes],
+        };
+        const entry = makeEntry([[CN, ["unknown"]], [TITLE, ["Engineer"]], [SN, ["Jones"]]]);
+        const matchedFilters = new Set<Filter>();
+        const res = evaluateFilter(filter, [entry], exactOptions({ matchedFilters }));
+
+        expect(res.matched).toBe(false);
+        expect(matchedFilters.has(filter)).toBe(false);
+        expect(matchedFilters.has(cnUnknown)).toBe(false);
+        expect(matchedFilters.has(titleNo)).toBe(false);
+        expect(matchedFilters.has(snYes)).toBe(true);
+
+        // When no branch is false, undefined still dominates while matching subfilters are recorded.
+        const undefFilter: Filter = { and: [cnUnknown, snYes] };
+        const matched2 = new Set<Filter>();
+        const res2 = evaluateFilter(undefFilter, [entry], exactOptions({ matchedFilters: matched2 }));
+        expect(res2.matched).toBeUndefined();
+        expect(matched2.has(undefFilter)).toBe(false);
+        expect(matched2.has(cnUnknown)).toBe(false);
+        expect(matched2.has(snYes)).toBe(true);
+    });
+
+    it("does not leak matchedValues or contributingEntries from a failing and inside a matching or", () => {
+        const titleNo = eqFilter(TITLE, "Astronaut");
+        const cnAlice = eqFilter(CN, "Alice");
+        const snJones = eqFilter(SN, "Jones");
+        const failingAnd: Filter = { and: [titleNo, cnAlice] };
+        const filter: Filter = { or: [failingAnd, snJones] };
+        const entry = makeEntry([[CN, ["Alice"]], [SN, ["Jones"]], [TITLE, ["Engineer"]]]);
+        const matchedFilters = new Set<Filter>();
+        const res = evaluateFilter(filter, [entry], exactOptions({
+            matchedFilters,
+            matchedValuesOnly: true,
+        }));
+
+        expect(res.matched).toBe(true);
+        expect([...res.contributingEntries]).toEqual([0]);
+        expect(res.matchedValues).toHaveLength(1);
+        expect(res.matchedValues![0].attributes.map((a) => a.type_.toString())).toEqual([SN.toString()]);
+        expect(matchedFilters.has(filter)).toBe(true);
+        expect(matchedFilters.has(failingAnd)).toBe(false);
+        expect(matchedFilters.has(titleNo)).toBe(false);
+        expect(matchedFilters.has(cnAlice)).toBe(true);
+        expect(matchedFilters.has(snJones)).toBe(true);
+    });
+
+    it("tracks not nodes directly as whole Filter nodes", () => {
+        const cnAlice = eqFilter(CN, "Alice");
+        const titleBoss = eqFilter(TITLE, "Boss");
+        const notBoss: Filter = { not: titleBoss };
+        const filter: Filter = { and: [cnAlice, notBoss] };
+
+        // Entry has cn=Alice and title=Boss: cn=Alice succeeds, title=Boss succeeds, NOT(title=Boss) fails.
+        const aliceBoss = makeEntry([[CN, ["Alice"]], [TITLE, ["Boss"]]]);
+        const set1 = new Set<Filter>();
+        expect(evaluateFilter(filter, [aliceBoss], exactOptions({ matchedFilters: set1 })).matched).toBe(false);
+        expect(set1.has(cnAlice)).toBe(true);
+        expect(set1.has(titleBoss)).toBe(true);
+        expect(set1.has(notBoss)).toBe(false);
+        expect(getOverspecFilter(filter, set1)).toBe(cnAlice);
+
+        // Entry has cn=Bob and title=Intern: cn=Alice fails, title=Boss fails, NOT(title=Boss) succeeds.
+        const bobIntern = makeEntry([[CN, ["Bob"]], [TITLE, ["Intern"]]]);
+        const set2 = new Set<Filter>();
+        expect(evaluateFilter(filter, [bobIntern], exactOptions({ matchedFilters: set2 })).matched).toBe(false);
+        expect(set2.has(cnAlice)).toBe(false);
+        expect(set2.has(titleBoss)).toBe(false);
+        expect(set2.has(notBoss)).toBe(true);
+        expect(getOverspecFilter(filter, set2)).toBe(notBoss);
+
+        // Across both entries, both cnAlice and notBoss matched some entry.
+        const setBoth = new Set<Filter>();
+        evaluateFilter(filter, [aliceBoss], exactOptions({ matchedFilters: setBoth }));
+        evaluateFilter(filter, [bobIntern], exactOptions({ matchedFilters: setBoth }));
+        expect(getOverspecFilter(filter, setBoth)).toEqual({ and: [cnAlice, notBoss] });
+
+        // Compound NOT: AND [ cn=Alice, NOT (OR [ title=Boss, dept=Exec ]) ]
+        // On (cn=Alice, title=Boss, dept=Eng): the NOT(OR ...) node itself fails.
+        const deptExec = eqFilter(DEPT, "Exec");
+        const orBossExec: Filter = { or: [titleBoss, deptExec] };
+        const notOr: Filter = { not: orBossExec };
+        const compoundFilter: Filter = { and: [cnAlice, notOr] };
+        const aliceBossEng = makeEntry([[CN, ["Alice"]], [TITLE, ["Boss"]], [DEPT, ["Eng"]]]);
+        const setCompound = new Set<Filter>();
+        expect(evaluateFilter(compoundFilter, [aliceBossEng], exactOptions({ matchedFilters: setCompound })).matched).toBe(false);
+        expect(setCompound.has(cnAlice)).toBe(true);
+        expect(setCompound.has(titleBoss)).toBe(true);
+        expect(setCompound.has(deptExec)).toBe(false);
+        expect(setCompound.has(orBossExec)).toBe(true);
+        expect(setCompound.has(notOr)).toBe(false);
+        expect(getOverspecFilter(compoundFilter, setCompound)).toBe(cnAlice);
+
+        // NOT (AND [ A, B ]) under a failing outer AND: evaluates speculatively and records the NOT node when AND is false.
+        const aMissing = eqFilter(CN, "Missing1");
+        const bMissing = eqFilter(SN, "Missing2");
+        const innerAnd: Filter = { and: [aMissing, bMissing] };
+        const notAnd: Filter = { not: innerAnd };
+        const outerAnd: Filter = { and: [deptExec, notAnd] };
+        const setNotAnd = new Set<Filter>();
+        expect(evaluateFilter(outerAnd, [aliceBossEng], exactOptions({ matchedFilters: setNotAnd })).matched).toBe(false);
+        expect(setNotAnd.has(innerAnd)).toBe(false);
+        expect(setNotAnd.has(notAnd)).toBe(true);
+        expect(getOverspecFilter(outerAnd, setNotAnd)).toBe(notAnd);
+
+        // Double negation: NOT (NOT (cn=Alice)) records outerNot iff cn=Alice is true.
+        const innerNot: Filter = { not: cnAlice };
+        const outerNot: Filter = { not: innerNot };
+        const setDNTrue = new Set<Filter>();
+        expect(evaluateFilter(outerNot, [aliceBoss], exactOptions({ matchedFilters: setDNTrue })).matched).toBe(true);
+        expect(setDNTrue.has(cnAlice)).toBe(true);
+        expect(setDNTrue.has(innerNot)).toBe(false);
+        expect(setDNTrue.has(outerNot)).toBe(true);
+
+        const setDNFalse = new Set<Filter>();
+        expect(evaluateFilter(outerNot, [bobIntern], exactOptions({ matchedFilters: setDNFalse })).matched).toBe(false);
+        expect(setDNFalse.has(cnAlice)).toBe(false);
+        expect(setDNFalse.has(innerNot)).toBe(true);
+        expect(setDNFalse.has(outerNot)).toBe(false);
+
+        // Negated undefined item must NOT record either node.
+        const unknownFilter = eqFilter(CN, "Alice");
+        const notUnknown: Filter = { not: unknownFilter };
+        const unknownEntry = makeEntry([[CN, ["unknown"]]]);
+        const setUndef = new Set<Filter>();
+        expect(evaluateFilter(notUnknown, [unknownEntry], exactOptions({ matchedFilters: setUndef })).matched).toBeUndefined();
+        expect(setUndef.has(unknownFilter)).toBe(false);
+        expect(setUndef.has(notUnknown)).toBe(false);
+    });
+
+    it("handles nullMatch under normal, negated, and doubly negated filters", () => {
+        const nullLeaf: Filter = {
+            item: {
+                extensibleMatch: new MatchingRuleAssertion([id_mr_nullMatch], undefined, value("any")),
+            },
+        };
+        const titleNo = eqFilter(TITLE, "Astronaut");
+        const entry = makeEntry([[TITLE, ["Engineer"]]]);
+
+        const setPos = new Set<Filter>();
+        expect(evaluateFilter({ and: [titleNo, nullLeaf] }, [entry], exactOptions({ matchedFilters: setPos })).matched).toBe(false);
+        expect(setPos.has(nullLeaf)).toBe(true);
+
+        const notNull: Filter = { not: nullLeaf };
+        const setNot = new Set<Filter>();
+        expect(evaluateFilter({ and: [titleNo, notNull] }, [entry], exactOptions({ matchedFilters: setNot })).matched).toBe(false);
+        expect(setNot.has(notNull)).toBe(true);
+
+        const notNotNull: Filter = { not: notNull };
+        const setNotNot = new Set<Filter>();
+        expect(evaluateFilter({ and: [titleNo, notNotNull] }, [entry], exactOptions({ matchedFilters: setNotNot })).matched).toBe(false);
+        expect(setNotNot.has(notNull)).toBe(true);
+        expect(setNotNot.has(notNotNull)).toBe(false);
+        expect(getOverspecFilter({ and: [titleNo, notNotNull] }, setNotNot)).toBeUndefined();
+    });
+
+    it("skips speculative re-evaluation of leaf Filter nodes already recorded in matchedFilters", () => {
+        const titleNo = eqFilter(TITLE, "Astronaut");
+        const cnAlice = eqFilter(CN, "Alice");
+        const filter: Filter = { and: [titleNo, cnAlice] };
+        const entry = makeEntry([[CN, ["Alice"]], [TITLE, ["Engineer"]]]);
+
+        const cnMatcher = vi.fn(exactStringMatcher);
+        const matchedFilters = new Set<Filter>();
+        const opts = exactOptions({
+            matchedFilters,
+            getEqualityMatcher: (oid) => (oid.isEqualTo(CN) ? cnMatcher : exactStringMatcher),
+        });
+
+        // First evaluation discovers cnAlice and adds it to matchedFilters.
+        expect(evaluateFilter(filter, [entry], opts).matched).toBe(false);
+        expect(matchedFilters.has(cnAlice)).toBe(true);
+        expect(cnMatcher).toHaveBeenCalledTimes(1);
+
+        // Second evaluation skips speculative probing of leaf cnAlice since it is already recorded.
+        expect(evaluateFilter(filter, [entry], opts).matched).toBe(false);
+        expect(cnMatcher).toHaveBeenCalledTimes(1);
+    });
+
+    it("still short-circuits and when matchedFilters is not provided", () => {
+        const titleNo = eqFilter(TITLE, "Astronaut");
+        const cnAlice = eqFilter(CN, "Alice");
+        const filter: Filter = { and: [titleNo, cnAlice] };
+        const entry = makeEntry([[CN, ["Alice"]], [TITLE, ["Engineer"]]]);
+
+        const cnMatcher = vi.fn(exactStringMatcher);
+        const opts = exactOptions({
+            getEqualityMatcher: (oid) => (oid.isEqualTo(CN) ? cnMatcher : exactStringMatcher),
+        });
+
+        expect(evaluateFilter(filter, [entry], opts).matched).toBe(false);
+        expect(cnMatcher).not.toHaveBeenCalled();
+    });
+
+    it("does not throw CannotPerformExactly during speculative post-false evaluation, but still throws when non-speculative", () => {
+        const titleNo = eqFilter(TITLE, "Astronaut");
+        const cnUnknown = eqFilter(CN, "Alice");
+        const unknownRule = ObjectIdentifier.fromString("1.2.3.9999");
+        const badExt: Filter = {
+            item: {
+                extensibleMatch: new MatchingRuleAssertion([unknownRule], CN, value("Alice")),
+            },
+        };
+        const cnAlice = eqFilter(CN, "Alice");
+        const entry = makeEntry([[CN, ["Alice"]], [TITLE, ["Engineer"]]]);
+        const unknownEntry = makeEntry([[CN, ["unknown"]], [TITLE, ["Engineer"]]]);
+
+        // After a false conjunct, badExt is speculative: does not throw, and subsequent cnAlice is still evaluated.
+        const matchedFilters = new Set<Filter>();
+        const opts = exactOptions({
+            performExactly: true,
+            matchedFilters,
+            getEqualityMatcher: (oid) => (oid.isEqualTo(unknownRule) ? undefined : exactStringMatcher),
+            getSubstringsMatcher: () => undefined,
+        });
+        const res = evaluateFilter(
+            { and: [titleNo, badExt, cnAlice] },
+            [entry],
+            opts,
+        );
+        expect(res.matched).toBe(false);
+
+        expect(matchedFilters.has(badExt)).toBe(false);
+        expect(matchedFilters.has(cnAlice)).toBe(true);
+
+        // After an undefined conjunct, badExt is NOT speculative: performExactly still throws.
+        expect(() => evaluateFilter(
+            { and: [cnUnknown, badExt] },
+            [unknownEntry],
+            opts,
+        )).toThrow(CannotPerformExactly);
+    });
+
+    it("records Filter nodes matched via multi-member family groupings and RequestAttribute.defaultValues", () => {
+        const titleNo = eqFilter(TITLE, "Astronaut");
+        const cnAlice = eqFilter(CN, "Alice");
+        const snDefault = eqFilter(SN, "DefaultSmith");
+        const filter: Filter = {
+            and: [titleNo, cnAlice, snDefault],
+        };
+        const member0 = makeEntry([[TITLE, ["Engineer"]]]);
+        const member1 = makeEntry([[CN, ["Alice"]]]);
+        const matchedFilters = new Set<Filter>();
+        const opts = exactOptions({
+            matchedFilters,
+            requestAttributes: new Map([
+                [SN.toString(), new RequestAttribute(SN, undefined, undefined, [
+                    new RequestAttribute_defaultValues_Item(undefined, [value("DefaultSmith")]),
+                ])],
+            ]),
+        });
+
+        const res = evaluateFilter(filter, [member0, member1], opts);
+        expect(res.matched).toBe(false);
+        expect(matchedFilters.has(filter)).toBe(false);
+        expect(matchedFilters.has(titleNo)).toBe(false);
+        expect(matchedFilters.has(cnAlice)).toBe(true);
+        expect(matchedFilters.has(snDefault)).toBe(true);
+        expect(getOverspecFilter(filter, matchedFilters)).toEqual({
+            and: [cnAlice, snDefault],
+        });
+    });
+
+    it("does not record Filter nodes beyond recursionTTL", () => {
+        const cnAlice = eqFilter(CN, "Alice");
+        const deep: Filter = { and: [{ and: [cnAlice] }] }; // depth 3
+        const entry = makeEntry([[CN, ["Alice"]]]);
+        const matchedFilters = new Set<Filter>();
+
+        const res = evaluateFilter(deep, [entry], exactOptions({ matchedFilters }), new Set(), 2);
+        expect(res.matched).toBeUndefined();
+        expect(matchedFilters.size).toBe(0);
     });
 });
