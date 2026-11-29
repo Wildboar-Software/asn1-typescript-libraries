@@ -1707,6 +1707,13 @@ function evaluateFilterAtDepth (
         };
     } else if ("and" in filter) {
         const newContributingEntries: Set<number> = new Set();
+        /**
+         * Rollback bookmark for `matchedValuesSink`. Because all subfilters
+         * append directly to the shared sink instead of allocating per-node
+         * arrays, truncating `matchedValuesSink.length = checkpoint` discards
+         * any values pushed by earlier matching children in O(1) if a later
+         * child evaluates to `false` or `undefined`.
+         */
         const checkpoint = matchedValuesSink?.length ?? 0;
         for (const subfilter of filter.and) {
             const result = evaluateFilterAtDepth(
@@ -1755,6 +1762,11 @@ function evaluateFilterAtDepth (
         };
     } else if ("or" in filter) {
         const newContributingEntries: Set<number> = new Set();
+        /**
+         * Rollback bookmark for `matchedValuesSink` so that if no branch of
+         * this `or` matches, the shared sink is guaranteed to remain at the
+         * exact length it had on entry.
+         */
         const checkpoint = matchedValuesSink?.length ?? 0;
         let matched: boolean = false;
         /* Unlike with and, we still have to iterate over all subfilters so that
