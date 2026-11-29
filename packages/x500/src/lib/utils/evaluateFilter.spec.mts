@@ -1,6 +1,6 @@
 import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
-import { DER, _encodeUTF8String } from "@wildboar/asn1/functional";
-import { evaluateEquality, evaluateApprox, evaluateMatchingRuleAssertion, evaluateAttributeTypeAssertion, evaluateFilter, MatchedEntryInfo, type EvaluateFilterSettings } from "./evaluateFilter.mjs";
+import { DER, _encodeObjectIdentifier, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { evaluateEquality, evaluateApprox, evaluateOrdering, evaluateSubstring, evaluateMatchingRuleAssertion, evaluateAttributeTypeAssertion, evaluateFilterItem, evaluateFilter, MatchedEntryInfo, type EvaluateFilterSettings } from "./evaluateFilter.mjs";
 import { CannotPerformExactly } from "../errors.mjs";
 import {
     MATCH_FLAG_APPROXIMATE,
@@ -1521,5 +1521,309 @@ describe("matchedValues deduplication by reference", () => {
         expect(res3.matchedValues![0].attributes).toHaveLength(1);
         expect(res3.matchedValues![0].attributes[0].type_).toBe(typeC);
         expect(res3.matchedValues![0].attributes[0].values).toEqual([valC]);
+    });
+});
+
+describe("requestAttributes defaultValues entryType", () => {
+    const ocPerson = ObjectIdentifier.fromString("2.5.6.6");
+    const ocDevice = ObjectIdentifier.fromString("2.5.6.14");
+    const ocOrg = ObjectIdentifier.fromString("2.5.6.4");
+    const objectClassAttrType = ObjectIdentifier.fromString("2.5.4.0");
+
+    describe.each<Kind>(["equality", "approximateMatch", "greaterOrEqual", "lessOrEqual", "substrings", "extensibleMatch"])("%s", (kind) => {
+        it("applies defaults only when the entry has the item's entryType, ignoring non-matching entryTypes", () => {
+            const matcher = vi.fn(compareStored);
+            const profile = new RequestAttribute(TYPE, undefined, undefined, [
+                new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
+                new RequestAttribute_defaultValues_Item(ocOrg, [value("throw")]),
+            ]);
+            const base: EvaluateFilterSettings = {
+                ...settings(kind, true),
+                getEqualityMatcher: () => matcher,
+                getApproximateMatcher: () => matcher,
+                getOrderingMatcher: () => matcher,
+                getSubstringsMatcher: () => matcher,
+                requestAttributes: new Map([[TYPE.toString(), profile]]),
+            };
+            const emptyEntry = new EntryInformation({ rdnSequence: [] });
+
+            // Entry with ocPerson matches ocPerson default and ignores ocOrg's throwing default.
+            const matchRes = evaluateFilter(leaf(kind), [emptyEntry], {
+                ...base,
+                entryHasObjectClass: (oc) => oc.isEqualTo(ocPerson),
+            });
+            expect(matchRes.matched).toBe(true);
+            expect(matchRes.matchedValues).toEqual([]);
+            expect([...matchRes.contributingEntries]).toEqual([]);
+            expect(matcher).toHaveBeenCalledTimes(1);
+
+            // Entry with ocDevice matches neither default; matcher is not invoked.
+            matcher.mockClear();
+            const nonMatchRes = evaluateFilter(leaf(kind), [emptyEntry], {
+                ...base,
+                entryHasObjectClass: (oc) => oc.isEqualTo(ocDevice),
+            });
+            expect(nonMatchRes.matched).toBe(false);
+            expect(nonMatchRes.matchedValues).toEqual([]);
+            expect([...nonMatchRes.contributingEntries]).toEqual([]);
+            expect(matcher).not.toHaveBeenCalled();
+
+            // Negated filter becomes true when entry definitely lacks entryType.
+            expect(evaluateFilter({ not: leaf(kind) }, [emptyEntry], {
+                ...base,
+                entryHasObjectClass: (oc) => oc.isEqualTo(ocDevice),
+            }).matched).toBe(true);
+        });
+
+        it("combines unscoped defaults with matching entryType defaults in a single batch", () => {
+            const matcher = vi.fn(compareStored);
+            const profile = new RequestAttribute(TYPE, undefined, undefined, [
+                new RequestAttribute_defaultValues_Item(undefined, [value("false")]),
+                new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
+                new RequestAttribute_defaultValues_Item(ocOrg, [value("throw")]),
+            ]);
+            const options: EvaluateFilterSettings = {
+                ...settings(kind),
+                getEqualityMatcher: () => matcher,
+                getApproximateMatcher: () => matcher,
+                getOrderingMatcher: () => matcher,
+                getSubstringsMatcher: () => matcher,
+                requestAttributes: new Map([[TYPE.toString(), profile]]),
+                entryHasObjectClass: (oc) => oc.isEqualTo(ocPerson),
+            };
+            const emptyEntry = new EntryInformation({ rdnSequence: [] });
+            const res = evaluateFilter(leaf(kind), [emptyEntry], options);
+            expect(res.matched).toBe(true);
+            expect(matcher).toHaveBeenCalledTimes(1);
+            expect((matcher.mock.calls[0][1] as Attribute).values.map((v) => v.utf8String)).toEqual(["false", "true"]);
+
+            // Unscoped default still applies when entry does not match any entryType.
+            matcher.mockClear();
+            const resOther = evaluateFilter(leaf(kind), [emptyEntry], {
+                ...options,
+                entryHasObjectClass: () => false,
+            });
+            expect(resOther.matched).toBe(false);
+            expect(matcher).toHaveBeenCalledTimes(1);
+            expect((matcher.mock.calls[0][1] as Attribute).values.map((v) => v.utf8String)).toEqual(["false"]);
+        });
+
+        it("preserves three-valued logic when entryHasObjectClass is omitted, returns undefined, or throws", () => {
+            const emptyEntry = new EntryInformation({ rdnSequence: [] });
+            const unknownCallbacks: Array<EvaluateFilterSettings["entryHasObjectClass"]> = [
+                undefined,
+                () => undefined,
+                () => { throw new Error("lookup failed"); },
+            ];
+
+            for (const entryHasObjectClass of unknownCallbacks) {
+                for (const [defaultText, expected] of [
+                    ["true", undefined],
+                    ["unknown", undefined],
+                    ["throw", undefined],
+                    ["false", false],
+                ] as const) {
+                    const profile = new RequestAttribute(TYPE, undefined, undefined, [
+                        new RequestAttribute_defaultValues_Item(ocPerson, [value(defaultText)]),
+                    ]);
+                    const options: EvaluateFilterSettings = {
+                        ...settings(kind),
+                        requestAttributes: new Map([[TYPE.toString(), profile]]),
+                        entryHasObjectClass,
+                    };
+                    expect(evaluateFilter(leaf(kind), [emptyEntry], options).matched).toBe(expected);
+                    expect(evaluateFilter({ not: leaf(kind) }, [emptyEntry], options).matched).toBe(
+                        expected === undefined ? undefined : !expected,
+                    );
+                }
+
+                // Empty values list on a scoped item cannot match even if the entry has entryType.
+                const emptyScoped = new RequestAttribute(TYPE, undefined, undefined, [
+                    new RequestAttribute_defaultValues_Item(ocPerson, []),
+                ]);
+                expect(evaluateFilter(leaf(kind), [emptyEntry], {
+                    ...settings(kind),
+                    requestAttributes: new Map([[TYPE.toString(), emptyScoped]]),
+                    entryHasObjectClass,
+                }).matched).toBe(false);
+
+                // Denied matching value on a scoped item cannot match even if the entry has entryType.
+                const deniedScoped = new RequestAttribute(TYPE, undefined, undefined, [
+                    new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
+                ]);
+                expect(evaluateFilter(leaf(kind), [emptyEntry], {
+                    ...settings(kind),
+                    permittedToMatch: (_type, stored) => !stored,
+                    requestAttributes: new Map([[TYPE.toString(), deniedScoped]]),
+                    entryHasObjectClass,
+                }).matched).toBe(false);
+
+                // Definite match from an unscoped default dominates an uncertain entryType item.
+                const unscopedTrueProfile = new RequestAttribute(TYPE, undefined, undefined, [
+                    new RequestAttribute_defaultValues_Item(undefined, [value("true")]),
+                    new RequestAttribute_defaultValues_Item(ocPerson, [value("unknown")]),
+                ]);
+                expect(evaluateFilter(leaf(kind), [emptyEntry], {
+                    ...settings(kind),
+                    requestAttributes: new Map([[TYPE.toString(), unscopedTrueProfile]]),
+                    entryHasObjectClass,
+                }).matched).toBe(true);
+
+                // Indeterminate unscoped default stays undefined even when uncertain entryType item would match.
+                const unscopedUnknownProfile = new RequestAttribute(TYPE, undefined, undefined, [
+                    new RequestAttribute_defaultValues_Item(undefined, [value("unknown")]),
+                    new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
+                ]);
+                expect(evaluateFilter(leaf(kind), [emptyEntry], {
+                    ...settings(kind),
+                    requestAttributes: new Map([[TYPE.toString(), unscopedUnknownProfile]]),
+                    entryHasObjectClass,
+                }).matched).toBeUndefined();
+            }
+        });
+
+        it("relies on entryHasObjectClass rather than the entry's objectClass attribute", () => {
+            const profile = new RequestAttribute(TYPE, undefined, undefined, [
+                new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
+            ]);
+            const entryWithOcAttr = new EntryInformation({ rdnSequence: [] }, true, [
+                { attribute: new Attribute(objectClassAttrType, [_encodeObjectIdentifier(ocPerson, DER)]) },
+            ]);
+            const entryWithoutOcAttr = new EntryInformation({ rdnSequence: [] });
+
+            // Presence of objectClass attribute in EntryInformation does not override entryHasObjectClass.
+            expect(evaluateFilter(leaf(kind), [entryWithOcAttr], {
+                ...settings(kind),
+                requestAttributes: new Map([[TYPE.toString(), profile]]),
+                entryHasObjectClass: () => false,
+            }).matched).toBe(false);
+
+            // Absence of objectClass attribute in EntryInformation does not prevent entryHasObjectClass from matching.
+            expect(evaluateFilter(leaf(kind), [entryWithoutOcAttr], {
+                ...settings(kind),
+                requestAttributes: new Map([[TYPE.toString(), profile]]),
+                entryHasObjectClass: (oc) => oc.isEqualTo(ocPerson),
+            }).matched).toBe(true);
+        });
+
+        it("evaluates entryType across multi-member family groupings with each member's entry and index", () => {
+            const member0 = new EntryInformation({ rdnSequence: [] });
+            const member1 = new EntryInformation({ rdnSequence: [] });
+            const member0WithType = new EntryInformation({ rdnSequence: [] }, true, [
+                { attribute: new Attribute(TYPE, [value("false")]) },
+            ]);
+            const profile = new RequestAttribute(TYPE, undefined, undefined, [
+                new RequestAttribute_defaultValues_Item(ocDevice, [value("true")]),
+            ]);
+            const seenCalls: Array<[string, EntryInformation, number]> = [];
+            const entryHasObjectClass: EvaluateFilterSettings["entryHasObjectClass"] = (oc, entry, idx) => {
+                seenCalls.push([oc.toString(), entry, idx]);
+                if (idx === 0) {
+                    return oc.isEqualTo(ocPerson);
+                }
+                return oc.isEqualTo(ocDevice);
+            };
+            const options: EvaluateFilterSettings = {
+                ...settings(kind, true),
+                requestAttributes: new Map([[TYPE.toString(), profile]]),
+                entryHasObjectClass,
+            };
+
+            const res = evaluateFilter(leaf(kind), [member0, member1], options);
+            expect(res.matched).toBe(true);
+            expect([...res.contributingEntries]).toEqual([]);
+            expect(res.matchedValues).toEqual([]);
+            expect(seenCalls).toEqual([
+                [ocDevice.toString(), member0, 0],
+                [ocDevice.toString(), member1, 1],
+            ]);
+
+            // Definite true on member 1 dominates undefined/throwing check on member 0.
+            expect(evaluateFilter(leaf(kind), [member0, member1], {
+                ...options,
+                entryHasObjectClass: (oc, _entry, idx) => {
+                    if (idx === 0) {
+                        throw new Error("unknown");
+                    }
+                    return oc.isEqualTo(ocDevice);
+                },
+            }).matched).toBe(true);
+
+            // False on member 0 + undefined on member 1 yields undefined when default would match.
+            expect(evaluateFilter(leaf(kind), [member0, member1], {
+                ...options,
+                entryHasObjectClass: (_oc, _entry, idx) => (idx === 0 ? false : undefined),
+            }).matched).toBeUndefined();
+
+            // Present attribute on member 0 suppresses defaults even though member 1 has ocDevice.
+            seenCalls.length = 0;
+            expect(evaluateFilter(leaf(kind), [member0WithType, member1], options).matched).toBe(false);
+            expect(seenCalls).toEqual([]);
+        });
+    });
+
+    it("applies entryType filtering per profile for untyped extensibleMatch", () => {
+        const typeA = ObjectIdentifier.fromString("1.2.3.41");
+        const typeB = ObjectIdentifier.fromString("1.2.3.42");
+        const untyped: Filter = {
+            item: { extensibleMatch: new MatchingRuleAssertion([RULE], undefined, value("assertion")) },
+        };
+        const emptyEntry = new EntryInformation({ rdnSequence: [] });
+        const options: EvaluateFilterSettings = {
+            ...settings("extensibleMatch"),
+            requestAttributes: new Map([
+                [typeA.toString(), new RequestAttribute(typeA, undefined, undefined, [
+                    new RequestAttribute_defaultValues_Item(ocOrg, [value("true")]),
+                ])],
+                [typeB.toString(), new RequestAttribute(typeB, undefined, undefined, [
+                    new RequestAttribute_defaultValues_Item(ocDevice, [value("true")]),
+                ])],
+            ]),
+        };
+
+        expect(evaluateFilter(untyped, [emptyEntry], {
+            ...options,
+            entryHasObjectClass: (oc) => oc.isEqualTo(ocDevice),
+        }).matched).toBe(true);
+
+        expect(evaluateFilter(untyped, [emptyEntry], {
+            ...options,
+            entryHasObjectClass: (oc) => oc.isEqualTo(ocPerson),
+        }).matched).toBe(false);
+
+        expect(evaluateFilter(untyped, [emptyEntry], options).matched).toBeUndefined();
+    });
+
+    it("supports entryType in direct item-level evaluators", () => {
+        const entry = new EntryInformation({ rdnSequence: [] });
+        const profile = new RequestAttribute(TYPE, undefined, undefined, [
+            new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
+        ]);
+        const makeOpts = (hasClass: boolean): EvaluateFilterSettings => ({
+            ...settings("equality"),
+            requestAttributes: new Map([[TYPE.toString(), profile]]),
+            entryHasObjectClass: vi.fn((oc, e, idx) => {
+                expect(oc.isEqualTo(ocPerson)).toBe(true);
+                expect(e).toBe(entry);
+                expect(idx).toBe(0);
+                return hasClass;
+            }),
+        });
+        const ava = new AttributeValueAssertion(TYPE, value("assertion"));
+        const sub = new FilterItem_substrings(TYPE, [{ any_: value("assertion") }]);
+        const mra = new MatchingRuleAssertion([RULE], TYPE, value("assertion"));
+
+        expect(evaluateEquality(ava, entry, makeOpts(true))).toBe(true);
+        expect(evaluateEquality(ava, entry, makeOpts(false))).toEqual([]);
+        expect(evaluateApprox(ava, entry, makeOpts(true))).toBe(true);
+        expect(evaluateApprox(ava, entry, makeOpts(false))).toEqual([]);
+        expect(evaluateOrdering(true, ava, entry, makeOpts(true))).toBe(true);
+        expect(evaluateOrdering(false, ava, entry, makeOpts(false))).toEqual([]);
+        expect(evaluateSubstring(sub, entry, makeOpts(true))).toBe(true);
+        expect(evaluateSubstring(sub, entry, makeOpts(false))).toEqual([]);
+        expect(evaluateMatchingRuleAssertion(mra, entry, makeOpts(true))).toBe(true);
+        expect(evaluateMatchingRuleAssertion(mra, entry, makeOpts(false))).toEqual([]);
+        expect(evaluateFilterItem({ equality: ava }, entry, makeOpts(true))).toBe(true);
+        expect(evaluateFilterItem({ equality: ava }, entry, makeOpts(false))).toEqual([]);
     });
 });

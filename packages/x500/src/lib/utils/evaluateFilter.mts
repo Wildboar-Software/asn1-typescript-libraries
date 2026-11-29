@@ -250,6 +250,32 @@ interface EvaluateFilterSettings {
      * @property
      */
     readonly requestAttributes?: Map<DotDelimitedOidString, RequestAttribute>;
+
+    /**
+     * A function that determines whether an entry possesses the specified
+     * object class, used to evaluate `entryType` on items in
+     * `RequestAttribute.defaultValues`.
+     *
+     * Entries passed to {@link evaluateFilter} are not guaranteed to contain
+     * all of their attributes (including `objectClass`), so this callback
+     * provides authoritative object class membership rather than inspecting
+     * entry attributes.
+     *
+     * When evaluating a multi-member family grouping, this callback is called
+     * with each member entry and its index in `family`; an `entryType` applies
+     * if any member has that object class. Returning `undefined`, throwing, or
+     * omitting this callback treats `entryType` membership as unknown, which
+     * evaluates to `undefined` if the scoped default values could match or are
+     * indeterminate, and `false` if they definitely do not match.
+     *
+     * @readonly
+     * @property
+     */
+    readonly entryHasObjectClass?: (
+        objectClass: OBJECT_IDENTIFIER,
+        entry: EntryInformation,
+        entryIndex: number,
+    ) => boolean | undefined;
 }
 
 type AnyFunction = (...args: any[]) => any;
@@ -880,12 +906,40 @@ function findRequestAttributeProfile (
     return best;
 }
 
+function familyHasObjectClass (
+    entryType: OBJECT_IDENTIFIER,
+    familyMembers: readonly EntryInformation[],
+    options: EvaluateFilterSettings,
+): boolean | undefined {
+    const check = options.entryHasObjectClass;
+    if (!check) {
+        return undefined;
+    }
+    let indeterminate = false;
+    for (let i = 0; i < familyMembers.length; i++) {
+        let hasClass: boolean | undefined;
+        try {
+            hasClass = check(entryType, familyMembers[i], i);
+        } catch {
+            hasClass = undefined;
+        }
+        if (hasClass === true) {
+            return true;
+        }
+        if (hasClass === undefined) {
+            indeterminate = true;
+        }
+    }
+    return indeterminate ? undefined : false;
+}
+
 function evaluateProfileDefaults (
     profile: RequestAttribute,
     matcher: Matcher,
     assertion: FilterAssertion,
     options: EvaluateFilterSettings,
     flags: number,
+    familyMembers: readonly EntryInformation[],
 ): boolean | undefined {
     if (!profile.defaultValues) {
         return false;
@@ -894,16 +948,55 @@ function evaluateProfileDefaults (
         // X.501 §16.10.2.d: an empty defaultValues sequence takes all possible values.
         return true;
     }
-    // NOTE: This does not consider entryType at all, because it is undocumented entirely.
-    const defaultValues = profile.defaultValues.flatMap((dv) => dv.values);
-    return matchAttribute(
+    const applicableValues: AttributeValue[] = [];
+    let uncertainValues: AttributeValue[] | undefined;
+    for (const dv of profile.defaultValues) {
+        if (dv.values.length === 0) {
+            continue;
+        }
+        if (!dv.entryType) {
+            for (const v of dv.values) {
+                applicableValues.push(v);
+            }
+            continue;
+        }
+        const hasClass = familyHasObjectClass(dv.entryType, familyMembers, options);
+        if (hasClass === true) {
+            for (const v of dv.values) {
+                applicableValues.push(v);
+            }
+        } else if (hasClass === undefined) {
+            uncertainValues ??= [];
+            for (const v of dv.values) {
+                uncertainValues.push(v);
+            }
+        }
+    }
+    let result: boolean | undefined = false;
+    if (applicableValues.length > 0) {
+        result = matchAttribute(
+            matcher,
+            assertion,
+            new Attribute(profile.attributeType, applicableValues),
+            options,
+            undefined,
+            flags,
+        );
+    }
+    if (result !== false || !uncertainValues?.length) {
+        return result;
+    }
+    // No applicable default matched. Uncertain entryType membership can only
+    // make the result UNDEFINED, never TRUE; a definite value non-match stays FALSE.
+    const uncertainMatch = matchAttribute(
         matcher,
         assertion,
-        new Attribute(profile.attributeType, defaultValues),
+        new Attribute(profile.attributeType, uncertainValues),
         options,
         undefined,
         flags,
     );
+    return uncertainMatch === false ? false : undefined;
 }
 
 type FilterItemEvalMode = "all" | "stored" | "defaults";
@@ -931,6 +1024,7 @@ function evaluateFilterAssertion (
     mode: FilterItemEvalMode = "all",
     collectMatchedValues: boolean = Boolean(options.matchedValuesOnly),
     deduplicate: boolean = true,
+    familyMembers: readonly EntryInformation[] = [entry],
 ): Attribute[] | boolean | undefined {
     let indeterminate = false;
     const rawMatcher = matcherForItem(type_, assertion, options, flags);
@@ -990,7 +1084,7 @@ function evaluateFilterAssertion (
     ) {
         const profile = findRequestAttributeProfile(type_, options.requestAttributes, options);
         if (profile && (substrings || options.permittedToMatch(profile.attributeType))) {
-            const result = evaluateProfileDefaults(profile, matcher, assertion, options, flags);
+            const result = evaluateProfileDefaults(profile, matcher, assertion, options, flags, familyMembers);
             indeterminate ||= result === undefined;
             if (result === true) {
                 // No matched values are returned intentionally, since these are defaults.
@@ -1129,6 +1223,7 @@ function evaluateMatchingRuleAssertionInternal (
     mode: FilterItemEvalMode,
     collectMatchedValues: boolean,
     deduplicate: boolean,
+    familyMembers: readonly EntryInformation[] = [entry],
 ): Attribute[] | boolean | undefined {
     if (mra.type_ && !options.permittedToMatch(mra.type_)) {
         return undefined;
@@ -1238,7 +1333,7 @@ function evaluateMatchingRuleAssertionInternal (
                     }
                 } else if (isCompatibleCandidate(profile.attributeType)) {
                     compatibleProfileFound = true;
-                    const result = evaluateProfileDefaults(profile, matcher, mra.matchValue, options, 0);
+                    const result = evaluateProfileDefaults(profile, matcher, mra.matchValue, options, 0, familyMembers);
                     indeterminate ||= result === undefined;
                     if (result === true) {
                         // No matched values are returned intentionally, since these are defaults.
@@ -1270,7 +1365,7 @@ function evaluateMatchingRuleAssertionInternal (
             if (presentInEntry) {
                 continue;
             }
-            const result = evaluateProfileDefaults(profile, matcher, mra.matchValue, options, 0);
+            const result = evaluateProfileDefaults(profile, matcher, mra.matchValue, options, 0, familyMembers);
             indeterminate ||= result === undefined;
             if (result === true) {
                 // No matched values are returned intentionally, since these are defaults.
@@ -1433,6 +1528,7 @@ function evaluateFilterItemInternal (
     mode: FilterItemEvalMode,
     collectMatchedValues: boolean,
     deduplicate: boolean,
+    familyMembers: readonly EntryInformation[] = [entry],
 ): Attribute[] | boolean | undefined {
     if ("equality" in filterItem) {
         const flags = filterItem.equality.type_.isEqualTo(id_mr_approximateStringMatch)
@@ -1448,6 +1544,7 @@ function evaluateFilterItemInternal (
             mode,
             collectMatchedValues,
             deduplicate,
+            familyMembers,
         );
     } else if ("substrings" in filterItem) {
         return evaluateFilterAssertion(
@@ -1460,6 +1557,7 @@ function evaluateFilterItemInternal (
             mode,
             collectMatchedValues,
             deduplicate,
+            familyMembers,
         );
     } else if ("greaterOrEqual" in filterItem) {
         return evaluateFilterAssertion(
@@ -1472,6 +1570,7 @@ function evaluateFilterItemInternal (
             mode,
             collectMatchedValues,
             deduplicate,
+            familyMembers,
         );
     } else if ("lessOrEqual" in filterItem) {
         return evaluateFilterAssertion(
@@ -1484,6 +1583,7 @@ function evaluateFilterItemInternal (
             mode,
             collectMatchedValues,
             deduplicate,
+            familyMembers,
         );
     } else if ("present" in filterItem) {
         return mode === "defaults" ? false : evaluateAttributePresence(filterItem.present, entry, options);
@@ -1498,6 +1598,7 @@ function evaluateFilterItemInternal (
             mode,
             collectMatchedValues,
             deduplicate,
+            familyMembers,
         );
     } else if ("extensibleMatch" in filterItem) {
         if (filterItem.extensibleMatch.matchingRule[0]?.isEqualTo(id_mr_nullMatch)) {
@@ -1510,6 +1611,7 @@ function evaluateFilterItemInternal (
             mode,
             collectMatchedValues,
             deduplicate,
+            familyMembers,
         );
     } else if ("contextPresent" in filterItem) {
         return mode === "defaults"
@@ -1687,6 +1789,7 @@ function evaluateFilterAtDepth (
                     "defaults",
                     false,
                     false,
+                    family,
                 );
             } catch (error) {
                 if (error instanceof CannotPerformExactly) {
