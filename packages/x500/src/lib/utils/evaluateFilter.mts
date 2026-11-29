@@ -25,13 +25,16 @@ import type {
 import {
     Attribute,
 } from "../modules/InformationFramework/Attribute.ta.mjs";
+import type {
+    Attribute_valuesWithContext_Item,
+} from "../modules/InformationFramework/Attribute-valuesWithContext-Item.ta.mjs";
 import {
     EntryInformation,
 } from "../modules/DirectoryAbstractService/EntryInformation.ta.mjs";
 import type {
     FilterItem_substrings,
 } from "../modules/DirectoryAbstractService/FilterItem-substrings.ta.mjs";
-import type { ASN1Element, OBJECT_IDENTIFIER } from "@wildboar/asn1";
+import type { ASN1Element, DotDelimitedOidString, OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type {
     FilterItem_substrings_strings_Item,
 } from "../modules/DirectoryAbstractService/FilterItem-substrings-strings-Item.ta.mjs";
@@ -246,7 +249,7 @@ interface EvaluateFilterSettings {
      * @readonly
      * @property
      */
-    readonly requestAttributes?: Map<string, RequestAttribute>;
+    readonly requestAttributes?: Map<DotDelimitedOidString, RequestAttribute>;
 }
 
 type AnyFunction = (...args: any[]) => any;
@@ -446,6 +449,270 @@ function takeMatchedAttribute (collected: Attribute): Attribute | undefined {
     return new Attribute(collected.type_, collected.values);
 }
 
+interface AttributeValuesAccumulator {
+    readonly type_: AttributeType;
+    values?: Set<ASN1Element>;
+    valuesWithContext?: Set<Attribute_valuesWithContext_Item>;
+}
+
+/**
+ * @summary Lazily promoted accumulator entry for matched values of one attribute type.
+ * @description
+ * - {@link Attribute}: Only one matched `Attribute` of this type has been encountered so far.
+ *   It is kept as-is to avoid allocating `Set`s unless another attribute of the same type is merged.
+ * - {@link AttributeValuesAccumulator}: Two or more matched `Attribute`s of this type have been
+ *   combined; plain and/or contextual values are deduplicated by reference in lazily allocated `Set`s.
+ * @internal
+ * @author Gemini 4 Neon
+ */
+type AccumulatedAttribute = Attribute | AttributeValuesAccumulator;
+
+/**
+ * @summary Lazily promoted accumulator entry for matched attributes of one family member.
+ * @description
+ * - {@link MatchedEntryInfo}: Only one `MatchedEntryInfo` for this `entryIndex` has been
+ *   encountered so far. It is kept as-is to avoid allocating a per-attribute-type `Map` unless
+ *   another match for the same family member is merged.
+ * - `Map<DotDelimitedOidString, AccumulatedAttribute>`: Two or more `MatchedEntryInfo`s for this
+ *   `entryIndex` have been combined, indexing that member's matched attributes by dot-delimited
+ *   attribute type OID.
+ * @internal
+ * @author Gemini 4 Neon
+ */
+type AccumulatedEntry = MatchedEntryInfo | Map<DotDelimitedOidString, AccumulatedAttribute>;
+
+/**
+ * @summary Deduplicate plain and contextual values within a single {@link Attribute} by reference.
+ * @param attr The matched attribute whose value lists may contain duplicate object references.
+ * @returns The original `attr` if no duplicate references were present, or a new {@link Attribute}
+ *  with duplicate plain and contextual value references removed.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function deduplicateSingleAttribute (attr: Attribute): Attribute {
+    const vals = attr.values;
+    const vwcs = attr.valuesWithContext;
+    const hasManyVals = vals.length > 1;
+    const hasManyVwcs = (vwcs?.length ?? 0) > 1;
+    if (!hasManyVals && !hasManyVwcs) {
+        return attr;
+    }
+    let dedupedVals = vals;
+    let changed = false;
+    if (hasManyVals) {
+        const set = new Set(vals);
+        if (set.size !== vals.length) {
+            dedupedVals = Array.from(set);
+            changed = true;
+        }
+    }
+    let dedupedVwcs = vwcs;
+    if (hasManyVwcs) {
+        const set = new Set(vwcs);
+        if (set.size !== vwcs!.length) {
+            dedupedVwcs = Array.from(set);
+            changed = true;
+        }
+    }
+    if (!changed) {
+        return attr;
+    }
+    return dedupedVwcs?.length
+        ? new Attribute(attr.type_, dedupedVals, dedupedVwcs)
+        : new Attribute(attr.type_, dedupedVals);
+}
+
+/**
+ * @summary Append an attribute's plain and contextual values into a reference-deduplicating accumulator.
+ * @param acc The target accumulator for a single attribute type.
+ * @param attr The matched attribute whose values should be merged into `acc`.
+ * @returns Nothing.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function addValuesToAccumulator (
+    acc: AttributeValuesAccumulator,
+    attr: Attribute,
+): void {
+    if (attr.values.length > 0) {
+        let values = acc.values;
+        if (!values) {
+            values = new Set();
+            acc.values = values;
+        }
+        for (const v of attr.values) {
+            values.add(v);
+        }
+    }
+    if (attr.valuesWithContext?.length) {
+        let vwcs = acc.valuesWithContext;
+        if (!vwcs) {
+            vwcs = new Set();
+            acc.valuesWithContext = vwcs;
+        }
+        for (const vwc of attr.valuesWithContext) {
+            vwcs.add(vwc);
+        }
+    }
+}
+
+/**
+ * @summary Merge a matched {@link Attribute} into a per-type map, lazily promoting to sets on collision.
+ * @param byType Map keyed by dot-delimited attribute type OID holding either a single {@link Attribute}
+ *  or an {@link AttributeValuesAccumulator}.
+ * @param attr The matched attribute to insert or merge.
+ * @returns Nothing.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function addAttributeToAccumulator (
+    byType: Map<DotDelimitedOidString, AccumulatedAttribute>,
+    attr: Attribute,
+): void {
+    const key = attr.type_.toString();
+    const existing = byType.get(key);
+    if (!existing) {
+        byType.set(key, attr);
+        return;
+    }
+    if (existing instanceof Attribute) {
+        const acc: AttributeValuesAccumulator = {
+            type_: existing.type_,
+            values: existing.values.length > 0 ? new Set(existing.values) : undefined,
+            valuesWithContext: existing.valuesWithContext?.length
+                ? new Set(existing.valuesWithContext)
+                : undefined,
+        };
+        addValuesToAccumulator(acc, attr);
+        byType.set(key, acc);
+        return;
+    }
+    addValuesToAccumulator(existing, attr);
+}
+
+/**
+ * @summary Materialize a per-type accumulator map into deduplicated {@link Attribute} instances.
+ * @param byType Map of accumulated attributes keyed by dot-delimited attribute type OID.
+ * @returns An array of non-empty, reference-deduplicated {@link Attribute} instances with empty
+ *  `valuesWithContext` omitted.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function finalizeAccumulatedAttributes (
+    byType: Map<DotDelimitedOidString, AccumulatedAttribute>,
+): Attribute[] {
+    const result: Attribute[] = [];
+    for (const entry of byType.values()) {
+        if (entry instanceof Attribute) {
+            if (!entry.isEmpty()) {
+                result.push(deduplicateSingleAttribute(entry));
+            }
+            continue;
+        }
+        const hasValues = (entry.values?.size ?? 0) > 0;
+        const hasVwcs = (entry.valuesWithContext?.size ?? 0) > 0;
+        if (!hasValues && !hasVwcs) {
+            continue;
+        }
+        const values = hasValues ? Array.from(entry.values!) : [];
+        result.push(
+            hasVwcs
+                ? new Attribute(entry.type_, values, Array.from(entry.valuesWithContext!))
+                : new Attribute(entry.type_, values),
+        );
+    }
+    return result;
+}
+
+/**
+ * @summary Merge matched attributes of the same type and deduplicate their plain and contextual values by reference.
+ * @param attributes Matched attributes collected for a single entry.
+ * @returns An array containing at most one {@link Attribute} per attribute type, with duplicate
+ *  plain and contextual value references removed.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function deduplicateMatchedAttributes (attributes: Attribute[]): Attribute[] {
+    if (attributes.length === 0) {
+        return attributes;
+    }
+    if (attributes.length === 1) {
+        const deduped = deduplicateSingleAttribute(attributes[0]);
+        return deduped === attributes[0] ? attributes : [deduped];
+    }
+    const byType = new Map<DotDelimitedOidString, AccumulatedAttribute>();
+    for (const attr of attributes) {
+        addAttributeToAccumulator(byType, attr);
+    }
+    return finalizeAccumulatedAttributes(byType);
+}
+
+/**
+ * @summary Merge matched entries by `entryIndex` and deduplicate their attributes and values by reference in a single pass.
+ * @param infos Raw {@link MatchedEntryInfo} items collected during {@link evaluateFilter} traversal.
+ * @returns An array containing at most one {@link MatchedEntryInfo} per family member, with each
+ *  member's attributes merged by type and values deduplicated by object identity.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function deduplicateMatchedEntryInfos (infos: MatchedEntryInfo[]): MatchedEntryInfo[] {
+    if (infos.length === 0) {
+        return infos;
+    }
+    if (infos.length === 1) {
+        const info = infos[0];
+        const deduped = deduplicateMatchedAttributes(info.attributes);
+        return deduped === info.attributes ? infos : [new MatchedEntryInfo(info.entryIndex, deduped)];
+    }
+    const byEntry = new Map<number, AccumulatedEntry>();
+    for (const info of infos) {
+        const existing = byEntry.get(info.entryIndex);
+        if (!existing) {
+            byEntry.set(info.entryIndex, info);
+            continue;
+        }
+        if (existing instanceof MatchedEntryInfo) {
+            const byType = new Map<DotDelimitedOidString, AccumulatedAttribute>();
+            for (const attr of existing.attributes) {
+                addAttributeToAccumulator(byType, attr);
+            }
+            for (const attr of info.attributes) {
+                addAttributeToAccumulator(byType, attr);
+            }
+            byEntry.set(info.entryIndex, byType);
+            continue;
+        }
+        for (const attr of info.attributes) {
+            addAttributeToAccumulator(existing, attr);
+        }
+    }
+    const result: MatchedEntryInfo[] = [];
+    for (const [entryIndex, entry] of byEntry.entries()) {
+        if (entry instanceof MatchedEntryInfo) {
+            const deduped = deduplicateMatchedAttributes(entry.attributes);
+            if (deduped.length > 0) {
+                result.push(
+                    deduped === entry.attributes
+                        ? entry
+                        : new MatchedEntryInfo(entryIndex, deduped),
+                );
+            }
+            continue;
+        }
+        const attributes = finalizeAccumulatedAttributes(entry);
+        if (attributes.length > 0) {
+            result.push(new MatchedEntryInfo(entryIndex, attributes));
+        }
+    }
+    return result;
+}
+
 /**
  * Select permitted values before value matching. An attribute value assertion
  * applies only to values satisfying all selected context assertions. Plain
@@ -582,7 +849,7 @@ function matcherForItem (
  */
 function findRequestAttributeProfile (
     type_: AttributeType,
-    reqAttrs: Map<string, RequestAttribute>,
+    reqAttrs: Map<DotDelimitedOidString, RequestAttribute>,
     options: EvaluateFilterSettings,
 ): RequestAttribute | undefined {
     const direct = reqAttrs.get(type_.toString());
@@ -662,6 +929,8 @@ function evaluateFilterAssertion (
     flags: number,
     selectedContexts?: ContextAssertion[],
     mode: FilterItemEvalMode = "all",
+    collectMatchedValues: boolean = Boolean(options.matchedValuesOnly),
+    deduplicate: boolean = true,
 ): Attribute[] | boolean | undefined {
     let indeterminate = false;
     const rawMatcher = matcherForItem(type_, assertion, options, flags);
@@ -683,7 +952,7 @@ function evaluateFilterAssertion (
     ];
     const relevantAttributes = attributes
         .filter((attr): boolean => friendTypes.some((f) => options.isAttributeSubtype(attr.type_, f)));
-    const matchedValues: Attribute[] = [];
+    const matchedValues: Attribute[] | undefined = collectMatchedValues ? [] : undefined;
     let matched = false;
     const substrings = Array.isArray(assertion);
     if (mode !== "defaults") {
@@ -698,13 +967,16 @@ function evaluateFilterAssertion (
             indeterminate ||= result === undefined;
             if (result === true) {
                 matched = true;
-                if (!options.matchedValuesOnly) {
-                    return matchedValues.length > 0 ? matchedValues : true;
+                if (!collectMatchedValues) {
+                    return true;
                 }
             }
         }
         if (matched) {
-            return matchedValues.length > 0 ? matchedValues : true;
+            if (!matchedValues?.length) {
+                return true;
+            }
+            return deduplicate ? deduplicateMatchedAttributes(matchedValues) : matchedValues;
         }
     }
     // Determine presence before value permissions and context selection:
@@ -825,6 +1097,39 @@ function evaluateMatchingRuleAssertion (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
+    return evaluateMatchingRuleAssertionInternal(
+        mra,
+        entry,
+        options,
+        mode,
+        Boolean(options.matchedValuesOnly),
+        true,
+    );
+}
+
+/**
+ * @summary Internal implementation of {@link evaluateMatchingRuleAssertion} with explicit collection and deduplication controls.
+ * @param mra The `MatchingRuleAssertion` to evaluate.
+ * @param entry The directory entry against which to evaluate the assertion.
+ * @param options Filter evaluation settings and matcher callbacks.
+ * @param mode Whether to evaluate stored attributes, default values, or both.
+ * @param collectMatchedValues Whether to collect all matched attribute values instead of short-circuiting.
+ * @param deduplicate Whether to deduplicate collected attributes before returning; `evaluateFilter`
+ *  passes `false` and deduplicates once at the root.
+ * @returns Matched {@link Attribute} instances when collecting values, `true` on a value-less match,
+ *  an empty array on non-match, or `undefined` when indeterminate.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function evaluateMatchingRuleAssertionInternal (
+    mra: MatchingRuleAssertion,
+    entry: EntryInformation,
+    options: EvaluateFilterSettings,
+    mode: FilterItemEvalMode,
+    collectMatchedValues: boolean,
+    deduplicate: boolean,
+): Attribute[] | boolean | undefined {
     if (mra.type_ && !options.permittedToMatch(mra.type_)) {
         return undefined;
     }
@@ -894,7 +1199,7 @@ function evaluateMatchingRuleAssertion (
     const relevantAttributes = selectedAttributes.filter((attr) => (
         options.permittedToMatch(attr.type_) && isCompatibleCandidate(attr.type_)
     ));
-    const matchedValues: Attribute[] = [];
+    const matchedValues: Attribute[] | undefined = collectMatchedValues ? [] : undefined;
     let matched = false;
     if (mode !== "defaults") {
         for (const attr of relevantAttributes) {
@@ -902,13 +1207,16 @@ function evaluateMatchingRuleAssertion (
             indeterminate ||= result === undefined;
             if (result === true) {
                 matched = true;
-                if (!options.matchedValuesOnly) {
-                    return matchedValues.length > 0 ? matchedValues : true;
+                if (!collectMatchedValues) {
+                    return true;
                 }
             }
         }
         if (matched) {
-            return matchedValues.length > 0 ? matchedValues : true;
+            if (!matchedValues?.length) {
+                return true;
+            }
+            return deduplicate ? deduplicateMatchedAttributes(matchedValues) : matchedValues;
         }
     }
 
@@ -1002,6 +1310,36 @@ function evaluateAttributeTypeAssertion (
     entry: EntryInformation,
     options: EvaluateFilterSettings,
 ): Attribute[] | boolean | undefined {
+    return evaluateAttributeTypeAssertionInternal(
+        ata,
+        entry,
+        options,
+        Boolean(options.matchedValuesOnly),
+        true,
+    );
+}
+
+/**
+ * @summary Internal implementation of {@link evaluateAttributeTypeAssertion} with explicit collection and deduplication controls.
+ * @param ata The `AttributeTypeAssertion` (`contextPresent`) to evaluate.
+ * @param entry The directory entry against which to evaluate the assertion.
+ * @param options Filter evaluation settings and context matcher callbacks.
+ * @param collectMatchedValues Whether to collect all context-matching attribute values instead of short-circuiting.
+ * @param deduplicate Whether to deduplicate collected attributes before returning; `evaluateFilter`
+ *  passes `false` and deduplicates once at the root.
+ * @returns Matched {@link Attribute} instances when collecting values, `true` on a value-less match,
+ *  `false` on non-match, or `undefined` when indeterminate.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function evaluateAttributeTypeAssertionInternal (
+    ata: AttributeTypeAssertion,
+    entry: EntryInformation,
+    options: EvaluateFilterSettings,
+    collectMatchedValues: boolean,
+    deduplicate: boolean,
+): Attribute[] | boolean | undefined {
     if (!options.permittedToMatch(ata.type_)) {
         return undefined;
     }
@@ -1019,13 +1357,13 @@ function evaluateAttributeTypeAssertion (
         return false;
     }
     const noAssertedContexts = !ata.assertedContexts?.length;
-    const matchedValues: Attribute[] = [];
+    const matchedValues: Attribute[] | undefined = collectMatchedValues ? [] : undefined;
     let matched = false;
     let sawIndeterminate = false;
     const directMatchCache: DirectContextMatchCache = new WeakMap();
     for (const attr of relevantAttributes) {
         if (noAssertedContexts && attr.isEmpty()) {
-            if (!options.matchedValuesOnly) {
+            if (!collectMatchedValues) {
                 return true;
             }
             matched = true;
@@ -1040,15 +1378,18 @@ function evaluateAttributeTypeAssertion (
         const taken = takeMatchedAttribute(selected);
         if (taken) {
             matched = true;
-            if (!options.matchedValuesOnly) {
+            if (!collectMatchedValues) {
                 return true;
             }
-            matchedValues.push(taken);
+            matchedValues!.push(taken);
         }
         sawIndeterminate ||= !!indeterminate && !indeterminate.isEmpty();
     }
     if (matched) {
-        return matchedValues.length > 0 ? matchedValues : true;
+        if (!matchedValues?.length) {
+            return true;
+        }
+        return deduplicate ? deduplicateMatchedAttributes(matchedValues) : matchedValues;
     }
     return sawIndeterminate ? undefined : false;
 }
@@ -1060,28 +1401,126 @@ function evaluateFilterItem (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
+    return evaluateFilterItemInternal(
+        filterItem,
+        entry,
+        options,
+        mode,
+        Boolean(options.matchedValuesOnly),
+        true,
+    );
+}
+
+/**
+ * @summary Internal implementation of {@link evaluateFilterItem} with explicit collection and deduplication controls.
+ * @param filterItem The `FilterItem` to evaluate.
+ * @param entry The directory entry against which to evaluate the item.
+ * @param options Filter evaluation settings and matcher callbacks.
+ * @param mode Whether to evaluate stored attributes, default values, or both.
+ * @param collectMatchedValues Whether to collect all matched attribute values instead of short-circuiting.
+ * @param deduplicate Whether to deduplicate collected attributes before returning; `evaluateFilter`
+ *  passes `false` and deduplicates once at the root.
+ * @returns Matched {@link Attribute} instances when collecting values, a boolean match outcome,
+ *  an empty array on non-match, or `undefined` when indeterminate.
+ * @function
+ * @internal
+ * @author Gemini 4 Neon
+ */
+function evaluateFilterItemInternal (
+    filterItem: FilterItem,
+    entry: EntryInformation,
+    options: EvaluateFilterSettings,
+    mode: FilterItemEvalMode,
+    collectMatchedValues: boolean,
+    deduplicate: boolean,
+): Attribute[] | boolean | undefined {
     if ("equality" in filterItem) {
-        if (filterItem.equality.type_.isEqualTo(id_mr_approximateStringMatch)) {
-            return evaluateApprox(filterItem.equality, entry, options, mode);
-        }
-        return evaluateEquality(filterItem.equality, entry, options, mode);
+        const flags = filterItem.equality.type_.isEqualTo(id_mr_approximateStringMatch)
+            ? MATCH_FLAG_APPROXIMATE
+            : 0;
+        return evaluateFilterAssertion(
+            filterItem.equality.type_,
+            filterItem.equality.assertion,
+            entry,
+            options,
+            flags,
+            assertedContexts(filterItem.equality),
+            mode,
+            collectMatchedValues,
+            deduplicate,
+        );
     } else if ("substrings" in filterItem) {
-        return evaluateSubstring(filterItem.substrings, entry, options, mode);
+        return evaluateFilterAssertion(
+            filterItem.substrings.type_,
+            filterItem.substrings.strings,
+            entry,
+            options,
+            0,
+            undefined,
+            mode,
+            collectMatchedValues,
+            deduplicate,
+        );
     } else if ("greaterOrEqual" in filterItem) {
-        return evaluateOrdering(true, filterItem.greaterOrEqual, entry, options, mode);
+        return evaluateFilterAssertion(
+            filterItem.greaterOrEqual.type_,
+            filterItem.greaterOrEqual.assertion,
+            entry,
+            options,
+            MATCH_FLAG_ORDERING_OR_EQUAL | MATCH_FLAG_ORDERING_GREATER,
+            assertedContexts(filterItem.greaterOrEqual),
+            mode,
+            collectMatchedValues,
+            deduplicate,
+        );
     } else if ("lessOrEqual" in filterItem) {
-        return evaluateOrdering(false, filterItem.lessOrEqual, entry, options, mode);
+        return evaluateFilterAssertion(
+            filterItem.lessOrEqual.type_,
+            filterItem.lessOrEqual.assertion,
+            entry,
+            options,
+            MATCH_FLAG_ORDERING_OR_EQUAL,
+            assertedContexts(filterItem.lessOrEqual),
+            mode,
+            collectMatchedValues,
+            deduplicate,
+        );
     } else if ("present" in filterItem) {
         return mode === "defaults" ? false : evaluateAttributePresence(filterItem.present, entry, options);
     } else if ("approximateMatch" in filterItem) {
-        return evaluateApprox(filterItem.approximateMatch, entry, options, mode);
+        return evaluateFilterAssertion(
+            filterItem.approximateMatch.type_,
+            filterItem.approximateMatch.assertion,
+            entry,
+            options,
+            MATCH_FLAG_APPROXIMATE,
+            assertedContexts(filterItem.approximateMatch),
+            mode,
+            collectMatchedValues,
+            deduplicate,
+        );
     } else if ("extensibleMatch" in filterItem) {
         if (filterItem.extensibleMatch.matchingRule[0]?.isEqualTo(id_mr_nullMatch)) {
             return mode === "defaults" ? false : true;
         }
-        return evaluateMatchingRuleAssertion(filterItem.extensibleMatch, entry, options, mode);
+        return evaluateMatchingRuleAssertionInternal(
+            filterItem.extensibleMatch,
+            entry,
+            options,
+            mode,
+            collectMatchedValues,
+            deduplicate,
+        );
     } else if ("contextPresent" in filterItem) {
-        return mode === "defaults" ? false : evaluateAttributeTypeAssertion(filterItem.contextPresent, entry, options);
+        return mode === "defaults"
+            ? false
+            : evaluateAttributeTypeAssertionInternal(
+                filterItem.contextPresent,
+                entry,
+                options,
+                collectMatchedValues,
+                deduplicate,
+            );
     } else {
         return undefined;
     }
@@ -1159,7 +1598,23 @@ function evaluateFilter (
     if (!Number.isSafeInteger(recursionTTL)) {
         return { matched: undefined, contributingEntries, matchedValues: [] };
     }
-    return evaluateFilterAtDepth(filter, family, options, contributingEntries, recursionTTL);
+    const matchedValuesSink: MatchedEntryInfo[] | undefined = options.matchedValuesOnly
+        ? []
+        : undefined;
+    const result = evaluateFilterAtDepth(
+        filter,
+        family,
+        options,
+        contributingEntries,
+        recursionTTL,
+        matchedValuesSink,
+    );
+    if (matchedValuesSink && result.matchedValues !== undefined) {
+        result.matchedValues = result.matched === true
+            ? deduplicateMatchedEntryInfos(matchedValuesSink)
+            : [];
+    }
+    return result;
 }
 
 /** Evaluate one node, passing a decreasing depth budget to its children. */
@@ -1169,20 +1624,28 @@ function evaluateFilterAtDepth (
     options: EvaluateFilterSettings,
     contributingEntries: Set<number>,
     remainingDepth: number,
+    matchedValuesSink: MatchedEntryInfo[] | undefined,
 ): EvaluateFilterReturn {
     if (remainingDepth <= 0) {
         return { matched: undefined, contributingEntries, matchedValues: [] };
     }
     let subresult_undefined: boolean = false;
     if ("item" in filter) {
-        const familyResults: MatchedEntryInfo[] = [];
         let undefinedResultFound: boolean = false;
         let matched: boolean = false;
+        const collectMatchedValues = Boolean(matchedValuesSink);
         for (let i = 0; i < family.length; i++) {
             const member = family[i];
             let result: ReturnType<typeof evaluateFilterItem>;
             try {
-                result = evaluateFilterItem(filter.item, member, options, "stored");
+                result = evaluateFilterItemInternal(
+                    filter.item,
+                    member,
+                    options,
+                    "stored",
+                    collectMatchedValues,
+                    false,
+                );
             } catch (error) {
                 if (error instanceof CannotPerformExactly) {
                     throw error;
@@ -1200,8 +1663,8 @@ function evaluateFilterAtDepth (
                 contributingEntries.add(i);
                 matched = true;
             }
-            if (Array.isArray(result) && result.length > 0) {
-                familyResults.push(new MatchedEntryInfo(i, result));
+            if (matchedValuesSink && Array.isArray(result) && result.length > 0) {
+                matchedValuesSink.push(new MatchedEntryInfo(i, result));
             }
         }
         // X.501 §16.10.2.d & X.511 §7.13: evaluate RequestAttribute.defaultValues
@@ -1217,7 +1680,14 @@ function evaluateFilterAtDepth (
                 );
             let defaultResult: ReturnType<typeof evaluateFilterItem>;
             try {
-                defaultResult = evaluateFilterItem(filter.item, pooledFamily, options, "defaults");
+                defaultResult = evaluateFilterItemInternal(
+                    filter.item,
+                    pooledFamily,
+                    options,
+                    "defaults",
+                    false,
+                    false,
+                );
             } catch (error) {
                 if (error instanceof CannotPerformExactly) {
                     throw error;
@@ -1233,14 +1703,31 @@ function evaluateFilterAtDepth (
         return {
             matched: matched || (undefinedResultFound ? undefined : false),
             contributingEntries,
-            matchedValues: familyResults,
+            matchedValues: [],
         };
     } else if ("and" in filter) {
         const newContributingEntries: Set<number> = new Set();
-        const matchedValues: MatchedEntryInfo[] = [];
+        /**
+         * Rollback bookmark for `matchedValuesSink`. Because all subfilters
+         * append directly to the shared sink instead of allocating per-node
+         * arrays, truncating `matchedValuesSink.length = checkpoint` discards
+         * any values pushed by earlier matching children in O(1) if a later
+         * child evaluates to `false` or `undefined`.
+         */
+        const checkpoint = matchedValuesSink?.length ?? 0;
         for (const subfilter of filter.and) {
-            const result = evaluateFilterAtDepth(subfilter, family, options, new Set(), remainingDepth - 1);
+            const result = evaluateFilterAtDepth(
+                subfilter,
+                family,
+                options,
+                new Set(),
+                remainingDepth - 1,
+                subresult_undefined ? undefined : matchedValuesSink,
+            );
             if (result.matched === false) {
+                if (matchedValuesSink) {
+                    matchedValuesSink.length = checkpoint;
+                }
                 return {
                     matched: false,
                     contributingEntries,
@@ -1249,12 +1736,14 @@ function evaluateFilterAtDepth (
             }
             if (result.matched === undefined) {
                 subresult_undefined = true;
+                if (matchedValuesSink) {
+                    matchedValuesSink.length = checkpoint;
+                }
                 continue;
             }
             for (const ce of result.contributingEntries.values()) {
                 newContributingEntries.add(ce);
             }
-            result.matchedValues && matchedValues.push(...result.matchedValues);
         }
         if (subresult_undefined) {
             return {
@@ -1269,17 +1758,29 @@ function evaluateFilterAtDepth (
         return {
             matched: true,
             contributingEntries: newContributingEntries,
-            matchedValues,
+            matchedValues: [],
         };
     } else if ("or" in filter) {
         const newContributingEntries: Set<number> = new Set();
-        const matchedValues: MatchedEntryInfo[] = [];
+        /**
+         * Rollback bookmark for `matchedValuesSink` so that if no branch of
+         * this `or` matches, the shared sink is guaranteed to remain at the
+         * exact length it had on entry.
+         */
+        const checkpoint = matchedValuesSink?.length ?? 0;
         let matched: boolean = false;
         /* Unlike with and, we still have to iterate over all subfilters so that
         we can determine if other entries contribute to the match or if other
         values match. */
         for (const subfilter of filter.or) {
-            const result = evaluateFilterAtDepth(subfilter, family, options, new Set(), remainingDepth - 1);
+            const result = evaluateFilterAtDepth(
+                subfilter,
+                family,
+                options,
+                new Set(),
+                remainingDepth - 1,
+                matchedValuesSink,
+            );
             if (result.matched === false) {
                 continue;
             }
@@ -1291,7 +1792,6 @@ function evaluateFilterAtDepth (
             for (const ce of result.contributingEntries.values()) {
                 newContributingEntries.add(ce);
             }
-            result.matchedValues && matchedValues.push(...result.matchedValues);
         }
         if (matched) {
             for (const ce of contributingEntries.values()) {
@@ -1300,8 +1800,11 @@ function evaluateFilterAtDepth (
             return {
                 matched: true,
                 contributingEntries: newContributingEntries,
-                matchedValues,
+                matchedValues: [],
             };
+        }
+        if (matchedValuesSink) {
+            matchedValuesSink.length = checkpoint;
         }
         if (subresult_undefined) {
             return {
@@ -1326,7 +1829,14 @@ function evaluateFilterAtDepth (
                 contributingEntries,
             };
         }
-        const result = evaluateFilterAtDepth(filter.not, family, options, contributingEntries, remainingDepth - 1);
+        const result = evaluateFilterAtDepth(
+            filter.not,
+            family,
+            options,
+            contributingEntries,
+            remainingDepth - 1,
+            undefined,
+        );
         if (result.matched === undefined) {
             return {
                 matched: undefined,
