@@ -6,7 +6,15 @@ import type { Attribute } from "../modules/InformationFramework/Attribute.ta.mjs
 import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
 import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
 
-/** Flags used by matching rule implementations. */
+/**
+ * Flags used by matching rule implementations.
+ *
+ * Bits 0–15 (the lower 16 bits, `0x0000FFFF`) are reserved for shared flags
+ * defined by this library. Bits 16–31 (the upper 16 bits, `0xFFFF0000`) are
+ * reserved for private, per-matching-rule usage and must be cleared when
+ * forwarding flags across arbitrary matching rules (such as in
+ * `evaluateFilter`).
+ */
 export type MatchFlags = number;
 
 /** Alias for no flags. */

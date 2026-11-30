@@ -40,10 +40,15 @@ import type {
 } from "../modules/DirectoryAbstractService/FilterItem-substrings-strings-Item.ta.mjs";
 import {
     MATCH_FLAG_APPROXIMATE,
+    MATCH_FLAG_CONSTANT_TIME,
+    MATCH_FLAG_DEBUG,
+    MATCH_FLAG_HIGH_WORK_BUDGET,
     MATCH_FLAG_ORDERING_GREATER,
     MATCH_FLAG_ORDERING_OR_EQUAL,
+    MATCH_FLAG_USED_FOR_NAME,
     type ContextMatcher,
     type Matcher,
+    type MatchFlags,
 } from "../types/matching.mjs";
 import evaluateContextAssertion from "./evaluateContextAssertion.mjs";
 import { id_mr_nullMatch } from "../modules/SelectedAttributeTypes/id-mr-nullMatch.va.mjs";
@@ -300,6 +305,39 @@ interface EvaluateFilterSettings {
      * @property
      */
     readonly matchedFilters?: Set<Filter>;
+
+    /**
+     * Bitmask of {@link MatchFlags} forwarded to underlying matchers and
+     * context evaluation, and also respected by filter evaluation itself:
+     *
+     * - `MATCH_FLAG_CONSTANT_TIME`: evaluates all subfilters in `and`/`or`
+     *   nodes, all family members, all candidate attributes, and all context
+     *   assertions without data-dependent early returns, in addition to
+     *   enabling constant-time matching in downstream matchers.
+     * - `MATCH_FLAG_DEBUG`: logs unusual code paths (caught matcher/context
+     *   errors, missing/incompatible matchers, iteration/depth limits,
+     *   unrecognized filter alternatives, and stripped disallowed flags) to
+     *   `stderr` via `console.error`, in addition to enabling debug logging
+     *   in downstream matchers.
+     * - `MATCH_FLAG_HIGH_WORK_BUDGET`: raises the default `maxValueContexts`
+     *   loop limit from 100 to 1000 when `maxValueContexts` is omitted, and
+     *   is forwarded to matchers and context evaluation. (It does **not**
+     *   raise `recursionTTL`, which guards against call-stack overflow.)
+     * - Other shared operational flags (such as
+     *   `MATCH_FLAG_READ_ASSERTION_CACHE`, `MATCH_FLAG_WRITE_ASSERTION_CACHE`,
+     *   `MATCH_FLAG_ASSERTION_NORMALIZED`, `MATCH_FLAG_VALUE_NORMALIZED`,
+     *   `MATCH_FLAG_ASSERTION_VALIDATED`, `MATCH_FLAG_VALUE_VALIDATED`) are
+     *   forwarded directly to matchers.
+     *
+     * Item-semantic and name-only flags (`MATCH_FLAG_USED_FOR_NAME`,
+     * `MATCH_FLAG_ORDERING_GREATER`, `MATCH_FLAG_ORDERING_OR_EQUAL`,
+     * `MATCH_FLAG_APPROXIMATE`) as well as the upper 16 bits (`0xFFFF0000`,
+     * reserved for private per-matching-rule usage) are stripped and ignored.
+     *
+     * @readonly
+     * @property
+     */
+    readonly matchFlags?: MatchFlags;
 }
 
 type AnyFunction = (...args: any[]) => any;
@@ -307,18 +345,82 @@ type AnyFunction = (...args: any[]) => any;
 // Default maximum number of filter nodes on one recursive path, including the root.
 const MAX_FILTER_DEPTH = 128;
 
-function handleErrors (matcher: AnyFunction | undefined): AnyFunction | undefined {
+/**
+ * Shared operational flags permitted in `EvaluateFilterSettings.matchFlags`.
+ * Clears the upper 16 bits (reserved for private per-matching-rule flags) as
+ * well as the four name/item-semantic flags owned by individual match sites.
+ */
+const ALLOWED_FILTER_MATCH_FLAGS: MatchFlags = 0xFFFF & ~(
+    MATCH_FLAG_USED_FOR_NAME
+    | MATCH_FLAG_ORDERING_GREATER
+    | MATCH_FLAG_ORDERING_OR_EQUAL
+    | MATCH_FLAG_APPROXIMATE
+);
+
+/**
+ * Clear private upper-16-bit flags and item/name-semantic flags from a
+ * caller-supplied `matchFlags` bitmask.
+ *
+ * @internal
+ */
+export
+function sanitizeFilterMatchFlags (matchFlags: MatchFlags | undefined): MatchFlags {
+    return (matchFlags ?? 0) & ALLOWED_FILTER_MATCH_FLAGS;
+}
+
+/**
+ * Emit a debug message to stderr if `MATCH_FLAG_DEBUG` is enabled and the
+ * caller supplied any disallowed semantic or private (upper-16-bit) flag bits.
+ *
+ * @internal
+ */
+export
+function warnIfDisallowedMatchFlags (
+    rawFlags: MatchFlags | undefined,
+    baseFlags: MatchFlags,
+    caller: string = "evaluateFilter",
+): void {
+    if (
+        rawFlags
+        && (baseFlags & MATCH_FLAG_DEBUG)
+        && ((rawFlags & ~ALLOWED_FILTER_MATCH_FLAGS) !== 0)
+    ) {
+        const stripped = ((rawFlags & ~ALLOWED_FILTER_MATCH_FLAGS) >>> 0).toString(16);
+        console.error(
+            `@wildboar/x500: debug: ${caller}: ignoring disallowed or private matchFlags bits (0x${stripped})`,
+        );
+    }
+}
+
+function handleErrors (
+    matcher: AnyFunction | undefined,
+    debug: boolean = false,
+    label?: string,
+): AnyFunction | undefined {
     if (!matcher) {
         return undefined;
     }
     return (...args: any[]): any => {
         try {
             const result = matcher(...args);
-            if (result === undefined || (typeof result === "number" && Number.isNaN(result))) {
+            if (result === undefined) {
+                return undefined;
+            }
+            if (typeof result === "number" && Number.isNaN(result)) {
+                if (debug) {
+                    console.error(
+                        `@wildboar/x500: debug: evaluateFilter: matcher returned NaN${label ? ` for ${label}` : ""}`,
+                    );
+                }
                 return undefined;
             }
             return result;
-        } catch {
+        } catch (e) {
+            if (debug) {
+                console.error(
+                    `@wildboar/x500: debug: evaluateFilter: matcher threw error${label ? ` for ${label}` : ""}: ${e}`,
+                );
+            }
             return undefined;
         }
     };
@@ -357,6 +459,7 @@ function contextAssertionMatches (
     ca: ContextAssertion,
     contexts: readonly Context[],
     options: EvaluateFilterSettings,
+    baseFlags: MatchFlags,
 ): Context | boolean | null | undefined {
     try {
         return evaluateContextAssertion(
@@ -365,8 +468,14 @@ function contextAssertionMatches (
             options.getContextMatcher,
             options.determineAbsentMatch,
             options.getEqualityMatcher,
+            baseFlags,
         );
-    } catch {
+    } catch (e) {
+        if (baseFlags & MATCH_FLAG_DEBUG) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: context assertion evaluation error for context type ${ca.contextType.toString()}: ${e}`,
+            );
+        }
         return undefined;
     }
 }
@@ -374,15 +483,16 @@ function contextAssertionMatches (
 /**
  * Whether **any** value of `attribute` already satisfies `ca` via
  * X.501 §8.9.2.4 (a) or (b). Used only to decide whether fallback (c) is
- * still available. Stops at the first such value. Results are cached on
- * `(attribute, ca)` so a later value of the same attribute does not repeat
- * the sibling scan.
+ * still available. Stops at the first such value unless
+ * `MATCH_FLAG_CONSTANT_TIME` is set. Results are cached on `(attribute, ca)`
+ * so a later value of the same attribute does not repeat the sibling scan.
  */
 function attributeHasDirectContextMatch (
     attribute: Attribute,
     ca: ContextAssertion,
     options: EvaluateFilterSettings,
     cache: DirectContextMatchCache,
+    baseFlags: MatchFlags,
 ): boolean | undefined {
     let byAssertion = cache.get(attribute);
     if (!byAssertion) {
@@ -391,26 +501,36 @@ function attributeHasDirectContextMatch (
     } else if (byAssertion.has(ca)) {
         return byAssertion.get(ca);
     }
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
+    let directMatched = false;
     let indeterminate = false;
     if (attribute.values.length > 0) {
         // With no contexts, the assertion is governed by the context type's
         // absentMatch setting; the encoded attribute values are not examined.
-        const result = contextAssertionMatches(ca, NO_CONTEXTS, options);
+        const result = contextAssertionMatches(ca, NO_CONTEXTS, options, baseFlags);
         if (result) {
-            byAssertion.set(ca, true);
-            return true;
+            directMatched = true;
+            if (!constantTime) {
+                byAssertion.set(ca, true);
+                return true;
+            }
+        } else if (result === undefined) {
+            indeterminate = true;
         }
-        indeterminate = result === undefined;
     }
     for (const vwc of attribute.valuesWithContext ?? []) {
-        const result = contextAssertionMatches(ca, vwc.contextList, options);
+        const result = contextAssertionMatches(ca, vwc.contextList, options, baseFlags);
         if (result) {
-            byAssertion.set(ca, true);
-            return true;
+            directMatched = true;
+            if (!constantTime) {
+                byAssertion.set(ca, true);
+                return true;
+            }
+        } else if (result === undefined) {
+            indeterminate = true;
         }
-        indeterminate ||= result === undefined;
     }
-    const matched = indeterminate ? undefined : false;
+    const matched = directMatched ? true : (indeterminate ? undefined : false);
     byAssertion.set(ca, matched);
     return matched;
 }
@@ -430,32 +550,46 @@ function valueSatisfiesSelectedContexts (
     attribute: Attribute,
     options: EvaluateFilterSettings,
     directMatchCache: DirectContextMatchCache,
+    baseFlags: MatchFlags,
 ): boolean | undefined {
     if (!selectedContexts) {
         return true;
     }
-    const max = (options.maxValueContexts ?? 100);
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
+    const debug = Boolean(baseFlags & MATCH_FLAG_DEBUG);
+    const max = options.maxValueContexts ?? ((baseFlags & MATCH_FLAG_HIGH_WORK_BUDGET) ? 1000 : 100);
     const tooManyContexts = selectedContexts.length > max;
     const assertionsOutnumberContexts = selectedContexts.length > valueContexts.length;
-    if (tooManyContexts && assertionsOutnumberContexts) {
+    if (!constantTime && tooManyContexts && assertionsOutnumberContexts) {
+        if (debug) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: selectedContexts count (${selectedContexts.length}) exceeds maxValueContexts (${max})`,
+            );
+        }
         /* Since all of them have to match, there are too many of them to match,
         and the number of assertions outnumbers of the number of contexts that
         even could possibly match (assuming the assertions match 1:1 to
         contexts), we just give up immediately and return `undefined`. */
         return undefined;
     }
+    let failed = false;
     let indeterminate = false;
     for (let i = 0; i < selectedContexts.length; i++) {
         if (i >= max) {
+            if (debug) {
+                console.error(
+                    `@wildboar/x500: debug: evaluateFilter: exceeded maxValueContexts (${max}) while evaluating selectedContexts`,
+                );
+            }
             /* Denial-of-service handling: this is handled here rather than
             before the loop ever runs so we can return an explicit `FALSE` if
             we determine that a context definitely does not match. In other
             words, we still try matching to have a chance to return `FALSE`. */
-            return undefined;
+            return failed ? false : undefined;
         }
         const ca = selectedContexts[i];
         // (a) stored context of this type matches, or (b) no context of this type.
-        const directMatch = contextAssertionMatches(ca, valueContexts, options);
+        const directMatch = contextAssertionMatches(ca, valueContexts, options, baseFlags);
         if (directMatch) {
             continue;
         }
@@ -464,7 +598,13 @@ function valueSatisfiesSelectedContexts (
         // X.501 §8.9.2.4 (c): fallback applies only if **none** of the
         // attribute's values already satisfied the assertion via (a) or (b).
         if (hasFallback) {
-            const siblingMatch = attributeHasDirectContextMatch(attribute, ca, options, directMatchCache);
+            const siblingMatch = attributeHasDirectContextMatch(
+                attribute,
+                ca,
+                options,
+                directMatchCache,
+                baseFlags,
+            );
             if (siblingMatch === false) {
                 continue;
             }
@@ -474,10 +614,17 @@ function valueSatisfiesSelectedContexts (
             }
         }
         if (directMatch === false || directMatch === null) {
-            return false;
+            if (!constantTime) {
+                return false;
+            }
+            failed = true;
+            continue;
         }
         // Continue checking: a definite FALSE assertion dominates UNDEFINED.
         indeterminate = true;
+    }
+    if (failed) {
+        return false;
     }
     return indeterminate ? undefined : true;
 }
@@ -777,6 +924,7 @@ function selectAttributeValues (
     options: EvaluateFilterSettings,
     selectedContexts: ContextAssertion[] | undefined,
     directMatchCache: DirectContextMatchCache,
+    baseFlags: MatchFlags,
 ): { selected: Attribute; indeterminate?: Attribute } {
     const permitted = new Attribute(
         attribute.type_,
@@ -791,7 +939,14 @@ function selectAttributeValues (
     if (permitted.values.length > 0) {
         // We still have to check this for context-less values, due to absent
         // match settings.
-        const result = valueSatisfiesSelectedContexts(selectedContexts, NO_CONTEXTS, attribute, options, directMatchCache);
+        const result = valueSatisfiesSelectedContexts(
+            selectedContexts,
+            NO_CONTEXTS,
+            attribute,
+            options,
+            directMatchCache,
+            baseFlags,
+        );
         if (!result) {
             selectedValues = [];
             if (result === undefined) {
@@ -801,7 +956,14 @@ function selectAttributeValues (
     }
     const selected = new Attribute(attribute.type_, selectedValues, []);
     for (const vwc of permitted.valuesWithContext ?? []) {
-        const result = valueSatisfiesSelectedContexts(selectedContexts, vwc.contextList, attribute, options, directMatchCache);
+        const result = valueSatisfiesSelectedContexts(
+            selectedContexts,
+            vwc.contextList,
+            attribute,
+            options,
+            directMatchCache,
+            baseFlags,
+        );
         if (result === true) {
             selected.valuesWithContext!.push(vwc);
         } else if (result === undefined) {
@@ -828,8 +990,16 @@ function matchAttribute (
     flags: number = 0,
     selectedContexts?: ContextAssertion[],
     directMatchCache: DirectContextMatchCache = new WeakMap(),
+    baseFlags: MatchFlags = sanitizeFilterMatchFlags(options.matchFlags),
 ): boolean | undefined {
-    const { selected, indeterminate } = selectAttributeValues(attribute, options, selectedContexts, directMatchCache);
+    const { selected, indeterminate } = selectAttributeValues(
+        attribute,
+        options,
+        selectedContexts,
+        directMatchCache,
+        baseFlags,
+    );
+    const constantTime = Boolean(flags & MATCH_FLAG_CONSTANT_TIME);
     let result: boolean | undefined = false;
     // Empty/entirely denied or context-rejected attributes are FALSE. Do not
     // call a matcher whose empty-input result might instead be UNDEFINED.
@@ -849,7 +1019,13 @@ function matchAttribute (
             result = matcher(assertion, selected, options.getEqualityMatcher, flags);
         }
     }
-    if (result !== false || !indeterminate) {
+    if (!indeterminate) {
+        return result;
+    }
+    if (result !== false) {
+        if (constantTime && !indeterminate.isEmpty()) {
+            matcher(assertion, indeterminate, options.getEqualityMatcher, flags);
+        }
         return result;
     }
     // No selected value matched. Uncertain context selection can only make
@@ -934,25 +1110,39 @@ function familyHasObjectClass (
     entryType: OBJECT_IDENTIFIER,
     familyMembers: readonly EntryInformation[],
     options: EvaluateFilterSettings,
+    baseFlags: MatchFlags,
 ): boolean | undefined {
     const check = options.entryHasObjectClass;
     if (!check) {
         return undefined;
     }
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
+    const debug = Boolean(baseFlags & MATCH_FLAG_DEBUG);
+    let matched = false;
     let indeterminate = false;
     for (let i = 0; i < familyMembers.length; i++) {
         let hasClass: boolean | undefined;
         try {
             hasClass = check(entryType, familyMembers[i], i);
-        } catch {
+        } catch (e) {
+            if (debug) {
+                console.error(
+                    `@wildboar/x500: debug: evaluateFilter: entryHasObjectClass threw error for object class ${entryType.toString()}: ${e}`,
+                );
+            }
             hasClass = undefined;
         }
         if (hasClass === true) {
-            return true;
-        }
-        if (hasClass === undefined) {
+            matched = true;
+            if (!constantTime) {
+                return true;
+            }
+        } else if (hasClass === undefined) {
             indeterminate = true;
         }
+    }
+    if (matched) {
+        return true;
     }
     return indeterminate ? undefined : false;
 }
@@ -964,6 +1154,7 @@ function evaluateProfileDefaults (
     options: EvaluateFilterSettings,
     flags: number,
     familyMembers: readonly EntryInformation[],
+    baseFlags: MatchFlags,
 ): boolean | undefined {
     if (!profile.defaultValues) {
         return false;
@@ -972,6 +1163,7 @@ function evaluateProfileDefaults (
         // X.501 §16.10.2.d: an empty defaultValues sequence takes all possible values.
         return true;
     }
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
     const applicableValues: AttributeValue[] = [];
     let uncertainValues: AttributeValue[] | undefined;
     for (const dv of profile.defaultValues) {
@@ -984,7 +1176,7 @@ function evaluateProfileDefaults (
             }
             continue;
         }
-        const hasClass = familyHasObjectClass(dv.entryType, familyMembers, options);
+        const hasClass = familyHasObjectClass(dv.entryType, familyMembers, options, baseFlags);
         if (hasClass === true) {
             for (const v of dv.values) {
                 applicableValues.push(v);
@@ -1005,9 +1197,28 @@ function evaluateProfileDefaults (
             options,
             undefined,
             flags,
+            undefined,
+            undefined,
+            baseFlags,
         );
     }
-    if (result !== false || !uncertainValues?.length) {
+    if (!uncertainValues?.length) {
+        return result;
+    }
+    if (result !== false) {
+        if (constantTime) {
+            matchAttribute(
+                matcher,
+                assertion,
+                new Attribute(profile.attributeType, uncertainValues),
+                options,
+                undefined,
+                flags,
+                undefined,
+                undefined,
+                baseFlags,
+            );
+        }
         return result;
     }
     // No applicable default matched. Uncertain entryType membership can only
@@ -1019,6 +1230,9 @@ function evaluateProfileDefaults (
         options,
         undefined,
         flags,
+        undefined,
+        undefined,
+        baseFlags,
     );
     return uncertainMatch === false ? false : undefined;
 }
@@ -1049,13 +1263,22 @@ function evaluateFilterAssertion (
     collectMatchedValues: boolean = Boolean(options.matchedValuesOnly),
     deduplicate: boolean = true,
     familyMembers: readonly EntryInformation[] = [entry],
+    baseFlags: MatchFlags = sanitizeFilterMatchFlags(options.matchFlags),
 ): Attribute[] | boolean | undefined {
+    const effectiveFlags = baseFlags | flags;
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
+    const debug = Boolean(baseFlags & MATCH_FLAG_DEBUG);
     let indeterminate = false;
     const rawMatcher = matcherForItem(type_, assertion, options, flags);
-    const matcher: Matcher | undefined = handleErrors(rawMatcher);
+    const matcher: Matcher | undefined = handleErrors(rawMatcher, debug, `attribute type ${type_.toString()}`);
     // X.511 7.8.2: an unavailable matching rule makes the item UNDEFINED,
     // even if the presented and stored encodings happen to be identical.
     if (!matcher) {
+        if (debug) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: no matcher found for attribute type ${type_.toString()}`,
+            );
+        }
         return undefined;
     }
     // A substrings item names one attribute type. Denying that type is
@@ -1081,16 +1304,26 @@ function evaluateFilterAssertion (
             if (!substrings && !options.permittedToMatch(attr.type_)) {
                 continue;
             }
-            const result = matchAttribute(matcher, assertion, attr, options, matchedValues, flags, selectedContexts, directMatchCache);
+            const result = matchAttribute(
+                matcher,
+                assertion,
+                attr,
+                options,
+                matchedValues,
+                effectiveFlags,
+                selectedContexts,
+                directMatchCache,
+                baseFlags,
+            );
             indeterminate ||= result === undefined;
             if (result === true) {
                 matched = true;
-                if (!collectMatchedValues) {
+                if (!collectMatchedValues && !constantTime) {
                     return true;
                 }
             }
         }
-        if (matched) {
+        if (matched && !constantTime) {
             if (!matchedValues?.length) {
                 return true;
             }
@@ -1103,18 +1336,35 @@ function evaluateFilterAssertion (
     // not count as presence of `type_` (X.501 §16.10.2.d, X.511 §7.8.2).
     if (
         (mode !== "stored")
+        && (!matched || constantTime)
         && options?.requestAttributes?.size
         && !attributes.some((attr) => options.isAttributeSubtype(attr.type_, type_))
     ) {
         const profile = findRequestAttributeProfile(type_, options.requestAttributes, options);
         if (profile && (substrings || options.permittedToMatch(profile.attributeType))) {
-            const result = evaluateProfileDefaults(profile, matcher, assertion, options, flags, familyMembers);
-            indeterminate ||= result === undefined;
-            if (result === true) {
-                // No matched values are returned intentionally, since these are defaults.
-                return true;
+            const result = evaluateProfileDefaults(
+                profile,
+                matcher,
+                assertion,
+                options,
+                effectiveFlags,
+                familyMembers,
+                baseFlags,
+            );
+            if (!matched) {
+                indeterminate ||= result === undefined;
+                if (result === true) {
+                    // No matched values are returned intentionally, since these are defaults.
+                    return true;
+                }
             }
         }
+    }
+    if (matched) {
+        if (!matchedValues?.length) {
+            return true;
+        }
+        return deduplicate ? deduplicateMatchedAttributes(matchedValues) : matchedValues;
     }
     return indeterminate ? undefined : [];
 }
@@ -1126,6 +1376,8 @@ function evaluateEquality (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateEquality");
     return evaluateFilterAssertion(
         ava.type_,
         ava.assertion,
@@ -1134,6 +1386,10 @@ function evaluateEquality (
         0,
         assertedContexts(ava),
         mode,
+        Boolean(options.matchedValuesOnly),
+        true,
+        [entry],
+        baseFlags,
     );
 }
 
@@ -1144,6 +1400,8 @@ function evaluateApprox (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateApprox");
     return evaluateFilterAssertion(
         ava.type_,
         ava.assertion,
@@ -1152,6 +1410,10 @@ function evaluateApprox (
         MATCH_FLAG_APPROXIMATE,
         assertedContexts(ava),
         mode,
+        Boolean(options.matchedValuesOnly),
+        true,
+        [entry],
+        baseFlags,
     );
 }
 
@@ -1163,6 +1425,8 @@ function evaluateOrdering (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateOrdering");
     const flags = MATCH_FLAG_ORDERING_OR_EQUAL
         | (gte ? MATCH_FLAG_ORDERING_GREATER : 0);
     return evaluateFilterAssertion(
@@ -1173,6 +1437,10 @@ function evaluateOrdering (
         flags,
         assertedContexts(ava),
         mode,
+        Boolean(options.matchedValuesOnly),
+        true,
+        [entry],
+        baseFlags,
     );
 }
 
@@ -1183,7 +1451,21 @@ function evaluateSubstring (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
-    return evaluateFilterAssertion(sub.type_, sub.strings, entry, options, 0, undefined, mode);
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateSubstring");
+    return evaluateFilterAssertion(
+        sub.type_,
+        sub.strings,
+        entry,
+        options,
+        0,
+        undefined,
+        mode,
+        Boolean(options.matchedValuesOnly),
+        true,
+        [entry],
+        baseFlags,
+    );
 }
 
 export
@@ -1192,20 +1474,36 @@ function evaluateAttributePresence (
     entry: EntryInformation,
     options: EvaluateFilterSettings,
 ): boolean {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateAttributePresence");
+    return evaluateAttributePresenceInternal(attributeType, entry, options, baseFlags);
+}
+
+function evaluateAttributePresenceInternal (
+    attributeType: AttributeType,
+    entry: EntryInformation,
+    options: EvaluateFilterSettings,
+    baseFlags: MatchFlags,
+): boolean {
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
     const attributes = getAttributesFromEntry(entry, options.dnAttribute);
     const friendTypes: OBJECT_IDENTIFIER[] = [
         attributeType,
         ...(options.getFriends?.(attributeType) ?? []),
     ];
+    let matched = false;
     for (const attr of attributes) {
         if (!friendTypes.some((f) => options.isAttributeSubtype(attr.type_, f))) {
             continue;
         }
         if (options.permittedToMatch(attr.type_)) {
-            return true; // The attribute matched and was permitted to match.
+            matched = true;
+            if (!constantTime) {
+                return true; // The attribute matched and was permitted to match.
+            }
         }
     }
-    return false;
+    return matched;
 }
 
 export
@@ -1215,6 +1513,8 @@ function evaluateMatchingRuleAssertion (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateMatchingRuleAssertion");
     return evaluateMatchingRuleAssertionInternal(
         mra,
         entry,
@@ -1222,6 +1522,8 @@ function evaluateMatchingRuleAssertion (
         mode,
         Boolean(options.matchedValuesOnly),
         true,
+        [entry],
+        baseFlags,
     );
 }
 
@@ -1248,7 +1550,10 @@ function evaluateMatchingRuleAssertionInternal (
     collectMatchedValues: boolean,
     deduplicate: boolean,
     familyMembers: readonly EntryInformation[] = [entry],
+    baseFlags: MatchFlags = sanitizeFilterMatchFlags(options.matchFlags),
 ): Attribute[] | boolean | undefined {
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
+    const debug = Boolean(baseFlags & MATCH_FLAG_DEBUG);
     if (mra.type_ && !options.permittedToMatch(mra.type_)) {
         return undefined;
     }
@@ -1257,6 +1562,11 @@ function evaluateMatchingRuleAssertionInternal (
             throw new CannotPerformExactly(
                 "FFC8B875-4CE5-4FC8-B84A-2D10D9AC4AA1: CANNOT_PERFORM_EXACTLY_TOO_MANY_MATCHING_RULES: "
                 + mra.matchingRule.map((mr) => mr.toString()).join(", ")
+            );
+        }
+        if (debug) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: extensibleMatch expected exactly 1 matching rule, got ${mra.matchingRule.length}`,
             );
         }
         return undefined; // DSA does not know how to combine rules.
@@ -1273,15 +1583,25 @@ function evaluateMatchingRuleAssertionInternal (
                 + mra.matchingRule[0].toString()
             );
         }
+        if (debug) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: unrecognized extensibleMatch matching rule ${mra.matchingRule[0].toString()}`,
+            );
+        }
         return undefined;
     }
-    matcher = handleErrors(matcher)!;
     const rule = mra.matchingRule[0];
+    matcher = handleErrors(matcher, debug, `matching rule ${rule.toString()}`)!;
     // Applicability is required even if the asserted type is absent from the
     // entry, or a friend/subtype would otherwise supply a matching value.
     if (mra.type_ && !options.isMatchingRuleCompatibleWithAttributeType(rule, mra.type_)) {
         if (options.performExactly) {
             throw new CannotPerformExactly(rule.toString());
+        }
+        if (debug) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: matching rule ${rule.toString()} is incompatible with attribute type ${mra.type_.toString()}`,
+            );
         }
         return undefined;
     }
@@ -1322,16 +1642,26 @@ function evaluateMatchingRuleAssertionInternal (
     let matched = false;
     if (mode !== "defaults") {
         for (const attr of relevantAttributes) {
-            const result = matchAttribute(matcher, mra.matchValue, attr, options, matchedValues);
+            const result = matchAttribute(
+                matcher,
+                mra.matchValue,
+                attr,
+                options,
+                matchedValues,
+                baseFlags,
+                undefined,
+                undefined,
+                baseFlags,
+            );
             indeterminate ||= result === undefined;
             if (result === true) {
                 matched = true;
-                if (!collectMatchedValues) {
+                if (!collectMatchedValues && !constantTime) {
                     return true;
                 }
             }
         }
-        if (matched) {
+        if (matched && !constantTime) {
             if (!matchedValues?.length) {
                 return true;
             }
@@ -1339,6 +1669,7 @@ function evaluateMatchingRuleAssertionInternal (
         }
     }
 
+    let defaultMatched = false;
     let compatibleProfileFound = false;
     if (mra.type_) {
         // If the attribute (and its subtypes) is absent from the entry, AND there are request-attribute profiles,
@@ -1357,11 +1688,20 @@ function evaluateMatchingRuleAssertionInternal (
                     }
                 } else if (isCompatibleCandidate(profile.attributeType)) {
                     compatibleProfileFound = true;
-                    const result = evaluateProfileDefaults(profile, matcher, mra.matchValue, options, 0, familyMembers);
-                    indeterminate ||= result === undefined;
-                    if (result === true) {
-                        // No matched values are returned intentionally, since these are defaults.
-                        return true;
+                    const result = evaluateProfileDefaults(
+                        profile,
+                        matcher,
+                        mra.matchValue,
+                        options,
+                        baseFlags,
+                        familyMembers,
+                        baseFlags,
+                    );
+                    if (!matched) {
+                        indeterminate ||= result === undefined;
+                        if (result === true) {
+                            defaultMatched = true;
+                        }
                     }
                 }
             }
@@ -1389,13 +1729,37 @@ function evaluateMatchingRuleAssertionInternal (
             if (presentInEntry) {
                 continue;
             }
-            const result = evaluateProfileDefaults(profile, matcher, mra.matchValue, options, 0, familyMembers);
-            indeterminate ||= result === undefined;
-            if (result === true) {
-                // No matched values are returned intentionally, since these are defaults.
-                return true;
+            const result = evaluateProfileDefaults(
+                profile,
+                matcher,
+                mra.matchValue,
+                options,
+                baseFlags,
+                familyMembers,
+                baseFlags,
+            );
+            if (!matched && !defaultMatched) {
+                indeterminate ||= result === undefined;
+                if (result === true) {
+                    defaultMatched = true;
+                    if (!constantTime) {
+                        // No matched values are returned intentionally, since these are defaults.
+                        return true;
+                    }
+                }
             }
         }
+    }
+
+    if (matched) {
+        if (!matchedValues?.length) {
+            return true;
+        }
+        return deduplicate ? deduplicateMatchedAttributes(matchedValues) : matchedValues;
+    }
+    if (defaultMatched) {
+        // No matched values are returned intentionally, since these are defaults.
+        return true;
     }
 
     if (
@@ -1418,6 +1782,11 @@ function evaluateMatchingRuleAssertionInternal (
                 "01a20d41-27a5-7257-962f-77A363F4630A: CANNOT_PERFORM_EXACTLY_INDETERMINATE: "
                 + rule.toString());
         }
+        if (debug) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: extensibleMatch rule ${rule.toString()} had no compatible permitted candidates`,
+            );
+        }
         return undefined;
     }
     return indeterminate ? undefined : [];
@@ -1429,12 +1798,15 @@ function evaluateAttributeTypeAssertion (
     entry: EntryInformation,
     options: EvaluateFilterSettings,
 ): Attribute[] | boolean | undefined {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateAttributeTypeAssertion");
     return evaluateAttributeTypeAssertionInternal(
         ata,
         entry,
         options,
         Boolean(options.matchedValuesOnly),
         true,
+        baseFlags,
     );
 }
 
@@ -1458,7 +1830,9 @@ function evaluateAttributeTypeAssertionInternal (
     options: EvaluateFilterSettings,
     collectMatchedValues: boolean,
     deduplicate: boolean,
+    baseFlags: MatchFlags = sanitizeFilterMatchFlags(options.matchFlags),
 ): Attribute[] | boolean | undefined {
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
     if (!options.permittedToMatch(ata.type_)) {
         return undefined;
     }
@@ -1482,10 +1856,10 @@ function evaluateAttributeTypeAssertionInternal (
     const directMatchCache: DirectContextMatchCache = new WeakMap();
     for (const attr of relevantAttributes) {
         if (noAssertedContexts && attr.isEmpty()) {
-            if (!collectMatchedValues) {
+            matched = true;
+            if (!collectMatchedValues && !constantTime) {
                 return true;
             }
-            matched = true;
             continue;
         }
         const { selected, indeterminate } = selectAttributeValues(
@@ -1493,14 +1867,17 @@ function evaluateAttributeTypeAssertionInternal (
             options,
             ata.assertedContexts,
             directMatchCache,
+            baseFlags,
         );
         const taken = takeMatchedAttribute(selected);
         if (taken) {
             matched = true;
-            if (!collectMatchedValues) {
+            if (!collectMatchedValues && !constantTime) {
                 return true;
             }
-            matchedValues!.push(taken);
+            if (collectMatchedValues) {
+                matchedValues!.push(taken);
+            }
         }
         sawIndeterminate ||= !!indeterminate && !indeterminate.isEmpty();
     }
@@ -1520,6 +1897,8 @@ function evaluateFilterItem (
     options: EvaluateFilterSettings,
     mode: FilterItemEvalMode = "all",
 ): Attribute[] | boolean | undefined {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateFilterItem");
     return evaluateFilterItemInternal(
         filterItem,
         entry,
@@ -1527,6 +1906,8 @@ function evaluateFilterItem (
         mode,
         Boolean(options.matchedValuesOnly),
         true,
+        [entry],
+        baseFlags,
     );
 }
 
@@ -1553,6 +1934,7 @@ function evaluateFilterItemInternal (
     collectMatchedValues: boolean,
     deduplicate: boolean,
     familyMembers: readonly EntryInformation[] = [entry],
+    baseFlags: MatchFlags = sanitizeFilterMatchFlags(options.matchFlags),
 ): Attribute[] | boolean | undefined {
     if ("equality" in filterItem) {
         const flags = filterItem.equality.type_.isEqualTo(id_mr_approximateStringMatch)
@@ -1569,6 +1951,7 @@ function evaluateFilterItemInternal (
             collectMatchedValues,
             deduplicate,
             familyMembers,
+            baseFlags,
         );
     } else if ("substrings" in filterItem) {
         return evaluateFilterAssertion(
@@ -1582,6 +1965,7 @@ function evaluateFilterItemInternal (
             collectMatchedValues,
             deduplicate,
             familyMembers,
+            baseFlags,
         );
     } else if ("greaterOrEqual" in filterItem) {
         return evaluateFilterAssertion(
@@ -1595,6 +1979,7 @@ function evaluateFilterItemInternal (
             collectMatchedValues,
             deduplicate,
             familyMembers,
+            baseFlags,
         );
     } else if ("lessOrEqual" in filterItem) {
         return evaluateFilterAssertion(
@@ -1608,9 +1993,12 @@ function evaluateFilterItemInternal (
             collectMatchedValues,
             deduplicate,
             familyMembers,
+            baseFlags,
         );
     } else if ("present" in filterItem) {
-        return mode === "defaults" ? false : evaluateAttributePresence(filterItem.present, entry, options);
+        return mode === "defaults"
+            ? false
+            : evaluateAttributePresenceInternal(filterItem.present, entry, options, baseFlags);
     } else if ("approximateMatch" in filterItem) {
         return evaluateFilterAssertion(
             filterItem.approximateMatch.type_,
@@ -1623,6 +2011,7 @@ function evaluateFilterItemInternal (
             collectMatchedValues,
             deduplicate,
             familyMembers,
+            baseFlags,
         );
     } else if ("extensibleMatch" in filterItem) {
         if (filterItem.extensibleMatch.matchingRule[0]?.isEqualTo(id_mr_nullMatch)) {
@@ -1636,6 +2025,7 @@ function evaluateFilterItemInternal (
             collectMatchedValues,
             deduplicate,
             familyMembers,
+            baseFlags,
         );
     } else if ("contextPresent" in filterItem) {
         return mode === "defaults"
@@ -1646,8 +2036,12 @@ function evaluateFilterItemInternal (
                 options,
                 collectMatchedValues,
                 deduplicate,
+                baseFlags,
             );
     } else {
+        if (baseFlags & MATCH_FLAG_DEBUG) {
+            console.error("@wildboar/x500: debug: evaluateFilter: unrecognized FilterItem alternative");
+        }
         return undefined;
     }
 }
@@ -1722,7 +2116,15 @@ function evaluateFilter (
     contributingEntries: Set<number> = new Set(),
     recursionTTL: number = MAX_FILTER_DEPTH,
 ): EvaluateFilterReturn {
+    const baseFlags = sanitizeFilterMatchFlags(options.matchFlags);
+    const debug = Boolean(baseFlags & MATCH_FLAG_DEBUG);
+    warnIfDisallowedMatchFlags(options.matchFlags, baseFlags, "evaluateFilter");
     if (!Number.isSafeInteger(recursionTTL)) {
+        if (debug) {
+            console.error(
+                `@wildboar/x500: debug: evaluateFilter: invalid recursionTTL (${recursionTTL})`,
+            );
+        }
         return { matched: undefined, contributingEntries, matchedValues: [] };
     }
     const matchedValuesSink: MatchedEntryInfo[] | undefined = options.matchedValuesOnly
@@ -1735,6 +2137,8 @@ function evaluateFilter (
         contributingEntries,
         recursionTTL,
         matchedValuesSink,
+        false,
+        baseFlags,
     );
     if (matchedValuesSink && result.matchedValues !== undefined) {
         result.matchedValues = result.matched === true
@@ -1755,14 +2159,17 @@ function evaluateFilter (
  *  when values should not be collected for this branch.
  * @param speculative Whether an enclosing `and` filter has already resolved to `false`,
  *  meaning this subtree cannot affect the overall match outcome and is only being probed
- *  to populate `options.matchedFilters`. When `true`, this node still computes its own
- *  exact three-valued `matched` result (so compound `and`, `or`, and `not` nodes can be
- *  accurately recorded in `options.matchedFilters`), while `matchedValues` and
- *  `contributingEntries` are not updated, leaf family-member loops stop at the first
- *  match, leaf children already in `options.matchedFilters` are skipped once their
- *  parent `and`/`or` result is settled, and `CannotPerformExactly` is suppressed so
- *  `matchedFilters` tracking cannot change whether `evaluateFilter` returns `false` or
- *  throws.
+ *  to populate `options.matchedFilters` (or to maintain constant-time evaluation). When
+ *  `true`, this node still computes its own exact three-valued `matched` result (so
+ *  compound `and`, `or`, and `not` nodes can be accurately recorded in
+ *  `options.matchedFilters`), while `matchedValues` and `contributingEntries` are not
+ *  updated, leaf family-member loops stop at the first match unless
+ *  `MATCH_FLAG_CONSTANT_TIME` is set, leaf children already in `options.matchedFilters`
+ *  are skipped once their parent `and`/`or` result is settled unless
+ *  `MATCH_FLAG_CONSTANT_TIME` is set, and `CannotPerformExactly` is suppressed so
+ *  `matchedFilters` tracking or constant-time evaluation cannot change whether
+ *  `evaluateFilter` returns `false` or throws.
+ * @param baseFlags Sanitized matcher flags derived from `options.matchFlags`.
  * @returns Evaluation outcome for this filter node.
  * @function
  * @internal
@@ -1775,8 +2182,14 @@ function evaluateFilterAtDepth (
     remainingDepth: number,
     matchedValuesSink: MatchedEntryInfo[] | undefined,
     speculative: boolean = false,
+    baseFlags: MatchFlags = sanitizeFilterMatchFlags(options.matchFlags),
 ): EvaluateFilterReturn {
+    const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
+    const debug = Boolean(baseFlags & MATCH_FLAG_DEBUG);
     if (remainingDepth <= 0) {
+        if (debug) {
+            console.error("@wildboar/x500: debug: evaluateFilter: recursion depth limit exceeded");
+        }
         return { matched: undefined, contributingEntries, matchedValues: [] };
     }
     let subresult_undefined: boolean = false;
@@ -1795,10 +2208,17 @@ function evaluateFilterAtDepth (
                     "stored",
                     collectMatchedValues,
                     false,
+                    [member],
+                    baseFlags,
                 );
             } catch (error) {
                 if (!speculative && (error instanceof CannotPerformExactly)) {
                     throw error;
+                }
+                if (debug) {
+                    console.error(
+                        `@wildboar/x500: debug: evaluateFilter: filter item evaluation error: ${error}`,
+                    );
                 }
                 result = undefined;
             }
@@ -1814,7 +2234,7 @@ function evaluateFilterAtDepth (
                     contributingEntries.add(i);
                 }
                 matched = true;
-                if (speculative) {
+                if (speculative && !constantTime) {
                     break;
                 }
             }
@@ -1825,7 +2245,7 @@ function evaluateFilterAtDepth (
         // X.501 §16.10.2.d & X.511 §7.13: evaluate RequestAttribute.defaultValues
         // only when no member of the family grouping holds the attribute, and
         // without marking any member as a contributing entry.
-        if (!matched && (family.length > 0) && options.requestAttributes?.size) {
+        if ((!matched || constantTime) && (family.length > 0) && options.requestAttributes?.size) {
             const pooledFamily = family.length === 1
                 ? family[0]
                 : new EntryInformation(
@@ -1843,17 +2263,25 @@ function evaluateFilterAtDepth (
                     false,
                     false,
                     family,
+                    baseFlags,
                 );
             } catch (error) {
-                if (!speculative && (error instanceof CannotPerformExactly)) {
+                if (!speculative && !matched && (error instanceof CannotPerformExactly)) {
                     throw error;
+                }
+                if (debug) {
+                    console.error(
+                        `@wildboar/x500: debug: evaluateFilter: default value filter item evaluation error: ${error}`,
+                    );
                 }
                 defaultResult = undefined;
             }
-            if (defaultResult === undefined) {
-                undefinedResultFound = true;
-            } else if ((defaultResult === true) || (Array.isArray(defaultResult) && defaultResult.length > 0)) {
-                matched = true;
+            if (!matched) {
+                if (defaultResult === undefined) {
+                    undefinedResultFound = true;
+                } else if ((defaultResult === true) || (Array.isArray(defaultResult) && defaultResult.length > 0)) {
+                    matched = true;
+                }
             }
         }
         const finalMatched = matched || (undefinedResultFound ? undefined : false);
@@ -1877,7 +2305,12 @@ function evaluateFilterAtDepth (
         const checkpoint = matchedValuesSink?.length ?? 0;
         let subresult_false: boolean = false;
         for (const subfilter of filter.and) {
-            if (subresult_false && ("item" in subfilter) && options.matchedFilters?.has(subfilter)) {
+            if (
+                !constantTime
+                && subresult_false
+                && ("item" in subfilter)
+                && options.matchedFilters?.has(subfilter)
+            ) {
                 continue;
             }
             const childSpeculative = speculative || subresult_false;
@@ -1889,6 +2322,7 @@ function evaluateFilterAtDepth (
                 remainingDepth - 1,
                 (childSpeculative || subresult_undefined) ? undefined : matchedValuesSink,
                 childSpeculative,
+                baseFlags,
             );
             if (subresult_false) {
                 continue;
@@ -1897,7 +2331,7 @@ function evaluateFilterAtDepth (
                 if (matchedValuesSink) {
                     matchedValuesSink.length = checkpoint;
                 }
-                if (!options.matchedFilters) {
+                if (!options.matchedFilters && !constantTime) {
                     return {
                         matched: false,
                         contributingEntries,
@@ -1958,7 +2392,13 @@ function evaluateFilterAtDepth (
         we can determine if other entries contribute to the match or if other
         values match. */
         for (const subfilter of filter.or) {
-            if (speculative && matched && ("item" in subfilter) && options.matchedFilters?.has(subfilter)) {
+            if (
+                !constantTime
+                && speculative
+                && matched
+                && ("item" in subfilter)
+                && options.matchedFilters?.has(subfilter)
+            ) {
                 continue;
             }
             const result = evaluateFilterAtDepth(
@@ -1969,6 +2409,7 @@ function evaluateFilterAtDepth (
                 remainingDepth - 1,
                 speculative ? undefined : matchedValuesSink,
                 speculative,
+                baseFlags,
             );
             if (result.matched === false) {
                 continue;
@@ -2032,6 +2473,7 @@ function evaluateFilterAtDepth (
             remainingDepth - 1,
             undefined,
             speculative,
+            baseFlags,
         );
         if (result.matched === undefined) {
             return {
@@ -2061,7 +2503,9 @@ function evaluateFilterAtDepth (
                     for (const attr of attributes) {
                         if (attr.type_.isEqualTo(negatedAttributeType)) {
                             contributingEntries.add(i);
-                            break;
+                            if (!constantTime) {
+                                break;
+                            }
                         }
                     }
                 }
@@ -2076,6 +2520,9 @@ function evaluateFilterAtDepth (
             contributingEntries,
         };
     } else {
+        if (debug) {
+            console.error("@wildboar/x500: debug: evaluateFilter: unrecognized Filter alternative");
+        }
         return {
             matched: undefined,
             contributingEntries,

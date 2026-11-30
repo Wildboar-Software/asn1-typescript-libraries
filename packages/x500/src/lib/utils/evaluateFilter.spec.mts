@@ -1,11 +1,21 @@
 import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
 import { DER, _encodeObjectIdentifier, _encodeUTF8String } from "@wildboar/asn1/functional";
-import { evaluateEquality, evaluateApprox, evaluateOrdering, evaluateSubstring, evaluateMatchingRuleAssertion, evaluateAttributeTypeAssertion, evaluateFilterItem, evaluateFilter, MatchedEntryInfo, type EvaluateFilterSettings } from "./evaluateFilter.mjs";
+import { evaluateEquality, evaluateApprox, evaluateOrdering, evaluateSubstring, evaluateAttributePresence, evaluateMatchingRuleAssertion, evaluateAttributeTypeAssertion, evaluateFilterItem, evaluateFilter, MatchedEntryInfo, type EvaluateFilterSettings } from "./evaluateFilter.mjs";
 import { CannotPerformExactly } from "../errors.mjs";
 import {
     MATCH_FLAG_APPROXIMATE,
+    MATCH_FLAG_ASSERTION_NORMALIZED,
+    MATCH_FLAG_ASSERTION_VALIDATED,
+    MATCH_FLAG_CONSTANT_TIME,
+    MATCH_FLAG_DEBUG,
+    MATCH_FLAG_HIGH_WORK_BUDGET,
     MATCH_FLAG_ORDERING_GREATER,
     MATCH_FLAG_ORDERING_OR_EQUAL,
+    MATCH_FLAG_READ_ASSERTION_CACHE,
+    MATCH_FLAG_USED_FOR_NAME,
+    MATCH_FLAG_VALUE_NORMALIZED,
+    MATCH_FLAG_VALUE_VALIDATED,
+    MATCH_FLAG_WRITE_ASSERTION_CACHE,
     createEqualityMatcher,
     type ContextMatcher,
     type Matcher,
@@ -2247,4 +2257,161 @@ describe("overspecFilter / matchedFilters", () => {
         expect(res.matched).toBeUndefined();
         expect(matchedFilters.size).toBe(0);
     });
+});
+
+describe("matchFlags", () => {
+    const ALL_OPERATIONAL_FLAGS =
+        MATCH_FLAG_ASSERTION_NORMALIZED
+        | MATCH_FLAG_VALUE_NORMALIZED
+        | MATCH_FLAG_DEBUG
+        | MATCH_FLAG_HIGH_WORK_BUDGET
+        | MATCH_FLAG_ASSERTION_VALIDATED
+        | MATCH_FLAG_VALUE_VALIDATED
+        | MATCH_FLAG_CONSTANT_TIME
+        | MATCH_FLAG_READ_ASSERTION_CACHE
+        | MATCH_FLAG_WRITE_ASSERTION_CACHE;
+
+    it("forwards operational flags to all item matchers, context matchers, and default values while combining item flags", () => {
+        const seen: Array<{ kind: string; flags: number }> = [];
+        const recordMatcher = (kind: string): Matcher => (_assertion, _value, _get, flags = 0) => {
+            seen.push({ kind, flags });
+            return true;
+        };
+        const seenContextFlags: number[] = [];
+        const recordContext: ContextMatcher = (_assertion, _values, _get, flags = 0) => {
+            seenContextFlags.push(flags);
+            return true;
+        };
+        const options: EvaluateFilterSettings = {
+            ...settings(),
+            matchFlags: ALL_OPERATIONAL_FLAGS,
+            getEqualityMatcher: () => recordMatcher("equality"),
+            getOrderingMatcher: () => recordMatcher("ordering"),
+            getApproximateMatcher: () => recordMatcher("approximate"),
+            getSubstringsMatcher: () => recordMatcher("substrings"),
+            getContextMatcher: () => recordContext,
+        };
+        const ctxAssertion = new ContextAssertion(RULE, [value("context")]);
+        const contextualEntry = family([], ["true"]);
+
+        for (const kind of [
+            "equality",
+            "lessOrEqual",
+            "greaterOrEqual",
+            "approximateMatch",
+            "substrings",
+            "extensibleMatch",
+        ] as const) {
+            const filter = (kind === "substrings" || kind === "extensibleMatch")
+                ? leaf(kind)
+                : leaf(kind, { selectedContexts: [ctxAssertion] });
+            expect(evaluateFilter(filter, contextualEntry, options).matched).toBe(true);
+        }
+
+        expect(seen).toEqual([
+            { kind: "equality", flags: ALL_OPERATIONAL_FLAGS },
+            { kind: "ordering", flags: ALL_OPERATIONAL_FLAGS | MATCH_FLAG_ORDERING_OR_EQUAL },
+            { kind: "ordering", flags: ALL_OPERATIONAL_FLAGS | MATCH_FLAG_ORDERING_OR_EQUAL | MATCH_FLAG_ORDERING_GREATER },
+            { kind: "approximate", flags: ALL_OPERATIONAL_FLAGS | MATCH_FLAG_APPROXIMATE },
+            { kind: "substrings", flags: ALL_OPERATIONAL_FLAGS },
+            { kind: "equality", flags: ALL_OPERATIONAL_FLAGS },
+        ]);
+        expect(seenContextFlags).toEqual([
+            ALL_OPERATIONAL_FLAGS,
+            ALL_OPERATIONAL_FLAGS,
+            ALL_OPERATIONAL_FLAGS,
+            ALL_OPERATIONAL_FLAGS,
+        ]);
+
+        // Also forwarded when evaluating RequestAttribute.defaultValues.
+        seen.length = 0;
+        const profile = new RequestAttribute(TYPE, undefined, undefined, [
+            new RequestAttribute_defaultValues_Item(undefined, [value("true")]),
+        ]);
+        const emptyEntry = new EntryInformation({ rdnSequence: [] });
+        expect(evaluateFilter(leaf("equality"), [emptyEntry], {
+            ...options,
+            requestAttributes: new Map([[TYPE.toString(), profile]]),
+        }).matched).toBe(true);
+        expect(evaluateFilter(leaf("extensibleMatch"), [emptyEntry], {
+            ...options,
+            requestAttributes: new Map([[TYPE.toString(), profile]]),
+        }).matched).toBe(true);
+        expect(seen).toEqual([
+            { kind: "equality", flags: ALL_OPERATIONAL_FLAGS },
+            { kind: "equality", flags: ALL_OPERATIONAL_FLAGS },
+        ]);
+    });
+
+    it("strips reserved item/name flags and upper-16-bit private flags", () => {
+        const seen: Array<{ kind: string; flags: number }> = [];
+        const recordMatcher = (kind: string): Matcher => (_assertion, _value, _get, flags = 0) => {
+            seen.push({ kind, flags });
+            return true;
+        };
+        const seenContextFlags: number[] = [];
+        const recordContext: ContextMatcher = (_assertion, _values, _get, flags = 0) => {
+            seenContextFlags.push(flags);
+            return true;
+        };
+        const dirtyFlags =
+            MATCH_FLAG_USED_FOR_NAME
+            | MATCH_FLAG_ORDERING_GREATER
+            | MATCH_FLAG_ORDERING_OR_EQUAL
+            | MATCH_FLAG_APPROXIMATE
+            | 0x00010000
+            | 0x7FFF0000
+            | 0x80000000
+            | MATCH_FLAG_CONSTANT_TIME;
+
+        const options: EvaluateFilterSettings = {
+            ...settings(),
+            matchFlags: dirtyFlags,
+            getEqualityMatcher: () => recordMatcher("equality"),
+            getOrderingMatcher: () => recordMatcher("ordering"),
+            getApproximateMatcher: () => recordMatcher("approximate"),
+            getSubstringsMatcher: () => recordMatcher("substrings"),
+            getContextMatcher: () => recordContext,
+        };
+        const ctxAssertion = new ContextAssertion(RULE, [value("context")]);
+        const filter = leaf("equality", { selectedContexts: [ctxAssertion] });
+
+        expect(evaluateFilter(filter, family([], ["true"]), options).matched).toBe(true);
+        expect(evaluateFilter(leaf("extensibleMatch"), family(["true"]), options).matched).toBe(true);
+        expect(evaluateEquality(
+            new AttributeValueAssertion(TYPE, value("assertion")),
+            family(["true"])[0],
+            options,
+        )).toBe(true);
+
+        // Must select the equality matcher (not ordering/approximate) and receive only MATCH_FLAG_CONSTANT_TIME.
+        expect(seen).toEqual([
+            { kind: "equality", flags: MATCH_FLAG_CONSTANT_TIME },
+            { kind: "equality", flags: MATCH_FLAG_CONSTANT_TIME },
+            { kind: "equality", flags: MATCH_FLAG_CONSTANT_TIME },
+        ]);
+        expect(seenContextFlags).toEqual([MATCH_FLAG_CONSTANT_TIME]);
+    });
+
+    it("enables matcher assertion caching across entries via READ/WRITE assertion cache flags", () => {
+        const decoder = vi.fn((el: ASN1Element) => el.utf8String);
+        const cachedMatcher = createEqualityMatcher(
+            decoder,
+            (asserted, stored) => asserted === stored.utf8String,
+        );
+        const filter: Filter = {
+            item: { equality: new AttributeValueAssertion(TYPE, value("target")) },
+        };
+        const options: EvaluateFilterSettings = {
+            ...settings(),
+            getEqualityMatcher: () => cachedMatcher,
+            matchFlags: MATCH_FLAG_READ_ASSERTION_CACHE | MATCH_FLAG_WRITE_ASSERTION_CACHE,
+        };
+
+        expect(evaluateFilter(filter, family(["other"]), options).matched).toBe(false);
+        expect(evaluateFilter(filter, family(["target"]), options).matched).toBe(true);
+        expect(evaluateFilter(filter, family(["another"]), options).matched).toBe(false);
+        expect(decoder).toHaveBeenCalledTimes(1);
+    });
+
 });
