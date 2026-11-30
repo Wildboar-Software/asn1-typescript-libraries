@@ -29,7 +29,20 @@ import {
     AuthenticationLevel_basicLevels_level_simple,
     AuthenticationLevel_basicLevels_level_strong,
 } from "../../../src/lib/modules/BasicAccessControl/AuthenticationLevel-basicLevels-level.ta.mjs";
-import type { Matcher } from "../../../src/lib/types/matching.mjs";
+import {
+    MATCH_FLAG_APPROXIMATE,
+    MATCH_FLAG_CONSTANT_TIME,
+    MATCH_FLAG_HIGH_WORK_BUDGET,
+    MATCH_FLAG_USED_FOR_NAME,
+    type Matcher,
+} from "../../../src/lib/types/matching.mjs";
+import {
+    _encode_DistinguishedName,
+} from "../../../src/lib/modules/InformationFramework/DistinguishedName.ta.mjs";
+import {
+    AttributeValueAssertion,
+} from "../../../src/lib/modules/InformationFramework/AttributeValueAssertion.ta.mjs";
+import { DER } from "@wildboar/asn1/functional";
 import {
     ACIItem, type ACIItem_itemOrUserFirst
 } from "../../../src/lib/modules/BasicAccessControl/index.mjs";
@@ -307,21 +320,10 @@ const requester = new NameAndOptionalUID(
 
 describe("splitGrantsAndDenials()", () => {
     it("works", () => {
-        const gad: GrantsAndDenials = new Uint8ClampedArray([
-            TRUE_BIT,
-            TRUE_BIT,
-            FALSE_BIT,
-            FALSE_BIT,
-            TRUE_BIT,
-            TRUE_BIT,
-        ]);
+        // Bits 0, 1, 4, and 5 are set: grant, deny, grant, deny.
+        const gad = (1 << 0) | (1 << 1) | (1 << 4) | (1 << 5);
         const split = splitGrantsAndDenials(gad);
-        expect(split.length).toBe(2);
-        if (split.length === 2) {
-            // These get padded to 24 bits.
-            expect(split[0].toString().indexOf("1,0,0,0,1,0")).toBe(0);
-            expect(split[1].toString().indexOf("0,1,0,0,0,1")).toBe(0);
-        }
+        expect(split).toEqual([ (1 << 0) | (1 << 4), (1 << 1) | (1 << 5) ]);
     });
 });
 
@@ -391,6 +393,56 @@ describe("itemIsProtected()", () => {
         const pi = PROTECTED_ITEMS_ENTRY;
         const protected_ = itemIsProtected({} as ProtectedItem, pi, requester, getSettings(ALWAYS_EQUAL));
         expect(protected_).toBe(false);
+    });
+
+    it("forwards sanitized matchFlags to attributeValue, selfValue, and rangeOfValues and honors MATCH_FLAG_CONSTANT_TIME", () => {
+        const seenFlags: number[] = [];
+        const recordingMatcher: Matcher = (_assertion, _value, _get, flags = 0) => {
+            seenFlags.push(flags);
+            return true;
+        };
+        const dirtyFlags =
+            MATCH_FLAG_CONSTANT_TIME
+            | MATCH_FLAG_HIGH_WORK_BUDGET
+            | MATCH_FLAG_APPROXIMATE
+            | MATCH_FLAG_USED_FOR_NAME
+            | 0x00010000
+            | 0x80000000;
+        const expectedBase = MATCH_FLAG_CONSTANT_TIME | MATCH_FLAG_HIGH_WORK_BUDGET;
+
+        const namedRequester = new NameAndOptionalUID([[ORG_NAME], [COMMON_NAME]], undefined);
+        const memberType = ObjectIdentifier.fromParts([2, 5, 4, 31]);
+        const encodedRequesterDn = _encode_DistinguishedName(namedRequester.dn, DER);
+        const valueAtav = new AttributeTypeAndValue(memberType, encodedRequesterDn);
+        const pi = Object.assign(new ProtectedItems(), {
+            attributeValue: [valueAtav, valueAtav],
+            selfValue: [memberType],
+            rangeOfValues: {
+                item: {
+                    equality: new AttributeValueAssertion(memberType, encodedRequesterDn),
+                },
+            },
+        });
+
+        const result = itemIsProtected(
+            { value: valueAtav, operational: false },
+            pi,
+            namedRequester,
+            {
+                ...getSettings(() => recordingMatcher),
+                matchFlags: dirtyFlags,
+            },
+        );
+        expect(result).toBe(true);
+        // Under MATCH_FLAG_CONSTANT_TIME: both attributeValue items, selfValue RDN comparison
+        // (with MATCH_FLAG_USED_FOR_NAME added by valueEqualityMatcher), and rangeOfValues all run.
+        expect(seenFlags).toEqual([
+            expectedBase,
+            expectedBase,
+            expectedBase | MATCH_FLAG_USED_FOR_NAME,
+            expectedBase | MATCH_FLAG_USED_FOR_NAME,
+            expectedBase,
+        ]);
     });
 });
 

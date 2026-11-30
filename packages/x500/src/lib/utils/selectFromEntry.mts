@@ -24,7 +24,7 @@ import {
 import {
     Attribute_valuesWithContext_Item,
 } from "../modules/InformationFramework/Attribute-valuesWithContext-Item.ta.mjs";
-import type { ContextMatcher } from "../types/matching.mjs";
+import type { ContextMatcher, EqualityMatcher } from "../types/matching.mjs";
 import {
     id_oa_allAttributeTypes,
 } from "../modules/InformationFramework/id-oa-allAttributeTypes.va.mjs";
@@ -42,10 +42,10 @@ import {
 import {
     FamilyEntry,
 } from "../modules/DirectoryAbstractService/FamilyEntry.ta.mjs";
+import { evaluateTypeAndContextAssertion } from "./evaluateTypeAndContextAssertion.mjs";
 
 const ALL_ATTRIBUTE_TYPES: string = id_oa_allAttributeTypes.toString();
-
-type DirectContextMatchCache = Map<string, Map<ContextAssertion, boolean>>;
+const EMPTY_CONTEXT_ASSERTIONS: TypeAndContextAssertion[] = [];
 
 /**
  * Combine attributes of the same type. Type-only information items become
@@ -56,18 +56,37 @@ function mergeAttributes (attrs: Attribute[]): Attribute {
     if (attrs.length === 1) {
         return attrs[0];
     }
-    const values: ASN1Element[] = [];
-    const valuesWithContext: Attribute_valuesWithContext_Item[] = [];
-    for (const attr of attrs) {
-        values.push(...attr.values);
-        if (attr.valuesWithContext) {
-            valuesWithContext.push(...attr.valuesWithContext);
+    let valueCount = 0;
+    let contextCount = 0;
+    for (let i = 0; i < attrs.length; i++) {
+        const attr = attrs[i];
+        valueCount += attr.values.length;
+        contextCount += attr.valuesWithContext?.length ?? 0;
+    }
+    const values: ASN1Element[] = new Array(valueCount);
+    let valueIndex = 0;
+    let valuesWithContext: Attribute_valuesWithContext_Item[] | undefined;
+    let contextIndex = 0;
+    if (contextCount > 0) {
+        valuesWithContext = new Array(contextCount);
+    }
+    for (let i = 0; i < attrs.length; i++) {
+        const attr = attrs[i];
+        const attrValues = attr.values;
+        for (let v = 0; v < attrValues.length; v++) {
+            values[valueIndex++] = attrValues[v];
+        }
+        const attrContexts = attr.valuesWithContext;
+        if (attrContexts && valuesWithContext) {
+            for (let c = 0; c < attrContexts.length; c++) {
+                valuesWithContext[contextIndex++] = attrContexts[c];
+            }
         }
     }
     return new Attribute(
         attrs[0].type_,
         values,
-        valuesWithContext.length > 0 ? valuesWithContext : undefined,
+        valuesWithContext,
     );
 }
 
@@ -98,65 +117,211 @@ function filterAttribute (
     );
 }
 
-function* iterContextsOfAttribute (attr: Attribute): IterableIterator<Context[]> {
-    // One empty list stands for every context-less value: X.501 §8.9.2.4 (b)
-    // does not distinguish them, and the sibling walk stops at the first match.
-    if (attr.values.length > 0) {
-        yield [];
-    }
-    if (attr.valuesWithContext) {
-        for (const item of attr.valuesWithContext) {
-            yield item.contextList;
-        }
-    }
-}
-
 /**
- * Whether any selected value of `type_` already satisfies `ca` via
- * X.501 §8.9.2.4 (a) or (b). Cached on `(type OID, ca)` so the sibling
- * walk runs once per pair.
+ * Context assertions that apply to `type_`: its own, then
+ * `id-oa-allAttributeTypes`, then each supertype. Order matches the
+ * insertion order of the set previously built per value, which matters
+ * because preference assertions record a winner as they are evaluated.
  */
-function typeHasDirectContextMatch (
-    selectedAttributes: Attribute[],
+function contextAssertionsFor (
     type_: OBJECT_IDENTIFIER,
-    ca: ContextAssertion,
-    getContextMatcher: (contextType: OBJECT_IDENTIFIER) => ContextMatcher | undefined,
-    determineAbsentMatch: (contextType: OBJECT_IDENTIFIER) => boolean,
-    cache: DirectContextMatchCache,
-): boolean {
+    supertypes: readonly OBJECT_IDENTIFIER[],
+    selectedContexts: Map<string, TypeAndContextAssertion[]>,
+): TypeAndContextAssertion[] {
     const typeKey = type_.toString();
-    let byAssertion = cache.get(typeKey);
-    if (!byAssertion) {
-        byAssertion = new Map();
-        cache.set(typeKey, byAssertion);
-    } else {
-        const cached = byAssertion.get(ca);
-        if (cached !== undefined) {
-            return cached;
+    const own = selectedContexts.get(typeKey) ?? EMPTY_CONTEXT_ASSERTIONS;
+    const allTypes = typeKey === ALL_ATTRIBUTE_TYPES
+        ? EMPTY_CONTEXT_ASSERTIONS
+        : (selectedContexts.get(ALL_ATTRIBUTE_TYPES) ?? EMPTY_CONTEXT_ASSERTIONS);
+    if (supertypes.length === 0) {
+        if (own.length === 0) {
+            return allTypes;
         }
+        if (allTypes.length === 0) {
+            return own;
+        }
+        const combined: TypeAndContextAssertion[] = new Array(own.length + allTypes.length);
+        for (let i = 0; i < own.length; i++) {
+            combined[i] = own[i];
+        }
+        for (let i = 0; i < allTypes.length; i++) {
+            combined[own.length + i] = allTypes[i];
+        }
+        return combined;
     }
-    let matched = false;
-    for (const attr of selectedAttributes) {
-        if (!attr.type_.isEqualTo(type_)) {
+    const seen = new Set<string>();
+    seen.add(typeKey);
+    seen.add(ALL_ATTRIBUTE_TYPES);
+    const extraKeys: string[] = [];
+    let extraCount = 0;
+    for (let i = 0; i < supertypes.length; i++) {
+        const key = supertypes[i].toString();
+        if (seen.has(key)) {
             continue;
         }
-        for (const contexts of iterContextsOfAttribute(attr)) {
-            if (evaluateContextAssertion(
-                ca,
-                contexts,
-                getContextMatcher,
-                determineAbsentMatch,
-            )) {
-                matched = true;
-                break;
-            }
+        seen.add(key);
+        extraKeys.push(key);
+        extraCount += selectedContexts.get(key)?.length ?? 0;
+    }
+    const total = own.length + allTypes.length + extraCount;
+    if (total === 0) {
+        return EMPTY_CONTEXT_ASSERTIONS;
+    }
+    const combined: TypeAndContextAssertion[] = new Array(total);
+    let count = 0;
+    for (let i = 0; i < own.length; i++) {
+        combined[count++] = own[i];
+    }
+    for (let i = 0; i < allTypes.length; i++) {
+        combined[count++] = allTypes[i];
+    }
+    for (let i = 0; i < extraKeys.length; i++) {
+        const group = selectedContexts.get(extraKeys[i]);
+        if (!group) {
+            continue;
         }
-        if (matched) {
-            break;
+        for (let j = 0; j < group.length; j++) {
+            combined[count++] = group[j];
         }
     }
-    byAssertion.set(ca, matched);
-    return matched;
+    return combined;
+}
+
+function hasPreferenceAssertion (assertions: readonly TypeAndContextAssertion[]): boolean {
+    for (let i = 0; i < assertions.length; i++) {
+        if ("preference" in assertions[i].contextAssertions) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function selectAttributesByContext (
+    selectedAttributes: Attribute[],
+    selectedContexts: Map<string, TypeAndContextAssertion[]>,
+    getEqualityMatcher: (contextType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
+    getContextMatcher: (contextType: OBJECT_IDENTIFIER) => ContextMatcher | undefined,
+    getAttributeSupertypes: (attributeType: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[],
+    determineAbsentMatch: (contextType: OBJECT_IDENTIFIER) => boolean,
+): Attribute[] {
+    const preferences = new Map<ContextAssertion[], number>();
+    const directMatchCache = new Map();
+    const afterAll: Attribute[] = new Array(selectedAttributes.length);
+    const assertionsByAttribute: TypeAndContextAssertion[][] = new Array(selectedAttributes.length);
+    let afterAllCount = 0;
+    let sawPreference = false;
+    for (let i = 0; i < selectedAttributes.length; i++) {
+        const attr = selectedAttributes[i];
+        const assertions = contextAssertionsFor(
+            attr.type_,
+            getAttributeSupertypes(attr.type_),
+            selectedContexts,
+        );
+        if (hasPreferenceAssertion(assertions)) {
+            sawPreference = true;
+        }
+        const filtered = assertions.length === 0
+            ? attr
+            : filterAttribute(attr, (contexts: Context[]): boolean => {
+                // A ContextAssertion is true for a particular attribute value if:
+                // ...the attribute value contains no contexts of the asserted contextType
+                if (contexts.length === 0) {
+                    return true;
+                }
+                for (let a = 0; a < assertions.length; a++) {
+                    if (!(evaluateTypeAndContextAssertion(
+                        assertions[a],
+                        attr,
+                        contexts,
+                        selectedAttributes,
+                        getEqualityMatcher,
+                        getContextMatcher,
+                        determineAbsentMatch,
+                        preferences,
+                        directMatchCache,
+                    ) ?? false)) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+        if (filtered) {
+            assertionsByAttribute[afterAllCount] = assertions;
+            afterAll[afterAllCount++] = filtered;
+        }
+    }
+    afterAll.length = afterAllCount;
+    if (!sawPreference) {
+        return afterAll;
+    }
+    assertionsByAttribute.length = afterAllCount;
+    const afterPreference: Attribute[] = new Array(afterAllCount);
+    let afterPreferenceCount = 0;
+    for (let i = 0; i < afterAllCount; i++) {
+        const attr = afterAll[i];
+        const assertions = assertionsByAttribute[i];
+        if (!hasPreferenceAssertion(assertions)) {
+            afterPreference[afterPreferenceCount++] = attr;
+            continue;
+        }
+        const filtered = filterAttribute(attr, (contexts: Context[]): boolean => {
+            // A ContextAssertion is true for a particular attribute value if:
+            // ...the attribute value contains no contexts of the asserted contextType
+            if (contexts.length === 0) {
+                return true;
+            }
+            for (let a = 0; a < assertions.length; a++) {
+                const taca = assertions[a];
+                if (!("preference" in taca.contextAssertions)) {
+                    continue; // We already filtered by this.
+                }
+                const preference = taca.contextAssertions.preference;
+                const prefIndex = preferences.get(preference);
+                if (prefIndex === undefined) {
+                    // No value matched any preference assertion via (a)/(b).
+                    // Keep this value only if it is a fallback for one of them.
+                    if (!contextListHasFallback(preference, contexts)) {
+                        return false;
+                    }
+                    continue;
+                }
+                assert(prefIndex > -1);
+                const pref = preference[prefIndex];
+                assert(pref);
+                if (!evaluateContextAssertion(
+                    pref,
+                    contexts,
+                    getContextMatcher,
+                    determineAbsentMatch,
+                    getEqualityMatcher,
+                )) {
+                    return false;
+                }
+            }
+            return true;
+        });
+        if (filtered) {
+            afterPreference[afterPreferenceCount++] = filtered;
+        }
+    }
+    afterPreference.length = afterPreferenceCount;
+    return afterPreference;
+}
+
+function contextListHasFallback (
+    preference: readonly ContextAssertion[],
+    contexts: readonly Context[],
+): boolean {
+    for (let p = 0; p < preference.length; p++) {
+        const assertedType = preference[p].contextType;
+        for (let c = 0; c < contexts.length; c++) {
+            const context = contexts[c];
+            if (context.fallback && context.contextType.isEqualTo(assertedType)) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 function useAttributeTypesInFamilyEntries (entries: FamilyEntries): FamilyEntries {
@@ -179,6 +344,39 @@ function useAttributeTypesInFamilyEntries (entries: FamilyEntries): FamilyEntrie
         }),
         entries._unrecognizedExtensionsList,
     );
+}
+
+function copyValues (
+    attr: Attribute,
+    transform: ((value: ASN1Element) => ASN1Element) | undefined,
+): ASN1Element[] {
+    const contextual = attr.valuesWithContext;
+    const plain = attr.values;
+    if (!transform && !contextual?.length) {
+        // Copy so a caller can mutate the result without changing the entry.
+        return plain.slice();
+    }
+    const values: ASN1Element[] = new Array(plain.length + (contextual?.length ?? 0));
+    let count = 0;
+    if (transform) {
+        for (let i = 0; i < plain.length; i++) {
+            values[count++] = transform(plain[i]);
+        }
+        if (contextual) {
+            for (let i = 0; i < contextual.length; i++) {
+                values[count++] = transform(contextual[i].value);
+            }
+        }
+    } else {
+        for (let i = 0; i < plain.length; i++) {
+            values[count++] = plain[i];
+        }
+        const contexts = contextual!;
+        for (let i = 0; i < contexts.length; i++) {
+            values[count++] = contexts[i].value;
+        }
+    }
+    return values;
 }
 
 function useAttributeTypesInFamilyValue (value: ASN1Element): ASN1Element {
@@ -221,12 +419,8 @@ function attributeToInformationItem (
         ? useAttributeTypesInFamilyValue
         : undefined;
     if (!returnContexts) {
-        const values: ASN1Element[] = [];
-        for (const value of attr.iterValuesOmittingContexts()) {
-            values.push(transform ? transform(value) : value);
-        }
         return {
-            attribute: new Attribute(attr.type_, values),
+            attribute: new Attribute(attr.type_, copyValues(attr, transform)),
         };
     }
     if (!transform) {
@@ -244,6 +438,73 @@ function attributeToInformationItem (
             )),
         ),
     };
+}
+
+/**
+ * Whether `attributeType` or one of its supertypes was requested.
+ * Supertypes are looked up only when the type itself was not requested.
+ */
+function typeIsSelected (
+    attributeType: OBJECT_IDENTIFIER,
+    selected: Set<string>,
+    getAttributeSupertypes: (attributeType: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[],
+): boolean {
+    if (selected.has(attributeType.toString())) {
+        return true;
+    }
+    const supertypes = getAttributeSupertypes(attributeType);
+    for (let i = 0; i < supertypes.length; i++) {
+        if (selected.has(supertypes[i].toString())) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function collectSelectedAttributes (
+    einfo: EntryInformation["information"],
+    attributes: Set<string> | undefined,
+    extraAttributes: Set<string> | undefined,
+    eis: EntryInformationSelection,
+    isOperationalAttribute: (attributeType: OBJECT_IDENTIFIER) => boolean | undefined,
+    getAttributeSupertypes: (attributeType: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[],
+): Attribute[] {
+    const items = einfo ?? [];
+    const selectedByType: Attribute[] = [];
+    for (let i = 0; i < items.length; i++) {
+        const info = items[i];
+        let attributeType!: OBJECT_IDENTIFIER;
+        if ("attributeType" in info) {
+            attributeType = info.attributeType;
+        } else if ("attribute" in info) {
+            attributeType = info.attribute.type_;
+        } else {
+            continue;
+        }
+        if (isOperationalAttribute(attributeType)) {
+            if (
+                eis.extraAttributes
+                && ("allOperationalAttributes" in eis.extraAttributes)
+            ) {
+                const attr = Attribute.fromEntryInfoItem(info);
+                attr && selectedByType.push(attr);
+            }
+            if (
+                extraAttributes
+                && typeIsSelected(attributeType, extraAttributes, getAttributeSupertypes)
+            ) {
+                const attr = Attribute.fromEntryInfoItem(info);
+                attr && selectedByType.push(attr);
+            }
+        } else if (!attributes) {
+            const attr = Attribute.fromEntryInfoItem(info);
+            attr && selectedByType.push(attr);
+        } else if (typeIsSelected(attributeType, attributes, getAttributeSupertypes)) {
+            const attr = Attribute.fromEntryInfoItem(info);
+            attr && selectedByType.push(attr);
+        }
+    }
+    return selectedByType;
 }
 
 /**
@@ -340,9 +601,10 @@ export
 function selectFromEntry (
     eis: EntryInformationSelection,
     entry: EntryInformation,
+    getEqualityMatcher: (contextType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
+    getContextMatcher: (contextType: OBJECT_IDENTIFIER) => ContextMatcher | undefined,
     isOperationalAttribute: (attributeType: OBJECT_IDENTIFIER) => boolean | undefined,
     getAttributeSupertypes: (attributeType: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[],
-    getContextMatcher: (contextType: OBJECT_IDENTIFIER) => ContextMatcher | undefined,
     determineAbsentMatch: (contextType: OBJECT_IDENTIFIER) => boolean,
 ): EntryInformation {
     // Constructed selections may omit ASN.1 DEFAULT fields that the decoder fills.
@@ -360,188 +622,83 @@ function selectFromEntry (
         ? groupByOID(eis.contextSelection.selectedContexts, (sc) => sc.type_)
         : undefined;
 
-    const selectedByType: Attribute[] = (entry.information ?? [])
-        .filter((info): boolean => {
+    const einfo = entry.information ?? [];
+    // A select set looks up supertypes only after the type itself misses.
+    // The unfiltered loop stays in this function and still asks for supertypes:
+    // skipping that callback, or moving this loop out, made types-only slower.
+    const selectedByType: Attribute[] = (attributes || extraAttributes)
+        ? collectSelectedAttributes(
+            entry.information,
+            attributes,
+            extraAttributes,
+            eis,
+            isOperationalAttribute,
+            getAttributeSupertypes,
+        )
+        : new Array(einfo.length);
+    if (!attributes && !extraAttributes) {
+        let selectedByTypeCount = 0;
+        for (let i = 0; i < einfo.length; i++) {
+            const info = einfo[i];
             let attributeType!: OBJECT_IDENTIFIER;
             if ("attributeType" in info) {
                 attributeType = info.attributeType;
             } else if ("attribute" in info) {
                 attributeType = info.attribute.type_;
             } else {
-                return false;
+                continue;
             }
             const isOperational = isOperationalAttribute(attributeType);
-            const supertypes = getAttributeSupertypes(attributeType);
+            getAttributeSupertypes(attributeType);
             if (isOperational) {
-                if (eis.extraAttributes && ("allOperationalAttributes" in eis.extraAttributes)) {
-                    return true;
-                }
-                if (extraAttributes) {
-                    return [
-                        attributeType,
-                        ...supertypes,
-                    ].some((type_) => extraAttributes.has(type_.toString()));
-                } else {
-                    return false;
+                if (
+                    eis.extraAttributes
+                    && ("allOperationalAttributes" in eis.extraAttributes)
+                ) {
+                    const attr = Attribute.fromEntryInfoItem(info);
+                    if (attr) {
+                        selectedByType[selectedByTypeCount++] = attr;
+                    }
                 }
             } else {
-                if (attributes) {
-                    return [
-                        attributeType,
-                        ...supertypes,
-                    ].some((type_) => attributes.has(type_.toString()));
-                } else {
-                    return true;
+                const attr = Attribute.fromEntryInfoItem(info);
+                if (attr) {
+                    selectedByType[selectedByTypeCount++] = attr;
                 }
             }
-        })
-        .map(Attribute.fromEntryInfoItem)
-        .filter((attr): attr is Attribute => !!attr);
+        }
+        selectedByType.length = selectedByTypeCount;
+    }
 
     const selectedAttributes: Attribute[] = Array.from(
         groupByOID(selectedByType, (attr) => attr.type_).values(),
-        mergeAttributes,
+        (group) => group.length === 1 ? group[0] : mergeAttributes(group),
     );
 
-    const preferences: Map<ContextAssertion[], number> = new Map();
-    const directMatchCache: DirectContextMatchCache = new Map();
-
     const attributesSelectedByContext = selectedContexts
-        ? selectedAttributes
-            .map((attr): Attribute | undefined => filterAttribute(attr, (contexts: Context[]): boolean => {
-                // A ContextAssertion is true for a particular attribute value if:
-                // ...the attribute value contains no contexts of the asserted contextType
-                if (contexts.length === 0) {
-                    return true;
-                }
-                const TYPE_OID: string = attr.type_.toString();
-                const typeAndSuperTypes: Set<string> = new Set([
-                    TYPE_OID,
-                    ALL_ATTRIBUTE_TYPES,
-                    ...getAttributeSupertypes(attr.type_).map((oid) => oid.toString()),
-                ]);
-                const typeAndContextAssertions = Array.from(typeAndSuperTypes)
-                    .flatMap((oid) => selectedContexts.get(oid) ?? []);
-                if (typeAndContextAssertions.length === 0) {
-                    return true; // There are no context assertions for this attribute type.
-                }
-                return typeAndContextAssertions.every((taca): boolean => {
-                    if ("all" in taca.contextAssertions) {
-                        for (const ca of taca.contextAssertions.all) {
-                            if (evaluateContextAssertion(
-                                ca,
-                                contexts,
-                                getContextMatcher,
-                                determineAbsentMatch,
-                            )) {
-                                continue;
-                            }
-                            // This value failed (a) and (b). If it has no fallback
-                            // of this type, it cannot match via (c).
-                            let hasFallback = false;
-                            for (let j = 0; j < contexts.length; j++) {
-                                const c = contexts[j];
-                                if (c.contextType.isEqualTo(ca.contextType) && c.fallback) {
-                                    hasFallback = true;
-                                    break;
-                                }
-                            }
-                            if (!hasFallback) {
-                                return false;
-                            }
-                            // Fallback is denied if any sibling of the same type
-                            // already matched via (a)/(b).
-                            if (typeHasDirectContextMatch(
-                                selectedAttributes,
-                                attr.type_,
-                                ca,
-                                getContextMatcher,
-                                determineAbsentMatch,
-                                directMatchCache,
-                            )) {
-                                return false;
-                            }
-                        }
-                        return true;
-                    } else if ("preference" in taca.contextAssertions) { // This first pass only establishes the preference, but does not filter by it.
-                        const existingPreference = preferences.get(taca.contextAssertions.preference) ?? -1;
-                        const preferred: number = taca.contextAssertions.preference
-                            // Slice so we don't repeatedly retry already superseded assertions.
-                            .slice(0, ((existingPreference > -1) ? existingPreference : Infinity))
-                            .findIndex((ca: ContextAssertion): boolean => evaluateContextAssertion(
-                                ca,
-                                contexts,
-                                getContextMatcher,
-                                determineAbsentMatch,
-                            ));
-                        if ( // To become the new preferred context assertion,
-                            (preferred > -1) // ...obviously, there must be a match
-                            && ( // ...but also,
-                                (existingPreference < 0) // there must either be no existing preference, or
-                                // ...it must also be _more_ preferred than the existing preference to supplant it.
-                                || (preferred < existingPreference)
-                            )
-                        ) {
-                            preferences.set(taca.contextAssertions.preference, preferred);
-                        }
-                        return true;
-                    } else {
-                        return false; // We do not understand any other type of context assertion.
-                    }
-                });
-            }))
-            .filter((attr): attr is Attribute => !!attr)
-            .map((attr): Attribute | undefined => filterAttribute(attr, (contexts: Context[]): boolean => {
-                // A ContextAssertion is true for a particular attribute value if:
-                // ...the attribute value contains no contexts of the asserted contextType
-                if (contexts.length === 0) {
-                    return true;
-                }
-                const TYPE_OID: string = attr.type_.toString();
-                const typeAndSuperTypes: Set<string> = new Set([
-                    TYPE_OID,
-                    ALL_ATTRIBUTE_TYPES,
-                    ...getAttributeSupertypes(attr.type_).map((oid) => oid.toString()),
-                ]);
-                const typeAndContextAssertions = Array.from(typeAndSuperTypes)
-                    .flatMap((oid) => selectedContexts.get(oid) ?? []);
-                if (typeAndContextAssertions.length === 0) {
-                    return true; // There are no context assertions for this attribute type.
-                }
-                return typeAndContextAssertions.every((taca): boolean => {
-                    if (!("preference" in taca.contextAssertions)) {
-                        return true; // We already filtered by this.
-                    }
-                    const prefIndex = preferences.get(taca.contextAssertions.preference);
-                    if (prefIndex === undefined) {
-                        // No value matched any preference assertion via (a)/(b).
-                        // Keep this value only if it is a fallback for one of them.
-                        return taca.contextAssertions.preference.some((pref) => contexts.some((c) => (
-                            c.contextType.isEqualTo(pref.contextType)
-                            && c.fallback
-                        )));
-                    }
-                    assert(prefIndex > -1);
-                    const pref = taca.contextAssertions.preference[prefIndex];
-                    assert(pref);
-                    return evaluateContextAssertion(
-                        pref,
-                        contexts,
-                        getContextMatcher,
-                        determineAbsentMatch,
-                    );
-                });
-            }))
-            .filter((attr): attr is Attribute => !!attr)
+        ? selectAttributesByContext(
+            selectedAttributes,
+            selectedContexts,
+            getEqualityMatcher,
+            getContextMatcher,
+            getAttributeSupertypes,
+            determineAbsentMatch,
+        )
         : selectedAttributes;
 
-    const infos: EntryInformation_information_Item[] = [];
-    for (const attr of attributesSelectedByContext) {
-        const info = attributeToInformationItem(attr, infoTypes, eis.returnContexts);
+    const infos: EntryInformation_information_Item[] = new Array(attributesSelectedByContext.length);
+    let infoCount = 0;
+    for (let i = 0; i < attributesSelectedByContext.length; i++) {
+        const info = attributeToInformationItem(
+            attributesSelectedByContext[i],
+            infoTypes,
+            eis.returnContexts,
+        );
         if (info) {
-            infos.push(info);
+            infos[infoCount++] = info;
         }
     }
+    infos.length = infoCount;
 
     return new EntryInformation(
         entry.name,

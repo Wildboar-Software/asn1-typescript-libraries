@@ -17,7 +17,16 @@ import {
 } from "../modules/InformationFramework/DistinguishedName.ta.mjs";
 import { compareRDNSequence } from "@wildboar/dn";
 import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
-import { evaluateFilter, type EvaluateFilterSettings } from "../utils/evaluateFilter.mjs";
+import {
+    evaluateFilter,
+    sanitizeFilterMatchFlags,
+    warnIfDisallowedMatchFlags,
+    type EvaluateFilterSettings,
+} from "../utils/evaluateFilter.mjs";
+import {
+    MATCH_FLAG_CONSTANT_TIME,
+    MATCH_FLAG_DEBUG,
+} from "../types/matching.mjs";
 import {
     EntryInformation,
 } from "../modules/DirectoryAbstractService/EntryInformation.ta.mjs";
@@ -67,6 +76,12 @@ function itemIsProtected (
         ) {
             return true;
         }
+        if (
+            (protectedItems.allUserAttributeTypesAndValues === null)
+            && !request.operational
+        ) {
+            return true;
+        }
         const attributeTypes = protectedItems.attributeType ?? [];
         const typeCount = attributeTypes.length;
         for (let i = 0; i < typeCount; i++) {
@@ -74,11 +89,18 @@ function itemIsProtected (
                 return true;
             }
         }
-        return (
+        return false;
+    } else if ("value" in request) {
+        const baseFlags = sanitizeFilterMatchFlags(settings.matchFlags);
+        const constantTime = Boolean(baseFlags & MATCH_FLAG_CONSTANT_TIME);
+        const debug = Boolean(baseFlags & MATCH_FLAG_DEBUG);
+        warnIfDisallowedMatchFlags(settings.matchFlags, baseFlags, "itemIsProtected");
+        if (
             (protectedItems.allUserAttributeTypesAndValues === null)
             && !request.operational
-        );
-    } else if ("value" in request) {
+        ) {
+            return true;
+        }
         const allAttributeValues = protectedItems.allAttributeValues ?? [];
         const allValueCount = allAttributeValues.length;
         for (let i = 0; i < allValueCount; i++) {
@@ -86,12 +108,7 @@ function itemIsProtected (
                 return true;
             }
         }
-        if (
-            (protectedItems.allUserAttributeTypesAndValues === null)
-            && !request.operational
-        ) {
-            return true;
-        }
+        let matched = false;
         const attributeValues = protectedItems.attributeValue ?? [];
         const valueCount = attributeValues.length;
         for (let i = 0; i < valueCount; i++) {
@@ -102,10 +119,13 @@ function itemIsProtected (
             const matcher = settings.getEqualityMatcher(av.type_);
             if (
                 matcher
-                    ? matcher(av.value, request.value, settings.getEqualityMatcher) === true
+                    ? matcher(av.value, request.value, settings.getEqualityMatcher, baseFlags) === true
                     : compareElements(av.value, request.value.value)
             ) {
-                return true;
+                matched = true;
+                if (!constantTime) {
+                    return true;
+                }
             }
         }
         const selfValue = protectedItems.selfValue ?? [];
@@ -132,17 +152,28 @@ function itemIsProtected (
                     if (compareRDNSequence(
                         dn,
                         requester.dn,
-                        valueEqualityMatcher(settings.getEqualityMatcher),
+                        valueEqualityMatcher(settings.getEqualityMatcher, baseFlags),
                     )) {
-                        return true;
+                        matched = true;
+                        if (!constantTime) {
+                            return true;
+                        }
                     }
-                } catch {
+                } catch (e) {
+                    if (debug) {
+                        console.error(
+                            `@wildboar/x500: debug: itemIsProtected: selfValue decode/comparison failed for attribute type ${request.value.type_.toString()}: ${e}`,
+                        );
+                    }
                     // Not a name, so selfValue does not match. Other selectors may.
                 }
             }
         }
         if (protectedItems.rangeOfValues) {
-            return Boolean(evaluateFilter(
+            const rangeSettings = (settings.matchFlags === undefined || settings.matchFlags === baseFlags)
+                ? settings
+                : { ...settings, matchFlags: baseFlags };
+            const rangeMatched = Boolean(evaluateFilter(
                 protectedItems.rangeOfValues,
                 [
                     new EntryInformation(
@@ -161,29 +192,23 @@ function itemIsProtected (
                         ],
                     ),
                 ],
-                settings,
+                rangeSettings,
             )?.matched);
+            if (rangeMatched) {
+                matched = true;
+            }
         }
-        // restrictedBy is supported, but not in this function.
         /*
-        Kept commented out to clarify here that this field is not used in
-        determining whether the item is protected. ITU-T Recommendation
-        X.501 (2019), Section 18.4.2.4, states that:
+        restrictedBy is supported, but not in this function: to clarify, this
+        field is not used in determining whether the item is protected. ITU-T
+        Recommendation X.501 (2019), Section 18.4.2.4, states that:
 
         "This is only relevant when the permission sought is add, and all
         context assertions shall be satisfied. It does not provide for
         general use of contexts to differentiate protected items for other
         permissions."
         */
-        // || (
-        //     contexts?.length
-        //     && protectedItems.contexts?.every((ca) => evaluateContextAssertion(
-        //         ca,
-        //         contexts,
-        //         settings.getContextMatcher,
-        //         settings.determineAbsentMatch,
-        //     )))
-        return false;
+        return matched;
     } else {
         return false; // For lack of knowing what to do.
     }

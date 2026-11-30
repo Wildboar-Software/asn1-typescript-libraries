@@ -99,6 +99,13 @@ export { getACDFTuplesFromACIItem } from "./lib/bac/getACDFTuplesFromACIItem.mjs
 export { grantsAccess } from "./lib/bac/grantsAccess.mjs";
 export { itemIsProtected } from "./lib/bac/itemIsProtected.mjs";
 export { splitGrantsAndDenials } from "./lib/bac/splitGrantsAndDenials.mjs";
+export {
+    GRANTS_AND_DENIALS_DENIAL_MASK,
+    GRANTS_AND_DENIALS_GRANT_MASK,
+    grantsAndDenialsHasBit,
+    grantsAndDenialsToMask,
+    grantsAndDenialsWithoutBit,
+} from "./lib/bac/grantsAndDenialsMask.mjs";
 export { userWithinACIUserClass } from "./lib/bac/userWithinACIUserClass.mjs";
 export { compareAlgorithmIdentifier } from "./lib/comparators/compareAlgorithmIdentifier.mjs";
 export { compareAttCertIssuer } from "./lib/comparators/compareAttCertIssuer.mjs";
@@ -133,7 +140,9 @@ export { dnWithinSubtreeSpecification } from "./lib/utils/dnWithinSubtreeSpecifi
 export { dnWithinSubtree } from "./lib/utils/dnWithinSubtree.mjs";
 export { evaluateContextAssertion } from "./lib/utils/evaluateContextAssertion.mjs";
 export type { EvaluateFilterReturn, EvaluateFilterSettings } from "./lib/utils/evaluateFilter.mjs";
-export { evaluateFilter } from "./lib/utils/evaluateFilter.mjs";
+export { evaluateFilter, MatchedEntryInfo } from "./lib/utils/evaluateFilter.mjs";
+export { getOverspecFilter } from "./lib/utils/getOverspecFilter.mjs";
+export { isArgumentSigned } from "./lib/utils/isArgumentSigned.mjs";
 export { getAttributeSize } from "./lib/utils/getAttributeSize.mjs";
 export { getAttributeTypesFromFilterItem } from "./lib/utils/getAttributeTypesFromFilterItem.mjs";
 export { getAttributeTypesFromFilter } from "./lib/utils/getAttributeTypesFromFilter.mjs";
@@ -216,3 +225,41 @@ export {
 } from './lib/dap/extensions.mjs';
 export { sort as sortEntries } from './lib/dap/sort.mjs';
 export * from './lib/errors.mjs';
+
+export {
+    checkAttributeCombination,
+    type CheckAttributeCombinationOptions,
+} from "./lib/service/checkAttributeCombination.mjs";
+export {
+    checkContextCombination,
+} from "./lib/service/checkContextCombination.mjs";
+export {
+    checkForDisallowedContexts,
+} from "./lib/service/checkForDisallowedContexts.mjs";
+export {
+    checkForDisallowedSearchValues,
+} from "./lib/service/checkForDisallowedSearchValues.mjs";
+export {
+    checkOfControlsAndHierarchySelections,
+} from "./lib/service/checkOfControlsAndHierarchySelections.mjs";
+export {
+    checkOfMatchingUse,
+} from "./lib/service/checkOfMatchingUse.mjs";
+export {
+    checkOfRequestAttributeProfiles,
+} from "./lib/service/checkOfRequestAttributeProfiles.mjs";
+export {
+    generalCheckOfSearchFilter,
+} from "./lib/service/generalCheckOfSearchFilter.mjs";
+export {
+    getAttributeTypeNegationFromFilter,
+} from "./lib/service/getAttributeTypeNegationFromFilter.mjs";
+export {
+    getEffectiveControlsFromSearchRule,
+} from "./lib/service/getEffectiveControlsFromSearchRule.mjs";
+export {
+    getRequiredAttributesFromAttributeCombination,
+} from "./lib/service/getRequiredAttributesFromAttributeCombination.mjs";
+export {
+    getRequiredContextsFromContextCombination,
+} from "./lib/service/getRequiredContextsFromContextCombination.mjs";

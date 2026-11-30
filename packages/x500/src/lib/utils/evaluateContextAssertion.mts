@@ -6,6 +6,8 @@ import type {
 import {
     type ContextMatcher,
     type Matcher,
+    MATCH_FLAG_CONSTANT_TIME,
+    MATCH_FLAG_HIGH_WORK_BUDGET,
 } from "../types/matching.mjs";
 import compareElements from "../comparators/compareElements.mjs";
 
@@ -32,10 +34,13 @@ const compareElementsContextMatcher: ContextMatcher = (assertion, values) => {
  * defined in terms of the other values of the same attribute, so callers that
  * have those siblings must apply it themselves after this function returns
  * `false`.
+ * 
+ * This assumes context types are unique, which they are required to be per
+ * value. This means that we stop on the first matching context.
  *
  * @param {ContextAssertion} ca The context assertion to be evaluated
  * @param {Context[] | IterableIterator<Context>} contexts The contexts to be evaluated.
- *  An array or an iterator is read once.
+ *  An array keeps the indexed walk. An iterator is read once into an array.
  * @param {Function} getContextMatcher A function that returns a matcher function when given
  *  the OID of the context type. If the context type is unrecognized, asserted
  *  and stored values are compared by encoding via `compareElements`.
@@ -44,7 +49,12 @@ const compareElementsContextMatcher: ContextMatcher = (assertion, values) => {
  * @param {Function} getEqualityMatcher Equality matcher lookup passed through
  *  to the context matcher for nested distinguished-name comparison
  * @param {number} flags Matching flags passed through to the context matcher
- * @returns {Boolean} `true` if the context assertion matches
+ * @returns the matching context, if there is one, otherwise `true` if the
+ *  context type is absent-matching, otherwise `undefined` if iteration limits
+ *  were exceeded, otherwise `null` if the context that did not match had
+ *  `fallback` set to `TRUE`, otherwise `false`. Despite all these return value
+ *  types, you can still interpret a truthy return value as "matched" and a
+ *  falsey one as "not matched".
  * @function
  */
 export
@@ -55,41 +65,71 @@ function evaluateContextAssertion (
     determineAbsentMatch: (contextType: OBJECT_IDENTIFIER) => boolean,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): Context | boolean | null | undefined {
     const matcher = getContextMatcher(ca.contextType) ?? compareElementsContextMatcher;
-    const isAbsentMatch: boolean = determineAbsentMatch(ca.contextType);
-    let storedValues: ASN1Element[] | undefined;
-    for (const context of contexts) {
+    const constantTime = flags & MATCH_FLAG_CONSTANT_TIME;
+    // Denial-of-service protection: limit the number of assertions.
+    const max = Math.min(
+        ca.contextValues.length,
+        (flags & MATCH_FLAG_HIGH_WORK_BUDGET)
+            ? 1000
+            : 100
+    );
+    let contextOfAssertedType: Context | undefined;
+    let matched: boolean | undefined = false;
+    const contextList = Array.isArray(contexts) ? contexts : Array.from(contexts);
+    for (let i = 0; i < contextList.length; i++) {
+        const context = contextList[i];
         if (!context.contextType.isEqualTo(ca.contextType)) {
             continue;
         }
-        if (!storedValues) {
-            // Reuse the first matching context's array; copy only if another
-            // context of this type appears, so the original is never mutated.
-            storedValues = context.contextValues;
-        } else {
-            storedValues = storedValues.concat(context.contextValues);
+        if (context.contextValues.length === 0) {
+            break;
         }
+        contextOfAssertedType = context;
+        for (let j = 0; j < ca.contextValues.length; j++) {
+            if (j >= max) {
+                return undefined;
+            }
+            const assertedValue = ca.contextValues[j];
+            const storedValues = (context.contextValues.length > max)
+                ? context.contextValues.slice(0, max)
+                : context.contextValues;
+            try {
+                if (matcher(assertedValue, storedValues.values(), getEqualityMatcher, flags)) {
+                    matched = true;
+                    if (!constantTime) {
+                        break;
+                    }
+                }
+            } catch {
+                matched = undefined;
+                if (!constantTime) {
+                    break;
+                }
+            }
+        }
+        if (!constantTime) {
+            break;
+        }
+    }
+    if (matched === undefined) {
+        return undefined;
+    }
+    if (matched === true) {
+        return contextOfAssertedType;
     }
     // A ContextAssertion is true for a particular attribute value if:
     // b) the attribute value contains no contexts of the asserted contextType; or
-    if (!storedValues || storedValues.length === 0) {
+    if (!contextOfAssertedType) {
         /**
          * This is not documented in the section describing `ContextAssertion`s,
          * but rather, in the definition of a context type, in Section 13.9.2 of
          * ITU Recommendation X.501 (2016).
          */
-        return isAbsentMatch;
+        return determineAbsentMatch(ca.contextType);
     }
-    // a) the attribute value has a context of the same contextType of the ContextAssertion and any of the
-    // stored contextValues of that context matches with any of the asserted contextValues according to
-    // the definition of how a match is determined for that contextType.
-    return ca.contextValues.some((assertedValue) => matcher(
-        assertedValue,
-        storedValues.values(),
-        getEqualityMatcher,
-        flags,
-    ));
+    return contextOfAssertedType?.fallback ? null : matched;
 }
 
 export default evaluateContextAssertion;
