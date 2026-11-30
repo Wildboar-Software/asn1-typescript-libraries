@@ -130,11 +130,11 @@ describe("context matchers", () => {
         )).toBe(true);
         expect(evaluateLDAPAttributeOptionContextTyped(
             [ "binary", "lang-en" ].values(),
-            [ "lang-en", "binary", "x-foo" ].values(),
+            [ "lang-en", "binary", "x-foo" ],
         )).toBe(true);
         expect(evaluateLDAPAttributeOptionContextTyped(
             [ "missing" ].values(),
-            [ "lang-en" ].values(),
+            [ "lang-en" ],
         )).toBe(false);
         expect(evaluateLDAPAttributeOptionContextTyped(
             [ "BINARY" ],

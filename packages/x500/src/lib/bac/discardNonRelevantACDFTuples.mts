@@ -38,7 +38,7 @@ function operationRelevant (operations: number[], mask: number): boolean {
  *
  * ### Parameters
  *
- * @param {ACDFTupleExtended[] | IterableIterator<ACDFTupleExtended>} tuples The tuples of inputs to the ACDF as described in
+ * @param {ACDFTupleExtended[]} tuples The tuples of inputs to the ACDF as described in
  *  ITU Recommendation X.501, Section 18.8.2 (`userClasses`,
  *  `authenticationLevel`, `protectedItems`, `grantsAndDenials`, `precedence`).
  * @param {ProtectedItem} request The thing that is being requested, which can
@@ -57,21 +57,17 @@ function operationRelevant (operations: number[], mask: number): boolean {
  */
 export
 function discardNonRelevantACDFTuples (
-    tuples: ACDFTupleExtended[] | IterableIterator<ACDFTupleExtended>,
+    tuples: ACDFTupleExtended[],
     requester: NameAndOptionalUID | undefined | null,
     request: ProtectedItem,
     operations: number[],
     settings: EvaluateFilterSettings,
 ): ACDFTupleExtended[] {
     // Authentication-level filtering is applied once before this function.
-    // `operations` stays an array: each tuple consults it again.
-    // An array keeps the indexed walk. An iterator is read once into an array
-    // so both inputs share that walk.
-    const list = Array.isArray(tuples) ? tuples : Array.from(tuples);
     const relevant: ACDFTupleExtended[] = [];
-    const tupleCount = list.length;
+    const tupleCount = tuples.length;
     for (let i = 0; i < tupleCount; i++) {
-        const tuple = list[i];
+        const tuple = tuples[i];
         // `undefined` means a class refinement could not be decided. Drop it,
         // as the previous `.filter()` did.
         if (!itemIsProtected(request, tuple.protectedItems, requester, settings)) {

@@ -89,11 +89,10 @@ function decodeTelephoneNumberSubstringsMatchFilterPieces (
  */
 export
 function normalizeTelephoneNumberSubstringsMatchAssertion (
-    assertion: readonly AssertedSubstring<string>[] | IterableIterator<AssertedSubstring<string>>,
+    assertion: readonly AssertedSubstring<string>[],
     el?: ASN1Element,
 ): AssertedSubstring<string>[] {
-    const pieces = Array.isArray(assertion) ? assertion : Array.from(assertion);
-    return normalizePieces(pieces, prepareTelephone, RULE, el);
+    return normalizePieces(assertion, prepareTelephone, RULE, el);
 }
 
 /**

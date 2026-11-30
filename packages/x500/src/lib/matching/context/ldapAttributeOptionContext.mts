@@ -19,13 +19,14 @@ import {
  * ignoring letter case and option order. `ABSENT-MATCH` is FALSE:
  * a value without this context does not satisfy an assertion.
  *
- * Each argument may be an `ASN1Element`, an array of option strings
- * (`AttributeOptionList`), or an iterator of those strings.
+ * The assertion may be an `ASN1Element`, an array of option strings
+ * (`AttributeOptionList`), or an iterator of those strings. The stored
+ * value is an `ASN1Element` or an array of option strings.
  */
 export
 function evaluateLDAPAttributeOptionContext (
     assertion: ASN1Element | readonly string[] | IterableIterator<string>,
-    value: ASN1Element | readonly string[] | IterableIterator<string>,
+    value: ASN1Element | readonly string[],
     flags: number = 0,
 ): boolean {
     const a = ASN1Element.isElement(assertion) ? _decode_AttributeOptionList(assertion) : assertion;
@@ -61,18 +62,18 @@ function optionIsStored (stored: Set<string>, option: string): boolean {
  * options must be a case-insensitive subset of the stored options.
  *
  * @param assertion Presented options. An array or an iterator is read once.
- * @param value Stored options. An array or an iterator is read once.
+ * @param value Stored options. The whole list is loaded into a set.
  * @param flags `MATCH_FLAG_CONSTANT_TIME`.
  * @returns `true` when every asserted option is stored.
  */
 export
 function evaluateLDAPAttributeOptionContextTyped (
     assertion: readonly string[] | IterableIterator<string>,
-    value: readonly string[] | IterableIterator<string>,
+    value: readonly string[],
     flags: number = 0,
 ): boolean {
     const constantTime = Boolean(flags & MATCH_FLAG_CONSTANT_TIME);
-    const storedValues = storedOptionSet(Array.isArray(value) ? value : Array.from(value));
+    const storedValues = storedOptionSet(value);
     let matched = true;
     for (const option of assertion) {
         if (!optionIsStored(storedValues, option)) {

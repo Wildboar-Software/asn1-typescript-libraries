@@ -87,11 +87,10 @@ function decodeCaseExactSubstringsMatchFilterPieces (
  */
 export
 function normalizeCaseExactSubstringsMatchAssertion (
-    assertion: readonly AssertedSubstring<string>[] | IterableIterator<AssertedSubstring<string>>,
+    assertion: readonly AssertedSubstring<string>[],
     el?: ASN1Element,
 ): AssertedSubstring<string>[] {
-    const pieces = Array.isArray(assertion) ? assertion : Array.from(assertion);
-    return normalizePieces(pieces, prepareExact, RULE, el);
+    return normalizePieces(assertion, prepareExact, RULE, el);
 }
 
 /**

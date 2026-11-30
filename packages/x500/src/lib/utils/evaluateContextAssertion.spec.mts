@@ -76,12 +76,6 @@ describe("evaluateContextAssertion", () => {
             () => stringContext,
             () => true,
         )).toBe(false);
-        expect(evaluateContextAssertion(
-            assertion(EN),
-            contexts.values(),
-            () => stringContext,
-            () => true,
-        )).toBeTruthy();
     });
 
     it("does not match a fallback value by itself", () => {

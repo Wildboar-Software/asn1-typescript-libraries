@@ -39,8 +39,7 @@ const compareElementsContextMatcher: ContextMatcher = (assertion, values) => {
  * value. This means that we stop on the first matching context.
  *
  * @param {ContextAssertion} ca The context assertion to be evaluated
- * @param {Context[] | IterableIterator<Context>} contexts The contexts to be evaluated.
- *  An array keeps the indexed walk. An iterator is read once into an array.
+ * @param {Context[]} contexts The contexts to be evaluated
  * @param {Function} getContextMatcher A function that returns a matcher function when given
  *  the OID of the context type. If the context type is unrecognized, asserted
  *  and stored values are compared by encoding via `compareElements`.
@@ -60,7 +59,7 @@ const compareElementsContextMatcher: ContextMatcher = (assertion, values) => {
 export
 function evaluateContextAssertion (
     ca: ContextAssertion,
-    contexts: readonly Context[] | IterableIterator<Context>,
+    contexts: readonly Context[],
     getContextMatcher: (contextType: OBJECT_IDENTIFIER) => ContextMatcher | undefined,
     determineAbsentMatch: (contextType: OBJECT_IDENTIFIER) => boolean,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
@@ -77,9 +76,8 @@ function evaluateContextAssertion (
     );
     let contextOfAssertedType: Context | undefined;
     let matched: boolean | undefined = false;
-    const contextList = Array.isArray(contexts) ? contexts : Array.from(contexts);
-    for (let i = 0; i < contextList.length; i++) {
-        const context = contextList[i];
+    for (let i = 0; i < contexts.length; i++) {
+        const context = contexts[i];
         if (!context.contextType.isEqualTo(ca.contextType)) {
             continue;
         }

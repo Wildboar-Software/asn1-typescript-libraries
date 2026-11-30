@@ -85,11 +85,10 @@ function decodeCaseIgnoreSubstringsMatchFilterPieces (
  */
 export
 function normalizeCaseIgnoreSubstringsMatchAssertion (
-    assertion: readonly AssertedSubstring<string>[] | IterableIterator<AssertedSubstring<string>>,
+    assertion: readonly AssertedSubstring<string>[],
     el?: ASN1Element,
 ): AssertedSubstring<string>[] {
-    const pieces = Array.isArray(assertion) ? assertion : Array.from(assertion);
-    return normalizePieces(pieces, prepareIgnore, RULE, el);
+    return normalizePieces(assertion, prepareIgnore, RULE, el);
 }
 
 /**
