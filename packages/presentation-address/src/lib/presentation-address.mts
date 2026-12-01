@@ -9,6 +9,14 @@ import * as $ from "@wildboar/asn1/functional";
 import { X213NetworkAddress, type RFC1278ParseError } from "@wildboar/nsap-address";
 import { Buffer } from "node:buffer";
 
+function octetsToBuffer(octets: OCTET_STRING): Buffer {
+    // Keep the previous snapshot behavior when another thread can mutate the bytes.
+    if (typeof SharedArrayBuffer !== "undefined" && octets.buffer instanceof SharedArrayBuffer) {
+        return Buffer.from(octets);
+    }
+    return Buffer.from(octets.buffer, octets.byteOffset, octets.byteLength);
+}
+
 function compareSelectors(
     selector1: OCTET_STRING | undefined,
     selector2: OCTET_STRING | undefined,
@@ -26,7 +34,7 @@ function compareSelectors(
 }
 
 function printOctetString(octetString: OCTET_STRING): string {
-    const hex = Buffer.from(octetString).toString("hex").toUpperCase();
+    const hex = octetsToBuffer(octetString).toString("hex").toUpperCase();
     return `'${hex}'H`;
 }
 
@@ -117,16 +125,19 @@ function selectorToRfc1278String(
     Sixteen bytes is the size limit for selectors in the ITU-T Rec. X.225 OSI
     Session protocol.
     */
-    if (
-        (len > 2)
-        && (len <= 16)
-        && Array.from(selector).every((b) => is_other_char(b))
-    ) {
-        const selstr = Buffer.from(selector).toString("ascii");
-        return `"${selstr}"`;
+    if (len > 2 && len <= 16) {
+        let isOther = true;
+        for (let i = 0; i < len; i++) {
+            if (!is_other_char(selector[i]!)) {
+                isOther = false;
+                break;
+            }
+        }
+        if (isOther) {
+            return `"${octetsToBuffer(selector).toString("ascii")}"`;
+        }
     }
-    const hex = Buffer.from(selector).toString("hex").toUpperCase();
-    return `'${hex}'H`;
+    return printOctetString(selector);
 }
 
 function selectorComponents(
@@ -299,10 +310,10 @@ export class PresentationAddress {
      */
     private toJER(encoding: "base64" | "hex"): PresentationAddressStrings {
         return {
-            pSelector: this.pSelector && Buffer.from(this.pSelector).toString(encoding),
-            sSelector: this.sSelector && Buffer.from(this.sSelector).toString(encoding),
-            tSelector: this.tSelector && Buffer.from(this.tSelector).toString(encoding),
-            nAddresses: this.nAddresses.map(address => Buffer.from(address).toString(encoding)),
+            pSelector: this.pSelector && octetsToBuffer(this.pSelector).toString(encoding),
+            sSelector: this.sSelector && octetsToBuffer(this.sSelector).toString(encoding),
+            tSelector: this.tSelector && octetsToBuffer(this.tSelector).toString(encoding),
+            nAddresses: this.nAddresses.map(address => octetsToBuffer(address).toString(encoding)),
         };
     }
 
@@ -452,7 +463,7 @@ export class PresentationAddress {
             this.pSelector,
             this.sSelector,
             this.tSelector,
-            (selector) => "'" + Buffer.from(selector).toString("hex").toUpperCase() + "'H",
+            printOctetString,
         );
         const naddrs = this.nAddresses
             .map((naddr) => new X213NetworkAddress(naddr).toNSString())
@@ -717,10 +728,10 @@ export class PresentationAddress {
         const othern = new Set(
             other
                 .nAddresses
-                .map(naddr => Buffer.from(naddr).toString("latin1"))
+                .map(naddr => octetsToBuffer(naddr).toString("latin1"))
         );
         for (const naddr of this.nAddresses) {
-            if (!othern.has(Buffer.from(naddr).toString("latin1"))) {
+            if (!othern.has(octetsToBuffer(naddr).toString("latin1"))) {
                 return false;
             }
         }
@@ -768,10 +779,10 @@ export class PresentationAddress {
             );
         }
         const selfn = new Set(
-            this.nAddresses.map(naddr => Buffer.from(naddr).toString("latin1"))
+            this.nAddresses.map(naddr => octetsToBuffer(naddr).toString("latin1"))
         );
         const othern = new Set(
-            other.nAddresses.map(naddr => Buffer.from(naddr).toString("latin1"))
+            other.nAddresses.map(naddr => octetsToBuffer(naddr).toString("latin1"))
         );
         if (selfn.size !== othern.size) {
             return false;
