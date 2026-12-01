@@ -116,7 +116,7 @@ function selectorFromRfc1278String(s: string): OCTET_STRING | string {
                 return "malformed";
             }
             const sub = s.slice(1, -2);
-            if (!sub.match(/[0-9A-Fa-f]+/)) {
+            if (sub.length === 0 || sub.length % 2 !== 0 || /[^0-9A-Fa-f]/.test(sub)) {
                 return "malformed";
             }
             return Buffer.from(sub, "hex");

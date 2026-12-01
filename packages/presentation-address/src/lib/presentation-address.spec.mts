@@ -184,6 +184,36 @@ describe("PresentationAddress", () => {
         assert.ok(typeof paddr === "string");
     });
 
+    it.each([
+        "aZZZZ",
+        "0102GGGG",
+        "GG0102",
+        "01GG02",
+        "abc",
+        "010",
+        "01\n",
+        "0102\n",
+        "",
+    ])("rejects malformed hexadecimal selector %j at every position", (hex) => {
+        for (const input of [
+            `'${hex}'H/NS+AA3106`,
+            `'${hex}'H//NS+AA3106`,
+            `'${hex}'H///NS+AA3106`,
+        ]) {
+            expect(PresentationAddress.fromRfc1278String(input)).toBe("malformed");
+        }
+    });
+
+    it("decodes complete hexadecimal selectors at each position", () => {
+        const paddr = PresentationAddress.fromRfc1278String(
+            "'00'H/'aBcD'H/'Ff10'H/NS+AA3106",
+        );
+        assert.ok(paddr instanceof PresentationAddress);
+        expect(paddr.pSelector).toEqual(Buffer.from([0x00]));
+        expect(paddr.sSelector).toEqual(Buffer.from([0xab, 0xcd]));
+        expect(paddr.tSelector).toEqual(Buffer.from([0xff, 0x10]));
+    });
+
     it("detects malformed decimal / GOSIP selector", () => {
         const input = "#9himom//X121+234219200300+d123456";
         const paddr = PresentationAddress.fromRfc1278String(input);
