@@ -7,6 +7,7 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { X213NetworkAddress, type RFC1278ParseError } from "@wildboar/nsap-address";
+import { Buffer } from "node:buffer";
 
 function compareSelectors(
     selector1: OCTET_STRING | undefined,
