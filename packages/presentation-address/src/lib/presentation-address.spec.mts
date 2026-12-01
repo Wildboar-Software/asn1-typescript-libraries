@@ -56,6 +56,32 @@ describe("PresentationAddress", () => {
         expect(s).toEqual("'31323334'H/'31323334'H/'31323334'H/NS+FF000168747470733A2F2F6578616D706C652E636F6D");
     });
 
+    it("checks network addresses again after they are mutated", () => {
+        const paddr = new PresentationAddress(
+            undefined, undefined, undefined, [new Uint8Array([0xaa, 0x31, 0x06])],
+        );
+        expect(paddr.toMostInteroperableString()).toBe("NS+AA3106");
+        paddr.nAddresses.push(new Uint8Array());
+        expect(() => paddr.toMostInteroperableString())
+            .toThrow("RFC 1278 network address at index 1 must not be empty");
+        paddr.nAddresses.pop();
+        expect(paddr.toMostInteroperableString()).toBe("NS+AA3106");
+    });
+
+    it("stringifies multiple non-empty network addresses", () => {
+        const paddr = new PresentationAddress(
+            undefined,
+            undefined,
+            undefined,
+            [new Uint8Array([0xaa, 0x31, 0x06]), new Uint8Array([0xab, 0x31, 0x07])],
+        );
+        const encoded = paddr.toMostInteroperableString();
+        expect(encoded).toBe("NS+AA3106_NS+AB3107");
+        const parsed = PresentationAddress.fromRfc1278String(encoded);
+        assert.ok(parsed instanceof PresentationAddress);
+        expect(parsed.isNaivelyExactly(paddr)).toBe(true);
+    });
+
     it("preserves selector positions and writes empty selectors as empty slots", () => {
         const naddr = new Uint8Array([0xaa, 0x31, 0x06]);
         const paddr = new PresentationAddress(

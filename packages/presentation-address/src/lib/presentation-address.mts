@@ -29,6 +29,17 @@ function printOctetString(octetString: OCTET_STRING): string {
     return `'${hex}'H`;
 }
 
+function validateRfc1278NetworkAddresses(nAddresses: OCTET_STRING[]): void {
+    if (nAddresses.length === 0) {
+        throw new Error("RFC 1278 requires at least one network address");
+    }
+    for (let i = 0; i < nAddresses.length; i++) {
+        if (!nAddresses[i]?.length) {
+            throw new Error(`RFC 1278 network address at index ${i} must not be empty`);
+        }
+    }
+}
+
 /**
  * The strings representation of the components of a `PresentationAddress`.
  */
@@ -391,10 +402,12 @@ export class PresentationAddress {
      * @param onlyStandard Whether to only use IETF RFC 1278-standardized
      *  syntaxes for representing the network addresses.
      * @returns The RFC 1278 string.
+     * @throws {Error} If there are no network addresses or an address is empty.
      * @public
      * @method
      */
     public toRfc1278String(onlyStandard: boolean = false): string {
+        validateRfc1278NetworkAddresses(this.nAddresses);
         const components = selectorComponents(
             this.pSelector, this.sSelector, this.tSelector, selectorToRfc1278String,
         );
@@ -428,10 +441,12 @@ export class PresentationAddress {
      * If you need user-friendly display, use {@link toString}.
      * 
      * @returns The most interoperable IETF RFC 1278 string.
+     * @throws {Error} If there are no network addresses or an address is empty.
      * @public
      * @method
      */
     public toMostInteroperableString(): string {
+        validateRfc1278NetworkAddresses(this.nAddresses);
         const components = selectorComponents(
             this.pSelector,
             this.sSelector,
@@ -455,6 +470,7 @@ export class PresentationAddress {
      * {@link toMostInteroperableString}.
      * 
      * @returns The IETF RFC 1278 string.
+     * @throws {Error} If there are no network addresses or an address is empty.
      * @public
      * @method
      */
