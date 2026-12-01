@@ -56,6 +56,57 @@ describe("PresentationAddress", () => {
         expect(s).toEqual("'31323334'H/'31323334'H/'31323334'H/NS+FF000168747470733A2F2F6578616D706C652E636F6D");
     });
 
+    it("preserves selector positions and writes empty selectors as empty slots", () => {
+        const naddr = new Uint8Array([0xaa, 0x31, 0x06]);
+        const paddr = new PresentationAddress(
+            Buffer.from("PPPP"), undefined, Buffer.from("TTTT"), [naddr],
+        );
+        expect(paddr.toRfc1278String()).toBe('"PPPP"//"TTTT"/NS+AA3106');
+        expect(paddr.toMostInteroperableString()).toBe("'50505050'H//'54545454'H/NS+AA3106");
+
+        const empty = new PresentationAddress(
+            undefined, undefined, new Uint8Array(), [naddr],
+        );
+        expect(empty.toRfc1278String()).toBe("/NS+AA3106");
+        expect(empty.toMostInteroperableString()).toBe("/NS+AA3106");
+    });
+
+    it("round-trips all selector combinations, using empty slots for absent lower layers", () => {
+        const naddr = new Uint8Array([0xaa, 0x31, 0x06]);
+        const choices = (value: string) => [
+            undefined,
+            new Uint8Array(),
+            Buffer.from(value),
+        ];
+        const hex = (value: Uint8Array | undefined) => (
+            value === undefined ? undefined : Buffer.from(value).toString("hex")
+        );
+        for (const p of choices("PPPP")) {
+            for (const s of choices("SSSS")) {
+                for (const t of choices("TTTT")) {
+                    const original = new PresentationAddress(p, s, t, [naddr]);
+                    const expectedS = p !== undefined ? (s ?? new Uint8Array()) : s;
+                    const expectedT = (p !== undefined || s !== undefined)
+                        ? (t ?? new Uint8Array())
+                        : t;
+                    for (const encoded of [
+                        original.toRfc1278String(),
+                        original.toRfc1278String(true),
+                        original.toMostInteroperableString(),
+                        original.toString(),
+                    ]) {
+                        const parsed = PresentationAddress.fromRfc1278String(encoded);
+                        assert.ok(parsed instanceof PresentationAddress, `Failed to parse ${encoded}: ${parsed}`);
+                        expect(hex(parsed.pSelector)).toBe(hex(p));
+                        expect(hex(parsed.sSelector)).toBe(hex(expectedS));
+                        expect(hex(parsed.tSelector)).toBe(hex(expectedT));
+                        expect(parsed.nAddresses.map(hex)).toEqual([hex(naddr)]);
+                    }
+                }
+            }
+        }
+    });
+
     // This covers creation from hexadecimal JER.
     it("can be created from JSON", () => {
         const paddr = PresentationAddress.fromHexadecimalJER({
@@ -449,5 +500,4 @@ describe("PresentationAddress", () => {
         expect(decoded.isNaivelyExactly(paddr)).toBe(true);
     });
 
-    // TODO: selectors filled in in the wrong order
 });

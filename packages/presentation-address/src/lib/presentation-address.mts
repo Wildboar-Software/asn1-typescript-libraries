@@ -89,6 +89,26 @@ function selectorToRfc1278String(
     return `'${hex}'H`;
 }
 
+function selectorComponents(
+    pSelector: OPTIONAL<OCTET_STRING>,
+    sSelector: OPTIONAL<OCTET_STRING>,
+    tSelector: OPTIONAL<OCTET_STRING>,
+    encode: (selector: OCTET_STRING) => string,
+): string[] {
+    const selectors = pSelector !== undefined
+        ? [pSelector, sSelector, tSelector]
+        : sSelector !== undefined
+            ? [sSelector, tSelector]
+            : tSelector !== undefined
+                ? [tSelector]
+                : [];
+    // RFC 1278 has no spelling for an absent lower-layer selector when a
+    // higher-layer selector is present; its empty token denotes an empty value.
+    return selectors.map((selector) => (
+        selector && selector.length > 0 ? encode(selector) : ""
+    ));
+}
+
 function selectorFromRfc1278String(s: string): OCTET_STRING | string {
     // A string with a length of one cannot be a valid selector string.
     if (s.length == 1) {
@@ -329,6 +349,10 @@ export class PresentationAddress {
      * 
      * For even more interoperable string representations, use
      * {@link toMostInteroperableString}.
+     *
+     * RFC 1278 requires lower-layer selector slots when a higher-layer
+     * selector is present. An absent lower-layer selector is written as an
+     * empty slot and parses back as an empty selector, not as absent.
      * 
      * ```
      * @param onlyStandard Whether to only use IETF RFC 1278-standardized
@@ -338,10 +362,9 @@ export class PresentationAddress {
      * @method
      */
     public toRfc1278String(onlyStandard: boolean = false): string {
-        const components: string[] = [];
-        this.pSelector && components.push(selectorToRfc1278String(this.pSelector));
-        this.sSelector && components.push(selectorToRfc1278String(this.sSelector));
-        this.tSelector && components.push(selectorToRfc1278String(this.tSelector));
+        const components = selectorComponents(
+            this.pSelector, this.sSelector, this.tSelector, selectorToRfc1278String,
+        );
         const naddrs = this.nAddresses
             .map((naddr) => onlyStandard
                 ? new X213NetworkAddress(naddr).toRfc1278String()
@@ -366,6 +389,8 @@ export class PresentationAddress {
      * 
      * Only hexadecimal encoding is used for the selectors, and only the "NS+"
      * hexadecimal encoding is used for the network addresses.
+     * As with {@link toRfc1278String}, absent lower-layer selectors are
+     * represented as empty slots when a higher-layer selector is present.
      * 
      * If you need user-friendly display, use {@link toString}.
      * 
@@ -374,10 +399,12 @@ export class PresentationAddress {
      * @method
      */
     public toMostInteroperableString(): string {
-        const components: string[] = [];
-        this.pSelector && components.push("'" + Buffer.from(this.pSelector).toString("hex").toUpperCase() + "'H");
-        this.sSelector && components.push("'" + Buffer.from(this.sSelector).toString("hex").toUpperCase() + "'H");
-        this.tSelector && components.push("'" + Buffer.from(this.tSelector).toString("hex").toUpperCase() + "'H");
+        const components = selectorComponents(
+            this.pSelector,
+            this.sSelector,
+            this.tSelector,
+            (selector) => "'" + Buffer.from(selector).toString("hex").toUpperCase() + "'H",
+        );
         const naddrs = this.nAddresses
             .map((naddr) => new X213NetworkAddress(naddr).toNSString())
             .join("_")
