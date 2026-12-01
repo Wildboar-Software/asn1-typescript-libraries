@@ -404,6 +404,42 @@ describe("PresentationAddress", () => {
         assert.equal(typeof paddr, "string");
     });
 
+    it("compares N-addresses as sets regardless of duplicate counts", () => {
+        const a = new Uint8Array([0x00, 0xff]);
+        const aView = new Uint8Array([0x80, 0x00, 0xff, 0x80]).subarray(1, 3);
+        const b = new Uint8Array([0x00, 0x7f]);
+        const c = new Uint8Array([0x00, 0xfe]);
+        const address = (values: Uint8Array[]) => new PresentationAddress(
+            undefined, undefined, undefined, values,
+        );
+        const cases: [Uint8Array[], Uint8Array[], boolean, boolean][] = [
+            [[a], [aView], true, true],
+            [[a, aView], [a], true, true],
+            [[a], [a, aView], true, true],
+            [[a, aView, b], [b, a, b], true, true],
+            [[a, aView], [a, b], true, false],
+            [[a, b], [a, aView], false, false],
+            [[a, aView, c], [a, b, b], false, false],
+            [[], [], false, false],
+            [[], [a], false, false],
+            [[a], [], false, false],
+        ];
+        for (const [left, right, subset, exact] of cases) {
+            const first = address(left);
+            const second = address(right);
+            expect(first.isNaivelySubsetOf(second)).toBe(subset);
+            expect(first.isNaivelyExactly(second)).toBe(exact);
+            expect(second.isNaivelyExactly(first)).toBe(exact);
+        }
+
+        const first = address([a, aView]);
+        const differentSelector = new PresentationAddress(
+            undefined, undefined, new Uint8Array(), [a],
+        );
+        expect(first.isNaivelySubsetOf(differentSelector)).toBe(false);
+        expect(first.isNaivelyExactly(differentSelector)).toBe(false);
+    });
+
     it("can compare correctly with isNaivelyExactly", () => {
         const paddr1 = new PresentationAddress(
             new Uint8Array([ 0x31, 0x32, 0x33, 0x34 ]),

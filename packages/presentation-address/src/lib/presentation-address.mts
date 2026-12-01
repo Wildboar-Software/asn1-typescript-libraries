@@ -657,7 +657,8 @@ export class PresentationAddress {
      * N-addresses of `other`. In this context `subset` means an improper
      * subset: two identical presentation addresses will also return `true`.
      * 
-     * Note that the ordering of N-addresses does not matter.
+     * Ordering and duplicate N-addresses do not matter. An empty
+     * N-address list is invalid and never matches.
      *
      * In the naming of this function, the term "naively" is used to mean that
      * N-addresses are compared naively: byte-for-byte. This isn't totally
@@ -684,10 +685,6 @@ export class PresentationAddress {
             return false;
         }
         if (other.nAddresses.length === 0) {
-            return false;
-        }
-        // It cannot be a subset of the other if the other has fewer N-addresses
-        if (this.nAddresses.length > other.nAddresses.length) {
             return false;
         }
         if (this.nAddresses.length === 1) {
@@ -717,7 +714,8 @@ export class PresentationAddress {
      * This returns `true` if `self` has the same selectors and the same
      * N-addresses of `other`.
      * 
-     * Note that the ordering of N-addresses does not matter.
+     * Ordering and duplicate N-addresses do not matter. An empty
+     * N-address list is invalid and never matches.
      * 
      * In the naming of this function, the term "naively" is used to mean that
      * N-addresses are compared naively: byte-for-byte. This isn't totally
@@ -739,10 +737,10 @@ export class PresentationAddress {
         if (!compareSelectors(this.tSelector, other.tSelector)) {
             return false;
         }
-        if (this.nAddresses.length !== other.nAddresses.length) {
+        if (this.nAddresses.length === 0 || other.nAddresses.length === 0) {
             return false;
         }
-        if (this.nAddresses.length === 1) {
+        if (this.nAddresses.length === 1 && other.nAddresses.length === 1) {
             return !Buffer.compare(
                 other.nAddresses[0]!,
                 this.nAddresses[0]!,
