@@ -28,19 +28,19 @@ function decodeCaseIgnoreListMatchAssertion (el: ASN1Element): readonly string[]
  */
 export
 function normalizeCaseIgnoreListMatchAssertion (
-    lines: readonly string[] | IterableIterator<string>,
+    lines: readonly string[],
     el?: ASN1Element,
 ): readonly string[] {
-    const prepared: string[] = [];
-    for (const raw of lines) {
-        const line = prepString(raw, { caseFold: true });
+    const prepared = new Array<string>(lines.length);
+    for (let i = 0; i < lines.length; i++) {
+        const line = prepString(lines[i], { caseFold: true });
         if (line === undefined) {
             throw new ASN1CharactersError(
                 "caseIgnoreListMatch assertion failed string preparation",
                 el,
             );
         }
-        prepared.push(line);
+        prepared[i] = line;
     }
     return prepared;
 }

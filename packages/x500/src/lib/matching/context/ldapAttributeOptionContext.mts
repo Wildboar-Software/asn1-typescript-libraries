@@ -19,13 +19,12 @@ import {
  * ignoring letter case and option order. `ABSENT-MATCH` is FALSE:
  * a value without this context does not satisfy an assertion.
  *
- * The assertion may be an `ASN1Element`, an array of option strings
- * (`AttributeOptionList`), or an iterator of those strings. The stored
- * value is an `ASN1Element` or an array of option strings.
+ * Each argument may be an `ASN1Element` or an array of option
+ * strings (`AttributeOptionList`).
  */
 export
 function evaluateLDAPAttributeOptionContext (
-    assertion: ASN1Element | readonly string[] | IterableIterator<string>,
+    assertion: ASN1Element | readonly string[],
     value: ASN1Element | readonly string[],
     flags: number = 0,
 ): boolean {
@@ -43,7 +42,8 @@ function evaluateLDAPAttributeOptionContext (
  */
 function storedOptionSet (value: readonly string[]): Set<string> {
     const stored = new Set<string>();
-    for (const option of value) {
+    for (let i = 0; i < value.length; i++) {
+        const option = value[i];
         stored.add(option);
         const folded = option.toLowerCase();
         if (folded !== option) {
@@ -61,22 +61,22 @@ function optionIsStored (stored: Set<string>, option: string): boolean {
  * `ldapAttributeOptionContext` on two option lists. Asserted
  * options must be a case-insensitive subset of the stored options.
  *
- * @param assertion Presented options. An array or an iterator is read once.
- * @param value Stored options. The whole list is loaded into a set.
+ * @param assertion Presented options.
+ * @param value Stored options.
  * @param flags `MATCH_FLAG_CONSTANT_TIME`.
  * @returns `true` when every asserted option is stored.
  */
 export
 function evaluateLDAPAttributeOptionContextTyped (
-    assertion: readonly string[] | IterableIterator<string>,
+    assertion: readonly string[],
     value: readonly string[],
     flags: number = 0,
 ): boolean {
     const constantTime = Boolean(flags & MATCH_FLAG_CONSTANT_TIME);
     const storedValues = storedOptionSet(value);
     let matched = true;
-    for (const option of assertion) {
-        if (!optionIsStored(storedValues, option)) {
+    for (let i = 0; i < assertion.length; i++) {
+        if (!optionIsStored(storedValues, assertion[i])) {
             if (!constantTime) {
                 return false;
             }

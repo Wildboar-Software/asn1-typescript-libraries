@@ -82,7 +82,7 @@ function decodeCaseIgnoreIA5SubstringsMatchFilterPieces (
  */
 export
 function normalizeCaseIgnoreIA5SubstringsMatchAssertion (
-    assertion: readonly AssertedSubstring<string>[],
+    assertion: AssertedSubstring<string>[],
     el?: ASN1Element,
 ): AssertedSubstring<string>[] {
     return normalizePieces(assertion, prepareIgnore, RULE, el);

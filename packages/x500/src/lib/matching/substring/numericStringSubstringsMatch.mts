@@ -88,7 +88,7 @@ function decodeNumericStringSubstringsMatchFilterPieces (
  */
 export
 function normalizeNumericStringSubstringsMatchAssertion (
-    assertion: readonly AssertedSubstring<string>[],
+    assertion: AssertedSubstring<string>[],
     el?: ASN1Element,
 ): AssertedSubstring<string>[] {
     return normalizePieces(assertion, prepareNumeric, RULE, el);
