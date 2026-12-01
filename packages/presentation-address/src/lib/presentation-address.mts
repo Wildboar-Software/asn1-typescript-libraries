@@ -6,7 +6,7 @@ import {
     type OPTIONAL,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
-import { X213NetworkAddress } from "@wildboar/nsap-address";
+import { X213NetworkAddress, type RFC1278ParseError } from "@wildboar/nsap-address";
 
 function compareSelectors(
     selector1: OCTET_STRING | undefined,
@@ -52,7 +52,12 @@ export type PresentationAddressStrings = {
 }
 
 function is_other_char(c: number): boolean {
-    return /[a-zA-Z0-9+-.]/.test(String.fromCharCode(c));
+    return (c >= 0x30 && c <= 0x39)
+        || (c >= 0x41 && c <= 0x5a)
+        || (c >= 0x61 && c <= 0x7a)
+        || c === 0x2b // +
+        || c === 0x2d // -
+        || c === 0x2e; // .
 }
 
 function selectorToRfc1278String(
@@ -109,7 +114,7 @@ function selectorComponents(
     ));
 }
 
-function selectorFromRfc1278String(s: string): OCTET_STRING | string {
+function selectorFromRfc1278String(s: string): OCTET_STRING | "malformed" {
     // A string with a length of one cannot be a valid selector string.
     if (s.length == 1) {
         return "malformed";
@@ -125,8 +130,13 @@ function selectorFromRfc1278String(s: string): OCTET_STRING | string {
                 return "malformed";
             }
             const sub = s.slice(1, -1);
-            if (!/^[a-zA-Z0-9+-.]*$/.test(sub)) {
+            if (sub.length === 0) {
                 return "malformed";
+            }
+            for (let i = 0; i < sub.length; i++) {
+                if (!is_other_char(sub.charCodeAt(i))) {
+                    return "malformed";
+                }
             }
             return Buffer.from(sub, "ascii");
         }
@@ -542,7 +552,7 @@ export class PresentationAddress {
      * @public
      * @method
      */
-    public static fromRfc1278String(s: string): PresentationAddress | string {
+    public static fromRfc1278String(s: string): PresentationAddress | `naddr_${RFC1278ParseError}` | "malformed" {
         const strings = PresentationAddress.splitRfc1278String(s);
         const pSelector = (typeof strings.pSelector === "string")
             ? selectorFromRfc1278String(strings.pSelector)
@@ -563,7 +573,7 @@ export class PresentationAddress {
             : undefined
             ;
         if (typeof tSelector === "string") {
-            return tSelector
+            return tSelector;
         }
         const naddrs_or_errors = strings
             .nAddresses
@@ -572,7 +582,7 @@ export class PresentationAddress {
         const naddr_err = naddrs_or_errors
             .find((naddr) => (typeof naddr === "string"));
         if (naddr_err) {
-            return "naddr_" + naddr_err;
+            return `naddr_${naddr_err}`;
         }
         const naddrs = naddrs_or_errors as X213NetworkAddress[];
         return new PresentationAddress(
@@ -594,7 +604,7 @@ export class PresentationAddress {
      * @public
      * @method
      */
-    public static fromString(s: string): PresentationAddress | string {
+    public static fromString(s: string): PresentationAddress | `naddr_${RFC1278ParseError}` | "malformed" {
         return PresentationAddress.fromRfc1278String(s);
     }
 

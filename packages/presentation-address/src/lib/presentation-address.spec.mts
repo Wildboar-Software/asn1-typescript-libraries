@@ -217,6 +217,53 @@ describe("PresentationAddress", () => {
         assert.ok(typeof paddr === "string");
     });
 
+    it.each(["", "a,b", "abc\n", "a b"])(
+        "rejects invalid quoted selector %j at every position",
+        (value) => {
+            for (const input of [
+                `"${value}"/NS+AA3106`,
+                `"${value}"//NS+AA3106`,
+                `"${value}"///NS+AA3106`,
+            ]) {
+                expect(PresentationAddress.fromRfc1278String(input)).toBe("malformed");
+            }
+        },
+    );
+
+    it("uses the RFC 1278 other-character repertoire for quoted selectors", () => {
+        const allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-.";
+        const naddr = new Uint8Array([0xaa, 0x31, 0x06]);
+        for (let byte = 0; byte <= 0xff; byte++) {
+            const char = String.fromCharCode(byte);
+            const isAllowed = allowed.includes(char);
+            const quoted = `"A${char}B"/NS+AA3106`;
+            const parsed = PresentationAddress.fromRfc1278String(quoted);
+            if (isAllowed) {
+                assert.ok(parsed instanceof PresentationAddress, `Failed to parse ${JSON.stringify(quoted)}`);
+                expect(parsed.tSelector).toEqual(Buffer.from([0x41, byte, 0x42]));
+            } else {
+                expect(parsed, `Unexpected acceptance of byte ${byte}`).toBe("malformed");
+            }
+
+            const selector = Buffer.from([0x41, byte, 0x42]);
+            const original = new PresentationAddress(undefined, undefined, selector, [naddr]);
+            const encoded = original.toRfc1278String();
+            const expectedSelector = isAllowed
+                ? `"A${char}B"`
+                : `'${selector.toString("hex").toUpperCase()}'H`;
+            expect(encoded).toBe(`${expectedSelector}/NS+AA3106`);
+            const roundTrip = PresentationAddress.fromRfc1278String(encoded);
+            assert.ok(roundTrip instanceof PresentationAddress, `Failed to parse ${encoded}`);
+            expect(roundTrip.tSelector).toEqual(selector);
+        }
+    });
+
+    it.each(["+", "-", "."])("accepts %s as a one-character quoted selector", (value) => {
+        const parsed = PresentationAddress.fromRfc1278String(`"${value}"/NS+AA3106`);
+        assert.ok(parsed instanceof PresentationAddress);
+        expect(parsed.tSelector).toEqual(Buffer.from(value));
+    });
+
     it("handles malformed lone single-quote selector", () => {
         const input = "'///X121+234219200300+d123456";
         const paddr = PresentationAddress.fromRfc1278String(input);
