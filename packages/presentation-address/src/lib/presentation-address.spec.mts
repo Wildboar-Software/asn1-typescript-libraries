@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PresentationAddress } from "./presentation-address.mjs";
+import { PresentationAddress, type PresentationAddressStrings } from "./presentation-address.mjs";
 import { Buffer } from "node:buffer";
 import { X213NetworkAddress } from "@wildboar/nsap-address";
 import assert from "node:assert";
@@ -136,6 +136,66 @@ describe("PresentationAddress", () => {
         expect(paddr.tSelector).toEqual(Buffer.from([ 0x31, 0x32, 0x33, 0x34 ]));
         expect(paddr.nAddresses).toHaveLength(1);
         expect(paddr.toRfc1278String()).toEqual('"1234"/"1234"/"1234"/URL+0001+https://example.com');
+    });
+
+    it.each([
+        ["hex", "01", ["not-hex", "0102ZZZZ", "abc", " 01", "01\n", "01é"]],
+        ["base64", "AQ==", ["!!!invalid!!!", "AQ", "AQ=", "AQ===", "AQ==\n", "AQ-_", "AR==", "AA=A"]],
+    ] as const)("rejects malformed %s JER octets in every field", (encoding, valid, invalid) => {
+        for (const value of invalid) {
+            for (const selector of ["pSelector", "sSelector", "tSelector"] as const) {
+                expect(() => PresentationAddress.fromJER({
+                    [selector]: value,
+                    nAddresses: [valid],
+                }, encoding)).toThrow(SyntaxError);
+            }
+            expect(() => PresentationAddress.fromJER({
+                nAddresses: [valid, value],
+            }, encoding)).toThrow(SyntaxError);
+        }
+    });
+
+    it("rejects invalid JER structures and field types", () => {
+        for (const input of [
+            null,
+            [],
+            {},
+            { nAddresses: [] },
+            { nAddresses: "01" },
+            { nAddresses: [1] },
+            { nAddresses: new Array<string>(1) },
+            { nAddresses: ["01"], pSelector: null },
+            { nAddresses: ["01"], sSelector: 42 },
+            { nAddresses: ["01"], tSelector: false },
+        ]) {
+            expect(() => PresentationAddress.fromHexadecimalJER(
+                input as unknown as PresentationAddressStrings,
+            )).toThrow(TypeError);
+        }
+        expect(() => PresentationAddress.fromBase64JER({ nAddresses: [] })).toThrow(TypeError);
+        expect(() => PresentationAddress.fromHexadecimalJER({ nAddresses: ["not-hex"] })).toThrow(SyntaxError);
+        expect(() => PresentationAddress.fromBase64JER({ nAddresses: ["!!!invalid!!!"] })).toThrow(SyntaxError);
+        expect(() => PresentationAddress.fromJER({ nAddresses: ["01"] }, "utf8" as never)).toThrow(TypeError);
+    });
+
+    it("round-trips valid hexadecimal and base64 JER, including empty octets", () => {
+        const original = new PresentationAddress(
+            new Uint8Array(),
+            Buffer.from([0x00, 0xff]),
+            undefined,
+            [Buffer.from([0xaa, 0xbb, 0xcc]), new Uint8Array()],
+        );
+        for (const decoded of [
+            PresentationAddress.fromHexadecimalJER(original.toHexadecimalJER()),
+            PresentationAddress.fromBase64JER(original.toBase64JER()),
+        ]) {
+            expect(decoded.pSelector).toEqual(Buffer.alloc(0));
+            expect(decoded.sSelector).toEqual(Buffer.from([0x00, 0xff]));
+            expect(decoded.tSelector).toBeUndefined();
+            expect(decoded.nAddresses).toEqual([Buffer.from([0xaa, 0xbb, 0xcc]), Buffer.alloc(0)]);
+        }
+        const mixedCase = PresentationAddress.fromHexadecimalJER({ nAddresses: ["aAbBcC"] });
+        expect(mixedCase.nAddresses[0]).toEqual(Buffer.from([0xaa, 0xbb, 0xcc]));
     });
 
     it("can be created from RFC 1278 string", () => {

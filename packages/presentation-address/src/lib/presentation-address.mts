@@ -51,6 +51,29 @@ export type PresentationAddressStrings = {
     nAddresses: string[];
 }
 
+function decodeJEROctets(
+    value: unknown,
+    encoding: "base64" | "hex",
+    field: string,
+): OCTET_STRING {
+    if (typeof value !== "string") {
+        throw new TypeError(`${field} must be a string`);
+    }
+    if (encoding === "hex") {
+        if (value.length % 2 !== 0 || /[^0-9A-Fa-f]/.test(value)) {
+            throw new SyntaxError(`${field} must be a hexadecimal octet string`);
+        }
+        return Buffer.from(value, "hex");
+    }
+    const decoded = Buffer.from(value, "base64");
+    // Buffer accepts whitespace, invalid characters, and missing padding.
+    // Re-encoding requires the canonical RFC 4648 spelling, including pad bits.
+    if (decoded.toString("base64") !== value) {
+        throw new SyntaxError(`${field} must be a canonical base64 string`);
+    }
+    return decoded;
+}
+
 function is_other_char(c: number): boolean {
     return (c >= 0x30 && c <= 0x39)
         || (c >= 0x41 && c <= 0x5a)
@@ -444,25 +467,38 @@ export class PresentationAddress {
      * @description
      * 
      * This converts a JSON Encoding Rules (JER) encoding to a PresentationAddress.
+     * Octets must be encoded as complete hexadecimal pairs or canonical padded
+     * base64. The `nAddresses` array must contain at least one element.
      * 
      * @param json The JSON Encoding Rules (JER) encoding.
      * @param encoding The encoding to use for the selectors and network addresses.
      * @returns The PresentationAddress.
+     * @throws {TypeError} If the JSON structure or a field type is invalid.
+     * @throws {SyntaxError} If an octet string is not correctly encoded.
      * @public
      * @method
      */
     public static fromJER(json: PresentationAddressStrings, encoding: "base64" | "hex"): PresentationAddress {
+        if (typeof json !== "object" || json === null || Array.isArray(json)) {
+            throw new TypeError("PresentationAddress JSON must be an object");
+        }
+        if (encoding !== "hex" && encoding !== "base64") {
+            throw new TypeError("Unsupported octet string encoding");
+        }
+        if (!Array.isArray(json.nAddresses) || json.nAddresses.length === 0) {
+            throw new TypeError("nAddresses must be a non-empty array");
+        }
         return new PresentationAddress(
-            (typeof json.pSelector === "string")
-                ? Buffer.from(json.pSelector, encoding)
+            (json.pSelector !== undefined)
+                ? decodeJEROctets(json.pSelector, encoding, "pSelector")
                 : undefined,
-            (typeof json.sSelector === "string")
-                ? Buffer.from(json.sSelector, encoding)
+            (json.sSelector !== undefined)
+                ? decodeJEROctets(json.sSelector, encoding, "sSelector")
                 : undefined,
-            (typeof json.tSelector === "string")
-                ? Buffer.from(json.tSelector, encoding)
+            (json.tSelector !== undefined)
+                ? decodeJEROctets(json.tSelector, encoding, "tSelector")
                 : undefined,
-            json.nAddresses.map(address => Buffer.from(address, encoding)),
+            Array.from(json.nAddresses, (address, i) => decodeJEROctets(address, encoding, `nAddresses[${i}]`)),
         );
     }
 
@@ -475,6 +511,8 @@ export class PresentationAddress {
      * 
      * @param json The JSON Encoding Rules (JER) encoding.
      * @returns The PresentationAddress.
+     * @throws {TypeError} If the JSON structure or a field type is invalid.
+     * @throws {SyntaxError} If an octet string is not canonical base64.
      * @public
      * @method
      */
@@ -491,6 +529,8 @@ export class PresentationAddress {
      * 
      * @param json The JSON Encoding Rules (JER) encoding.
      * @returns The PresentationAddress.
+     * @throws {TypeError} If the JSON structure or a field type is invalid.
+     * @throws {SyntaxError} If an octet string is not complete hexadecimal pairs.
      * @public
      * @method
      */
