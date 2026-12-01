@@ -138,6 +138,74 @@ describe("PresentationAddress", () => {
         expect(paddr.toRfc1278String()).toEqual('"1234"/"1234"/"1234"/URL+0001+https://example.com');
     });
 
+    it.each(["", "#63", "'ab'H", '"selector"', "NS+AA3106"])(
+        "does not split a slashless token %j as a selector",
+        (input) => {
+            expect(PresentationAddress.splitRfc1278String(input)).toEqual({
+                pSelector: undefined,
+                sSelector: undefined,
+                tSelector: undefined,
+                nAddresses: [input],
+            });
+        },
+    );
+
+    it("recognizes selector slots only when followed by a slash", () => {
+        expect(PresentationAddress.splitRfc1278String("#63/")).toEqual({
+            pSelector: undefined,
+            sSelector: undefined,
+            tSelector: "#63",
+            nAddresses: [""],
+        });
+        expect(PresentationAddress.splitRfc1278String("/'ab'H/#63/NS+AA3106")).toEqual({
+            pSelector: "",
+            sSelector: "'ab'H",
+            tSelector: "#63",
+            nAddresses: ["NS+AA3106"],
+        });
+        expect(PresentationAddress.splitRfc1278String('"selector"/#63')).toEqual({
+            pSelector: undefined,
+            sSelector: undefined,
+            tSelector: '"selector"',
+            nAddresses: ["#63"],
+        });
+    });
+
+    it("rejects unrecognized selector tokens before network addresses", () => {
+        for (const input of [
+            "foo/NS+AA3106",
+            "/foo/NS+AA3106",
+            "#63/foo/NS+AA3106",
+        ]) {
+            expect(PresentationAddress.fromRfc1278String(input)).toBe("malformed");
+        }
+        expect(PresentationAddress.splitRfc1278String("foo/NS+AA3106")).toEqual({
+            pSelector: undefined,
+            sSelector: undefined,
+            tSelector: "foo",
+            nAddresses: ["NS+AA3106"],
+        });
+    });
+
+    it("preserves slashes in URL and macro network addresses", () => {
+        const url = "URL+0001+https://example.com/path";
+        expect(PresentationAddress.splitRfc1278String(`#63/${url}`)).toEqual({
+            pSelector: undefined,
+            sSelector: undefined,
+            tSelector: "#63",
+            nAddresses: [url],
+        });
+        expect(PresentationAddress.splitRfc1278String(url).nAddresses).toEqual([url]);
+        expect(PresentationAddress.splitRfc1278String(`NS+AA3106_${url}`).nAddresses)
+            .toEqual(["NS+AA3106", url]);
+        expect(PresentationAddress.splitRfc1278String("Leeds=22/path").nAddresses)
+            .toEqual(["Leeds=22/path"]);
+        const parsed = PresentationAddress.fromRfc1278String(`#63/${url}`);
+        assert.ok(parsed instanceof PresentationAddress);
+        expect(parsed.tSelector).toEqual(Buffer.from([0, 63]));
+        expect(parsed.nAddresses[0]).toEqual(new Uint8Array([0xff, 0x00, 0x01, ...Buffer.from("https://example.com/path")]));
+    });
+
     it.each([
         ["hex", "01", ["not-hex", "0102ZZZZ", "abc", " 01", "01\n", "01é"]],
         ["base64", "AQ==", ["!!!invalid!!!", "AQ", "AQ=", "AQ===", "AQ==\n", "AQ-_", "AR==", "AA=A"]],

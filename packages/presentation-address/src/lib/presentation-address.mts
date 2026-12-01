@@ -555,13 +555,17 @@ export class PresentationAddress {
         const selectors: string[] = [];
         let naddrs_start: number = 0;
         while (
-            (parts.length > 0)
+            (parts.length > 1)
             && (selectors.length < 3)
             && (
                 // Selectors can be empty or...
                 !parts[0]![0]
                 // ...start with these characters.
                 || ["'", '"', "#"].includes(parts[0]![0])
+                // An unrecognized token before a slash is an invalid selector,
+                // but it could be a network address or macro. This is a
+                // heuristic: most network addresses have one of these characters.
+                || (!parts[0]!.includes("+") && !parts[0]!.includes("="))
             )
         ) {
             const part = parts.shift()!;
