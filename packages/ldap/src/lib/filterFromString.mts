@@ -12,6 +12,38 @@ interface ParserState {
 
 const DEFAULT_RECURSION_TTL: number = 20;
 
+/** Decode RFC 4515 escapes and UTF-8 text into assertion octets. */
+function decodeAssertionValue(value: string): Buffer {
+    let escapeAt = value.indexOf("\\");
+    if (escapeAt === -1) {
+        return Buffer.from(value, "utf-8");
+    }
+
+    const encoder = new TextEncoder();
+    // Keep each octet as one Latin-1 code unit until the final Buffer conversion.
+    let octets = "";
+    let start = 0;
+    while (true) {
+        const end = escapeAt === -1 ? value.length : escapeAt;
+        if (start < end) {
+            for (const byte of encoder.encode(value.slice(start, end))) {
+                octets += String.fromCharCode(byte);
+            }
+        }
+        if (escapeAt === -1) {
+            break;
+        }
+        const hex = value.slice(escapeAt + 1, escapeAt + 3);
+        if (!/^[0-9a-f]{2}$/i.test(hex)) {
+            throw new Error("Invalid LDAP filter assertion escape.");
+        }
+        octets += String.fromCharCode(parseInt(hex, 16));
+        start = escapeAt + 3;
+        escapeAt = value.indexOf("\\", start);
+    }
+    return Buffer.from(octets, "latin1");
+}
+
 /**
  * @summary Parse an LDAP Filter from a string according to RFC 4515.
  * @description
@@ -126,16 +158,16 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                                 [
                                     initial
                                         ? {
-                                            initial: Buffer.from(initial, "utf-8"),
+                                            initial: decodeAssertionValue(initial),
                                         }
                                         : undefined,
                                     final
                                         ? {
-                                            final: Buffer.from(final, "utf-8"),
+                                            final: decodeAssertionValue(final),
                                         }
                                         : undefined,
                                     ...anys.map((a) => ({
-                                        any_: Buffer.from(a, "utf-8"),
+                                        any_: decodeAssertionValue(a),
                                     })),
                                 ].filter((s): s is NonNullable<typeof s> => !!s),
                             ),
@@ -148,7 +180,7 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                         filter: {
                             approxMatch: new AttributeValueAssertion(
                                 Buffer.from(attr.slice(0, -1), "utf-8"),
-                                Buffer.from(rhs, "utf-8"),
+                                decodeAssertionValue(rhs),
                             ),
                         },
                     };
@@ -158,7 +190,7 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                         filter: {
                             greaterOrEqual: new AttributeValueAssertion(
                                 Buffer.from(attr.slice(0, -1), "utf-8"),
-                                Buffer.from(rhs, "utf-8"),
+                                decodeAssertionValue(rhs),
                             ),
                         },
                     };
@@ -168,7 +200,7 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                         filter: {
                             lessOrEqual: new AttributeValueAssertion(
                                 Buffer.from(attr.slice(0, -1), "utf-8"),
-                                Buffer.from(rhs, "utf-8"),
+                                decodeAssertionValue(rhs),
                             ),
                         },
                     };
@@ -178,7 +210,7 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                         filter: {
                             equalityMatch: new AttributeValueAssertion(
                                 Buffer.from(attr, "utf-8"),
-                                Buffer.from(rhs, "utf-8"),
+                                decodeAssertionValue(rhs),
                             ),
                         },
                     };
@@ -194,7 +226,6 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                 const mr = (lhsComponents.length > 0)
                     ? lhsComponents.shift()
                     : undefined;
-                const value = rhs;
                 return {
                     ...state,
                     filter: {
@@ -205,7 +236,7 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                             attr
                                 ? Buffer.from(attr, "utf-8")
                                 : undefined,
-                            Buffer.from(value, "utf-8"),
+                            decodeAssertionValue(rhs),
                             dn,
                         ),
                     },
