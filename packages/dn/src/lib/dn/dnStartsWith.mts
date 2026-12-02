@@ -12,9 +12,11 @@ import type { RDNSequenceDescending } from "../brands.mjs";
  * with the empty (root DSE) prefix.
  *
  * If `matcherGetter` is supplied, it is used to look up the equality matcher
- * for each attribute type. If it returns `undefined` for an attribute type that
- * must be compared, this function returns `false`. If `matcherGetter` is
- * omitted, the built-in matching behavior is used.
+ * for each attribute type being compared. If it is omitted or returns
+ * `undefined` for a type, the values are compared using the built-in heuristic.
+ * The heuristic may not implement the type's actual equality matching rule.
+ * For authorization, supply the correct matchers and handle unavailable rules
+ * explicitly rather than relying on the heuristic.
  *
  * @param dn The DN to test.
  * @param prefix The prospective prefix.
