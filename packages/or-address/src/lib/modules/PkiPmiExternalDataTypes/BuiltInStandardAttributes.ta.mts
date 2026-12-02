@@ -440,12 +440,12 @@ export class BuiltInStandardAttributes {
      * Returns the stored ISO 3166-1 alpha-2 code, or maps an X.121 data country
      * code to ISO 3166-1 when the country is stored in that form.
      *
-     * @returns The two-letter country code, or `undefined` if country is absent
-     * or the X.121 code has no mapping.
+     * @returns The two-letter country code, or `undefined` if country is absent,
+     * or `null` if the X.121 code has no mapping.
      * @public
      * @function
      */
-    public getISO3166Country(): string | undefined {
+    public getISO3166Country(): string | undefined | null {
         const c = this.country_name;
         if (!c) {
             return undefined;

@@ -10,11 +10,11 @@
  * address is not standardized. Returns `undefined` when the DCC is unknown.
  *
  * @param dcc Numeric X.121 DCC (typically three digits).
- * @returns ISO 3166-1 alpha-2 code, or `undefined`.
+ * @returns ISO 3166-1 alpha-2 code, or `null` if a mismatch.
  * @function
  * @see ITU-T X.402 (1999) §18.3.3 / §18.4 b
  */
-export function x121_dcc_country_code_to_iso_3166 (dcc: number): string | undefined {
+export function x121_dcc_country_code_to_iso_3166 (dcc: number): string | null {
     switch (dcc) {
         case (202): return "GR"; // Greece
         case (204): return "NL"; // Netherlands (Kingdom of the)
@@ -268,6 +268,6 @@ export function x121_dcc_country_code_to_iso_3166 (dcc: number): string | undefi
         case (744): return "PY"; // Paraguay (Republic of)
         case (746): return "SR"; // Suriname (Republic of)
         case (748): return "UY"; // Uruguay (Eastern Republic of)
-        default: return undefined;
+        default: return null;
     }
 }
