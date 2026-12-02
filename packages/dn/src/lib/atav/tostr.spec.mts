@@ -299,6 +299,7 @@ describe("distinguishedValueToString() with comparable", () => {
     const intEmail = ObjectIdentifier.fromParts([2, 5, 4, 104]);
     const jid = ObjectIdentifier.fromParts([2, 5, 4, 105]);
     const emailAddress = ObjectIdentifier.fromParts([1, 2, 840, 113549, 1, 9, 1]);
+    const mail = ObjectIdentifier.fromParts([0, 9, 2342, 19200300, 100, 1, 3]);
     const homePhone = ObjectIdentifier.fromParts([0, 9, 2342, 19200300, 100, 1, 20]);
     const mobile = ObjectIdentifier.fromParts([0, 9, 2342, 19200300, 100, 1, 41]);
     const pager = ObjectIdentifier.fromParts([0, 9, 2342, 19200300, 100, 1, 42]);
@@ -398,8 +399,80 @@ describe("distinguishedValueToString() with comparable", () => {
         expect(cmp(dnsName, _encodeUTF8String("Straße.de", BER))).toBe("xn--strae-oqa.de");
     });
 
-    it("falls back to case folding for an invalid dnsName", () => {
-        expect(cmp(dnsName, _encodeUTF8String("Not A Domain", BER))).toBe("not a domain");
+    it("preserves an invalid dnsName instead of normalizing away its content", () => {
+        expect(cmp(dnsName, _encodeUTF8String("Not A Domain", BER))).toBe("Not A Domain");
+    });
+
+    it.each([
+        "trusted.example/evil",
+        "trusted.example\\evil",
+        "trusted.example?query",
+        "trusted.example#fragment",
+        "trusted.example:80",
+        "attacker@trusted.example",
+        "trusted%2eexample",
+        "trusted.example\t",
+        "trusted.example\u0000",
+        "trusted.example／evil",
+        "trusted.example＠evil",
+    ])("does not match invalid dnsName %s to a URL-parsed hostname", (invalid) => {
+        const good = new AttributeTypeAndValue(dnsName, _encodeUTF8String("trusted.example", BER));
+        const bad = new AttributeTypeAndValue(dnsName, _encodeUTF8String(invalid, BER));
+        expect(bad.valueToString(true)).toBe(invalid);
+        expect(bad.compare(good)).toBe(false);
+        expect(bad.toKey()).not.toBe(good.toKey());
+    });
+
+    it("does not reinterpret numeric DNS labels as IPv4 addresses", () => {
+        const numeric = new AttributeTypeAndValue(dnsName, _encodeUTF8String("127.1", BER));
+        const address = new AttributeTypeAndValue(dnsName, _encodeUTF8String("127.0.0.1", BER));
+        expect(numeric.valueToString(true)).toBe("127.1");
+        expect(numeric.compare(address)).toBe(false);
+        expect(numeric.toKey()).not.toBe(address.toKey());
+        expect(cmp(dnsName, _encodeUTF8String("0x7f000001", BER))).toBe("0x7f000001");
+        expect(cmp(dnsName, _encodeUTF8String("001.2.3.004", BER))).toBe("001.2.3.004");
+    });
+
+    it("normalizes IDNA dot separators and preserves DNS service labels", () => {
+        expect(cmp(dnsName, _encodeUTF8String("Bücher。EXAMPLE。", BER)))
+            .toBe("xn--bcher-kva.example");
+        expect(cmp(dnsName, _encodeUTF8String("_ldap._tcp.Example.com", BER)))
+            .toBe("_ldap._tcp.example.com");
+        expect(cmp(dnsName, _encodeUTF8String("نامه‌ای.ir", BER)))
+            .toBe("xn--mgba3gch31f060k.ir");
+        expect(cmp(dnsName, _encodeUTF8String("💩.ws", BER))).toBe("xn--ls8h.ws");
+        const longest = `${"a".repeat(63)}.${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(61)}`;
+        expect(longest.length).toBe(253);
+        expect(cmp(dnsName, _encodeUTF8String(longest, BER))).toBe(longest);
+    });
+
+    it.each(["\u200B", "\u034F", "\uFE0F", "\u00AD"])(
+        "permits IDNA and case-ignore mappings of %s",
+        (ignored) => {
+            const normal = new AttributeTypeAndValue(dnsName, _encodeUTF8String("trusted.example", BER));
+            const mapped = new AttributeTypeAndValue(dnsName, _encodeUTF8String(`trusted.example${ignored}`, BER));
+            expect(mapped.compare(normal)).toBe(true);
+            expect(mapped.toKey()).toBe(normal.toKey());
+        },
+    );
+
+    it.each([
+        "A..EXAMPLE",
+        "-LABEL.EXAMPLE",
+        "LABEL-.EXAMPLE",
+        `${"A".repeat(64)}.EXAMPLE`,
+        `${"A".repeat(63)}.${"B".repeat(63)}.${"C".repeat(63)}.${"D".repeat(62)}.EXAMPLE`,
+        "*.EXAMPLE",
+    ])("does not enforce DNS schema restrictions during heuristic normalization: %s", (domain) => {
+        expect(cmp(dnsName, _encodeUTF8String(domain, BER))).toBe(domain.toLowerCase());
+    });
+
+    it("uses the same preserved invalid domain for comparison and keys across string encodings", () => {
+        const text = "trusted.example:80";
+        const utf8 = new AttributeTypeAndValue(dnsName, _encodeUTF8String(text, BER));
+        const ia5 = new AttributeTypeAndValue(dnsName, _encodeIA5String(text, BER));
+        expect(utf8.compare(ia5)).toBe(true);
+        expect(utf8.toKey()).toBe(ia5.toKey());
     });
 
     it("normalizes values of unrecognized types that look like DNS names", () => {
@@ -428,12 +501,80 @@ describe("distinguishedValueToString() with comparable", () => {
             .toBe("jonathan.wilbur@xn--bcher-kva.example");
     });
 
+    it.each([
+        ["intEmail", intEmail],
+        ["emailAddress", emailAddress],
+    ] as const)("does not discard URL components in a %s domain", (_label, type_) => {
+        const good = new AttributeTypeAndValue(type_, _encodeUTF8String("alice@trusted.example", BER));
+        for (const domain of [
+            "trusted.example/evil",
+            "trusted.example?query",
+            "trusted.example#fragment",
+            "trusted.example:80",
+            "trusted%2eexample",
+            "trusted.example\t",
+            "trusted.example／evil",
+        ]) {
+            const bad = new AttributeTypeAndValue(type_, _encodeUTF8String(`alice@${domain}`, BER));
+            expect(bad.compare(good)).toBe(false);
+            expect(bad.toKey()).not.toBe(good.toKey());
+        }
+    });
+
+    it("case-folds mail and ignores a trailing dot on its domain", () => {
+        const a = new AttributeTypeAndValue(mail, _encodeIA5String("Alice@EXAMPLE.COM", BER));
+        const b = new AttributeTypeAndValue(mail, _encodeIA5String(" alice@example.com\t", BER));
+        const trailingDot = new AttributeTypeAndValue(mail, _encodeIA5String("alice@example.com.", BER));
+        expect(a.compare(b)).toBe(true);
+        expect(a.toKey()).toBe(b.toKey());
+        expect(a.compare(trailingDot)).toBe(true);
+        expect(a.toKey()).toBe(trailingDot.toKey());
+        for (const suffix of ["/evil", "?query", "#fragment", ":80"]) {
+            const different = new AttributeTypeAndValue(mail, _encodeIA5String(`alice@example.com${suffix}`, BER));
+            expect(a.compare(different)).toBe(false);
+            expect(a.toKey()).not.toBe(different.toKey());
+        }
+    });
+
+    it("does not remove dots outside a mail domain", () => {
+        for (const [left, right] of [
+            ["alice.", "alice"],
+            ["alice@.", "alice@"],
+            ["alice.@example.com", "alice@example.com"],
+            ["alice@example.com..", "alice@example.com."],
+            ["alice@example.com/evil.", "alice@example.com/evil"],
+            ["alice@example.com?query.", "alice@example.com?query"],
+            ["alice@trusted%2eexample.", "alice@trusted%2eexample"],
+        ]) {
+            const a = new AttributeTypeAndValue(mail, _encodeIA5String(left, BER));
+            const b = new AttributeTypeAndValue(mail, _encodeIA5String(right, BER));
+            expect(a.compare(b)).toBe(false);
+            expect(a.toKey()).not.toBe(b.toKey());
+        }
+    });
+
+    it.each(["dnsName", "mail"])("keeps parsed %s values with a URL path distinct", (type) => {
+        const prefix = type === "mail" ? "alice@" : "";
+        const good = AttributeTypeAndValue.fromStringX520(`${type}=${prefix}trusted.example`);
+        const bad = AttributeTypeAndValue.fromStringX520(`${type}=${prefix}trusted.example/evil`);
+        expect(bad.compare(good)).toBe(false);
+        expect(bad.toKey()).not.toBe(good.toKey());
+    });
+
     it("normalizes Jabber IDs, preserving the case of the resource", () => {
         expect(cmp(jid, _encodeUTF8String("Juliet@Example.COM/Balcony", BER))).toBe("juliet@example.com/Balcony");
+        expect(cmp(jid, _encodeUTF8String("Juliet@Example.COM./Balcony.", BER))).toBe("juliet@example.com/Balcony.");
         expect(cmp(jid, _encodeUTF8String("Juliet@Bücher.example", BER))).toBe("juliet@xn--bcher-kva.example");
         expect(cmp(jid, _encodeUTF8String("Example.COM", BER))).toBe("example.com");
         expect(cmp(unrecognized, _encodeUTF8String("Juliet@Example.COM/Balcony", BER)))
             .toBe("juliet@example.com/Balcony");
+    });
+
+    it("preserves invalid Jabber domains without changing resource handling", () => {
+        const good = new AttributeTypeAndValue(jid, _encodeUTF8String("alice@trusted.example/resource", BER));
+        const bad = new AttributeTypeAndValue(jid, _encodeUTF8String("alice@trusted.example:80/resource", BER));
+        expect(bad.compare(good)).toBe(false);
+        expect(bad.toKey()).not.toBe(good.toKey());
     });
 });
 

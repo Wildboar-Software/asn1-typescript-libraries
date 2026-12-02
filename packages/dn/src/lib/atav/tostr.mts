@@ -29,11 +29,6 @@ export type StringifyAttributeTypeAndValue = (
     escape: boolean,
 ) => string | undefined;
 
-// Polyfill for Node.js so we can use fewer Node.js-specific APIs.
-function domainToASCII(domain: string): string {
-    return new URL(`http://${domain}`).hostname;
-}
-
 /**
  * @internal
  */
@@ -101,7 +96,6 @@ const telephoneTypes: ReadonlySet<string> = new Set([
 const emailTypes: ReadonlySet<string> = new Set([
     "intEmail",
     "emailAddress",
-    "mail",
 ]);
 
 const looksLikeTelephoneNumber: RegExp = /^\+[0-9 -]*[0-9]$/;
@@ -109,6 +103,9 @@ const dnsLabel: RegExp = /^(?!-)[\p{L}\p{M}\p{N}_-]{1,63}(?<!-)$/u;
 const topLevelDomainLabel: RegExp = /^\p{L}[\p{L}\p{M}\p{N}-]{0,62}(?<!-)$/u;
 const looksLikeEmailAddress: RegExp = /^([^@\s]+)@([^@\s]+)$/;
 const looksLikeJabberID: RegExp = /^[^@/\s]+@([^@/\s]+)\/\S/;
+// URL delimiters, percent escapes, and controls can be consumed or discarded
+// rather than interpreted as part of the domain.
+const urlDomainDelimiters: RegExp = /[\u0000-\u0020\u007F#%/:?@[\\\]]/;
 
 function caseIgnore (str: string): string {
     return prepString(str, { caseFold: true }) ?? str;
@@ -128,18 +125,44 @@ function looksLikeDomainName (str: string): boolean {
 }
 
 /**
- * Normalizes to lowercase A-labels (punycode) without a trailing root dot.
- * Case folding is deliberately not applied before IDNA mapping, because
- * that would map "ß" to "ss", which IDNA 2008 does not do.
+ * Convert a domain to ASCII without treating any of its contents as URL syntax.
+ *
+ * This is not a drop-in replacement for Node's `domainToASCII`: URL delimiters
+ * are rejected and numeric domains are not interpreted as IPv4 addresses.
+ * It uses the runtime's IDNA conversion, not full DNS or X.520 validation.
+ *
+ * @param domain The domain to convert
+ * @returns The ASCII domain, or `undefined` if it cannot be converted safely
+ */
+function tryDomainToASCII (domain: string): string | undefined {
+    if (!domain || urlDomainDelimiters.test(domain)) {
+        return undefined;
+    }
+    try {
+        // A nonnumeric final label prevents the URL parser from rewriting IPv4.
+        const suffix = ".invalid";
+        const hostname = new URL(`http://${domain}${suffix}`).hostname;
+        if (!hostname.endsWith(suffix)) {
+            return undefined;
+        }
+        return hostname.slice(0, -suffix.length) || undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Normalize a domain to lowercase A-labels without a trailing root dot.
+ * Preserve the original if conversion cannot safely consume the whole value.
+ * Case folding is not applied before IDNA mapping: it would map `ß` to `ss`.
  */
 function normalizeDomainName (str: string): string {
-    const prepped = prepString(str) ?? str;
-    const name = prepped.endsWith(".") ? prepped.slice(0, -1) : prepped;
-    try {
-        return domainToASCII(name) || caseIgnore(name);
-    } catch (error) {
-        return caseIgnore(name);
+    if (urlDomainDelimiters.test(str)) {
+        return str;
     }
+    const prepped = str.normalize("NFKC").replace(/[\u3002\uFF0E\uFF61]/g, ".");
+    const name = prepped.endsWith(".") ? prepped.slice(0, -1) : prepped;
+    return tryDomainToASCII(name) ?? str;
 }
 
 function normalizeEmailAddress (str: string): string {
@@ -186,6 +209,15 @@ function comparableString (
     }
     if (typeName === "dnsName") {
         return normalizeDomainName(str);
+    }
+    if (typeName === "mail") {
+        const prepared = caseIgnore(str);
+        const at = prepared.lastIndexOf("@");
+        // Also ignore a DNS root dot, but do not strip dots from URL-like data.
+        return (at > 0 && at < prepared.length - 2 && prepared.endsWith(".")
+            && !urlDomainDelimiters.test(prepared.slice(at + 1)))
+            ? prepared.slice(0, -1)
+            : prepared;
     }
     if (emailTypes.has(typeName as string)) {
         return normalizeEmailAddress(str);
@@ -279,9 +311,12 @@ function timeToString (time: Date, comparable: boolean): string {
  *   hyphens removed.
  * - `NumericString`s have spaces removed.
  * - DNS names (`dnsName`, or unrecognized types whose value looks like a DNS
- *   name) are converted to lowercase punycode (A-labels).
- * - Email addresses and Jabber IDs have their local parts case-folded and
- *   their domains normalized like DNS names.
+ *   name) are converted to lowercase punycode (A-labels). Domains that cannot
+ *   be safely converted as a whole are retained verbatim.
+ * - Internationalized email addresses and Jabber IDs have their local parts
+ *   case-folded and their domains normalized like DNS names. `mail` uses
+ *   case-ignore preparation of the whole value and ignores a trailing domain
+ *   dot.
  * - `UTCTime` and `GeneralizedTime` are truncated to seconds.
  * - Postal addresses have each line prepared with case folding.
  *

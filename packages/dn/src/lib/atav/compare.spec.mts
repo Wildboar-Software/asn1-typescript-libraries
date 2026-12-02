@@ -270,12 +270,14 @@ describe("compareAttributeTypeAndValue", () => {
             expect(compareAttributeTypeAndValue(a, c)).toBe(false);
         });
 
-        it("normalizes the domain of an email address but only case-folds the local part", () => {
+        it("compares mail values case-insensitively, ignoring the domain's trailing dot", () => {
             const a = atav(id_mail, utf8("John.Smith@Example.COM"));
             const b = atav(id_mail, utf8("john.smith@example.com"));
             const c = atav(id_mail, utf8("johnsmith@example.com"));
+            const d = atav(id_mail, utf8("john.smith@example.com."));
             expect(compareAttributeTypeAndValue(a, b)).toBe(true);
             expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareAttributeTypeAndValue(a, d)).toBe(true);
         });
 
         it("compares BOOLEANs by value", () => {
