@@ -141,13 +141,15 @@ export function displayAdmininistrationDomainName(adm: AdministrationDomainName,
 export function displayCountryNameValue(country: CountryName | PhysicalDeliveryCountryName): string {
     if ("x121_dcc_code" in country) {
         const dcc = Number.parseInt(country.x121_dcc_code, 10);
-        const iso: string | undefined = x121_dcc_country_code_to_iso_3166(dcc);
+        const iso = x121_dcc_country_code_to_iso_3166(dcc);
         return iso ?? country.x121_dcc_code;
-    // TODO: Refactor the semi-colon to be a static constant?
-    } else if (!/[A-Z]{2}/.test(country.iso_3166_alpha2_code)) {
+    } else if (
+        country.iso_3166_alpha2_code.length === 2
+        && /^[A-Z]{2}$/.test(country.iso_3166_alpha2_code)
+    ) {
         return country.iso_3166_alpha2_code;
     } else {
-        return "C=?";
+        return "?";
     }
 }
 

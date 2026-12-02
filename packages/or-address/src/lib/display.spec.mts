@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import * as $ from "@wildboar/asn1/functional";
 import { orAddressFromString } from "./parse.mjs";
 import {
+    displayCountryName,
+    displayCountryNameValue,
     encodeTeletexString,
     formatTeletexAndOrPs,
 } from "./display.mjs";
@@ -8,8 +11,62 @@ import { escapeRFC2156StdPrintable } from "./utils.mjs";
 import { TeletexPersonalName } from "./modules/PkiPmiExternalDataTypes/TeletexPersonalName.ta.mjs";
 import { UniversalPersonalName } from "./modules/PkiPmiExternalDataTypes/UniversalPersonalName.ta.mjs";
 import { UniversalOrBMPString } from "./modules/PkiPmiExternalDataTypes/UniversalOrBMPString.ta.mjs";
+import {
+    BuiltInStandardAttributes,
+    ExtensionAttribute,
+    ORAddress,
+    physical_delivery_country_name,
+} from "./modules/PkiPmiExternalDataTypes/index.mjs";
 
 const rfc2156 = { rfc: 2156 as const };
+
+describe("RFC 1685 country display", () => {
+    it("displays and reparses built-in and physical-delivery ISO countries", () => {
+        const address = orAddressFromString("S=Smith;A=ATT;C=US;PD-C=GB");
+        expect(address.toString()).toBe("S=Smith;A=ATT;C=US;PD-C=GB");
+        expect(address.built_in_standard_attributes.toString()).toBe("S=Smith;A=ATT;C=US");
+        expect(orAddressFromString(address.toString()).toString()).toBe(address.toString());
+        expect(orAddressFromString(address.built_in_standard_attributes.toString())
+            .built_in_standard_attributes.toString()).toBe("S=Smith;A=ATT;C=US");
+    });
+
+    it.each([
+        ["310", "US"],
+        ["901", "901"],
+    ])("displays X.121 DCC %s as %s", (dcc, expected) => {
+        const address = orAddressFromString(`C=${dcc};PD-C=${dcc}`);
+        expect(address.toString()).toBe(`C=${expected};PD-C=${expected}`);
+        expect(address.built_in_standard_attributes.toString()).toBe(`C=${expected}`);
+        expect(orAddressFromString(address.toString()).toString()).toBe(address.toString());
+    });
+
+    it.each(["US", "GB", "XX", "WW"])("displays the country value %s without a label", (code) => {
+        expect(displayCountryNameValue({ iso_3166_alpha2_code: code })).toBe(code);
+        expect(displayCountryName({ iso_3166_alpha2_code: code })).toBe(`C=${code}`);
+    });
+
+    it.each(["us", "USA", "US;", "US\n", "1A", ""])(
+        "uses an unlabelled placeholder for invalid ISO country %j",
+        (code) => {
+            const country = { iso_3166_alpha2_code: code };
+            expect(displayCountryNameValue(country)).toBe("?");
+            expect(displayCountryName(country)).toBe("C=?");
+        },
+    );
+
+    it("keeps an invalid physical-delivery placeholder under its own label", () => {
+        const country = physical_delivery_country_name;
+        const address = new ORAddress(
+            new BuiltInStandardAttributes({ iso_3166_alpha2_code: "US" }),
+            undefined,
+            [new ExtensionAttribute(
+                country["&id"],
+                country.encoderFor["&Type"]!({ iso_3166_alpha2_code: "USA" }, $.DER),
+            )],
+        );
+        expect(address.toString()).toBe("C=US;PD-C=?");
+    });
+});
 
 describe("ORAddress.toRFC2156String", () => {
     it("should round-trip a mnemonic std-or-address", () => {
