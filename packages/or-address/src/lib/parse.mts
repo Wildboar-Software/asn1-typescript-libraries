@@ -590,14 +590,6 @@ function collectAddressComponents(
     return out;
 }
 
-function tryCountryNameFromString(s: string): CountryName | null {
-    try {
-        return countryNameFromString(s);
-    } catch {
-        return null;
-    }
-}
-
 function numericOrPrintableDomain(
     value: string,
 ): AdministrationDomainName | PrivateDomainName | null {
@@ -678,6 +670,7 @@ export function pdsParameterToExtension(
  * @param options Which RFC's value encodings to apply. MIXER teletex-and-or-ps
  * and UPA encodings are used only when `rfc` is `2156`.
  * @returns The O/R address, or `null` if the components are invalid.
+ * @throws If a value violates a constructor constraint or cannot be decoded.
  */
 export function parseAddressComponents(
     components: Iterable<AddressComponent>,
@@ -869,14 +862,10 @@ export function parseAddressComponents(
                 if (value === null) {
                     return null;
                 }
-                try {
-                    const pn = PersonalName.fromRFC2156String(value);
-                    surname = pn.surname;
-                    givenName = pn.given_name;
-                    initials = pn.initials;
-                } catch {
-                    return null;
-                }
+                const pn = PersonalName.fromRFC2156String(value);
+                surname = pn.surname;
+                givenName = pn.given_name;
+                initials = pn.initials;
                 sawPn = true;
                 break;
             }
@@ -889,11 +878,7 @@ export function parseAddressComponents(
                 break;
             }
             case "C": {
-                const parsed = tryCountryNameFromString(rawValue);
-                if (!parsed) {
-                    return null;
-                }
-                country_name = parsed;
+                country_name = countryNameFromString(rawValue);
                 break;
             }
             case "ADMD": {
@@ -1163,16 +1148,12 @@ export function parseAddressComponents(
             && (!initials || isPrintableString(initials))
             && (!generationQualifier || isPrintableString(generationQualifier))
         ) {
-            try {
-                personal_name = new PersonalName(
-                    surname,
-                    givenName,
-                    initials,
-                    generationQualifier,
-                );
-            } catch {
-                return null;
-            }
+            personal_name = new PersonalName(
+                surname,
+                givenName,
+                initials,
+                generationQualifier,
+            );
         } else {
             const upn = new UniversalPersonalName(
                 new UniversalOrBMPString({ four_octets: surname }),
@@ -1348,10 +1329,7 @@ export function parseAddressComponents(
         ));
     }
     if (pd_c) {
-        const extvalue = tryCountryNameFromString(pd_c);
-        if (!extvalue) {
-            return null;
-        }
+        const extvalue = countryNameFromString(pd_c);
         ext_attrs.push(new ExtensionAttribute(
             physical_delivery_country_name["&id"],
             physical_delivery_country_name.encoderFor["&Type"]!(extvalue, $.DER),
@@ -1469,11 +1447,7 @@ export function parseAddressComponents(
             isPrintableString(dda.type)
             && isPrintableString(dda.value)
         ) {
-            try {
-                bidda.push(new BuiltInDomainDefinedAttribute(dda.type, dda.value));
-            } catch {
-                return null;
-            }
+            bidda.push(new BuiltInDomainDefinedAttribute(dda.type, dda.value));
         } else {
             universal_ddas.push(new UniversalDomainDefinedAttribute(
                 new UniversalOrBMPString({ four_octets: dda.type }),
@@ -1488,31 +1462,18 @@ export function parseAddressComponents(
         ));
     }
 
-    let bisa: BuiltInStandardAttributes;
-    try {
-        bisa = new BuiltInStandardAttributes(
-            country_name,
-            administration_domain_name,
-            network_address,
-            terminal_identifier,
-            private_domain_name,
-            organization_name,
-            numeric_user_identifier,
-            personal_name,
-            organizational_unit_names,
-        );
-    } catch {
-        return null;
-    }
-    try {
-        return new ORAddress(
-            bisa,
-            bidda,
-            ext_attrs,
-        );
-    } catch {
-        return null;
-    }
+    const bisa = new BuiltInStandardAttributes(
+        country_name,
+        administration_domain_name,
+        network_address,
+        terminal_identifier,
+        private_domain_name,
+        organization_name,
+        numeric_user_identifier,
+        personal_name,
+        organizational_unit_names,
+    );
+    return new ORAddress(bisa, bidda, ext_attrs);
 }
 
 function hasCountry(components: AddressComponent[]): boolean {
@@ -1539,12 +1500,13 @@ function hasAdmd(components: AddressComponent[]): boolean {
  *
  * @param s The address string.
  * @param options Which RFC syntax to use.
- * @returns The O/R address, or `null` if parsing fails.
+ * @returns The O/R address.
+ * @throws If the address is malformed or violates a constraint.
  */
 export function orAddressFromString(
     s: string,
     options: ORAddressFromStringOptions = {},
-): ORAddress | null {
+): ORAddress {
     const trimmed = s.trim();
     const { rfc = 1685 } = options;
     const collected = collectAddressComponents(
@@ -1553,7 +1515,7 @@ export function orAddressFromString(
             : rfc1685LabelValuePairs(trimmed),
     );
     if (!collected) {
-        return null;
+        throw new SyntaxError(`Invalid RFC ${rfc} O/R address syntax`);
     }
     if (
         (rfc === 2156)
@@ -1562,18 +1524,23 @@ export function orAddressFromString(
     ) {
         collected.push(["ADMD", " "]);
     }
-    return parseAddressComponents(collected, options);
+    const address = parseAddressComponents(collected, options);
+    if (address === null) {
+        throw new SyntaxError(`Invalid RFC ${rfc} O/R address components`);
+    }
+    return address;
 }
 
 /**
  * @summary Parse built-in standard attributes from an O/R address string.
  * @param s The address string.
  * @param options Which RFC syntax to use.
- * @returns The built-in standard attributes, or `null` if parsing fails.
+ * @returns The built-in standard attributes.
+ * @throws If the address is malformed or violates a constraint.
  */
 export function builtInStandardAttributesFromString(
     s: string,
     options: ORAddressFromStringOptions = {},
-): BuiltInStandardAttributes | null {
-    return orAddressFromString(s, options)?.built_in_standard_attributes ?? null;
+): BuiltInStandardAttributes {
+    return orAddressFromString(s, options).built_in_standard_attributes;
 }

@@ -560,10 +560,11 @@ export class BuiltInStandardAttributes {
      * 
      * @param s The string representation of this `BuiltInStandardAttributes`.
      * @returns The `BuiltInStandardAttributes` represented by the string.
+     * @throws If the address is malformed or violates a constraint.
      * @public
      * @function
      */
-    public static fromString(s: string): BuiltInStandardAttributes | null {
+    public static fromString(s: string): BuiltInStandardAttributes {
         return builtInStandardAttributesFromString(s);
     }
 

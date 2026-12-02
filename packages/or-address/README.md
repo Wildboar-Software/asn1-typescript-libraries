@@ -32,12 +32,13 @@ you care about instead; see [Comparing parts](#comparing-parts).
 (semicolon-separated `label=value` pairs). A doubled `;;` is a literal semicolon
 in a value. Pass `{ rfc: 2156 }` for MIXER
 [IETF RFC 2156](https://www.rfc-editor.org/rfc/rfc2156) `std-or-address` form.
-Parsing returns `null` when the string is not a valid address.
+Parsing throws an error when the string is not a valid address. This also applies
+to `BuiltInStandardAttributes.fromString`.
 
 ```typescript
 const address = ORAddress.fromString(
     "G=Jonathan;I=M;S=Wilbur;O=Wildboar Software;A=123;C=US",
-)!;
+);
 
 address.built_in_standard_attributes.personal_name?.surname; // "Wilbur"
 address.built_in_standard_attributes.organization_name;      // "Wildboar Software"
@@ -49,7 +50,7 @@ address.built_in_standard_attributes.country_name;
 const mixer = ORAddress.fromString(
     "/G=Andy/S=Wharol/O=MMNY/ADMD=ATT/C=US/",
     { rfc: 2156 },
-)!;
+);
 mixer.toRFC2156String();
 // "/G=Andy/S=Wharol/O=MMNY/ADMD=ATT/C=US/"
 ```
@@ -104,7 +105,7 @@ implement these; the latter prints only the built-in standard attributes.
 ```typescript
 const address = ORAddress.fromString(
     "G=Jonathan;I=M;S=Wilbur;O=Wildboar Software;A=123;C=US",
-)!;
+);
 
 String(address);
 address.toString();
@@ -147,7 +148,7 @@ match. ADMD comparison treats a single space as “any ADMD” and therefore equ
 to any other ADMD.
 
 ```typescript
-const isoUs = ORAddress.fromString("S=Wilbur;A=ATT;P=Wildboar;C=US")!;
+const isoUs = ORAddress.fromString("S=Wilbur;A=ATT;P=Wildboar;C=US");
 const dccUs = new ORAddress(BuiltInStandardAttributes._from_object({
     country_name: { x121_dcc_code: "310" },
     administration_domain_name: { printable: "ATT" },
@@ -160,7 +161,7 @@ const anyAdmd = new ORAddress(BuiltInStandardAttributes._from_object({
     private_domain_name: { printable: "Wildboar" },
     personal_name: new PersonalName("Wilbur"),
 }));
-const otherPrmd = ORAddress.fromString("S=Wilbur;A=ATT;P=Other;C=US")!;
+const otherPrmd = ORAddress.fromString("S=Wilbur;A=ATT;P=Other;C=US");
 
 isoUs.isEqualCountry(dccUs);   // true  (US == X.121 310)
 isoUs.getISO3166Country();     // "US"

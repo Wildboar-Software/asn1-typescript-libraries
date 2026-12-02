@@ -1,6 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { orAddressFromString } from "./parse.mjs";
+import { describe, expect, it, vi } from "vitest";
+import * as teletex from "@wildboar/teletex";
+import {
+    builtInStandardAttributesFromString,
+    orAddressFromString,
+    parseAddressComponents,
+} from "./parse.mjs";
 import { orAddressToAttributes } from "./attrs.mjs";
+import {
+    BuiltInStandardAttributes,
+    ORAddress,
+    PersonalName,
+} from "./modules/PkiPmiExternalDataTypes/index.mjs";
+
+vi.mock("@wildboar/teletex", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("@wildboar/teletex")>();
+    return { ...actual, teletexToString: vi.fn(actual.teletexToString) };
+});
 
 const rfc2156 = { rfc: 2156 as const };
 
@@ -78,7 +93,7 @@ describe("orAddressFromString RFC 1685", () => {
     });
 
     it("should fail when an earlier OU is missing", () => {
-        expect(orAddressFromString("OU2=two;C=US")).toBeNull();
+        expect(() => orAddressFromString("OU2=two;C=US")).toThrow();
     });
 
     it("should not treat a mixed slash and semicolon as two pairs", () => {
@@ -87,8 +102,7 @@ describe("orAddressFromString RFC 1685", () => {
     });
 
     it("should not unescape RFC 2156 $ quoting", () => {
-        const addr = orAddressFromString("/O=a$/b/C=US/");
-        expect(addr).toBeNull();
+        expect(() => orAddressFromString("/O=a$/b/C=US/")).toThrow();
     });
 });
 
@@ -189,19 +203,19 @@ describe("orAddressFromString RFC 2156", () => {
     });
 
     it("should fail when bare OU is mixed with OU1", () => {
-        expect(orAddressFromString("/OU=low/OU1=one/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/OU=low/OU1=one/C=US/", rfc2156)).toThrow();
     });
 
     it("should fail when PD-ADDRESS is mixed with PD-A1", () => {
-        expect(orAddressFromString(
+        expect(() => orAddressFromString(
             "/PD-ADDRESS=The Dome/PD-A1=Other/PD-C=GB/",
             rfc2156,
-        )).toBeNull();
+        )).toThrow();
     });
 
     it("should fail when PN is mixed with G, I, or S", () => {
-        expect(orAddressFromString("/PN=Rose/G=Marshall/C=US/", rfc2156)).toBeNull();
-        expect(orAddressFromString("/G=Marshall/PN=Rose/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/PN=Rose/G=Marshall/C=US/", rfc2156)).toThrow();
+        expect(() => orAddressFromString("/G=Marshall/PN=Rose/C=US/", rfc2156)).toThrow();
     });
 
     it("should allow PN with a separate GQ", () => {
@@ -212,7 +226,7 @@ describe("orAddressFromString RFC 2156", () => {
     });
 
     it("should fail when NET-NUM is mixed with ISDN", () => {
-        expect(orAddressFromString("/NET-NUM=123/ISDN=456/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/NET-NUM=123/ISDN=456/C=US/", rfc2156)).toThrow();
     });
 
     it("should decode teletex-and-or-ps {ddd} sequences", () => {
@@ -231,8 +245,7 @@ describe("orAddressFromString RFC 2156", () => {
     });
 
     it("should not unescape doubled RFC 1685 delimiters as quoting", () => {
-        const addr = orAddressFromString("/O=a//b/C=US/", rfc2156);
-        expect(addr).toBeNull();
+        expect(() => orAddressFromString("/O=a//b/C=US/", rfc2156)).toThrow();
     });
 });
 
@@ -249,7 +262,7 @@ describe("orAddressFromString whitespace", () => {
     });
 
     it("should not treat a space before equals as the G keyword", () => {
-        expect(orAddressFromString("G =John;C=US")).toBeNull();
+        expect(() => orAddressFromString("G =John;C=US")).toThrow();
     });
 
     it("should keep interior spaces in values", () => {
@@ -266,33 +279,33 @@ describe("orAddressFromString empty and malformed", () => {
         ";;;",
         "   ",
     ])("should reject %j", (s) => {
-        expect(orAddressFromString(s)).toBeNull();
-        expect(orAddressFromString(s, rfc2156)).toBeNull();
+        expect(() => orAddressFromString(s)).toThrow();
+        expect(() => orAddressFromString(s, rfc2156)).toThrow();
     });
 
     it("should reject a zero-length label", () => {
-        expect(orAddressFromString("=value;C=US")).toBeNull();
-        expect(orAddressFromString("/=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("=value;C=US")).toThrow();
+        expect(() => orAddressFromString("/=US/", rfc2156)).toThrow();
     });
 
     it("should reject a zero-length value", () => {
-        expect(orAddressFromString("G=;S=Smith;C=US")).toBeNull();
-        expect(orAddressFromString("/G=/S=Smith/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("G=;S=Smith;C=US")).toThrow();
+        expect(() => orAddressFromString("/G=/S=Smith/C=US/", rfc2156)).toThrow();
     });
 
     it("should reject a component with no equals", () => {
-        expect(orAddressFromString("/G=John/Smith/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/G=John/Smith/C=US/", rfc2156)).toThrow();
     });
 
     it("should reject a trailing $ in RFC 2156", () => {
-        expect(orAddressFromString("/O=a$", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/O=a$", rfc2156)).toThrow();
     });
 
     it("should reject a malformed PN", () => {
-        expect(orAddressFromString("/PN=/C=US/", rfc2156)).toBeNull();
-        expect(orAddressFromString("/PN=Rose./C=US/", rfc2156)).toBeNull();
-        expect(orAddressFromString("/PN=..Rose/C=US/", rfc2156)).toBeNull();
-        expect(orAddressFromString("/PN=Marshall.Rosé/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/PN=/C=US/", rfc2156)).toThrow();
+        expect(() => orAddressFromString("/PN=Rose./C=US/", rfc2156)).toThrow();
+        expect(() => orAddressFromString("/PN=..Rose/C=US/", rfc2156)).toThrow();
+        expect(() => orAddressFromString("/PN=Marshall.Rosé/C=US/", rfc2156)).toThrow();
     });
 
     it("should parse J.Smith as initials plus surname", () => {
@@ -304,29 +317,126 @@ describe("orAddressFromString empty and malformed", () => {
     });
 
     it("should reject PD-ADDRESS with more than six lines", () => {
-        expect(orAddressFromString(
+        expect(() => orAddressFromString(
             "/PD-ADDRESS=a|b|c|d|e|f|g/PD-C=GB/",
             rfc2156,
-        )).toBeNull();
+        )).toThrow();
     });
 
     it("should reject an invalid country", () => {
-        expect(orAddressFromString("C=USA")).toBeNull();
+        expect(() => orAddressFromString("C=USA")).toThrow();
     });
 
     it("should reject a non-numeric UA-ID", () => {
-        expect(orAddressFromString("/UA-ID=abc/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/UA-ID=abc/C=US/", rfc2156)).toThrow();
     });
 
     it("should reject an unknown T-TY", () => {
-        expect(orAddressFromString("/T-TY=modem/C=US/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/T-TY=modem/C=US/", rfc2156)).toThrow();
     });
 
     it("should reject an unknown keyword", () => {
-        expect(orAddressFromString("FOO=bar;C=US")).toBeNull();
+        expect(() => orAddressFromString("FOO=bar;C=US")).toThrow();
     });
 
     it("should reject a duplicate singleton keyword", () => {
-        expect(orAddressFromString("/C=US/C=GB/", rfc2156)).toBeNull();
+        expect(() => orAddressFromString("/C=US/C=GB/", rfc2156)).toThrow();
+    });
+});
+
+describe("parser constraint failures", () => {
+    it.each([
+        ["ISDN=" + "1".repeat(16), "ISDN=" + "1".repeat(15)],
+        ["ISDN=123x" + "1".repeat(41), "ISDN=123x" + "1".repeat(40)],
+        ["NET-NUM=" + "1".repeat(16), "NET-NUM=" + "1".repeat(15)],
+        ["NET-NUM=123;NET-SUB=" + "1".repeat(41), "NET-NUM=123;NET-SUB=" + "1".repeat(40)],
+        ["S=" + "é".repeat(65), "S=" + "é".repeat(64)],
+        ["S=é;G=" + "é".repeat(41), "S=é;G=" + "é".repeat(40)],
+        ["S=é;I=" + "é".repeat(17), "S=é;I=" + "é".repeat(16)],
+        ["S=é;Q=" + "é".repeat(17), "S=é;Q=" + "é".repeat(16)],
+        ["DDA:" + "é".repeat(9) + "=a", "DDA:" + "é".repeat(8) + "=a"],
+        ["DDA:a=" + "é".repeat(129), "DDA:a=" + "é".repeat(128)],
+        ["DDA:" + "a".repeat(9) + "=a", "DDA:" + "a".repeat(8) + "=a"],
+        ["DDA:a=" + "a".repeat(129), "DDA:a=" + "a".repeat(128)],
+        ["O=" + "a".repeat(65), "O=" + "a".repeat(64)],
+    ])("rejects overlong %s and accepts the boundary", (invalid, valid) => {
+        expect(() => ORAddress.fromString(invalid)).toThrow();
+        expect(() => BuiltInStandardAttributes.fromString(invalid)).toThrow();
+        expect(ORAddress.fromString(valid)).not.toBeNull();
+    });
+
+    it.each([
+        ["/CN=*{194194}A/C=US/", "/CN=*{194}A/C=US/"],
+        ["/DD.test=*{194194}A/C=US/", "/DD.test=*{194}A/C=US/"],
+        ["/PD-ADDRESS=*{194194}A/C=US/", "/PD-ADDRESS=*{194}A/C=US/"],
+    ])("rejects malformed Teletex in %s", (invalid, valid) => {
+        expect(() => ORAddress.fromString(invalid, rfc2156)).toThrow("malformed teletex string: double accent");
+        expect(() => builtInStandardAttributesFromString(invalid, rfc2156)).toThrow("malformed teletex string: double accent");
+        expect(ORAddress.fromString(valid, rfc2156)).not.toBeNull();
+    });
+
+    it("rejects overlong network and universal-name values in RFC 2156", () => {
+        expect(() => ORAddress.fromString("/ISDN=" + "1".repeat(16) + "/C=US/", rfc2156)).toThrow();
+        expect(ORAddress.fromString("/ISDN=" + "1".repeat(15) + "/C=US/", rfc2156)).not.toBeNull();
+        expect(() => ORAddress.fromString("/S=" + "é".repeat(65) + "/C=US/", rfc2156)).toThrow();
+        expect(ORAddress.fromString("/S=" + "é".repeat(64) + "/C=US/", rfc2156)).not.toBeNull();
+    });
+
+    it("rejects too many built-in domain-defined attributes", () => {
+        const dda = "DDA:a=b";
+        expect(() => ORAddress.fromString(Array(5).fill(dda).join(";"))).toThrow();
+        expect(ORAddress.fromString(Array(4).fill(dda).join(";"))).not.toBeNull();
+    });
+
+    it("preserves specific constructor error messages", () => {
+        expect(() => ORAddress.fromString("ISDN=" + "1".repeat(16)))
+            .toThrow("ExtendedNetworkAddress-e163-4-address.number must be 15 characters or less");
+        expect(() => ORAddress.fromString("S=" + "é".repeat(65)))
+            .toThrow("UniversalPersonalName.surname must be 64 characters or less");
+        expect(() => ORAddress.fromString("O=" + "a".repeat(65)))
+            .toThrow("Organization name must be 64 characters or less");
+        expect(() => ORAddress.fromString("C=USA")).toThrow("invalid country name");
+    });
+
+    it("throws syntax errors when parsing cannot identify valid components", () => {
+        expect(() => ORAddress.fromString("not an address")).toThrow("Invalid RFC 1685 O/R address syntax");
+        expect(() => ORAddress.fromString("UNKNOWN=value")).toThrow("Invalid RFC 1685 O/R address components");
+        expect(() => BuiltInStandardAttributes.fromString("UNKNOWN=value")).toThrow(SyntaxError);
+    });
+
+    it("does not suppress unexpected errors from a component source", () => {
+        const error = new Error("unexpected component source failure");
+        const components: Iterable<[string, string]> = {
+            [Symbol.iterator]() {
+                throw error;
+            },
+        };
+        expect(() => parseAddressComponents(components)).toThrow(error);
+    });
+
+    it.each([
+        new Error("unexpected personal name failure"),
+        new TypeError("unexpected personal name failure"),
+    ])("does not suppress unexpected errors from encoded personal name parsing", (error) => {
+        const spy = vi.spyOn(PersonalName, "fromRFC2156String").mockImplementation(() => {
+            throw error;
+        });
+        try {
+            expect(() => ORAddress.fromString("/PN=Rose/C=US/", rfc2156)).toThrow(error);
+        } finally {
+            spy.mockRestore();
+        }
+    });
+
+    it("does not suppress unexpected Teletex decoder errors", () => {
+        const error = new Error("unexpected decoder failure");
+        const spy = vi.spyOn(teletex, "teletexToString").mockImplementation(() => {
+            throw error;
+        });
+        try {
+            expect(() => ORAddress.fromString("/CN=*A/C=US/", rfc2156)).toThrow(error);
+        } finally {
+            spy.mockRestore();
+        }
     });
 });

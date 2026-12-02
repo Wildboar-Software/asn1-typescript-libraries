@@ -406,7 +406,8 @@ export class ORAddress {
      *
      * @param s The string representation of this `ORAddress`.
      * @param options Which RFC syntax to use.
-     * @returns The `ORAddress` represented by the string, or `null` if parsing fails.
+     * @returns The `ORAddress` represented by the string.
+     * @throws If the address is malformed or violates a constraint.
      * @public
      * @static
      * @function
@@ -414,7 +415,7 @@ export class ORAddress {
     public static fromString(
         s: string,
         options: ORAddressFromStringOptions = {},
-    ): ORAddress | null {
+    ): ORAddress {
         return orAddressFromString(s, options);
     }
 
