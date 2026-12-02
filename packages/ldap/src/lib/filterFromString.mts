@@ -12,6 +12,25 @@ interface ParserState {
 
 const DEFAULT_RECURSION_TTL: number = 20;
 
+// RFC 4512 descriptions and OIDs, used by the RFC 4515 filter grammar.
+const OID_PATTERN = "(?:[a-zA-Z][a-zA-Z0-9-]*|(?:0|1|2)(?:\\.(?:0|[1-9][0-9]*))+)";
+const ATTRIBUTE_DESCRIPTION_PATTERN = `${OID_PATTERN}(?:;[a-zA-Z0-9-]+)*`;
+// Unlike $, this also rejects a final line terminator.
+const END_OF_INPUT = "(?![\\s\\S])";
+const ATTRIBUTE_DESCRIPTION = new RegExp(`^${ATTRIBUTE_DESCRIPTION_PATTERN}${END_OF_INPUT}`);
+const EXTENSIBLE_LHS = new RegExp(
+    `^(?:${ATTRIBUTE_DESCRIPTION_PATTERN}(?::dn)?(?::${OID_PATTERN})?|(?::dn)?:${OID_PATTERN}):${END_OF_INPUT}`,
+    "i",
+);
+
+function 
+consumeClosingParenthesis(state: ParserState): void {
+    if (state.input[state.index] !== ")") {
+        throw new Error("Expected a closing parenthesis in LDAP filter.");
+    }
+    state.index++;
+}
+
 /** Decode RFC 4515 escapes and UTF-8 text into assertion octets. */
 function decodeAssertionValue(value: string): Buffer {
     let escapeAt = value.indexOf("\\");
@@ -53,11 +72,14 @@ function decodeAssertionValue(value: string): Buffer {
  *
  * @param state The parser state.
  * @param recursionTTL Maximum nesting depth for composite filters. Defaults to 20.
- * @returns The parser state.
+ * @returns The parser state, positioned immediately after the parsed filter.
  * @function
  */
 export
 function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSION_TTL): ParserState {
+    if (state.input[state.index] !== "(") {
+        throw new Error("Expected an opening parenthesis in LDAP filter.");
+    }
     state.index++;
     let char = state.input[state.index];
     switch (char) {
@@ -74,7 +96,10 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                 subs.push(s.filter);
                 char = s.input[s.index];
             }
-            s.index++;
+            if (subs.length === 0) {
+                throw new Error("An AND filter requires at least one child.");
+            }
+            consumeClosingParenthesis(s);
             return {
                 ...s,
                 filter: {
@@ -95,7 +120,10 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                 subs.push(s.filter);
                 char = s.input[s.index];
             }
-            s.index++;
+            if (subs.length === 0) {
+                throw new Error("An OR filter requires at least one child.");
+            }
+            consumeClosingParenthesis(s);
             return {
                 ...s,
                 filter: {
@@ -109,7 +137,7 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
             }
             state.index++;
             const result = parseFilter(state, recursionTTL - 1);
-            result.index++;
+            consumeClosingParenthesis(result);
             return {
                 ...result,
                 filter: {
@@ -119,21 +147,27 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
         }
         default: {
             const nextEquals = state.input.indexOf("=", state.index);
-            if (nextEquals === -1) {
-                throw new Error();
+            const nextClosingParen = state.input.indexOf(")", state.index);
+            if (nextEquals === -1 || nextClosingParen === -1 || nextEquals >= nextClosingParen) {
+                throw new Error("Invalid LDAP filter item.");
             }
             const lhs = state.input.slice(state.index, nextEquals);
-            state.index += (lhs.length + 1);
-            const nextClosingParen = state.input.indexOf(")", state.index);
-            if (nextClosingParen === -1) {
-                throw new Error();
+            const rhs = state.input.slice(nextEquals + 1, nextClosingParen);
+            if (rhs.includes("(") || rhs.includes("\0")) {
+                throw new Error("Invalid unescaped character in LDAP filter assertion.");
             }
-            const rhs = state.input.slice(state.index, nextClosingParen);
-            state.index += (rhs.length + 1);
-            const lhsComponents = lhs.split(":");
-            if (lhsComponents.length === 1) {
-                const attr = lhsComponents[0];
-                if (rhs === "*") {
+            state.index = nextClosingParen + 1;
+            if (!lhs.includes(":")) {
+                const simpleLhs = lhs;
+                const lastChar = simpleLhs.slice(-1);
+                const operator = (lastChar === "~" || lastChar === ">" || lastChar === "<")
+                    ? lastChar
+                    : "";
+                const attr = operator ? simpleLhs.slice(0, -1) : simpleLhs;
+                if (!ATTRIBUTE_DESCRIPTION.test(attr) || (operator && rhs.includes("*"))) {
+                    throw new Error("Invalid LDAP filter attribute or operator.");
+                }
+                if (!operator && rhs === "*") {
                     return {
                         ...state,
                         filter: {
@@ -141,7 +175,7 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                         },
                     };
                 }
-                if (rhs.indexOf("*") > -1) {
+                if (!operator && rhs.indexOf("*") > -1) {
                     const subs = rhs.split("*");
                     const initial = (rhs.startsWith("*"))
                         ? undefined
@@ -174,32 +208,32 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                         },
                     };
                 }
-                if (attr.endsWith("~")) {
+                if (operator === "~") {
                     return {
                         ...state,
                         filter: {
                             approxMatch: new AttributeValueAssertion(
-                                Buffer.from(attr.slice(0, -1), "utf-8"),
+                                Buffer.from(attr, "utf-8"),
                                 decodeAssertionValue(rhs),
                             ),
                         },
                     };
-                } else if (attr.endsWith(">")) {
+                } else if (operator === ">") {
                     return {
                         ...state,
                         filter: {
                             greaterOrEqual: new AttributeValueAssertion(
-                                Buffer.from(attr.slice(0, -1), "utf-8"),
+                                Buffer.from(attr, "utf-8"),
                                 decodeAssertionValue(rhs),
                             ),
                         },
                     };
-                } else if (attr.endsWith("<")) {
+                } else if (operator === "<") {
                     return {
                         ...state,
                         filter: {
                             lessOrEqual: new AttributeValueAssertion(
-                                Buffer.from(attr.slice(0, -1), "utf-8"),
+                                Buffer.from(attr, "utf-8"),
                                 decodeAssertionValue(rhs),
                             ),
                         },
@@ -216,6 +250,10 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                     };
                 }
             } else { // Extensible.
+                if (!EXTENSIBLE_LHS.test(lhs) || rhs.includes("*")) {
+                    throw new Error("Invalid LDAP extensible filter.");
+                }
+                const lhsComponents = lhs.split(":");
                 const attr = (lhs.startsWith(":"))
                     ? undefined
                     : lhsComponents.shift();
