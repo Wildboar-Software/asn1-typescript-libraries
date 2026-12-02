@@ -225,11 +225,11 @@ function evaluateFilter (
             return entry
                 .filter((attr) => options.isSubtype(attr.type_, sf.type_))
                 .some((attr) => attr.vals
-                    .some((val) => sf.substrings
-                        .every((ss) => {
-                            if (!options.permittedToMatch(sf.type_, val)) {
-                                return false;
-                            }
+                    .some((val) => {
+                        if (!options.permittedToMatch(attr.type_, val)) {
+                            return false;
+                        }
+                        return sf.substrings.every((ss) => {
                             const decode = assertionDecoder
                                 ? assertionDecoder
                                 : options.getLDAPSyntaxDecoder(attr.type_);
@@ -249,7 +249,8 @@ function evaluateFilter (
                             } else {
                                 return undefined;
                             }
-                        })));
+                        });
+                    }));
         } catch {
             return undefined;
         }
