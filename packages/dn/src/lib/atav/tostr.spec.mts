@@ -42,6 +42,9 @@ import {
 import type { ASN1Element } from "@wildboar/asn1";
 import { describe, expect, it } from "vitest";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
+import { rdnSequenceToKey } from "../RDNSequence.ta.mjs";
+import { rdnSequenceFromStringX520 } from "../rdnseq/fromstr.mjs";
+import { rdnSequenceToString } from "../rdnseq/tostr.mjs";
 import attributeTypeAndValueToString, {
     attributeTypeAndValueToLdapString,
     attributeTypeAndValueToUnescapedString,
@@ -201,7 +204,85 @@ describe("postal addresses", () => {
             _encodeTeletexString(new Uint8Array([0x41, 0xa4]), BER),
             _encodeUTF8String("tail", BER),
         ], BER);
-        expect(distinguishedValueToString(postalAddress, value)).toBe("utf8$printable$bmp$universal$A$$tail");
+        expect(distinguishedValueToString(postalAddress, value)).toBe(String.raw`utf8$printable$bmp$universal$A\24$tail`);
+    });
+
+    it.each([
+        ["postalAddress", ObjectIdentifier.fromParts([2, 5, 4, 16])],
+        ["registeredAddress", ObjectIdentifier.fromParts([2, 5, 4, 26])],
+    ] as const)("escapes and round-trips the lines of %s", (name, type_) => {
+        const lines = ["A$B", "C\\D", "E, +\\24$"];
+        const atav = new AttributeTypeAndValue(type_, utf8Lines(lines));
+        const syntaxValue = String.raw`A\24B$C\5CD$E, +\5C24\24`;
+        const dnValue = String.raw`A\\24B$C\\5CD$E\, \+\\5C24\\24`;
+
+        expect(atav.valueToString()).toBe(syntaxValue);
+        expect(atav.toUnescapedString()).toBe(`${name}=${syntaxValue}`);
+        expect(atav.toString()).toBe(`${name}=${dnValue}`);
+        expect(atav.toLdapString()).toBe(`${name}=${dnValue}`);
+
+        const parsed = AttributeTypeAndValue.fromStringX520(atav.toString());
+        expect(parsed.value.sequence.map((line) => (
+            line.tagNumber === ASN1UniversalType.printableString
+                ? line.printableString
+                : line.utf8String
+        ))).toEqual(lines);
+
+        const dn = [[atav, AttributeTypeAndValue.fromStringX520("cn=Example")]];
+        const parsedDN = rdnSequenceFromStringX520(rdnSequenceToString(dn));
+        expect(parsedDN[0][0].value.sequence.map((line) => (
+            line.tagNumber === ASN1UniversalType.printableString
+                ? line.printableString
+                : line.utf8String
+        ))).toEqual(lines);
+
+        for (const input of [
+            ["$"],
+            ["\\"],
+            [String.raw`\24`, String.raw`\5C`],
+            ["$\\$", "\\\\", " $,+"],
+            ["#first", "last "],
+        ]) {
+            const original = new AttributeTypeAndValue(type_, utf8Lines(input));
+            const roundTrip = AttributeTypeAndValue.fromStringX520(original.toString());
+            expect(roundTrip.value.sequence.map((line) => (
+                line.tagNumber === ASN1UniversalType.printableString
+                    ? line.printableString
+                    : line.utf8String
+            ))).toEqual(input);
+        }
+    });
+
+    it.each([
+        ["postalAddress", ObjectIdentifier.fromParts([2, 5, 4, 16])],
+        ["registeredAddress", ObjectIdentifier.fromParts([2, 5, 4, 26])],
+    ] as const)("preserves %s line boundaries in comparison keys", (_name, type_) => {
+        const make = (lines: string[]) => new AttributeTypeAndValue(type_, utf8Lines(lines));
+        const single = make(["A$B"]);
+        const multiple = make(["A", "B"]);
+        const literalEscape = make([String.raw`A\24B`]);
+        const equivalent = make(["  a＄b  "]);
+        const backslash = make([String.raw`A\B`]);
+        const equivalentBackslash = make(["a＼b"]);
+
+        expect(single.compare(multiple)).toBe(false);
+        expect(single.toKey()).toBe(String.raw`${type_.toString()}=a\\24b`);
+        expect(single.toKey()).not.toBe(multiple.toKey());
+        expect(rdnSequenceToKey([[single]])).not.toBe(rdnSequenceToKey([[multiple]]));
+        expect(single.compare(literalEscape)).toBe(false);
+        expect(single.toKey()).not.toBe(literalEscape.toKey());
+        expect(single.compare(equivalent)).toBe(true);
+        expect(single.toKey()).toBe(equivalent.toKey());
+        expect(backslash.compare(equivalentBackslash)).toBe(true);
+        expect(backslash.toKey()).toBe(equivalentBackslash.toKey());
+    });
+
+    it("preserves line boundaries for heuristically recognized string lists", () => {
+        const type_ = ObjectIdentifier.fromParts([1, 3, 6, 1, 4, 1, 99999, 1]);
+        const single = new AttributeTypeAndValue(type_, utf8Lines(["a$b"]));
+        const multiple = new AttributeTypeAndValue(type_, utf8Lines(["a", "b"]));
+        expect(single.compare(multiple)).toBe(false);
+        expect(single.toKey()).not.toBe(multiple.toKey());
     });
 
     it("does not display an empty sequence", () => {

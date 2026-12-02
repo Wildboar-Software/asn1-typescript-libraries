@@ -219,6 +219,24 @@ function comparableString (
     return caseIgnore(str);
 }
 
+/**
+ * @summary Stringify a sequence of address or string-list lines
+ * @description
+ *
+ * When `comparable` is `true`, each line is prepared with case folding to
+ * produce a heuristic comparison value. It describes the requested output,
+ * not whether the input is already prepared. If preparation fails, the
+ * original line is used. When `false`, lines are not prepared.
+ *
+ * In either mode, literal `$` and `\` in each line are escaped as `\24` and
+ * `\5C` before joining the lines with `$`. DN escaping is applied separately
+ * by the caller when needed.
+ *
+ * @param type_ The attribute type of the sequence
+ * @param value The ASN.1 sequence of lines
+ * @param comparable Whether to prepare the lines for comparison
+ * @returns The stringified sequence, or `null` if a line cannot be stringified
+ */
 function stringListToString(type_: OBJECT_IDENTIFIER, value: ASN1Element, comparable: boolean): string | null {
     const els = value.sequence;
     const ret = new Array<string>(els.length);
@@ -228,7 +246,9 @@ function stringListToString(type_: OBJECT_IDENTIFIER, value: ASN1Element, compar
         if (line === null) {
             return null;
         }
-        ret[i] = comparable ? caseIgnore(line) : line;
+        const normalized = comparable ? caseIgnore(line) : line;
+        // RFC 4517 postal-address escaping precedes RFC 4514 DN escaping.
+        ret[i] = normalized.replace(/[\\$]/g, (char) => char === "\\" ? "\\5C" : "\\24");
     }
     return ret.join("$");
 }
@@ -244,6 +264,8 @@ function timeToString (time: Date, comparable: boolean): string {
  *
  * Stringifies the value of an attribute type and value, or returns `null` if
  * the value cannot be displayed as a string.
+ * String-list values use the LDAP postal-address syntax: lines are separated
+ * by `$`, with literal `$` and `\` within a line escaped as `\24` and `\5C`.
  *
  * If `comparable` is `true`, the value is normalized so that two values that
  * would match under the equality matching rule of the attribute type
@@ -405,7 +427,8 @@ export function attributeTypeAndValueToString(
  *
  * Like {@link attributeTypeAndValueToString}, except the value is not escaped
  * per IETF RFC 4514. Suitable for standalone display, but not safe to embed
- * directly in an RDN or DN string.
+ * directly in an RDN or DN string. Syntax-specific escaping, such as postal
+ * address line escaping, is still applied.
  *
  * @param atav The attribute type and value
  * @param stringifyAtav Optional function that replaces conversion of this
