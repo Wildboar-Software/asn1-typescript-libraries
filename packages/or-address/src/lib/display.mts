@@ -223,11 +223,11 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     let univ_pd_r: string | undefined;
     let univ_pd_b: string | undefined;
 
-    const non_univ_dda: Map<string, string> = new Map(
-        address.built_in_domain_defined_attributes
-            ?.map((dda) => [dda.type_, dda.value]),
+    const printable_ddas = new Map<string, string>(
+        address.built_in_domain_defined_attributes?.map((dda) => [dda.type_, dda.value]),
     );
-    const univ_dda: Map<string, string> = new Map();
+    const teletex_ddas = new Map<string, string>();
+    const universal_ddas = new Map<string, string>();
 
     const extensions = address.extension_attributes ?? [];
     for (const ext of extensions) {
@@ -285,18 +285,14 @@ export function displayORAddressComponents(address: ORAddress): string[] {
                 case teletex_domain_defined_attributes["&id"]: {
                     const attributes = teletex_domain_defined_attributes.decoderFor["&Type"]!(ext_value);
                     for (const attr of attributes) {
-                        const key = teletexToString(attr.type_);
-                        const value = teletexToString(attr.value);
-                        univ_dda.set(key, value);
+                        teletex_ddas.set(teletexToString(attr.type_), teletexToString(attr.value));
                     }
                     break;
                 }
                 case universal_domain_defined_attributes["&id"]: {
                     const attributes = universal_domain_defined_attributes.decoderFor["&Type"]!(ext_value);
                     for (const attr of attributes) {
-                        const key = attr.type_.toString();
-                        const value = attr.value.toString();
-                        univ_dda.set(key, value);
+                        universal_ddas.set(attr.type_.toString(), attr.value.toString());
                     }
                     break;
                 }
@@ -567,16 +563,14 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     if (pd_sn) {
         components.push("PD-SN=" + pd_sn);
     }
-    for (const [unescaped_key, value] of non_univ_dda.entries()) {
-        const key = unescaped_key.replaceAll("=", "==");
-        components.push(`DDA:${key}=${escape_oraddress_attribute_value(value, DELIMITER)}`);
-    }
-    for (const [unescaped_key, value] of univ_dda.entries()) {
-        if (non_univ_dda.has(unescaped_key)) {
-            continue;
+    for (const ddas of [printable_ddas, teletex_ddas, universal_ddas]) {
+        for (const [type, value] of ddas) {
+            const label = type.replaceAll("=", "==");
+            components.push(`DDA:${label}=${escape_oraddress_attribute_value(value, DELIMITER)}`);
+            printable_ddas.delete(type);
+            teletex_ddas.delete(type);
+            universal_ddas.delete(type);
         }
-        const key = unescaped_key.replaceAll("=", "==");
-        components.push(`DDA:${key}=${escape_oraddress_attribute_value(value, DELIMITER)}`);
     }
     return components;
 }

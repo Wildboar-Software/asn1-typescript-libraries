@@ -13,11 +13,16 @@ import { UniversalPersonalName } from "./modules/PkiPmiExternalDataTypes/Univers
 import { UniversalOrBMPString } from "./modules/PkiPmiExternalDataTypes/UniversalOrBMPString.ta.mjs";
 import {
     BuiltInStandardAttributes,
+    BuiltInDomainDefinedAttribute,
     ExtensionAttribute,
     ORAddress,
     PersonalName,
     physical_delivery_country_name,
+    TeletexDomainDefinedAttribute,
+    teletex_domain_defined_attributes,
     teletex_personal_name,
+    UniversalDomainDefinedAttribute,
+    universal_domain_defined_attributes,
     universal_personal_name,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 
@@ -97,6 +102,43 @@ describe("RFC 1685 personal name display", () => {
         expect(orAddressFromString(expected).toString()).toBe(expected);
     });
 
+});
+
+describe("RFC 1685 domain-defined attribute display", () => {
+    const printable = (type: string, value: string) => new BuiltInDomainDefinedAttribute(type, value);
+    const teletex = (type: string, value: string) => new TeletexDomainDefinedAttribute(
+        Buffer.from(type), Buffer.from(value),
+    );
+    const universal = (type: string, value: string) => new UniversalDomainDefinedAttribute(
+        new UniversalOrBMPString({ four_octets: type }),
+        new UniversalOrBMPString({ four_octets: value }),
+    );
+    const teletexExtension = (values: TeletexDomainDefinedAttribute[]) => new ExtensionAttribute(
+        teletex_domain_defined_attributes["&id"],
+        teletex_domain_defined_attributes.encoderFor["&Type"]!(values, $.DER),
+    );
+    const universalExtension = (values: UniversalDomainDefinedAttribute[]) => new ExtensionAttribute(
+        universal_domain_defined_attributes["&id"],
+        universal_domain_defined_attributes.encoderFor["&Type"]!(values, $.DER),
+    );
+
+    it.each([false, true])("prefers printable, then Teletex attributes (%s)", (reverse) => {
+        const printableDdas = [printable("x", "1")];
+        const teletexDdas = teletexExtension([
+            teletex("x", "2"), teletex("y", "2"),
+        ]);
+        const universalDdas = universalExtension([
+            universal("x", "3"), universal("y", "3"), universal("z", "3"),
+        ]);
+        const extensions = reverse ? [universalDdas, teletexDdas] : [teletexDdas, universalDdas];
+        const address = new ORAddress(new BuiltInStandardAttributes(), printableDdas, extensions);
+        expect(address.toString()).toBe("DDA:x=1;DDA:y=2;DDA:z=3");
+    });
+
+    it.fails("preserves repeated DDA types (known issue M06)", () => {
+        const address = orAddressFromString("DDA:x=1;DDA:x=2");
+        expect(address.toString()).toBe("DDA:x=1;DDA:x=2");
+    });
 });
 
 describe("ORAddress.toRFC2156String", () => {
