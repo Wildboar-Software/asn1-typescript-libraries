@@ -253,17 +253,12 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                 if (!EXTENSIBLE_LHS.test(lhs) || rhs.includes("*")) {
                     throw new Error("Invalid LDAP extensible filter.");
                 }
-                const lhsComponents = lhs.split(":");
-                const attr = (lhs.startsWith(":"))
-                    ? undefined
-                    : lhsComponents.shift();
-                const dn = (lhsComponents[0] === "dn");
-                if (dn) {
-                    lhsComponents.shift();
-                }
-                const mr = (lhsComponents.length > 0)
-                    ? lhsComponents.shift()
-                    : undefined;
+                const [attribute, ...components] = lhs.slice(0, -1).split(":");
+                const attr = attribute || undefined;
+                // Without a type, a lone "dn" is the required matching rule.
+                const dn = (components[0]?.toLowerCase() === "dn")
+                    && (!!attr || components.length > 1);
+                const mr = components[dn ? 1 : 0];
                 return {
                     ...state,
                     filter: {
