@@ -14,9 +14,8 @@ import {
     BuiltInStandardAttributes,
     teletex_common_name,
     type CountryName,
-    PersonalName,
-    TeletexPersonalName,
-    UniversalPersonalName,
+    type TeletexPersonalName,
+    type UniversalPersonalName,
     type TerminalType,
     TerminalType_g3_facsimile,
     TerminalType_g4_facsimile,
@@ -183,9 +182,9 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     const components: string[] = [];
     /* The the README.md. We give preference to the printable syntax, per
     the recommendation of IETF RFC 1685, Section 7.3.1. */
-    let personal_name: PersonalName | undefined = address
-        .built_in_standard_attributes
-        ?.personal_name;
+    const printable_personal_name = address.built_in_standard_attributes?.personal_name;
+    let teletex_name: string | undefined;
+    let universal_name: string | undefined;
     let org_name: string | undefined = address.built_in_standard_attributes?.organization_name;
     let ou_names: string[] | undefined = address.built_in_standard_attributes?.organizational_unit_names;
     let printable_common_name: string | undefined = undefined;
@@ -237,26 +236,10 @@ export function displayORAddressComponents(address: ORAddress): string[] {
         try {
             switch (ext_type) {
                 case teletex_personal_name["&id"]:
-                    const tpn = teletex_personal_name.decoderFor["&Type"]!(ext_value);
-                    // This is a hack. We're relying on the fact that
-                    // PersonalName does not validate the strings to be PrintableString.
-                    personal_name ??= new PersonalName(
-                        teletexToString(tpn.surname),
-                        tpn.given_name && teletexToString(tpn.given_name),
-                        tpn.initials && teletexToString(tpn.initials),
-                        tpn.generation_qualifier && teletexToString(tpn.generation_qualifier),
-                    );
+                    teletex_name ??= teletex_personal_name.decoderFor["&Type"]!(ext_value).toString();
                     break;
                 case universal_personal_name["&id"]:
-                    const upn = universal_personal_name.decoderFor["&Type"]!(ext_value);
-                    // This is a hack. We're relying on the fact that
-                    // PersonalName does not validate the strings to be PrintableString.
-                    personal_name ??= new PersonalName(
-                        upn.surname.toString(),
-                        upn.given_name?.toString(),
-                        upn.initials?.toString(),
-                        upn.generation_qualifier?.toString(),
-                    );
+                    universal_name ??= universal_personal_name.decoderFor["&Type"]!(ext_value).toString();
                     break;
                 case teletex_organization_name["&id"]:
                     const ton = teletex_organization_name.decoderFor["&Type"]!(ext_value);
@@ -467,8 +450,9 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     if (cn) {
         components.push("CN=" + escape_oraddress_attribute_value(cn, DELIMITER));
     }
+    const personal_name = printable_personal_name?.toString() ?? teletex_name ?? universal_name;
     if (personal_name) {
-        components.push(personal_name.toString());
+        components.push(personal_name);
     }
     if (isdn) {
         components.push("ISDN=" + isdn); // This shouldn't contain semicolons.
@@ -1034,7 +1018,7 @@ function displayRFC2156CountryNameValue(
 ): string {
     if ("x121_dcc_code" in country) {
         const dcc = Number.parseInt(country.x121_dcc_code, 10);
-        const iso: string | undefined = x121_dcc_country_code_to_iso_3166(dcc);
+        const iso: string | null = x121_dcc_country_code_to_iso_3166(dcc);
         return iso ?? country.x121_dcc_code;
     }
     return country.iso_3166_alpha2_code;

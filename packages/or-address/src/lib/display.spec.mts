@@ -15,7 +15,10 @@ import {
     BuiltInStandardAttributes,
     ExtensionAttribute,
     ORAddress,
+    PersonalName,
     physical_delivery_country_name,
+    teletex_personal_name,
+    universal_personal_name,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 
 const rfc2156 = { rfc: 2156 as const };
@@ -66,6 +69,34 @@ describe("RFC 1685 country display", () => {
         );
         expect(address.toString()).toBe("C=US;PD-C=?");
     });
+});
+
+describe("RFC 1685 personal name display", () => {
+    const teletexExtension = (name: TeletexPersonalName) => new ExtensionAttribute(
+        teletex_personal_name["&id"],
+        teletex_personal_name.encoderFor["&Type"]!(name, $.DER),
+    );
+
+    it("round-trips a Unicode personal name including escaped delimiters", () => {
+        const text = "G=Émile;;Anne;I=Å;S=Rosé;;Smith;Q=Jr;A=ATT;C=US";
+        const address = orAddressFromString(text);
+        expect(address.toString()).toBe(text);
+        expect(orAddressFromString(address.toString()).toString()).toBe(text);
+    });
+
+    it("displays decoded Teletex name components with escaped delimiters", () => {
+        const name = new TeletexPersonalName(
+            Uint8Array.from([0x52, 0x6f, 0x73, 0xc2, 0x65, 0x3b, 0x53]),
+            Buffer.from("Anne;Marie"),
+            Buffer.from("AB"),
+            Buffer.from("Jr"),
+        );
+        const address = new ORAddress(new BuiltInStandardAttributes(), undefined, [teletexExtension(name)]);
+        const expected = "G=Anne;;Marie;I=AB;S=Rose\u0301;;S;Q=Jr";
+        expect(address.toString()).toBe(expected);
+        expect(orAddressFromString(expected).toString()).toBe(expected);
+    });
+
 });
 
 describe("ORAddress.toRFC2156String", () => {
