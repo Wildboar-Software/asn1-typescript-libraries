@@ -36,6 +36,6 @@
   "main": "./src/index.mjs",
   "dependencies": {
     "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
-    "@wildboar/nsap-address": "npm:@jsr/wildboar__nsap-address@^1.0.3"
+    "@wildboar/nsap-address": "npm:@jsr/wildboar__nsap-address@^1.0.4"
   }
 }
