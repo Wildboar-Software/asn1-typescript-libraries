@@ -77,9 +77,8 @@ function escapeFilterText(text: string): string {
  * Encode octets as an RFC 4515 filter `<value>`.
  *
  * The octets are decoded as one UTF-8 string. NUL, `(`, `)`, `*`, and `\`
- * in that text are written as `\HH`. If the octets are not UTF-8, the whole
- * value is base64, the same encoding LDIF uses for a value that is not a
- * safe string.
+ * in that text are written as `\HH`. If the octets are not UTF-8, every
+ * octet is written as `\HH`.
  *
  * @param octets The assertion value
  * @returns The filter value text
@@ -89,7 +88,11 @@ export function rfc4515Value(octets: Uint8Array): string {
     if (text !== undefined) {
         return escapeFilterText(text);
     }
-    return asBuffer(octets).toString("base64");
+    let escaped = "";
+    for (const octet of octets) {
+        escaped += "\\" + octet.toString(16).padStart(2, "0");
+    }
+    return escaped;
 }
 
 function isBytes(value: unknown): value is Uint8Array {
