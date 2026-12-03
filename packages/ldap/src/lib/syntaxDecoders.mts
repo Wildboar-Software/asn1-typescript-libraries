@@ -1,5 +1,5 @@
 import type LDAPSyntaxDecoder from "./types/LDAPSyntaxDecoder.mjs";
-import { ASN1Element, BERElement, ASN1TagClass, ASN1Construction, ASN1UniversalType } from "@wildboar/asn1";
+import { ASN1Element, BERElement, ASN1TagClass, ASN1Construction, ASN1UniversalType, isPrintableString } from "@wildboar/asn1";
 import decodeLDAPOID from "./decodeLDAPOID.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import { Buffer } from "node:buffer";
@@ -14,6 +14,7 @@ const POSTAL_ESCAPE_LENGTH = 3; // A backslash and two hexadecimal digits.
 const POSTAL_DOLLAR_ESCAPE = "\\24";
 const POSTAL_BACKSLASH_ESCAPE = "\\5C";
 const POSTAL_BACKSLASH_ESCAPE_LOWERCASE = "\\5c";
+const IA5_MAX_OCTET = 0x7f; // IA5String uses seven-bit ASCII.
 
 export
 const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
@@ -233,22 +234,33 @@ const oid: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 
 export
 const otherMailbox: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = (value instanceof Buffer)
-        ? value.toString("latin1")
-        : bytesToBuffer(value).toString("latin1");
-    const [ mailboxType, mailbox ] = str.split("$");
+    const bytes = bytesToBuffer(value);
+    const separator = bytes.indexOf("$");
+    if (separator <= 0) {
+        throw new Error("LDAP Other Mailbox requires a nonempty type and a separator.");
+    }
+    const mailboxType = bytes.toString("latin1", 0, separator);
+    if (!isPrintableString(mailboxType)) {
+        throw new Error("Invalid LDAP Other Mailbox type.");
+    }
+    for (let i = separator + 1; i < bytes.length; i++) {
+        if (bytes[i] > IA5_MAX_OCTET) {
+            throw new Error("Invalid LDAP Other Mailbox IA5 string.");
+        }
+    }
+    const mailbox = bytes.toString("latin1", separator + 1);
     return BERElement.fromSequence([
         new BERElement(
             ASN1TagClass.universal,
             ASN1Construction.primitive,
             ASN1UniversalType.printableString,
-            mailboxType.trim(),
+            mailboxType,
         ),
         new BERElement(
             ASN1TagClass.universal,
             ASN1Construction.primitive,
             ASN1UniversalType.ia5String,
-            mailbox.trim(),
+            mailbox,
         ),
     ]);
 };
