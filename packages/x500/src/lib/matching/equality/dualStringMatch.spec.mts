@@ -23,4 +23,14 @@ describe("dualStringMatch", () => {
             { operation: "read\uD800", object: "file" },
         )).toBeUndefined();
     });
+
+    it.each(["\u0378", "\uE000", "\uFDD0", "\u{10FFFF}"])(
+        "rejects a prohibited code point in a stored value: %s",
+        (invalid) => {
+            expect(dualStringMatchTyped(
+                { operation: "read", object: "file" },
+                { operation: `read${invalid}`, object: "file" },
+            )).toBeUndefined();
+        },
+    );
 });

@@ -71,6 +71,53 @@ describe("prepString()", () => {
             expect(prohibitedCharacters.test(invalid)).toBe(true);
             expect(prohibitedCharacters.test(invalid)).toBe(true);
         }
+        // Leading marks are checked separately after mapping and normalization.
+        expect(prohibitedCharacters.test("\u0301")).toBe(false);
+    });
+
+    it.each([
+        0x0378, 0xE000, 0xF8FF, 0xFDD0, 0xFDEF, 0xFFFE, 0xFFFF,
+        0x1FFFE, 0x10FFFF, 0xF0000, 0xFFFFD, 0x100000, 0x10FFFD,
+    ])("rejects prohibited code point U+%s", (cp) => {
+        const char = String.fromCodePoint(cp);
+        expect(prohibitedCharacters.test(char)).toBe(true);
+        for (const prefix of ["", "a", "a".repeat(62), "a".repeat(70)]) {
+            const input = `${prefix}${char}b`;
+            expect(prepString(input)).toBeUndefined();
+            expect(prepString(input, { caseFold: true })).toBeUndefined();
+        }
+    });
+
+    it.each([
+        "\u0301a", // Nonspacing mark.
+        "\u093Ea", // Spacing combining mark.
+        "\u0488a", // Enclosing mark.
+        "\u{1D165}a", // Supplementary combining mark.
+        "\uFF9Ea", // Normalizes to a combining mark.
+        "\u00AD\u0301a", // Mapping reveals a leading mark.
+        "\u200B\u0301a",
+        "\u0000\u0301a",
+    ])("rejects a leading combining mark after mapping and normalization: %s", (input) => {
+        for (const suffix of ["", "a".repeat(70)]) {
+            expect(prepString(input + suffix)).toBeUndefined();
+            expect(prepString(input + suffix, { caseFold: true })).toBeUndefined();
+        }
+    });
+
+    it("allows non-leading marks and maps ignorable leading marks before checking", () => {
+        expect(prepString("x\u0301")).toBe("x\u0301".normalize("NFKC"));
+        expect(prepString("a\u093Eb")).toBe("a\u093Eb");
+        expect(prepString("\u{1F600}\u0301")).toBe("\u{1F600}\u0301");
+        expect(prepString("x\u{1D165}")).toBe("x\u{1D165}");
+        expect(prepString("\u034Fa")).toBe("a");
+        expect(prepString("\uFE00a")).toBe("a");
+        // The prohibited-character stage precedes insignificant-space removal.
+        expect(prepString(" \u0301a")).toBeDefined();
+    });
+
+    it("uses the runtime's Unicode assignment data", () => {
+        const character = "\u{1FAE9}";
+        expect(prepString(character)).toBe(/\p{Cn}/u.test(character) ? undefined : character);
     });
 
     it.each([0, 70])("maps supplementary format characters at prefix length %s", (length) => {

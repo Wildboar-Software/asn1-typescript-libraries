@@ -44,11 +44,26 @@ const SPACE: number = 0x20;
 const SCAN_LIMIT: number = 64;
 
 /**
- * Surrogate code points and U+FFFD are prohibited. Unicode mode treats a
- * well-formed UTF-16 surrogate pair as one supplementary code point, so the
- * surrogate range matches only unpaired code units.
+ * Unassigned, private-use, noncharacter, and surrogate code points, and
+ * U+FFFD, are prohibited. Unicode mode treats a well-formed UTF-16 surrogate
+ * pair as one supplementary code point, so the surrogate category matches
+ * only unpaired code units.
+ *
+ * Unicode properties come from the JavaScript runtime. This expression checks
+ * individual code points, not the separate rule against a leading combining
+ * character or an empty string.
  */
-export const prohibitedCharacters: RegExp = /[\uD800-\uDFFF\uFFFD]+/u;
+export const prohibitedCharacters: RegExp = /[\p{Cn}\p{Co}\p{Cs}\p{Noncharacter_Code_Point}\uFFFD]/u;
+
+/** A normalized string must not start with a combining character. */
+const leadingCombiningCharacter: RegExp = /^\p{M}/u;
+
+/** Apply the prohibition stage to a mapped and normalized string. */
+function isProhibitedPreparedString (value: string): boolean {
+    return value.length === 0
+        || prohibitedCharacters.test(value)
+        || leadingCombiningCharacter.test(value);
+}
 
 /**
  * RFC 3454 B.2 mappings that are not the same as
@@ -124,14 +139,11 @@ function removeInsignificantSpaces (mapped: string): string {
 }
 
 /**
- * Map, prohibit, normalize, and insignificant-space removal, always
+ * Map, normalize, prohibit, and insignificant-space removal, always
  * running the regexp steps. Used when the string is longer than
  * {@link SCAN_LIMIT} and is not printable ASCII.
  */
 function prepStringGeneral (str: string, caseFold: boolean): string | undefined {
-    if (prohibitedCharacters.test(str)) { // 7.4: Prohibit
-        return undefined;
-    }
     // 7.2: Map. Controls that become SPACE are rewritten first so they
     // are not deleted with the remaining Cc characters.
     let mapped: string = str
@@ -146,7 +158,7 @@ function prepStringGeneral (str: string, caseFold: boolean): string | undefined 
     // It is safe to say that normalization will virtually always be needed if
     // the input isn't plain ASCII.
     mapped = mapped.normalize("NFKC"); // 7.3: Normalize
-    if (mapped.length === 0) {
+    if (isProhibitedPreparedString(mapped)) {
         return undefined;
     }
     return removeInsignificantSpaces(mapped);
@@ -241,7 +253,7 @@ function prepStringShortOrAscii (str: string, caseFold: boolean): string | undef
     // It is safe to say that normalization will virtually always be needed if
     // the input isn't plain ASCII.
     mapped = mapped.normalize("NFKC");
-    if (mapped.length === 0) {
+    if (isProhibitedPreparedString(mapped)) {
         return undefined;
     }
     return removeInsignificantSpaces(mapped);
@@ -262,7 +274,11 @@ function prepStringShortOrAscii (str: string, caseFold: boolean): string | undef
  * removal (7.6.2 / 8.2.8) belong in those matching rules, not here:
  * NumericString is only digits and SPACE, so Map and case-folding are no-ops.
  *
- * Prohibit (7.4) may run before or after Map: the two sets do not overlap.
+ * Prohibit (7.4) checks the mapped, normalized string before insignificant
+ * spaces are removed. Unicode properties and normalization use the JavaScript
+ * runtime's Unicode data, so character assignments may vary between runtimes.
+ * The short-string scan rejects unpaired surrogates and U+FFFD early; neither
+ * is removed by mapping.
  *
  * @param {string} str The string to be normalized.
  * @param {PrepStringOptions} [options] `caseFold` applies RFC 3454 B.2 during Map.

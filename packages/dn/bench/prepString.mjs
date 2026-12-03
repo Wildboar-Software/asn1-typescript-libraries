@@ -31,15 +31,16 @@
  * Run from the repo root:
  *   node packages/dn/bench/prepString.mjs
  *
- * The unconditional copy follows the previous algorithm, with the same
- * surrogate-pair handling as `prepString`. The script throws if they disagree.
+ * The unconditional copy uses the same prohibition rules as `prepString`.
+ * The script throws if they disagree.
  */
 import Benchmark from "benchmark";
 import { prepString } from "../src/lib/prepString.mts";
 
 const controlsToSpace = /[\t\n\v\f\r\u0085]/g;
 const mappedToNothing = /[\u00AD\u1806\u034F\u180B-\u180D\uFE00-\uFE0F\uFFFC\u200B\p{Cc}\p{Cf}]+/ug;
-const prohibitedCharacters = /[\uD800-\uDFFF\uFFFD]+/u;
+const prohibitedCharacters = /[\p{Cn}\p{Co}\p{Cs}\p{Noncharacter_Code_Point}\uFFFD]/u;
+const leadingCombiningCharacter = /^\p{M}/u;
 
 const FULL_CASE_FOLD = new Map([
     [0x00DF, "ss"],
@@ -75,9 +76,6 @@ function foldCase(str) {
 }
 
 function prepStringUnconditional(str, options) {
-    if (prohibitedCharacters.test(str)) {
-        return undefined;
-    }
     let mapped = str
         .replace(controlsToSpace, " ")
         .replace(mappedToNothing, "");
@@ -85,7 +83,7 @@ function prepStringUnconditional(str, options) {
         mapped = foldCase(mapped);
     }
     mapped = mapped.normalize("NFKC");
-    if (mapped.length === 0) {
+    if (mapped.length === 0 || prohibitedCharacters.test(mapped) || leadingCombiningCharacter.test(mapped)) {
         return undefined;
     }
     const trimmed = mapped.replace(/\s+/g, " ").trim();
@@ -119,6 +117,9 @@ function assertAgrees() {
         "\uD800\uD800\uDC00",
         "\uD800\uDC00\uDC00",
         "\uFFFD",
+        "\u0301a",
+        "\u00AD\u0301a",
+        "\uFF9Ea",
         "  \r\n \t HEy there  big\r\nboi\u00AD, \x00\x01watchu up 2???",
         "Organizational Unit for the North American Sales Region covering enterprise accounts",
         `clean ${"x".repeat(200)}\u00AD`,
@@ -131,8 +132,8 @@ function assertAgrees() {
         }
     }
     for (const cp of [
-        0x10000, 0x10400, 0x10428, 0x110BD, 0x1F600, 0x20000,
-        0xE0001, 0xE0020, 0xE0100,
+        0x10000, 0x10400, 0x10428, 0x110BD, 0x1F600, 0x1FFFE, 0x20000,
+        0xE0001, 0xE0020, 0xE0100, 0xF0000, 0x10FFFD, 0x10FFFF,
     ]) {
         samples.push(String.fromCodePoint(cp));
         samples.push(`a${String.fromCodePoint(cp)}b`);

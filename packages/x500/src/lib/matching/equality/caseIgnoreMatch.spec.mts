@@ -1,4 +1,4 @@
-import { DERElement, ASN1TagClass, ASN1Construction, ASN1UniversalType } from "@wildboar/asn1";
+import { ASN1CharactersError, DERElement, ASN1TagClass, ASN1Construction, ASN1UniversalType } from "@wildboar/asn1";
 import caseIgnoreMatch_, { caseIgnoreMatchTyped } from "./caseIgnoreMatch.mjs";
 import caseExactMatch_, { caseExactMatchTyped } from "./caseExactMatch.mjs";
 import { MATCH_FLAG_DEBUG } from "../../types/matching.mjs";
@@ -37,6 +37,16 @@ describe("caseIgnoreMatch", () => {
         expect(caseExactMatch(utf8(upper), utf8(upper))).toBe(true);
         expect(caseExactMatch(utf8(upper), utf8(lower))).toBe(false);
     });
+
+    it.each(["\u0378", "\uE000", "\uFDD0", "\u{10FFFF}", "\u0301a"])(
+        "rejects prohibited characters in assertions and stored values: %s",
+        (invalid) => {
+            expect(() => caseIgnoreMatch(utf8(invalid), utf8("a"))).toThrow(ASN1CharactersError);
+            expect(() => caseExactMatch(utf8(invalid), utf8("a"))).toThrow(ASN1CharactersError);
+            expect(caseIgnoreMatchTyped("a", utf8(invalid))).toBeUndefined();
+            expect(caseExactMatchTyped("a", utf8(invalid))).toBeUndefined();
+        },
+    );
 
     it("logs when a stored value fails string preparation with MATCH_FLAG_DEBUG", () => {
         const spy = vi.spyOn(console, "error").mockImplementation(() => {});
