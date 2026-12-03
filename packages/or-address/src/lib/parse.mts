@@ -86,7 +86,6 @@ import {
 } from "./utils.mjs";
 import * as $ from "@wildboar/asn1/functional";
 import { term_type_from_str } from "./display.mjs";
-import { teletexToString } from "@wildboar/teletex";
 
 // This should also work for PhysicalDeliveryCountryName.
 export function countryNameFromString(s: string): CountryName {
@@ -467,43 +466,42 @@ function classifyLabel(label: string): ClassifiedLabel {
     return { kind: "unknown" };
 }
 
-function decodeT61EncodedString(teletex: string): string | null {
-    const octets: number[] = [];
-    let i = 0;
-    while (i < teletex.length) {
+// RFC 2156 defaults to Latin-1; ISO 2022 character-set switching is unsupported.
+function decodeT61EncodedString(teletex: string): string {
+    let result = "";
+    const append = (octet: number): void => {
+        if (octet > 255) {
+            throw new SyntaxError("MIXER Teletex octet exceeds 255");
+        }
+        if ([0x0e, 0x0f, 0x19, 0x1b, 0x1d, 0x8e, 0x8f].includes(octet)) {
+            throw new SyntaxError("MIXER Teletex character-set switching is not supported");
+        }
+        result += String.fromCharCode(octet);
+    };
+    for (let i = 0; i < teletex.length;) {
+        if (teletex[i] === "}") {
+            throw new SyntaxError("Unexpected closing MIXER Teletex brace");
+        }
         if (teletex[i] !== "{") {
-            const codePoint = teletex.codePointAt(i)!;
-            if (codePoint > 0xff) {
-                return null;
-            }
-            octets.push(codePoint);
+            append(teletex.codePointAt(i)!);
             i++;
             continue;
         }
-        i++;
-        if (
-            (i >= teletex.length)
-            || (teletex[i] === "}")
-        ) {
-            return null;
-        }
-        while (
-            (i < teletex.length)
-            && (teletex[i] !== "}")
-        ) {
+        const start = ++i;
+        while (i < teletex.length && teletex[i] !== "}") {
             const digits = teletex.slice(i, i + 3);
             if (!/^[0-9]{3}$/.test(digits)) {
-                return null;
+                throw new SyntaxError("Invalid MIXER Teletex octet");
             }
-            octets.push(Number.parseInt(digits, 10));
+            append(Number.parseInt(digits, 10));
             i += 3;
         }
-        if (teletex[i] !== "}") {
-            return null;
+        if (i === start || teletex[i] !== "}") {
+            throw new SyntaxError("Invalid MIXER Teletex group");
         }
         i++;
     }
-    return teletexToString(Buffer.from(octets));
+    return result;
 }
 
 function parseTeletexAndOrPs(s: string): string | null {
@@ -520,9 +518,6 @@ function parseTeletexAndOrPs(s: string): string | null {
             ;
     }
     const decoded = decodeT61EncodedString(teletex);
-    if (decoded === null) {
-        return null;
-    }
     if (printable.length === 0) {
         return decoded;
     }
@@ -564,9 +559,6 @@ function parseUpaString(s: string): string[] | null {
     }
     if (teletexPart !== undefined) {
         const decoded = decodeT61EncodedString(teletexPart);
-        if (decoded === null) {
-            return null;
-        }
         if (lines.length === 0) {
             return decoded.split("\r\n");
         }

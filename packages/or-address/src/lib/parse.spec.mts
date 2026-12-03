@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import * as teletex from "@wildboar/teletex";
 import {
     builtInStandardAttributesFromString,
     orAddressFromString,
@@ -11,11 +10,6 @@ import {
     ORAddress,
     PersonalName,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
-
-vi.mock("@wildboar/teletex", async (importOriginal) => {
-    const actual = await importOriginal<typeof import("@wildboar/teletex")>();
-    return { ...actual, teletexToString: vi.fn(actual.teletexToString) };
-});
 
 const rfc2156 = { rfc: 2156 as const };
 
@@ -366,12 +360,12 @@ describe("parser constraint failures", () => {
     });
 
     it.each([
-        ["/CN=*{194194}A/C=US/", "/CN=*{194}A/C=US/"],
-        ["/DD.test=*{194194}A/C=US/", "/DD.test=*{194}A/C=US/"],
-        ["/PD-ADDRESS=*{194194}A/C=US/", "/PD-ADDRESS=*{194}A/C=US/"],
-    ])("rejects malformed Teletex in %s", (invalid, valid) => {
-        expect(() => ORAddress.fromString(invalid, rfc2156)).toThrow("malformed teletex string: double accent");
-        expect(() => builtInStandardAttributesFromString(invalid, rfc2156)).toThrow("malformed teletex string: double accent");
+        ["/CN=*{027041118194194065}/C=US/", "/CN=*{194}A/C=US/"],
+        ["/DD.test=*{027041118194194065}/C=US/", "/DD.test=*{194}A/C=US/"],
+        ["/PD-ADDRESS=*{027041118194194065}/C=US/", "/PD-ADDRESS=*{194}A/C=US/"],
+    ])("rejects unsupported Teletex switching in %s", (invalid, valid) => {
+        expect(() => ORAddress.fromString(invalid, rfc2156)).toThrow("character-set switching is not supported");
+        expect(() => builtInStandardAttributesFromString(invalid, rfc2156)).toThrow("character-set switching is not supported");
         expect(ORAddress.fromString(valid, rfc2156)).not.toBeNull();
     });
 
@@ -428,15 +422,45 @@ describe("parser constraint failures", () => {
         }
     });
 
-    it("does not suppress unexpected Teletex decoder errors", () => {
-        const error = new Error("unexpected decoder failure");
-        const spy = vi.spyOn(teletex, "teletexToString").mockImplementation(() => {
-            throw error;
-        });
-        try {
-            expect(() => ORAddress.fromString("/CN=*A/C=US/", rfc2156)).toThrow(error);
-        } finally {
-            spy.mockRestore();
-        }
+    it("reports unsupported MIXER Teletex designations", () => {
+        expect(() => ORAddress.fromString("/CN=*{027045090233}/C=US/", rfc2156))
+            .toThrow("character-set switching is not supported");
+    });
+});
+
+describe("RFC 2156 Latin-1 decoding", () => {
+    it.each([
+        ["{233}", "é"],
+        ["Ros{233}", "Rosé"],
+        ["{165}{194194}A", "¥ÂÂA"],
+        ["{000}{255}", "\0ÿ"],
+        ["é", "é"],
+    ])("decodes %s as Latin-1", (encoded, expected) => {
+        const address = ORAddress.fromString(`/CN=*${encoded}/C=US/`, rfc2156);
+        expect(orAddressToAttributes(address).common_names).toContain(expected);
+    });
+
+    it.each(["{}", "{12}", "{12x}", "{233", "}", "{256}", "{321}", "{999}", "Ā"])(
+        "rejects invalid Teletex input %s",
+        (encoded) => {
+            expect(() => ORAddress.fromString(`/CN=*${encoded}/C=US/`, rfc2156)).toThrow();
+        },
+    );
+
+    it.each(["014", "015", "025", "027", "029", "142", "143"])(
+        "rejects unsupported shift or escape octet %s",
+        (octet) => {
+            expect(() => ORAddress.fromString(`/CN=*{${octet}}/C=US/`, rfc2156))
+                .toThrow("character-set switching is not supported");
+        },
+    );
+
+    it.each(["CN", "DD.test", "PD-ADDRESS"])("rejects out-of-range octets in %s", (label) => {
+        expect(() => ORAddress.fromString(`/${label}=*{321}/C=US/`, rfc2156)).toThrow("exceeds 255");
+    });
+
+    it("preserves CRLF in unformatted postal addresses", () => {
+        const address = ORAddress.fromString("/PD-ADDRESS=*{065013010066}/C=US/", rfc2156);
+        expect(orAddressToAttributes(address).unformatted_postal_addresses[0]).toEqual(["A", "B"]);
     });
 });
