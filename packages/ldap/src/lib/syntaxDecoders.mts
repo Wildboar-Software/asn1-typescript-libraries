@@ -20,6 +20,9 @@ const IA5_MAX_OCTET = 0x7f; // IA5String uses seven-bit ASCII.
 const MAX_ALWAYS_SAFE_INTEGER_DIGITS = 15; // Every 15-digit integer fits in a safe JavaScript number.
 const DECIMAL_RADIX = 10;
 const ASCII_CASE_OFFSET = "a".charCodeAt(0) - "A".charCodeAt(0);
+const UUID_TEXT_LENGTH = 36; // 8-4-4-4-12 hexadecimal digits and four hyphens.
+const UUID_OCTET_LENGTH = 16;
+const UUID_TEXT_PATTERN = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 export
 const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
@@ -393,17 +396,22 @@ const utcTime: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
  */
 export
 const uuid: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+    if (value.length !== UUID_TEXT_LENGTH) {
+        throw new Error("Invalid LDAP UUID length.");
+    }
+    const text = bytesToBuffer(value).toString("latin1");
+    if (!UUID_TEXT_PATTERN.test(text)) {
+        throw new Error("Invalid LDAP UUID format.");
+    }
+    const octets = Buffer.from(text.replace(/-/g, ""), "hex");
+    if (octets.length !== UUID_OCTET_LENGTH) {
+        throw new Error("Invalid LDAP UUID length.");
+    }
     return new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.octetString,
-        Buffer.from(
-            Buffer
-                .from(value)
-                .toString("latin1")
-                .replace(/-/g, ""),
-            "hex",
-        ),
+        octets,
     );
 };
 

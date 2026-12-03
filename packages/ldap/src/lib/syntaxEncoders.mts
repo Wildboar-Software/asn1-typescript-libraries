@@ -13,6 +13,8 @@ const ASCII_UPPERCASE_B = 0x42;
 const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
 const POSTAL_DOLLAR_ESCAPE = "\\24";
 const POSTAL_BACKSLASH_ESCAPE = "\\5C";
+const UUID_OCTET_LENGTH = 16;
+const UUID_GROUP_OCTET_LENGTHS = [4, 2, 2, 2, 6] as const; // 8-4-4-4-12 hexadecimal digits.
 
 /**
  * @summary Convert a DirectoryString to a normal JavaScript `string`.
@@ -239,19 +241,18 @@ const utcTime: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
  */
 export
 const uuid: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
-    const buf = Buffer.from(value.octetString);
-    return Buffer.from(
-        buf.slice(0, 4).toString("hex") +
-        "-" +
-        buf.slice(4, 6).toString("hex") +
-        "-" +
-        buf.slice(6, 8).toString("hex") +
-        "-" +
-        buf.slice(8, 10).toString("hex") +
-        "-" +
-        buf.slice(10, 16).toString("hex"),
-        "utf-8",
-    );
+    const octets = value.octetString;
+    if (octets.length !== UUID_OCTET_LENGTH) {
+        throw new Error("LDAP UUID must contain exactly 16 octets.");
+    }
+    const buf = Buffer.from(octets);
+    let offset = 0;
+    const groups = UUID_GROUP_OCTET_LENGTHS.map((length) => {
+        const group = buf.toString("hex", offset, offset + length);
+        offset += length;
+        return group;
+    });
+    return Buffer.from(groups.join("-"), "ascii");
 };
 
 // From IETF RFC 4523: https://www.rfc-editor.org/rfc/rfc4523.html
