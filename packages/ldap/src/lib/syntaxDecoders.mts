@@ -5,8 +5,10 @@ import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import { Buffer } from "node:buffer";
 
 const ASCII_SINGLE_QUOTE = 0x27;
+const ASCII_HYPHEN = 0x2d;
 const ASCII_ZERO = 0x30;
 const ASCII_ONE = 0x31;
+const ASCII_NINE = 0x39;
 const ASCII_UPPERCASE_B = 0x42;
 const ASCII_LOWERCASE_B = 0x62;
 const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
@@ -15,6 +17,8 @@ const POSTAL_DOLLAR_ESCAPE = "\\24";
 const POSTAL_BACKSLASH_ESCAPE = "\\5C";
 const POSTAL_BACKSLASH_ESCAPE_LOWERCASE = "\\5c";
 const IA5_MAX_OCTET = 0x7f; // IA5String uses seven-bit ASCII.
+const MAX_ALWAYS_SAFE_INTEGER_DIGITS = 15; // Every 15-digit integer fits in a safe JavaScript number.
+const DECIMAL_RADIX = 10;
 
 export
 const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
@@ -160,13 +164,24 @@ const ia5String: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 
 export
 const integer: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = (value instanceof Buffer)
-        ? value.toString("latin1")
-        : bytesToBuffer(value).toString("latin1");
-    const v = Number.parseInt(str, 10);
-    if (Number.isNaN(v) || !Number.isSafeInteger(v)) {
-        throw new Error();
+    // RFC 4517 permits "0", or an optional minus and a nonzero digit followed by digits.
+    const negative = value[0] === ASCII_HYPHEN;
+    const digitStart = negative ? 1 : 0;
+    if (
+        value.length === digitStart
+        || (value[digitStart] === ASCII_ZERO && (negative || value.length - digitStart !== 1))
+    ) {
+        throw new Error("Invalid LDAP Integer.");
     }
+    for (let i = digitStart; i < value.length; i++) {
+        if (value[i] < ASCII_ZERO || value[i] > ASCII_NINE) {
+            throw new Error("Invalid LDAP Integer.");
+        }
+    }
+    const str = bytesToBuffer(value).toString("latin1");
+    const v = (value.length - digitStart <= MAX_ALWAYS_SAFE_INTEGER_DIGITS)
+        ? Number.parseInt(str, DECIMAL_RADIX)
+        : BigInt(str);
     return new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
