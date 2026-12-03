@@ -202,7 +202,17 @@ export function canEncodeAsBMPString(value: string): boolean {
 
 // TODO: Define this in @wildboar/asn1. I think it will be faster.
 export function isPrintableString(s: string): boolean {
-    return /^[A-Za-z0-9 '()+,-./:=?]*$/.test(s);
+    return !/[^A-Za-z0-9 '()+,./:=?-]/.test(s);
+}
+
+/** Check a Unicode character limit without allocating an array of characters. */
+export function exceedsCharacterLimit(value: string, limit: number | bigint): boolean {
+    let count = 0;
+    for (let i = 0; i < value.length; i++) {
+        if (++count > limit) return true;
+        if (value.codePointAt(i)! > 0xffff) i++;
+    }
+    return false;
 }
 
 /**

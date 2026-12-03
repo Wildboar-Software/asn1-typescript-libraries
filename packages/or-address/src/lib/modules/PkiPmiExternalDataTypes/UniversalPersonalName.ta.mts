@@ -10,7 +10,7 @@ import {
     _decode_UniversalOrBMPString,
     _encode_UniversalOrBMPString,
 } from "../PkiPmiExternalDataTypes/UniversalOrBMPString.ta.mjs";
-import { escape_oraddress_attribute_value } from "../../utils.mjs";
+import { escape_oraddress_attribute_value, exceedsCharacterLimit } from "../../utils.mjs";
 import { universalPersonalNameToRFC2156String } from "../../display.mjs";
 import { type PersonalNameJSON } from "../../types.mjs";
 import { ub_universal_surname_length } from "./ub-universal-surname-length.va.mjs";
@@ -106,16 +106,16 @@ export class UniversalPersonalName {
         this.initials = initials;
         this.generation_qualifier = generation_qualifier;
         const s = this.surname.toString();
-        if (s.length > ub_universal_surname_length) {
+        if (exceedsCharacterLimit(s, ub_universal_surname_length)) {
             throw new Error("UniversalPersonalName.surname must be 64 characters or less");
         }
-        if (given_name && given_name.toString().length > ub_universal_given_name_length) {
+        if (given_name && exceedsCharacterLimit(given_name.toString(), ub_universal_given_name_length)) {
             throw new Error("UniversalPersonalName.given_name must be 40 characters or less");
         }
-        if (initials && initials.toString().length > ub_universal_initials_length) {
+        if (initials && exceedsCharacterLimit(initials.toString(), ub_universal_initials_length)) {
             throw new Error("UniversalPersonalName.initials must be 16 characters or less");
         }
-        if (generation_qualifier && generation_qualifier.toString().length > ub_universal_generation_qualifier_length) {
+        if (generation_qualifier && exceedsCharacterLimit(generation_qualifier.toString(), ub_universal_generation_qualifier_length)) {
             throw new Error("UniversalPersonalName.generation_qualifier must be 16 characters or less");
         }
     }

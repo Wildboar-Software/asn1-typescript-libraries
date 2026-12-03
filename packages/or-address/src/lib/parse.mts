@@ -74,8 +74,27 @@ import {
     ExtensionAttribute,
     type EXTENSION_ATTRIBUTE,
     type UniversalPDSParameter,
+    ub_common_name_length,
+    ub_organization_name_length,
+    ub_organizational_unit_name_length,
+    ub_organizational_units,
+    ub_pds_name_length,
+    ub_pds_parameter_length,
+    ub_postal_code_length,
+    ub_pds_physical_address_lines,
+    ub_unformatted_address_length,
+    ub_domain_defined_attribute_type_length,
+    ub_domain_defined_attribute_value_length,
+    ub_domain_defined_attributes,
+    ub_universal_surname_length,
+    ub_universal_given_name_length,
+    ub_universal_initials_length,
+    ub_universal_generation_qualifier_length,
+    ub_integer_options,
+    ub_e163_4_number_length,
+    ub_e163_4_sub_address_length,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
-import { isPrintableCharacter } from "@wildboar/asn1";
+import { isPrintableCharacter, type INTEGER, isNumericString } from "@wildboar/asn1";
 import {
     findRFC1685LabelValueSeparator,
     isPrintableString,
@@ -92,7 +111,7 @@ export function countryNameFromString(s: string): CountryName {
     if (s.startsWith("C=")) {
         s = s.slice(2).trimStart();
     }
-    if (s.length <= 3 && /^[0-9]+$/.test(s)) {
+    if (s.length === 3 && /^[0-9]{3}$/.test(s)) {
         return { x121_dcc_code: s };
     }
     if (s.length == 2 && /^[A-Za-z]{2}$/.test(s)) {
@@ -101,7 +120,24 @@ export function countryNameFromString(s: string): CountryName {
     throw new Error("invalid country name");
 }
 
+function validateExtensionText(value: string, max: INTEGER, field: string): void {
+    let length = 0;
+    for (const character of value) {
+        const codePoint = character.codePointAt(0)!;
+        if (codePoint >= 0xd800 && codePoint <= 0xdfff) {
+            throw new SyntaxError(`${field} contains an unpaired surrogate`);
+        }
+        if (++length > max) {
+            throw new RangeError(`${field} must be ${max} characters or less`);
+        }
+    }
+    if (length === 0) {
+        throw new RangeError(`${field} must not be empty`);
+    }
+}
+
 export function pdsParameterFromString(s: string): PDSParameter {
+    validateExtensionText(s, ub_pds_parameter_length, "PDS parameter");
     if (Array.from(s).every((c) => isPrintableCharacter(c.charCodeAt(0)))) {
         return new PDSParameter(s);
     }
@@ -110,10 +146,13 @@ export function pdsParameterFromString(s: string): PDSParameter {
 }
 
 export function postalCodeFromString(s: string): PostalCode | null {
+    if (s.length === 0 || s.length > ub_postal_code_length) {
+        return null;
+    }
     if (Array.from(s).every((c) => isPrintableCharacter(c.charCodeAt(0)))) {
         return { printable_code: s };
     }
-    if (/^[0-9 ]+$/.test(s)) {
+    if (isNumericString(s)) {
         return { numeric_code: s };
     }
     return null;
@@ -427,6 +466,7 @@ const KEYWORD_ALIASES: ReadonlyMap<string, string> = new Map([
     ["ISDN", "ISDN"],
     ["RFC-822", "RFC-822"],
 ]);
+const maxKeywordLength = Math.max(...Array.from(KEYWORD_ALIASES.keys(), (key) => key.length));
 
 type DomainDefinedPair = {
     type: string;
@@ -441,25 +481,27 @@ type ClassifiedLabel =
     | { kind: "unknown" };
 
 function classifyLabel(label: string): ClassifiedLabel {
-    const upper = label.toUpperCase();
-    if (upper.startsWith("DDA:")) {
+    if (label.slice(0, 4).toUpperCase() === "DDA:") {
         return { kind: "dda-rfc1685", type: label.slice(4) };
     }
-    const numbered = /^DD([1-4])[.:](.*)$/i.exec(label);
+    const numbered = /^DD([1-4])[.:]/i.exec(label);
     if (numbered) {
         return {
             kind: "dda-numbered",
             index: Number.parseInt(numbered[1], 10),
-            type: numbered[2],
+            type: label.slice(4),
         };
     }
+    const upper = label.slice(0, 3).toUpperCase();
     if (upper.startsWith("DD.")) {
         return { kind: "dda-rfc2156", type: label.slice(3) };
     }
     if (upper.startsWith("DD:")) {
         return { kind: "dda-rfc2156", type: label.slice(3) };
     }
-    const canonical = KEYWORD_ALIASES.get(upper);
+    const canonical = label.length <= maxKeywordLength
+        ? KEYWORD_ALIASES.get(label.toUpperCase())
+        : undefined;
     if (canonical) {
         return { kind: "keyword", canonical };
     }
@@ -467,7 +509,7 @@ function classifyLabel(label: string): ClassifiedLabel {
 }
 
 // RFC 2156 defaults to Latin-1; ISO 2022 character-set switching is unsupported.
-function decodeT61EncodedString(teletex: string): string {
+function decodeT61EncodedString(teletex: string, maxLength?: INTEGER): string {
     let result = "";
     const append = (octet: number): void => {
         if (octet > 255) {
@@ -475,6 +517,9 @@ function decodeT61EncodedString(teletex: string): string {
         }
         if ([0x0e, 0x0f, 0x19, 0x1b, 0x1d, 0x8e, 0x8f].includes(octet)) {
             throw new SyntaxError("MIXER Teletex character-set switching is not supported");
+        }
+        if (maxLength !== undefined && result.length >= maxLength) {
+            throw new RangeError(`MIXER Teletex value must be ${maxLength} characters or less`);
         }
         result += String.fromCharCode(octet);
     };
@@ -504,7 +549,7 @@ function decodeT61EncodedString(teletex: string): string {
     return result;
 }
 
-function parseTeletexAndOrPs(s: string): string | null {
+function parseTeletexAndOrPs(s: string, maxLength?: INTEGER): string | null {
     const starIdx = s.indexOf("*");
     if (starIdx === -1) {
         return s;
@@ -517,7 +562,7 @@ function parseTeletexAndOrPs(s: string): string | null {
             : null
             ;
     }
-    const decoded = decodeT61EncodedString(teletex);
+    const decoded = decodeT61EncodedString(teletex, maxLength);
     if (printable.length === 0) {
         return decoded;
     }
@@ -530,11 +575,12 @@ function parseTeletexAndOrPs(s: string): string | null {
 function interpretAttributeValue(
     s: string,
     rfc: ORAddressStringSyntax,
+    maxLength?: INTEGER,
 ): string | null {
     if (rfc !== 2156) {
         return s;
     }
-    return parseTeletexAndOrPs(s);
+    return parseTeletexAndOrPs(s, maxLength);
 }
 
 function parseUpaString(s: string): string[] | null {
@@ -547,39 +593,32 @@ function parseUpaString(s: string): string[] | null {
         ? undefined
         : s.slice(starIdx + 1)
         ;
-    const lines = (printablePart.length === 0)
-        ? []
-        : printablePart.split("|")
-        ;
-    if (lines.length > 6) {
-        return null;
-    }
-    if (lines.some((line) => line.length === 0)) {
-        return null;
+    const lines: string[] = [];
+    if (printablePart.length) {
+        let start = 0;
+        for (let i = 0; i <= printablePart.length; i++) {
+            if (i !== printablePart.length && printablePart[i] !== "|") {
+                // A Unicode character occupies at most two UTF-16 code units.
+                if (i - start >= 2 * Number(ub_unformatted_address_length)) {
+                    throw new RangeError("Postal address line is too long");
+                }
+                continue;
+            }
+            if (lines.length >= ub_pds_physical_address_lines) return null;
+            const line = printablePart.slice(start, i);
+            validateExtensionText(line, ub_unformatted_address_length, "Postal address line");
+            lines.push(line);
+            start = i + 1;
+        }
     }
     if (teletexPart !== undefined) {
-        const decoded = decodeT61EncodedString(teletexPart);
+        const decoded = decodeT61EncodedString(teletexPart, ub_unformatted_address_length);
+        validateExtensionText(decoded, ub_unformatted_address_length, "Teletex postal address");
         if (lines.length === 0) {
             return decoded.split("\r\n");
         }
     }
     return lines;
-}
-
-function collectAddressComponents(
-    pairs: Iterable<AddressComponent | null>,
-): AddressComponent[] | null {
-    const out: AddressComponent[] = [];
-    for (const pair of pairs) {
-        if (pair === null) {
-            return null;
-        }
-        out.push(pair);
-    }
-    if (out.length === 0) {
-        return null;
-    }
-    return out;
 }
 
 function numericOrPrintableDomain(
@@ -633,6 +672,7 @@ export function pdsParameterToExtension(
     universal_ext: EXTENSION_ATTRIBUTE<UniversalPDSParameter>,
     s: string,
 ): ExtensionAttribute {
+    validateExtensionText(s, ub_pds_parameter_length, "PDS parameter");
     return isPrintableString(s)
         ? new ExtensionAttribute(
             non_universal_ext["&id"],
@@ -698,7 +738,7 @@ export function parseAddressComponents(
     let sawUnnumberedDda = false;
     const ext_attrs: ExtensionAttribute[] = [];
     let pd_sn: string | undefined;
-    let pd_c: string | undefined;
+    let pd_c: CountryName | undefined;
     let pd_pc: string | undefined;
     let pd_pn: string | undefined;
     let pd_ea: string | undefined;
@@ -712,6 +752,7 @@ export function parseAddressComponents(
     let pd_r: string | undefined;
     let pd_b: string | undefined;
     let pdAddressLines: string[] | undefined;
+    let pdAddressTeletexOnly = false;
     const numberedPdLines: (string | undefined)[] = [
         undefined,
         undefined,
@@ -727,6 +768,19 @@ export function parseAddressComponents(
     let isdn: string | undefined;
     let psap: string | undefined;
     let tty: string | undefined;
+
+    let printableDdaCount = 0;
+    let universalDdaCount = 0;
+    const validateDda = (type: string, value: string): void => {
+        validateExtensionText(type, ub_domain_defined_attribute_type_length, "DDA type");
+        validateExtensionText(value, ub_domain_defined_attribute_value_length, "DDA value");
+        const count = isPrintableString(type) && isPrintableString(value)
+            ? ++printableDdaCount
+            : ++universalDdaCount;
+        if (count > ub_domain_defined_attributes) {
+            throw new RangeError("There must be no more than 4 domain-defined attributes per encoding");
+        }
+    };
 
     const usedLabels = new Set<string>();
     for (const [rawLabel, rawValue] of components) {
@@ -747,11 +801,12 @@ export function parseAddressComponents(
             ) {
                 return null;
             }
-            const type = interpretAttributeValue(classified.type, rfc);
-            const value = interpretAttributeValue(rawValue, rfc);
+            const type = interpretAttributeValue(classified.type, rfc, ub_domain_defined_attribute_type_length);
+            const value = interpretAttributeValue(rawValue, rfc, ub_domain_defined_attribute_value_length);
             if (!type || value === null) {
                 return null;
             }
+            validateDda(type, value);
             sawUnnumberedDda = true;
             rfc1685Ddas.push({ type, value });
             continue;
@@ -764,11 +819,12 @@ export function parseAddressComponents(
                 return null;
             }
             sawUnnumberedDda = true;
-            const type = interpretAttributeValue(classified.type, rfc);
-            const value = interpretAttributeValue(rawValue, rfc);
+            const type = interpretAttributeValue(classified.type, rfc, ub_domain_defined_attribute_type_length);
+            const value = interpretAttributeValue(rawValue, rfc, ub_domain_defined_attribute_value_length);
             if (!type || value === null) {
                 return null;
             }
+            validateDda(type, value);
             rfc2156Ddas.push({ type, value });
             continue;
         }
@@ -784,11 +840,12 @@ export function parseAddressComponents(
             if (typeof numberedDdas[slot] !== "undefined") {
                 return null;
             }
-            const type = interpretAttributeValue(classified.type, rfc);
-            const value = interpretAttributeValue(rawValue, rfc);
+            const type = interpretAttributeValue(classified.type, rfc, ub_domain_defined_attribute_type_length);
+            const value = interpretAttributeValue(rawValue, rfc, ub_domain_defined_attribute_value_length);
             if (!type || value === null) {
                 return null;
             }
+            validateDda(type, value);
             numberedDdas[slot] = { type, value };
             continue;
         }
@@ -805,10 +862,11 @@ export function parseAddressComponents(
                 if (sawPn) {
                     return null;
                 }
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_universal_given_name_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_universal_given_name_length, "UniversalPersonalName.given_name");
                 givenName = value;
                 break;
             }
@@ -816,10 +874,11 @@ export function parseAddressComponents(
                 if (sawPn) {
                     return null;
                 }
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_universal_initials_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_universal_initials_length, "UniversalPersonalName.initials");
                 initials = value;
                 break;
             }
@@ -827,18 +886,20 @@ export function parseAddressComponents(
                 if (sawPn) {
                     return null;
                 }
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_universal_surname_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_universal_surname_length, "UniversalPersonalName.surname");
                 surname = value;
                 break;
             }
             case "GQ": {
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_universal_generation_qualifier_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_universal_generation_qualifier_length, "UniversalPersonalName.generation_qualifier");
                 generationQualifier = value;
                 break;
             }
@@ -869,10 +930,11 @@ export function parseAddressComponents(
                 break;
             }
             case "CN": {
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_common_name_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_common_name_length, "Common name");
                 cn = value;
                 break;
             }
@@ -889,7 +951,7 @@ export function parseAddressComponents(
                 break;
             }
             case "X121": {
-                if (!/^[0-9 ]+$/.test(rawValue)) {
+                if (!isNumericString(rawValue)) {
                     return null;
                 }
                 network_address = rawValue;
@@ -903,7 +965,7 @@ export function parseAddressComponents(
                 break;
             }
             case "UA-ID": {
-                if (!/^[0-9 ]+$/.test(rawValue)) {
+                if (!isNumericString(rawValue)) {
                     return null;
                 }
                 numeric_user_identifier = rawValue;
@@ -918,10 +980,11 @@ export function parseAddressComponents(
                 break;
             }
             case "O": {
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_organization_name_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_organization_name_length, "Organization name");
                 organization_name = value;
                 break;
             }
@@ -929,11 +992,15 @@ export function parseAddressComponents(
                 if (sawNumberedOu) {
                     return null;
                 }
+                if (bareOus.length >= ub_organizational_units) {
+                    throw new RangeError("There must be no more than 4 organizational unit names");
+                }
                 sawBareOu = true;
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_organizational_unit_name_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_organizational_unit_name_length, "Organizational unit name");
                 bareOus.push(value);
                 break;
             }
@@ -945,10 +1012,11 @@ export function parseAddressComponents(
                     return null;
                 }
                 sawNumberedOu = true;
-                const value = interpretAttributeValue(rawValue, rfc);
+                const value = interpretAttributeValue(rawValue, rfc, ub_organizational_unit_name_length);
                 if (value === null) {
                     return null;
                 }
+                validateExtensionText(value, ub_organizational_unit_name_length, "Organizational unit name");
                 const slot = Number.parseInt(canonical.slice(2), 10) - 1;
                 if (typeof numberedOus[slot] !== "undefined") {
                     return null;
@@ -964,6 +1032,9 @@ export function parseAddressComponents(
                 ) {
                     return null;
                 }
+                if (rawValue.length > Number(ub_e163_4_number_length) + Number(ub_e163_4_sub_address_length) + 1) {
+                    throw new RangeError("ISDN address is too long");
+                }
                 isdn = rawValue;
                 break;
             }
@@ -974,9 +1045,10 @@ export function parseAddressComponents(
                 ) {
                     return null;
                 }
-                if (!/^[0-9 ]+$/.test(rawValue)) {
+                if (!isNumericString(rawValue)) {
                     return null;
                 }
+                validateExtensionText(rawValue, ub_e163_4_number_length, "Extended network number");
                 netNum = rawValue;
                 break;
             }
@@ -987,9 +1059,10 @@ export function parseAddressComponents(
                 ) {
                     return null;
                 }
-                if (!/^[0-9 ]+$/.test(rawValue)) {
+                if (!isNumericString(rawValue)) {
                     return null;
                 }
+                validateExtensionText(rawValue, ub_e163_4_sub_address_length, "Extended network sub-address");
                 netSub = rawValue;
                 break;
             }
@@ -1009,52 +1082,59 @@ export function parseAddressComponents(
                 break;
             }
             case "PD-PN": {
-                pd_pn = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_pn = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_pn === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_pn, ub_pds_parameter_length, "PD-PN");
                 break;
             }
             case "PD-EA": {
-                pd_ea = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_ea = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_ea === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_ea, ub_pds_parameter_length, "PD-EA");
                 break;
             }
             case "PD-ED": {
-                pd_ed = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_ed = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_ed === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_ed, ub_pds_parameter_length, "PD-ED");
                 break;
             }
             case "PD-OFN": {
-                pd_ofn = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_ofn = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_ofn === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_ofn, ub_pds_parameter_length, "PD-OFN");
                 break;
             }
             case "PD-OF": {
-                pd_of = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_of = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_of === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_of, ub_pds_parameter_length, "PD-OF");
                 break;
             }
             case "PD-O": {
-                pd_o = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_o = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_o === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_o, ub_pds_parameter_length, "PD-O");
                 break;
             }
             case "PD-S": {
-                pd_s = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_s = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_s === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_s, ub_pds_parameter_length, "PD-S");
                 break;
             }
             case "PD-A1":
@@ -1068,6 +1148,7 @@ export function parseAddressComponents(
                 }
                 sawPdALines = true;
                 const slot = Number.parseInt(canonical.slice(4), 10) - 1;
+                validateExtensionText(rawValue, ub_unformatted_address_length, canonical);
                 numberedPdLines[slot] = rawValue;
                 break;
             }
@@ -1080,38 +1161,52 @@ export function parseAddressComponents(
                 if (lines === null) {
                     return null;
                 }
+                for (const line of lines) {
+                    if (line.length) {
+                        validateExtensionText(line, ub_unformatted_address_length, "Postal address line");
+                    }
+                }
                 pdAddressLines = lines;
+                pdAddressTeletexOnly = rawValue.startsWith("*");
                 break;
             }
             case "PD-U": {
-                pd_u = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_u = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_u === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_u, ub_pds_parameter_length, "PD-U");
                 break;
             }
             case "PD-L": {
-                pd_l = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_l = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_l === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_l, ub_pds_parameter_length, "PD-L");
                 break;
             }
             case "PD-R": {
-                pd_r = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_r = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_r === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_r, ub_pds_parameter_length, "PD-R");
                 break;
             }
             case "PD-B": {
-                pd_b = interpretAttributeValue(rawValue, rfc) ?? undefined;
+                pd_b = interpretAttributeValue(rawValue, rfc, ub_pds_parameter_length) ?? undefined;
                 if (typeof pd_b === "undefined") {
                     return null;
                 }
+                validateExtensionText(pd_b, ub_pds_parameter_length, "PD-B");
                 break;
             }
             case "PD-PC": {
+                validateExtensionText(rawValue, ub_postal_code_length, "Postal code");
+                if (postalCodeFromString(rawValue) === null) {
+                    return null;
+                }
                 pd_pc = rawValue;
                 break;
             }
@@ -1119,11 +1214,12 @@ export function parseAddressComponents(
                 if (!isPrintableString(rawValue)) {
                     return null;
                 }
+                validateExtensionText(rawValue, ub_pds_name_length, "PDS name");
                 pd_sn = rawValue;
                 break;
             }
             case "PD-C": {
-                pd_c = rawValue;
+                pd_c = countryNameFromString(rawValue);
                 break;
             }
             case "RFC-822": {
@@ -1131,6 +1227,7 @@ export function parseAddressComponents(
                     return null;
                 }
                 sawUnnumberedDda = true;
+                validateDda("RFC-822", rawValue);
                 rfc2156Ddas.push({ type: "RFC-822", value: rawValue });
                 break;
             }
@@ -1231,15 +1328,29 @@ export function parseAddressComponents(
         }
         address_lines = numbered;
     }
-    if (address_lines.some((address_line) => !isPrintableString(address_line))) {
+    if (
+        address_lines.some((address_line) => !isPrintableString(address_line))
+        || (pdAddressTeletexOnly && (
+            address_lines.length > ub_pds_physical_address_lines
+            || address_lines.some((line) => line.length === 0 || line.length > ub_pds_parameter_length)
+        ))
+    ) {
+        const address = address_lines.join("\r\n");
+        validateExtensionText(address, ub_unformatted_address_length, "Universal postal address");
         ext_attrs.push(new ExtensionAttribute(
             universal_unformatted_postal_address["&id"],
             universal_unformatted_postal_address.encoderFor["&Type"]!(
-                new UniversalOrBMPString({ four_octets: address_lines.join("\r\n") }),
+                new UniversalOrBMPString({ four_octets: address }),
                 $.DER,
             ),
         ));
     } else if (address_lines.length) {
+        if (address_lines.length > ub_pds_physical_address_lines) {
+            throw new RangeError("There must be no more than 6 postal address lines");
+        }
+        for (const line of address_lines) {
+            validateExtensionText(line, ub_pds_parameter_length, "Postal address line");
+        }
         ext_attrs.push(new ExtensionAttribute(
             unformatted_postal_address["&id"],
             unformatted_postal_address.encoderFor["&Type"]!(
@@ -1275,8 +1386,8 @@ export function parseAddressComponents(
         const [number, sub_address, ...rest] = isdn_parts;
         if (
             (rest.length > 0)
-            || !/^[0-9 ]+$/.test(number)
-            || (sub_address && !/^[0-9 ]+$/.test(sub_address))
+            || !isNumericString(number)
+            || (sub_address !== undefined && !isNumericString(sub_address))
         ) {
             return null;
         }
@@ -1313,7 +1424,11 @@ export function parseAddressComponents(
     }
     if (typeof tty !== "undefined") {
         const parsedTty = term_type_from_str(tty.toLowerCase());
-        if (typeof parsedTty === "undefined") {
+        if (
+            typeof parsedTty === "undefined"
+            || parsedTty < 0
+            || parsedTty > ub_integer_options
+        ) {
             return null;
         }
         ext_attrs.push(new ExtensionAttribute(
@@ -1328,10 +1443,9 @@ export function parseAddressComponents(
         ));
     }
     if (pd_c) {
-        const extvalue = countryNameFromString(pd_c);
         ext_attrs.push(new ExtensionAttribute(
             physical_delivery_country_name["&id"],
-            physical_delivery_country_name.encoderFor["&Type"]!(extvalue, $.DER),
+            physical_delivery_country_name.encoderFor["&Type"]!(pd_c, $.DER),
         ));
     }
     if (pd_pc) {
@@ -1475,18 +1589,31 @@ export function parseAddressComponents(
     return new ORAddress(bisa, bidda, ext_attrs);
 }
 
-function hasCountry(components: AddressComponent[]): boolean {
-    return components.some(([label]) => label.toUpperCase() === "C");
-}
-
-function hasAdmd(components: AddressComponent[]): boolean {
-    return components.some(([label]) => {
-        const upper = label.toUpperCase();
-        return (
-            (upper === "ADMD")
-            || (upper === "A")
-        );
-    });
+function* components(trimmed: string, rfc: 2156 | 1685): Generator<AddressComponent, void, undefined> {
+    let hasAny = false;
+    let hasCountry = false;
+    let hasAdmd = false;
+    const pairs = rfc === 2156
+        ? rfc2156LabelValuePairs(trimmed)
+        : rfc1685LabelValuePairs(trimmed);
+    for (const pair of pairs) {
+        if (pair === null) {
+            throw new SyntaxError(`Invalid RFC ${rfc} O/R address syntax`);
+        }
+        hasAny = true;
+        if (pair[0].length <= 4) {
+            const label = pair[0].toUpperCase();
+            hasCountry ||= label === "C";
+            hasAdmd ||= label === "ADMD" || label === "A";
+        }
+        yield pair;
+    }
+    if (!hasAny) {
+        throw new SyntaxError(`Invalid RFC ${rfc} O/R address syntax`);
+    }
+    if (rfc === 2156 && hasCountry && !hasAdmd) {
+        yield ["ADMD", " "];
+    }
 }
 
 /**
@@ -1508,22 +1635,7 @@ export function orAddressFromString(
 ): ORAddress {
     const trimmed = s.trim();
     const { rfc = 1685 } = options;
-    const collected = collectAddressComponents(
-        (rfc === 2156)
-            ? rfc2156LabelValuePairs(trimmed)
-            : rfc1685LabelValuePairs(trimmed),
-    );
-    if (!collected) {
-        throw new SyntaxError(`Invalid RFC ${rfc} O/R address syntax`);
-    }
-    if (
-        (rfc === 2156)
-        && hasCountry(collected)
-        && !hasAdmd(collected)
-    ) {
-        collected.push(["ADMD", " "]);
-    }
-    const address = parseAddressComponents(collected, options);
+    const address = parseAddressComponents(components(trimmed, rfc), options);
     if (address === null) {
         throw new SyntaxError(`Invalid RFC ${rfc} O/R address components`);
     }
