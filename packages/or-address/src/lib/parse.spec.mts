@@ -9,6 +9,7 @@ import {
     BuiltInStandardAttributes,
     ORAddress,
     PersonalName,
+    universal_domain_defined_attributes,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 
 const rfc2156 = { rfc: 2156 as const };
@@ -162,6 +163,59 @@ describe("orAddressFromString RFC 2156", () => {
         expect(addr?.built_in_domain_defined_attributes).toEqual([
             expect.objectContaining({ type_: "Title", value: "Manager" }),
         ]);
+    });
+
+    it.each([
+        ["/DD.*{165}=*{233}/C=US/", "¥", "é"],
+        ["/DD:*{165}=*{233}/C=US/", "¥", "é"],
+        ["/DDA:*{165}=*{233}/C=US/", "¥", "é"],
+        ["/DD1.*{165}=*{233}/C=US/", "¥", "é"],
+        ["/DD1:*{165}=*{233}/C=US/", "¥", "é"],
+        ["/DD.Role*{165}=Manager*{233}/C=US/", "¥", "é"],
+        ["/DD.Role=Manager*{233}/C=US/", "Role", "é"],
+        ["/DD.a$=b=Manager/C=US/", "a=b", "Manager"],
+        ["/DD.a$/b=Manager/C=US/", "a/b", "Manager"],
+    ])("decodes the DDA type and value in %s", (input, type, value) => {
+        const address = orAddressFromString(input, rfc2156);
+        expect(orAddressToAttributes(address).domain_defined_attributes).toEqual([{ type, value }]);
+    });
+
+    it.each(["*{321}", "*{12}", "*{027041118233}", "*"])(
+        "rejects malformed or unsupported MIXER DDA type %s",
+        (type) => {
+            expect(() => orAddressFromString(`/DD.${type}=value/C=US/`, rfc2156)).toThrow();
+        },
+    );
+
+    it("reports Latin-1 decoding errors in the DDA type", () => {
+        expect(() => orAddressFromString("/DD.*{321}=value/C=US/", rfc2156))
+            .toThrow("exceeds 255");
+        expect(() => orAddressFromString("/DD.*{027041118233}=value/C=US/", rfc2156))
+            .toThrow("character-set switching is not supported");
+    });
+
+    it("stores the decoded type and value together in the universal attribute", () => {
+        const address = orAddressFromString("/DD.*{165}=*{233}/C=US/", rfc2156);
+        const extension = address.extension_attributes!.find(
+            (attr) => attr.extension_attribute_type === universal_domain_defined_attributes["&id"],
+        )!;
+        const [dda] = universal_domain_defined_attributes.decoderFor["&Type"]!(
+            extension.extension_attribute_value,
+        );
+        expect(dda.type_.character_encoding).toEqual({ four_octets: "¥" });
+        expect(dda.value.character_encoding).toEqual({ four_octets: "é" });
+    });
+
+    it("keeps numbered encoded DDA types in their specified order", () => {
+        const address = orAddressFromString("/DD2.*{233}=*{232}/DD1.*{165}=*{163}/C=US/", rfc2156);
+        expect(orAddressToAttributes(address).domain_defined_attributes)
+            .toEqual([{ type: "¥", value: "£" }, { type: "é", value: "è" }]);
+    });
+
+    it("does not interpret MIXER Teletex syntax in RFC 1685 DDA types", () => {
+        const address = orAddressFromString("DDA:*{165}=*{233}");
+        expect(orAddressToAttributes(address).domain_defined_attributes)
+            .toEqual([{ type: "*{165}", value: "*{233}" }]);
     });
 
     it("should match keywords case-insensitively and keep DDA type case", () => {

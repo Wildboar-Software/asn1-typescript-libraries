@@ -35,6 +35,10 @@ in a value. Pass `{ rfc: 2156 }` for MIXER
 Parsing throws an error when the string is not a valid address. This also applies
 to `BuiltInStandardAttributes.fromString`.
 
+MIXER Teletex values are interpreted as Latin-1 only. T.61-specific character
+sets and ISO 2022 character-set switching are not supported; escape and shift
+controls throw an error.
+
 ```typescript
 const address = ORAddress.fromString(
     "G=Jonathan;I=M;S=Wilbur;O=Wildboar Software;A=123;C=US",

@@ -747,8 +747,13 @@ export function parseAddressComponents(
             ) {
                 return null;
             }
+            const type = interpretAttributeValue(classified.type, rfc);
+            const value = interpretAttributeValue(rawValue, rfc);
+            if (!type || value === null) {
+                return null;
+            }
             sawUnnumberedDda = true;
-            rfc1685Ddas.push({ type: classified.type, value: rawValue });
+            rfc1685Ddas.push({ type, value });
             continue;
         }
         if (classified.kind === "dda-rfc2156") {
@@ -759,11 +764,12 @@ export function parseAddressComponents(
                 return null;
             }
             sawUnnumberedDda = true;
+            const type = interpretAttributeValue(classified.type, rfc);
             const value = interpretAttributeValue(rawValue, rfc);
-            if (value === null) {
+            if (!type || value === null) {
                 return null;
             }
-            rfc2156Ddas.push({ type: classified.type, value });
+            rfc2156Ddas.push({ type, value });
             continue;
         }
         if (classified.kind === "dda-numbered") {
@@ -778,11 +784,12 @@ export function parseAddressComponents(
             if (typeof numberedDdas[slot] !== "undefined") {
                 return null;
             }
+            const type = interpretAttributeValue(classified.type, rfc);
             const value = interpretAttributeValue(rawValue, rfc);
-            if (value === null) {
+            if (!type || value === null) {
                 return null;
             }
-            numberedDdas[slot] = { type: classified.type, value };
+            numberedDdas[slot] = { type, value };
             continue;
         }
         const { canonical } = classified;
