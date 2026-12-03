@@ -34,11 +34,12 @@ function asBuffer(octets: Uint8Array): Buffer {
  *
  * `Buffer.toString("utf8")` never throws: it replaces bad sequences with
  * U+FFFD. A fatal {@link TextDecoder} throws instead, which is the same
- * check used elsewhere in this repo.
+ * check used elsewhere in this repo. A leading BOM is value data, so it
+ * must not be stripped.
  */
 function tryUtf8(octets: Uint8Array): string | undefined {
     try {
-        return new TextDecoder("utf-8", { fatal: true }).decode(octets);
+        return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(octets);
     } catch {
         return undefined;
     }
