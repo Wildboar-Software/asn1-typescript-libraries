@@ -19,6 +19,7 @@ const POSTAL_BACKSLASH_ESCAPE_LOWERCASE = "\\5c";
 const IA5_MAX_OCTET = 0x7f; // IA5String uses seven-bit ASCII.
 const MAX_ALWAYS_SAFE_INTEGER_DIGITS = 15; // Every 15-digit integer fits in a safe JavaScript number.
 const DECIMAL_RADIX = 10;
+const ASCII_CASE_OFFSET = "a".charCodeAt(0) - "A".charCodeAt(0);
 
 export
 const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
@@ -48,21 +49,32 @@ const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
     );
 };
 
+/** Match an uppercase ASCII token using ABNF's case-insensitive rules. */
+function matchesBooleanToken(value: Uint8Array, uppercase: string): boolean {
+    if (value.length !== uppercase.length) {
+        return false;
+    }
+    for (let i = 0; i < value.length; i++) {
+        const letter = uppercase.charCodeAt(i);
+        if (value[i] !== letter && value[i] !== letter + ASCII_CASE_OFFSET) {
+            return false;
+        }
+    }
+    return true;
+}
+
 export
 const boolean_: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    return (value[0] === 0x54) // "T"
-        ? new BERElement(
-            ASN1TagClass.universal,
-            ASN1Construction.primitive,
-            ASN1UniversalType.boolean,
-            true,
-        )
-        : new BERElement(
-            ASN1TagClass.universal,
-            ASN1Construction.primitive,
-            ASN1UniversalType.boolean,
-            false,
-        );
+    const isTrue = matchesBooleanToken(value, "TRUE");
+    if (!isTrue && !matchesBooleanToken(value, "FALSE")) {
+        throw new Error("Invalid LDAP Boolean.");
+    }
+    return new BERElement(
+        ASN1TagClass.universal,
+        ASN1Construction.primitive,
+        ASN1UniversalType.boolean,
+        isTrue,
+    );
 };
 
 export
