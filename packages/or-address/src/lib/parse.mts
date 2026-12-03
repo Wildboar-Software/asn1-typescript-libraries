@@ -768,6 +768,7 @@ export function parseAddressComponents(
     let isdn: string | undefined;
     let psap: string | undefined;
     let tty: string | undefined;
+    let sawAny = false;
 
     let printableDdaCount = 0;
     let universalDdaCount = 0;
@@ -784,14 +785,18 @@ export function parseAddressComponents(
 
     const usedLabels = new Set<string>();
     for (const [rawLabel, rawValue] of components) {
-        if (
-            (rawLabel.length === 0)
-            || (rawValue.length === 0)
-        ) {
+        sawAny = true;
+        if (rawLabel.length === 0) {
             return null;
         }
         const classified = classifyLabel(rawLabel);
         if (classified.kind === "unknown") {
+            return null;
+        }
+        if (
+            rawValue.length === 0
+            && !(classified.kind === "keyword" && classified.canonical === "ADMD")
+        ) {
             return null;
         }
         if (classified.kind === "dda-rfc1685") {
@@ -943,7 +948,9 @@ export function parseAddressComponents(
                 break;
             }
             case "ADMD": {
-                const parsed = numericOrPrintableDomain(rawValue);
+                const parsed = rfc === 1685 && rawValue.length === 0
+                    ? { numeric: " " }
+                    : numericOrPrintableDomain(rawValue);
                 if (!parsed) {
                     return null;
                 }
@@ -1234,6 +1241,14 @@ export function parseAddressComponents(
             default:
                 return null;
         }
+    }
+
+    if (
+        sawAny
+        && administration_domain_name === undefined
+        && (rfc === 1685 || (rfc === 2156 && country_name !== undefined))
+    ) {
+        administration_domain_name = { numeric: " " };
     }
 
     let personal_name: PersonalName | undefined;
@@ -1591,8 +1606,6 @@ export function parseAddressComponents(
 
 function* components(trimmed: string, rfc: 2156 | 1685): Generator<AddressComponent, void, undefined> {
     let hasAny = false;
-    let hasCountry = false;
-    let hasAdmd = false;
     const pairs = rfc === 2156
         ? rfc2156LabelValuePairs(trimmed)
         : rfc1685LabelValuePairs(trimmed);
@@ -1601,18 +1614,10 @@ function* components(trimmed: string, rfc: 2156 | 1685): Generator<AddressCompon
             throw new SyntaxError(`Invalid RFC ${rfc} O/R address syntax`);
         }
         hasAny = true;
-        if (pair[0].length <= 4) {
-            const label = pair[0].toUpperCase();
-            hasCountry ||= label === "C";
-            hasAdmd ||= label === "ADMD" || label === "A";
-        }
         yield pair;
     }
     if (!hasAny) {
         throw new SyntaxError(`Invalid RFC ${rfc} O/R address syntax`);
-    }
-    if (rfc === 2156 && hasCountry && !hasAdmd) {
-        yield ["ADMD", " "];
     }
 }
 
@@ -1633,7 +1638,25 @@ export function orAddressFromString(
     s: string,
     options: ORAddressFromStringOptions = {},
 ): ORAddress {
-    const trimmed = s.trim();
+    let trimmed = s.trim();
+    const suffix = trimmed.slice(-5).toLowerCase();
+    let admdLength = 0;
+    if (suffix.endsWith("admd=")) {
+        admdLength = 5;
+    } else if (suffix.endsWith("a=")) {
+        admdLength = 2;
+    }
+    if (admdLength) {
+        const beforeAdmd = trimmed.slice(0, -admdLength).trimEnd();
+        if (!beforeAdmd || beforeAdmd.endsWith(";") || beforeAdmd.endsWith("/")) {
+            // Spaces immediately after the final ADMD label are its value.
+            const trailing = s.slice(s.trimEnd().length);
+            for (const character of trailing) {
+                if (character !== " ") break;
+                trimmed += character;
+            }
+        }
+    }
     const { rfc = 1685 } = options;
     const address = parseAddressComponents(components(trimmed, rfc), options);
     if (address === null) {

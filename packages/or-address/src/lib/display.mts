@@ -497,7 +497,10 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     }
     if (address.built_in_standard_attributes?.administration_domain_name) {
         const domain = address.built_in_standard_attributes.administration_domain_name;
-        components.push("A=" + displayDomainNameValue(domain));
+        const value = displayDomainNameValue(domain);
+        if (value !== " ") {
+            components.push("A=" + value);
+        }
     }
     if (address.built_in_standard_attributes?.country_name) {
         const c = address.built_in_standard_attributes.country_name;

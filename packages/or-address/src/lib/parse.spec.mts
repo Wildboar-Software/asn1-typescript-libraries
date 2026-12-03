@@ -232,10 +232,10 @@ describe("orAddressFromString RFC 2156", () => {
             .toEqual({ numeric: " " });
     });
 
-    it("should not inject a blank ADMD for RFC 1685", () => {
+    it("should interpret an omitted RFC 1685 ADMD as a single space", () => {
         const addr = orAddressFromString("S=Rose;C=US");
         expect(addr?.built_in_standard_attributes.administration_domain_name)
-            .toBeUndefined();
+            .toEqual({ numeric: " " });
     });
 
     it("should reverse repeated OU so the rightmost is most significant", () => {

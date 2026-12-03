@@ -221,7 +221,7 @@ export class BuiltInStandardAttributes {
         if (this.administration_domain_name) {
             let s;
             if ("numeric" in this.administration_domain_name) {
-                if (!/^[0-9 ]+$/.test(this.administration_domain_name.numeric)) {
+                if (/[^0-9 ]/.test(this.administration_domain_name.numeric)) {
                     throw new Error("Administration domain name must be numeric");
                 }
                 s = this.administration_domain_name.numeric;
@@ -386,7 +386,10 @@ export class BuiltInStandardAttributes {
             components.push("P=" + displayDomainNameValue(this.private_domain_name));
         }
         if (this.administration_domain_name) {
-            components.push("A=" + displayDomainNameValue(this.administration_domain_name));
+            const value = displayDomainNameValue(this.administration_domain_name);
+            if (value !== " ") {
+                components.push("A=" + value);
+            }
         }
         if (this.country_name) {
             components.push(displayCountryName(this.country_name));
@@ -625,7 +628,7 @@ export class BuiltInStandardAttributes {
             }
         }
         let a;
-        if (json["administration-domain-name"]) {
+        if (typeof json["administration-domain-name"] === "string") {
             if (/^[0-9]+$/.test(json["administration-domain-name"])) {
                 a = { numeric: json["administration-domain-name"] };
             } else {

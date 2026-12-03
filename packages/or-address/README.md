@@ -39,6 +39,10 @@ MIXER Teletex values are interpreted as Latin-1 only. T.61-specific character
 sets and ISO 2022 character-set switching are not supported; escape and shift
 controls throw an error.
 
+In RFC 1685, an omitted or empty ADMD means a single space, which is omitted
+when printing. In RFC 2156, an omitted ADMD defaults to a space when a country
+is present; an explicitly empty ADMD remains empty.
+
 ```typescript
 const address = ORAddress.fromString(
     "G=Jonathan;I=M;S=Wilbur;O=Wildboar Software;A=123;C=US",
@@ -98,7 +102,8 @@ address.determineNameForm(); // "mnem"
 
 `BuiltInStandardAttributes.fromJSON` is another constructor-style path when you
 already have a JSON object (`country-name`, `administration-domain-name`,
-`personal-name`, and so on).
+`personal-name`, and so on). An empty ADMD string is retained as an empty
+printable value; JSON does not distinguish the numeric and printable choices.
 
 ### Printing (RFC 1685 and RFC 2156)
 
