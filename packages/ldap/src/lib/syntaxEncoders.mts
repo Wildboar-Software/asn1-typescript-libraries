@@ -11,6 +11,8 @@ const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_ZERO = 0x30;
 const ASCII_UPPERCASE_B = 0x42;
 const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
+const POSTAL_DOLLAR_ESCAPE = "\\24";
+const POSTAL_BACKSLASH_ESCAPE = "\\5C";
 
 /**
  * @summary Convert a DirectoryString to a normal JavaScript `string`.
@@ -179,9 +181,33 @@ const otherMailbox: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 
 export
 const postalAddress: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
-    const str = value.sequenceOf
-        .map((line) => directoryStringToString(line).replace(/\\/g, "\\\\").replace(/\$/g, "\\$"))
-        .join("$");
+    const lines = value.sequenceOf;
+    if (lines.length === 0) {
+        throw new Error("An LDAP Postal Address must have at least one line.");
+    }
+    let str = "";
+    for (let i = 0; i < lines.length; i++) {
+        const text = directoryStringToString(lines[i]);
+        if (text.length === 0) {
+            throw new Error("LDAP Postal Address lines must not be empty.");
+        }
+        if (i > 0) {
+            str += "$";
+        }
+        if (!text.includes("$") && !text.includes("\\")) {
+            str += text;
+            continue;
+        }
+        for (const char of text) {
+            if (char === "$") {
+                str += POSTAL_DOLLAR_ESCAPE;
+            } else if (char === "\\") {
+                str += POSTAL_BACKSLASH_ESCAPE;
+            } else {
+                str += char;
+            }
+        }
+    }
     return Buffer.from(str, "utf-8");
 };
 

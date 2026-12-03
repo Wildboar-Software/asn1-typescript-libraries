@@ -10,6 +10,10 @@ const ASCII_ONE = 0x31;
 const ASCII_UPPERCASE_B = 0x42;
 const ASCII_LOWERCASE_B = 0x62;
 const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
+const POSTAL_ESCAPE_LENGTH = 3; // A backslash and two hexadecimal digits.
+const POSTAL_DOLLAR_ESCAPE = "\\24";
+const POSTAL_BACKSLASH_ESCAPE = "\\5C";
+const POSTAL_BACKSLASH_ESCAPE_LOWERCASE = "\\5c";
 
 export
 const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
@@ -249,17 +253,53 @@ const otherMailbox: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
     ]);
 };
 
+function decodePostalLine(encoded: string): string {
+    let escapeAt = encoded.indexOf("\\");
+    if (escapeAt === -1) {
+        return encoded;
+    }
+    let line = "";
+    let start = 0;
+    while (escapeAt !== -1) {
+        line += encoded.slice(start, escapeAt);
+        const escape = encoded.slice(escapeAt, escapeAt + POSTAL_ESCAPE_LENGTH);
+        if (escape === POSTAL_DOLLAR_ESCAPE) {
+            line += "$";
+        } else if (escape === POSTAL_BACKSLASH_ESCAPE || escape === POSTAL_BACKSLASH_ESCAPE_LOWERCASE) {
+            line += "\\";
+        } else {
+            throw new Error("Invalid LDAP Postal Address escape.");
+        }
+        start = escapeAt + POSTAL_ESCAPE_LENGTH;
+        escapeAt = encoded.indexOf("\\", start);
+    }
+    return line + encoded.slice(start);
+}
+
 export
 const postalAddress: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = (value instanceof Buffer)
-        ? value.toString("utf-8")
-        : bytesToBuffer(value).toString("utf-8");
-    return BERElement.fromSequence(str.split("$").map((line) => new BERElement(
-        ASN1TagClass.universal,
-        ASN1Construction.primitive,
-        ASN1UniversalType.utf8String,
-        line,
-    )));
+    const str = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(value);
+    const lines: ASN1Element[] = [];
+    let start = 0;
+    while (true) {
+        const separator = str.indexOf("$", start);
+        const end = separator === -1 ? str.length : separator;
+        if (end === start) {
+            throw new Error("LDAP Postal Address lines must not be empty.");
+        }
+        const line = decodePostalLine(str.slice(start, end));
+        lines.push(new BERElement(
+            ASN1TagClass.universal,
+            ASN1Construction.primitive,
+            ASN1UniversalType.utf8String,
+            line,
+        ));
+        if (separator === -1) {
+            break;
+        }
+        start = separator + 1;
+    }
+    return BERElement.fromSequence(lines);
 };
 
 export
