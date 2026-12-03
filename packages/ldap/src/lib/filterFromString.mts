@@ -175,35 +175,34 @@ function parseFilter (state: ParserState, recursionTTL: number = DEFAULT_RECURSI
                         },
                     };
                 }
-                if (!operator && rhs.indexOf("*") > -1) {
-                    const subs = rhs.split("*");
-                    const initial = (rhs.startsWith("*"))
-                        ? undefined
-                        : subs[0];
-                    const final = (rhs.endsWith("*"))
-                        ? undefined
-                        : subs[subs.length - 1];
-                    const anys = subs.slice(initial ? 1 : 0, final ? -1 : undefined);
+                const firstWildcard = rhs.indexOf("*");
+                if (!operator && firstWildcard !== -1) {
+                    const substrings: SubstringFilter["substrings"] = [];
+                    if (firstWildcard > 0) {
+                        substrings.push({
+                            initial: decodeAssertionValue(rhs.slice(0, firstWildcard)),
+                        });
+                    }
+                    let start = firstWildcard + 1;
+                    let nextWildcard = rhs.indexOf("*", start);
+                    while (nextWildcard !== -1) {
+                        substrings.push({
+                            any_: decodeAssertionValue(rhs.slice(start, nextWildcard)),
+                        });
+                        start = nextWildcard + 1;
+                        nextWildcard = rhs.indexOf("*", start);
+                    }
+                    if (start < rhs.length) {
+                        substrings.push({
+                            final: decodeAssertionValue(rhs.slice(start)),
+                        });
+                    }
                     return {
                         ...state,
                         filter: {
                             substrings: new SubstringFilter(
-                                Buffer.from(lhs, "utf-8"),
-                                [
-                                    initial
-                                        ? {
-                                            initial: decodeAssertionValue(initial),
-                                        }
-                                        : undefined,
-                                    final
-                                        ? {
-                                            final: decodeAssertionValue(final),
-                                        }
-                                        : undefined,
-                                    ...anys.map((a) => ({
-                                        any_: decodeAssertionValue(a),
-                                    })),
-                                ].filter((s): s is NonNullable<typeof s> => !!s),
+                                Buffer.from(attr, "utf-8"),
+                                substrings,
                             ),
                         },
                     };
