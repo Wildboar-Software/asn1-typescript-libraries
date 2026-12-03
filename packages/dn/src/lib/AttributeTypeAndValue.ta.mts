@@ -5,6 +5,8 @@ import {
     type ASN1Element as _Element,
     ASN1TagClass as _TagClass,
     ASN1UniversalType as _UniversalType,
+    CERElement,
+    DERElement,
     type OBJECT_IDENTIFIER,
     ObjectIdentifier,
 } from "@wildboar/asn1";
@@ -745,18 +747,33 @@ export function _decode_AttributeTypeAndValue(el: _Element): AttributeTypeAndVal
 
 /**
  * @summary Encodes a(n) AttributeTypeAndValue into an ASN.1 Element.
+ * @description
+ *
+ * The open value and unrecognized extensions are embedded without conversion.
+ * When requesting DER or CER, the caller must supply values already encoded
+ * according to those rules; their schemas are not available here. Their encoded
+ * bytes are captured when the encoder runs, so later changes to the supplied
+ * elements do not change the result.
  * @function
  * @param value The element being encoded.
- * @param elGetter A function that can be used to get new ASN.1 elements.
+ * @param elGetter A function that creates ASN.1 elements; defaults to BER.
  * @returns {_Element} The AttributeTypeAndValue, encoded as an ASN.1 Element.
  */
-export function _encode_AttributeTypeAndValue(value: AttributeTypeAndValue): _Element {
+export function _encode_AttributeTypeAndValue(
+    value: AttributeTypeAndValue,
+    elGetter: $.ASN1Encoder<any> = $.BER,
+): _Element {
     const components: _Element[] = [
-        $._encodeObjectIdentifier(value.type_, $.BER),
+        $._encodeObjectIdentifier(value.type_, elGetter),
         value.value,
         ...value._unrecognizedExtensionsList ?? [],
     ];
-    return $._encodeSequence(components, $.BER);
+    const element = $._encodeSequence(components, elGetter);
+    if (DERElement.isElement(element) || CERElement.isElement(element)) {
+        // Freeze the open encodings before SET OF sorting and length caching.
+        void element.value;
+    }
+    return element;
 }
 
 

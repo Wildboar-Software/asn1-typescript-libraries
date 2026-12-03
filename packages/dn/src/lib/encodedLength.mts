@@ -4,11 +4,10 @@ import type { ASN1Element } from "@wildboar/asn1";
  * @summary Number of octets needed for a definite-form X.690 length
  * @description
  *
- * This mirrors the length encoding of `@wildboar/asn1`: lengths 0 through 126
- * use the short form (one octet), and everything else uses the long form,
+ * This mirrors the definite length encoding of `@wildboar/asn1`: lengths 0
+ * through 127 use the short form (one octet); larger lengths use the long form,
  * which is one octet plus the minimum number of octets needed to hold the
- * length. (A length of 127 is written in the long form by that library, even
- * though the short form could represent it.)
+ * length.
  *
  * @param length The number of content octets
  * @returns The number of length octets
@@ -17,7 +16,7 @@ import type { ASN1Element } from "@wildboar/asn1";
  */
 export
 function definiteLengthLength (length: number): number {
-    if (length < 127) {
+    if (length <= 127) {
         return 1;
     }
     if (length <= 0xFF) {

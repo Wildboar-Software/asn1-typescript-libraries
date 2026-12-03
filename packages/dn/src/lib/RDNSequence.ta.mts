@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { ASN1Element as _Element } from "@wildboar/asn1";
+import { ASN1Element as _Element, ASN1TagClass as _TagClass, ASN1UniversalType as _UniversalType } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import {
     type RelativeDistinguishedName,
@@ -81,15 +81,26 @@ export const _decode_RDNSequence: $.ASN1Decoder<RDNSequence> = $._decodeSequence
 
 /**
  * @summary Encodes a(n) RDNSequence into an ASN.1 Element.
+ * @description
+ *
+ * The requested element getter is passed to each RDN. DER and CER sort the
+ * attributes within each RDN, but never reorder the RDNs themselves. Open
+ * attribute values and extensions must already conform to the requested rules.
  * @function
  * @param value The sequence to encode. Its RDNs are encoded in the order
  *  supplied; the caller must supply X.500 order when encoding an X.500 name.
- * @param elGetter A function that can be used to get new ASN.1 elements.
+ * @param elGetter A function that creates ASN.1 elements; defaults to BER.
  * @returns {_Element} The RDNSequence, encoded as an ASN.1 Element.
  */
-export const _encode_RDNSequence: $.ASN1Encoder<RDNSequence> = $._encodeSequenceOf<RelativeDistinguishedName>(
-    () => _encode_RelativeDistinguishedName,
-    $.BER
-);
+export function _encode_RDNSequence(
+    value: RDNSequence,
+    elGetter: $.ASN1Encoder<any> = $.BER,
+): _Element {
+    const element = elGetter(value, elGetter);
+    element.sequence = value.map((rdn) => _encode_RelativeDistinguishedName(rdn, elGetter));
+    element.tagClass = _TagClass.universal;
+    element.tagNumber = _UniversalType.sequence;
+    return element;
+}
 
 /* eslint-enable */

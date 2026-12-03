@@ -88,16 +88,23 @@ export const _decode_Name: $.ASN1Decoder<Name>  = $._decode_inextensible_choice<
 
 /**
  * @summary Encodes a(n) Name into an ASN.1 Element.
+ * @description
+ *
+ * The requested element getter is passed to the selected alternative. Open
+ * attribute values and extensions must already conform to the requested rules.
  * @function
  * @param value The element being encoded.
- * @param elGetter A function that can be used to get new ASN.1 elements.
+ * @param elGetter A function that creates ASN.1 elements; defaults to BER.
  * @returns {_Element} The Name, encoded as an ASN.1 Element.
  */
-export const _encode_Name: $.ASN1Encoder<Name> = $._encode_choice<Name>(
-    {
-        rdnSequence: _encode_RDNSequence,
-    },
-    $.BER
-);
+export function _encode_Name(
+    value: Name,
+    elGetter: $.ASN1Encoder<any> = $.BER,
+): _Element {
+    return $._encode_choice<Name>(
+        { rdnSequence: _encode_RDNSequence },
+        elGetter,
+    )(value, elGetter);
+}
 
 /* eslint-enable */

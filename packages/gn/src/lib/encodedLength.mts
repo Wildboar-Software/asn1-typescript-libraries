@@ -5,9 +5,8 @@ import type { ASN1Element } from "@wildboar/asn1";
  * @description
  *
  * These mirror `@wildboar/asn1`'s definite-form length encoding, copied here
- * because `@wildboar/dn` does not export its copy. Lengths 0 through 126 use
- * the short form (one octet). A length of 127 is written in the long form by
- * that library, even though the short form could represent it.
+ * because `@wildboar/dn` does not export its copy. Lengths 0 through 127 use
+ * the short form (one octet).
  *
  * @internal
  */
@@ -17,7 +16,7 @@ import type { ASN1Element } from "@wildboar/asn1";
  * @internal
  */
 export function definiteLengthLength(length: number): number {
-    if (length < 127) {
+    if (length <= 127) {
         return 1;
     }
     if (length <= 0xFF) {

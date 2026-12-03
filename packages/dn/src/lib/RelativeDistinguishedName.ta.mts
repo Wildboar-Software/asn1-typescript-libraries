@@ -1,5 +1,9 @@
 /* eslint-disable */
-import { ASN1Element as _Element } from "@wildboar/asn1";
+import {
+    ASN1Element as _Element,
+    ASN1TagClass as _TagClass,
+    ASN1UniversalType as _UniversalType,
+} from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import {
     AttributeTypeAndValue,
@@ -77,14 +81,25 @@ export const _decode_RelativeDistinguishedName: $.ASN1Decoder<RelativeDistinguis
 
 /**
  * @summary Encodes a(n) RelativeDistinguishedName into an ASN.1 Element.
+ * @description
+ *
+ * DER and CER sort the SET OF by the complete encoded components. BER
+ * preserves their supplied order. Open values and extensions must already
+ * conform to the requested encoding rules.
  * @function
  * @param value The element being encoded.
- * @param elGetter A function that can be used to get new ASN.1 elements.
+ * @param elGetter A function that creates ASN.1 elements; defaults to BER.
  * @returns {_Element} The RelativeDistinguishedName, encoded as an ASN.1 Element.
  */
-export const _encode_RelativeDistinguishedName: $.ASN1Encoder<RelativeDistinguishedName> = $._encodeSetOf<AttributeTypeAndValue>(
-    () => _encode_AttributeTypeAndValue,
-    $.BER
-);
+export function _encode_RelativeDistinguishedName(
+    value: RelativeDistinguishedName,
+    elGetter: $.ASN1Encoder<any> = $.BER,
+): _Element {
+    const element = elGetter(value, elGetter);
+    element.setOf = value.map((atav) => _encode_AttributeTypeAndValue(atav, elGetter));
+    element.tagClass = _TagClass.universal;
+    element.tagNumber = _UniversalType.set;
+    return element;
+}
 
 /* eslint-enable */

@@ -25,7 +25,8 @@ describe("definiteLengthLength()", () => {
     it("matches the library's boundaries", () => {
         expect(definiteLengthLength(0)).toBe(1);
         expect(definiteLengthLength(126)).toBe(1);
-        expect(definiteLengthLength(127)).toBe(2);
+        expect(definiteLengthLength(127)).toBe(1);
+        expect(definiteLengthLength(128)).toBe(2);
         expect(definiteLengthLength(255)).toBe(2);
         expect(definiteLengthLength(256)).toBe(3);
         expect(definiteLengthLength(0xFFFF)).toBe(3);
@@ -118,5 +119,41 @@ describe("getNameEncodedLength()", () => {
             ],
         };
         expect(getNameEncodedLength(name)).toBe(_encode_Name(name, BER).toBytes().length);
+    });
+});
+
+describe("BER length at 127 content octets", () => {
+    it.each([
+        [
+            "attribute",
+            120,
+            (a: AttributeTypeAndValue) => _encode_AttributeTypeAndValue(a, BER),
+            (a: AttributeTypeAndValue) => getAttributeTypeAndValueEncodedLength(a),
+        ],
+        [
+            "RDN",
+            118,
+            (a: AttributeTypeAndValue) => _encode_RelativeDistinguishedName([a], BER),
+            (a: AttributeTypeAndValue) => getRelativeDistinguishedNameEncodedLength([a]),
+        ],
+        [
+            "RDN sequence",
+            116,
+            (a: AttributeTypeAndValue) => _encode_RDNSequence([[a]], BER),
+            (a: AttributeTypeAndValue) => getRDNSequenceEncodedLength([[a]]),
+        ],
+        [
+            "Name",
+            116,
+            (a: AttributeTypeAndValue) => _encode_Name({ rdnSequence: [[a]] }, BER),
+            (a: AttributeTypeAndValue) => getNameEncodedLength({ rdnSequence: [[a]] }),
+        ],
+    ] as const)("calculates the %s length using the short form", (_name, size, encode, length) => {
+        const value = atav([2, 5, 4, 3], "a".repeat(size));
+        const encoded = encode(value);
+        expect(encoded.valueLength()).toBe(127);
+        expect(encoded.tagAndLengthBytes()[1]).toBe(0x7f);
+        expect(length(value)).toBe(129);
+        expect(length(value)).toBe(encoded.toBytes().length);
     });
 });

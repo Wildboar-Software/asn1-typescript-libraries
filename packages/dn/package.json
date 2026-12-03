@@ -31,7 +31,7 @@
         "url": "git+https://github.com/Wildboar-Software/asn1-typescript-libraries.git"
     },
     "dependencies": {
-        "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
+        "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.5.1",
         "@wildboar/teletex": "npm:@jsr/wildboar__teletex@^1.0.3"
     },
     "type": "module",

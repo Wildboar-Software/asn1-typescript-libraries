@@ -54,6 +54,11 @@ Some functionality specific to `RDNSequence` and `Name` are:
 This package also exports the string preparation functionality as described in
 ITU-T Recommendation X.520 (2019), Section 7.
 
+When encoding with DER or CER, attribute values and unrecognized extensions
+must already use the requested encoding rules. These are open ASN.1 types, so
+the encoder preserves them rather than attempting schema-dependent conversion.
+DER and CER sort the attributes within each RDN; the order of RDNs is preserved.
+
 This package also defines branded types (and related type guards and utilities)
 for:
 
@@ -68,7 +73,7 @@ for:
 The output of each statement is shown in the trailing comments.
 
 ```typescript
-import { DER } from "@wildboar/asn1/functional";
+import { BER, DER } from "@wildboar/asn1/functional";
 import { ObjectIdentifier } from "@wildboar/asn1";
 import {
     rdnSequenceFromStringX520,
@@ -118,9 +123,9 @@ console.log(rdnSequenceToASN1String(dn));
 console.log(nameToString(nameFromStringX520("rdnSequence:CN=Bob,C=US")));
 // rdnSequence:cn=Bob,c=US
 
-// 2. Encode to DER, decode it back, and learn the encoded length without encoding.
+// 2. Encode to DER, decode it back, and calculate the definite BER length.
 const el = _encode_RDNSequence(dn, DER);
-console.log(getRDNSequenceEncodedLength(dn), el.toBytes().length);
+console.log(getRDNSequenceEncodedLength(dn), _encode_RDNSequence(dn, BER).toBytes().length);
 // 92 92
 console.log(rdnSequenceToString(_decode_RDNSequence(el)));
 // cn=Jonathan Wilbur+uid=jwilbur,o=Wildboar Software,c=US
