@@ -8,15 +8,15 @@ import isEscaped from "../isEscaped.mjs";
 const comma = ",".charCodeAt(0);
 
 /**
- * @summary Parse a distinguished name according to RFC 4514.
+ * @summary Parse a distinguished name in the order supplied.
  * @description
  *
- * Yields one iterator per relative distinguished name, left to right,
- * per [IETF RFC 4514](https://www.rfc-editor.org/rfc/rfc4514) section 3.
+ * Yields one iterator per relative distinguished name, left to right, using
+ * the string syntax of [IETF RFC 4514](https://www.rfc-editor.org/rfc/rfc4514)
+ * section 3. It does not determine or change DIT order.
  * Each inner iterator yields that RDN's attribute type and value
  * assertions. The type is the text before the first `=`. An escaped
- * comma or plus does not separate components, and values keep their
- * escapes.
+ * comma or plus does not separate components, and string values are unescaped.
  *
  * @param str The distinguished name.
  * @yields An iterator of attribute type and value assertions for one RDN.
@@ -56,10 +56,13 @@ function* rdnSequenceFromString (
  * types this module does not recognize, and values that do not fit their
  * directory syntax, throw `SyntaxError`.
  *
- * Unlike IETF RFC 4514, the RDNs are not reversed: the first RDN in `str` is
- * the first element of the result.
+ * The first RDN in `str` is the first element of the result, regardless of
+ * DIT order. An RFC 4514 LDAP string is leaf-first, whereas an X.500 name is
+ * root-first. This function does not convert between those orders. For
+ * example, before encoding a parsed LDAP string as an X.500 name, use
+ * {@link toDITDescending} on the result branded with {@link asDITAscending}.
  *
- * @param str The distinguished name, in RFC 4514 string form.
+ * @param str The distinguished name, in the caller's desired RDN order.
  * @param parseAtav Optional function that replaces conversion of each
  *  attribute type and value. Return `undefined` to use the built-in X.520
  *  conversion for that pair.

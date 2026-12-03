@@ -3,17 +3,19 @@ import type { StringifyAttributeTypeAndValue } from "../atav/tostr.mjs";
 import type { RDNSequence } from "../RDNSequence.ta.mjs";
 
 /**
- * @summary Stringify an RDN sequence according to RFC 4514.
+ * @summary Stringify an RDN sequence in the order supplied.
  * @description
  * 
- * This function stringifies an RDN sequence according to
- * [IETF RFC 4514](https://www.rfc-editor.org/rfc/rfc4514), except that the
- * RDNs are not reversed: the first element of `rdns` is the first RDN in the
- * string, whereas IETF RFC 4514 starts with the last. Each RDN is converted
- * with {@link relativeDistinguishedNameToString}, which escapes the
- * distinguished values, and the results are joined with `,`.
+ * Each RDN is converted with {@link relativeDistinguishedNameToString},
+ * using RFC 4514-style value escaping, and the results are joined with `,`.
+ * The first element of `rdns` is the first RDN in the string; the function
+ * does not determine or change DIT order.
+ *
+ * RFC 4514 LDAP strings are leaf-first, while X.500 names are root-first.
+ * To produce an LDAP-ordered string from a root-first X.500 name, explicitly
+ * convert it with {@link toDITAscending} before calling this function.
  * 
- * @param rdns The RDN sequence to stringify.
+ * @param rdns The RDN sequence to stringify, in the desired output order.
  * @param stringifyAtav Optional function that replaces conversion of each
  *  attribute type and value. Return `undefined` to use the built-in conversion
  *  for that pair.

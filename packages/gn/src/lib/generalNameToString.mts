@@ -15,10 +15,12 @@ import { otherNameToString } from "./otherNameToString.mjs";
  * `otherName` forms, and `HardwareModuleName`. It refuses `ediPartyName`,
  * `PermanentIdentifier`, and `SIM`.
  *
- * `directoryName` uses the RFC 4514 form of the RDN sequence (leaf first),
- * without a `rdnSequence:` prefix. `x400Address` uses the RFC 1685 form from
- * `ORAddress.toString()`. `iPAddress` uses dotted IPv4, RFC 5952 IPv6, or a
- * CIDR range (`192.0.2.0/24`) for the 8- and 32-octet name-constraint form.
+ * `directoryName` uses RFC 4514-style DN syntax without a `rdnSequence:`
+ * prefix, preserving the supplied RDN order. For RFC 4514's leaf-first order,
+ * the caller must first convert a root-first X.500 name. `x400Address` uses
+ * the RFC 1685 form from `ORAddress.toString()`. `iPAddress` uses dotted IPv4,
+ * RFC 5952 IPv6, or a CIDR range (`192.0.2.0/24`) for the 8- and 32-octet
+ * name-constraint form.
  * An alternative this package does not recognize is `#` and the hexadecimal
  * encoding of the element.
  *

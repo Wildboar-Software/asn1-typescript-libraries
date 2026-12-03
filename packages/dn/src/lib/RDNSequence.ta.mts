@@ -12,10 +12,16 @@ import type { StringifyAttributeTypeAndValue } from "./atav/tostr.mjs";
  * @summary RDNSequence
  * @description
  *
- * A sequence of relative distinguished names in an order that descends from the
- * root of the DIT. This does **NOT** mean that an `RDNSequence` is a complete
- * `DistinguishedName`. A `DistinguishedName` is fully qualified; an `RDNSequence`
- * may not be.
+ * In X.500, an `RDNSequence` descends from the root of the DIT. It need not be
+ * a complete `DistinguishedName`; it may also be a relative name.
+ *
+ * This TypeScript array type does not enforce an order. The parsing, printing,
+ * and ASN.1 encoding functions preserve the order supplied by the caller.
+ * For example, parsing an LDAP string yields the RDNs in LDAP's leaf-first
+ * order; it does not automatically convert them to X.500's root-first order.
+ * Use {@link toDITDescending} or {@link toDITAscending} when an explicit
+ * conversion is needed. The caller is responsible for choosing the order
+ * appropriate to the context.
  *
  * ### ASN.1 Definition:
  *
@@ -42,9 +48,10 @@ export {
  * which escapes the distinguished values as in IETF RFC 4514, and the results
  * are joined with `,`.
  *
- * Unlike IETF RFC 4514, the RDNs stay in sequence order, descending from the
- * root, so the key of a superior entry followed by `,` is a prefix of the keys
- * of its subordinates. The key is not meant to be displayed.
+ * RDNs stay in the order supplied, regardless of their DIT order. When the
+ * input is root-first, the key of a non-root superior entry followed by `,`
+ * is a prefix of the keys of its subordinates. The key is not meant to be
+ * displayed.
  *
  * @param rdns The RDN sequence
  * @param stringifyAtav Optional function that replaces conversion of each
@@ -66,7 +73,7 @@ export function rdnSequenceToKey(
  * @summary Decodes an ASN.1 element into a(n) RDNSequence
  * @function
  * @param {_Element} el The element being decoded.
- * @returns {RDNSequence} The decoded data structure.
+ * @returns {RDNSequence} The decoded data structure, in the encoded order.
  */
 export const _decode_RDNSequence: $.ASN1Decoder<RDNSequence> = $._decodeSequenceOf<RelativeDistinguishedName>(
     () => _decode_RelativeDistinguishedName
@@ -75,7 +82,8 @@ export const _decode_RDNSequence: $.ASN1Decoder<RDNSequence> = $._decodeSequence
 /**
  * @summary Encodes a(n) RDNSequence into an ASN.1 Element.
  * @function
- * @param value The element being encoded.
+ * @param value The sequence to encode. Its RDNs are encoded in the order
+ *  supplied; the caller must supply X.500 order when encoding an X.500 name.
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The RDNSequence, encoded as an ASN.1 Element.
  */

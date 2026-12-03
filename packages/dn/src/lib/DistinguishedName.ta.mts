@@ -20,6 +20,9 @@ import {
  * `cn=Bob,o=Company,st=Florida,c=US` is
  * `{c=US, st=Florida, o=Company, cn=Bob}` as this type. Compare DNs with
  * `distinguishedNameMatch` (corresponding RDNs, not string equality).
+ * The TypeScript array does not enforce this order: string parsing, printing,
+ * and ASN.1 encoding preserve the order supplied. Convert explicitly when
+ * moving between LDAP and X.500 ordering.
  *
  * ### ASN.1 Definition:
  *

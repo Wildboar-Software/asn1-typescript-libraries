@@ -9,10 +9,9 @@ import type { RDNSequence } from "../RDNSequence.ta.mjs";
  * so every attribute type is a numeric object identifier and every value is
  * `#` followed by its hexadecimal BER encoding. The RDNs are joined with `,`.
  *
- * As with {@link rdnSequenceToString}, the RDNs are not reversed: the first
- * element of `rdns` is the first RDN in the string, whereas
- * [IETF RFC 4514](https://www.rfc-editor.org/rfc/rfc4514) starts with the
- * last.
+ * As with {@link rdnSequenceToString}, the first element of `rdns` is the
+ * first RDN in the string. The caller must explicitly convert a root-first
+ * X.500 name to leaf-first order when RFC 4514 LDAP ordering is required.
  *
  * @param rdns The RDN sequence to stringify.
  * @returns A string of the form `rdn,rdn...`

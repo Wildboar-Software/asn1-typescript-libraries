@@ -11,7 +11,7 @@ import {
 import {
     id_at_organizationName,
 } from "../../src/lib/modules/SelectedAttributeTypes/id-at-organizationName.va.mjs";
-import { rdnSequenceToString } from "@wildboar/dn";
+import { asDITDescending, rdnSequenceToString } from "@wildboar/dn";
 import { generalNameToString } from "@wildboar/gn";
 
 describe("Stringifiers", () => {
@@ -23,7 +23,13 @@ describe("Stringifiers", () => {
     );
     issuerEl.utf8String = issuerCN;
 
-    const dn = [
+    const dn = asDITDescending([
+        [
+            new AttributeTypeAndValue(
+                id_at_organizationName,
+                issuerEl,
+            ),
+        ],
         [
             new AttributeTypeAndValue(
                 id_at_givenName,
@@ -34,13 +40,7 @@ describe("Stringifiers", () => {
                 issuerEl,
             ),
         ],
-        [
-            new AttributeTypeAndValue(
-                id_at_organizationName,
-                issuerEl,
-            ),
-        ]
-    ];
+    ]);
 
     const gn = {
         directoryName: {
@@ -49,7 +49,7 @@ describe("Stringifiers", () => {
     };
 
     test("can stringify a DN", () => {
-        expect(rdnSequenceToString(dn)).toBe("gn=Mr. Is/uer\\, Jr.+sn=Mr. Is/uer\\, Jr.,o=Mr. Is/uer\\, Jr.");
+        expect(rdnSequenceToString(dn)).toBe("o=Mr. Is/uer\\, Jr.,gn=Mr. Is/uer\\, Jr.+sn=Mr. Is/uer\\, Jr.");
     });
 
     test("can stringify a GeneralName", () => {

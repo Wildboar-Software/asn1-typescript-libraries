@@ -16,11 +16,15 @@ import { otherNameFromString } from "./otherNameToString.mjs";
  * - `iPAddress`, including a CIDR range such as `iPAddress:192.0.2.0/24`,
  *   which becomes the 8-octet name-constraint form;
  * - `registeredID`;
- * - `directoryName`, as an RFC 4514 distinguished name (no `rdnSequence:` prefix);
+ * - `directoryName`, using RFC 4514-style DN syntax (no `rdnSequence:` prefix);
  * - `x400Address`, in the RFC 1685 form that `ORAddress.fromString` accepts;
  * - `otherName:type:value` for the string forms `UPN`, `XMPPAddr`, `SRVName`,
  *   `NAIRealm`, `SmtpUTF8Mailbox`, `AcpNodeName`, and `BundleEID`, and for
  *   `HardwareModuleName:{ hwType:oid, hwSerialNum:hex }`.
+ *
+ * For `directoryName`, the RDNs remain in the order given. This does not
+ * convert a leaf-first LDAP string to the root-first order of an X.500 name;
+ * the caller must perform that conversion when needed.
  *
  * The alternative name is matched without regard to case, as is the
  * `otherName` type name (`srvname`, `upn`, and so on). `ediPartyName`,

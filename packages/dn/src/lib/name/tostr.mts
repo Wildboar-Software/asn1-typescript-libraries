@@ -11,8 +11,9 @@ import type { Name } from "../Name.ta.mjs";
  * strings produced here stay unambiguous and parseable when more alternatives
  * are supported, the result is the name of the alternative, a colon (with no
  * whitespace), and the string form of the value of that alternative. For
- * `rdnSequence`, that is {@link rdnSequenceToString} (so the RDNs are not
- * reversed, unlike in [IETF RFC 4514](https://www.rfc-editor.org/rfc/rfc4514)).
+ * `rdnSequence`, that is {@link rdnSequenceToString}, which preserves the
+ * RDN order supplied by the caller. Convert explicitly if the input order
+ * differs from the desired output order.
  *
  * This can be reversed with `nameFromStringX520`.
  *

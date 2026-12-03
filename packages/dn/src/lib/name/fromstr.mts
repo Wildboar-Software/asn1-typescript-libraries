@@ -14,6 +14,8 @@ const RDN_SEQUENCE_PREFIX: string = "rdnSequence:";
  * whitespace). For `rdnSequence`, the remainder is parsed with
  * {@link rdnSequenceFromStringX520}. A string without a recognized alternative
  * prefix is rejected, rather than assumed to be an `rdnSequence`.
+ * The RDNs retain their order in the string; no conversion between LDAP and
+ * X.500 ordering is performed.
  *
  * @param str A string of the form `rdnSequence:rdn,rdn...`
  * @param parseAtav Optional function that replaces conversion of each
