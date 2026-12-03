@@ -7,6 +7,10 @@ import { Buffer } from "node:buffer";
 
 const TRUE_VALUE = Buffer.from("TRUE");
 const FALSE_VALUE = Buffer.from("FALSE");
+const ASCII_SINGLE_QUOTE = 0x27;
+const ASCII_ZERO = 0x30;
+const ASCII_UPPERCASE_B = 0x42;
+const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
 
 /**
  * @summary Convert a DirectoryString to a normal JavaScript `string`.
@@ -69,10 +73,14 @@ function directoryStringToBytes (ds: ASN1Element): Buffer {
 export
 const bitString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
     const bs = value.bitString;
+    const encoded = new Uint8Array(bs.length + BIT_STRING_WRAPPER_LENGTH);
+    encoded[0] = ASCII_SINGLE_QUOTE;
     for (let i = 0; i < bs.length; i++) {
-        bs[i] += 0x30;
+        encoded[i + 1] = bs[i] + ASCII_ZERO;
     }
-    return new Uint8Array(bs);
+    encoded[encoded.length - 2] = ASCII_SINGLE_QUOTE;
+    encoded[encoded.length - 1] = ASCII_UPPERCASE_B;
+    return encoded;
 };
 
 export

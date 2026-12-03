@@ -4,13 +4,38 @@ import decodeLDAPOID from "./decodeLDAPOID.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import { Buffer } from "node:buffer";
 
+const ASCII_SINGLE_QUOTE = 0x27;
+const ASCII_ZERO = 0x30;
+const ASCII_ONE = 0x31;
+const ASCII_UPPERCASE_B = 0x42;
+const ASCII_LOWERCASE_B = 0x62;
+const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
+
 export
 const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+    if (
+        value.length < BIT_STRING_WRAPPER_LENGTH
+        || value[0] !== ASCII_SINGLE_QUOTE
+        || value[value.length - 2] !== ASCII_SINGLE_QUOTE
+        || (value[value.length - 1] !== ASCII_UPPERCASE_B
+            && value[value.length - 1] !== ASCII_LOWERCASE_B)
+    ) {
+        throw new Error("Invalid LDAP Bit String.");
+    }
+    for (let i = 1; i < value.length - 2; i++) {
+        if (value[i] !== ASCII_ZERO && value[i] !== ASCII_ONE) {
+            throw new Error("Invalid LDAP Bit String digit.");
+        }
+    }
+    const bits = new Uint8ClampedArray(value.length - BIT_STRING_WRAPPER_LENGTH);
+    for (let i = 0; i < bits.length; i++) {
+        bits[i] = value[i + 1] - ASCII_ZERO;
+    }
     return new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.bitString,
-        new Uint8ClampedArray(Array.from(value).map((byte) => (byte - 0x30))),
+        bits,
     );
 };
 
