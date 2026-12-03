@@ -134,14 +134,18 @@ const deliveryMethod: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 
 export
 const directoryString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    return new BERElement(
+    if (value.length === 0) {
+        throw new Error("LDAP Directory String must not be empty.");
+    }
+    const bytes = Buffer.from(value);
+    new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.utf8String,
-        (value instanceof Buffer)
-            ? value.toString("utf-8")
-            : bytesToBuffer(value).toString("utf-8"),
     );
+    el.value = bytes;
+    return el;
 };
 
 // 3.3.7. DIT Content Rule Description ........................9
@@ -166,14 +170,18 @@ const generalizedTime: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 
 export
 const ia5String: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+    const bytes = Buffer.from(value);
+    for (const octet of bytes) {
+        if (octet > IA5_MAX_OCTET) {
+            throw new Error("Invalid LDAP IA5 String.");
+        }
+    }
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.ia5String,
     );
-    el.ia5String = (value instanceof Buffer)
-        ? value.toString("latin1")
-        : bytesToBuffer(value).toString("latin1");
+    el.value = bytes;
     return el;
 };
 
