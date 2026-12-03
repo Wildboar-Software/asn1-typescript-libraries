@@ -31,15 +31,15 @@
  * Run from the repo root:
  *   node packages/dn/bench/prepString.mjs
  *
- * The unconditional copy is the previous algorithm. The script throws if
- * `prepString` disagrees with it.
+ * The unconditional copy follows the previous algorithm, with the same
+ * surrogate-pair handling as `prepString`. The script throws if they disagree.
  */
 import Benchmark from "benchmark";
 import { prepString } from "../src/lib/prepString.mts";
 
 const controlsToSpace = /[\t\n\v\f\r\u0085]/g;
 const mappedToNothing = /[\u00AD\u1806\u034F\u180B-\u180D\uFE00-\uFE0F\uFFFC\u200B\p{Cc}\p{Cf}]+/ug;
-const prohibitedCharacters = /[\uD800-\uDFFF\uFFFD]+/;
+const prohibitedCharacters = /[\uD800-\uDFFF\uFFFD]+/u;
 
 const FULL_CASE_FOLD = new Map([
     [0x00DF, "ss"],
@@ -116,6 +116,8 @@ function assertAgrees() {
         "\u00A0\u00A0",
         "\u0001 \u0001 \u0001",
         "HEy there \uDFFF big oi",
+        "\uD800\uD800\uDC00",
+        "\uD800\uDC00\uDC00",
         "\uFFFD",
         "  \r\n \t HEy there  big\r\nboi\u00AD, \x00\x01watchu up 2???",
         "Organizational Unit for the North American Sales Region covering enterprise accounts",
@@ -128,7 +130,10 @@ function assertAgrees() {
             samples.push(`  ${String.fromCharCode(c)}\t`);
         }
     }
-    for (const cp of [0x110BD, 0xE0001, 0xE0020, 0x1F600, 0xE0100]) {
+    for (const cp of [
+        0x10000, 0x10400, 0x10428, 0x110BD, 0x1F600, 0x20000,
+        0xE0001, 0xE0020, 0xE0100,
+    ]) {
         samples.push(String.fromCodePoint(cp));
         samples.push(`a${String.fromCodePoint(cp)}b`);
     }

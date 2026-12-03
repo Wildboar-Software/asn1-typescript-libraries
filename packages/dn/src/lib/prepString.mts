@@ -43,7 +43,12 @@ const SPACE: number = 0x20;
  */
 const SCAN_LIMIT: number = 64;
 
-export const prohibitedCharacters: RegExp = /[\uD800-\uDFFF\uFFFD]+/;
+/**
+ * Surrogate code points and U+FFFD are prohibited. Unicode mode treats a
+ * well-formed UTF-16 surrogate pair as one supplementary code point, so the
+ * surrogate range matches only unpaired code units.
+ */
+export const prohibitedCharacters: RegExp = /[\uD800-\uDFFF\uFFFD]+/u;
 
 /**
  * RFC 3454 B.2 mappings that are not the same as
@@ -183,8 +188,21 @@ function prepStringShortOrAscii (str: string, caseFold: boolean): string | undef
             plain = false;
             if (c === 0x85) { // NEL maps to SPACE, not to nothing
                 mapControls = true;
-            } else if (c === 0xFFFD || (c >= 0xD800 && c <= 0xDFFF)) {
+            } else if (c === 0xFFFD) {
                 return undefined; // 7.4: Prohibit
+            } else if (c >= 0xD800 && c <= 0xDFFF) {
+                // A high surrogate must be immediately followed by a low
+                // surrogate. A low surrogate cannot appear on its own.
+                if (c >= 0xDC00 || i + 1 >= n) {
+                    return undefined;
+                }
+                const low = str.charCodeAt(i + 1);
+                if (low < 0xDC00 || low > 0xDFFF) {
+                    return undefined;
+                }
+                i++;
+                // Supplementary code points can also be mapped to nothing.
+                maybeMappedToNothing = true;
             } else {
                 maybeMappedToNothing = true;
             }

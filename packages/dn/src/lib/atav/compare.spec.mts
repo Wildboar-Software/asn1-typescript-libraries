@@ -228,6 +228,13 @@ describe("compareAttributeTypeAndValue", () => {
             expect(compareAttributeTypeAndValue(a, b)).toBe(true);
         });
 
+        it.each([0, 70])("matches and keys supplementary case pairs at prefix length %s", (length) => {
+            const a = atav(id_at_commonName, utf8(`${"A".repeat(length)}\u{10400}`));
+            const b = atav(id_at_commonName, utf8(`${"a".repeat(length)}\u{10428}`));
+            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(a.toKey()).toBe(b.toKey());
+        });
+
         it("matches equal strings in different string types", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_commonName, printable("smith"));

@@ -30,6 +30,14 @@ describe("caseIgnoreMatch", () => {
         expect(caseIgnoreMatch(utf8("STRASSE"), utf8("Straße"))).toBe(true);
     });
 
+    it.each([0, 70])("matches supplementary case pairs at prefix length %s", (length) => {
+        const upper = `${"A".repeat(length)}\u{10400}`;
+        const lower = `${"a".repeat(length)}\u{10428}`;
+        expect(caseIgnoreMatch(utf8(upper), utf8(lower))).toBe(true);
+        expect(caseExactMatch(utf8(upper), utf8(upper))).toBe(true);
+        expect(caseExactMatch(utf8(upper), utf8(lower))).toBe(false);
+    });
+
     it("logs when a stored value fails string preparation with MATCH_FLAG_DEBUG", () => {
         const spy = vi.spyOn(console, "error").mockImplementation(() => {});
         try {
