@@ -4,7 +4,7 @@ import { Buffer } from "node:buffer";
 
 export
 function encodeLDAPOID (oid: OBJECT_IDENTIFIER): LDAPOID {
-    return Buffer.from(oid.dotDelimitedNotation, "ascii");
+    return Buffer.from(oid.nodesBigAndSmall.join("."), "ascii");
 }
 
 export default encodeLDAPOID;
