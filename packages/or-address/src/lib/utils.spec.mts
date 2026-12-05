@@ -14,11 +14,35 @@ describe("findRFC1685LabelValueSeparator", () => {
     });
 
     it("should skip a doubled equals sign in a DDA type", () => {
-        expect(findRFC1685LabelValueSeparator("deadb==f=value")).toBe(8);
+        const component = "DDA:deadb==f=value";
+        expect(findRFC1685LabelValueSeparator(component)).toBe(component.indexOf("=value"));
     });
 
-    it("should skip doubled equals signs in the label and ignore them in the value", () => {
-        expect(findRFC1685LabelValueSeparator("b==fb==f=b==f")).toBe(8);
+    it("should skip doubled equals signs in a bare DDA type when requested", () => {
+        expect(findRFC1685LabelValueSeparator("b==fb==f=b==f", true)).toBe(8);
+    });
+
+    it("should use the first equals sign in an ordinary label", () => {
+        expect(findRFC1685LabelValueSeparator("O==Foo")).toBe(1);
+        expect(findRFC1685LabelValueSeparator("deadb==f=value")).toBe(5);
+        expect(findRFC1685LabelValueSeparator("O===Foo")).toBe(1);
+    });
+
+    it("should use the first equals sign when a DDA has no undoubled separator", () => {
+        expect(findRFC1685LabelValueSeparator("DDA:x==value")).toBe(5);
+        expect(findRFC1685LabelValueSeparator("dda:x==value==more")).toBe(5);
+        expect(findRFC1685LabelValueSeparator("x==value", true)).toBe(1);
+    });
+
+    it("should prefer a doubled equals as a DDA type escape when a separator follows", () => {
+        const component = "DDA:x==value=more";
+        expect(findRFC1685LabelValueSeparator(component)).toBe(component.indexOf("=more"));
+        expect(findRFC1685LabelValueSeparator("DDA:x===value")).toBe(7);
+    });
+
+    it("should report a missing separator", () => {
+        expect(findRFC1685LabelValueSeparator("O")).toBe(-1);
+        expect(findRFC1685LabelValueSeparator("DDA:type")).toBe(-1);
     });
 
     it("should treat a literal equals in the value as part of the value", () => {
@@ -96,6 +120,18 @@ describe("rfc1685LabelValuePairs", () => {
     it("should leave a literal equals in a value", () => {
         expect(Array.from(rfc1685LabelValuePairs("O=foo=bar")))
             .toEqual([["O", "foo=bar"]]);
+    });
+
+    it("should preserve equals signs at the beginning of ordinary values", () => {
+        expect(Array.from(rfc1685LabelValuePairs("O==Foo;S===Smith")))
+            .toEqual([["O", "=Foo"], ["S", "==Smith"]]);
+    });
+
+    it("should handle DDA values beginning with equals and escaped types", () => {
+        expect(Array.from(rfc1685LabelValuePairs("DDA:x==value==more")))
+            .toEqual([["DDA:x", "=value==more"]]);
+        expect(Array.from(rfc1685LabelValuePairs("dda:x==value=more")))
+            .toEqual([["dda:x=value", "more"]]);
     });
 
     it("should unescape doubled slashes in a value", () => {

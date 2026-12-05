@@ -118,17 +118,28 @@ const EQUALS_SIGN = "=";
  * @summary Find the label/value separator in an IETF RFC 1685 component.
  * @description
  *
- * Returns the index of the first `=` that is not doubled. Doubled `=` is used
- * only in a domain-defined attribute type (`DDA:<type>`), so `DDA:foo==bar=value`
- * splits after the type, not inside it.
+ * For a DDA type, doubled `=` is treated as an escaped type character if an
+ * undoubled separator follows. Otherwise the first `=` is the separator.
+ * This resolves the ambiguity with values beginning with `=`.
  *
  * @param s The `LABEL=value` component.
+ * @param ddaType Whether the label is a DDA type (also used for bare DDA types).
  * @returns The index of the separator, or `-1` if none is found.
  */
-export function findRFC1685LabelValueSeparator(s: string): number {
+export function findRFC1685LabelValueSeparator(
+    s: string,
+    ddaType: boolean = s.slice(0, 4).toUpperCase() === "DDA:",
+): number {
+    if (!ddaType) {
+        return s.indexOf(EQUALS_SIGN);
+    }
+    let firstEquals = -1;
     for (let i = 0; i < s.length; i++) {
         if (s[i] !== EQUALS_SIGN) {
             continue;
+        }
+        if (firstEquals === -1) {
+            firstEquals = i;
         }
         if (s[i + 1] === EQUALS_SIGN) {
             i++;
@@ -136,7 +147,7 @@ export function findRFC1685LabelValueSeparator(s: string): number {
         }
         return i;
     }
-    return -1;
+    return firstEquals;
 }
 
 /**

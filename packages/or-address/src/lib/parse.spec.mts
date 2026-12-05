@@ -7,8 +7,13 @@ import {
 import { orAddressToAttributes } from "./attrs.mjs";
 import {
     BuiltInStandardAttributes,
+    BuiltInDomainDefinedAttribute,
     ORAddress,
     PersonalName,
+    TeletexDomainDefinedAttribute,
+    TeletexPersonalName,
+    UniversalDomainDefinedAttribute,
+    UniversalPersonalName,
     universal_domain_defined_attributes,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 
@@ -52,6 +57,60 @@ describe("orAddressFromString RFC 1685", () => {
     it("should leave a literal equals in a value", () => {
         const addr = orAddressFromString("O=foo=bar;C=US");
         expect(addr?.built_in_standard_attributes.organization_name).toBe("foo=bar");
+    });
+
+    it.each(["=Foo", "==Foo", "=", "=Foo=Bar"])(
+        "parses and displays an organization beginning with equals: %s",
+        (organization) => {
+            const attributes = new BuiltInStandardAttributes(
+                { iso_3166_alpha2_code: "US" }, undefined, undefined, undefined, undefined, organization,
+            );
+            const displayed = new ORAddress(attributes).toString();
+            expect(orAddressFromString(displayed).built_in_standard_attributes.organization_name)
+                .toBe(organization);
+            expect(orAddressFromString(`/O=${organization}/C=US/`).built_in_standard_attributes.organization_name)
+                .toBe(organization);
+        },
+    );
+
+    it("parses personal-name values beginning with equals", () => {
+        const input = "G===John;S==Smith";
+        const address = orAddressFromString(`${input};C=US`);
+        expect(address.built_in_standard_attributes.personal_name).toMatchObject({
+            given_name: "==John", surname: "=Smith",
+        });
+        expect(PersonalName.fromString(input)?.surname).toBe("=Smith");
+        expect(TeletexPersonalName.fromString(input)?.toJSON().surname).toBe("=Smith");
+        expect(UniversalPersonalName.fromString(input)?.toJSON().surname).toBe("=Smith");
+        expect(orAddressFromString(address.toString()).built_in_standard_attributes.personal_name?.surname)
+            .toBe("=Smith");
+    });
+
+    it("parses DDA values beginning with equals when there is no unpaired separator", () => {
+        const address = orAddressFromString("DDA:x==value==more;C=US");
+        expect(orAddressToAttributes(address).domain_defined_attributes)
+            .toEqual([{ type: "x", value: "=value==more" }]);
+        expect(orAddressToAttributes(orAddressFromString(address.toString())).domain_defined_attributes)
+            .toEqual([{ type: "x", value: "=value==more" }]);
+        expect(orAddressToAttributes(orAddressFromString("/DDA:x==/C=US/")).domain_defined_attributes)
+            .toEqual([{ type: "x", value: "=" }]);
+    });
+
+    it("prefers escaped DDA types over an ambiguous value beginning with equals", () => {
+        const address = orAddressFromString("DDA:x==y=more;C=US");
+        expect(orAddressToAttributes(address).domain_defined_attributes)
+            .toEqual([{ type: "x=y", value: "more" }]);
+        expect(orAddressToAttributes(orAddressFromString("DDA:x===value;C=US")).domain_defined_attributes)
+            .toEqual([{ type: "x=", value: "value" }]);
+    });
+
+    it("parses bare standalone DDA values beginning with equals", () => {
+        expect(BuiltInDomainDefinedAttribute.fromString("x==value")?.toJSON())
+            .toEqual({ type: "x", value: "=value" });
+        expect(TeletexDomainDefinedAttribute.fromString("x==value")?.toJSON())
+            .toEqual({ type: "x", value: "=value" });
+        expect(UniversalDomainDefinedAttribute.fromString("x==value")?.toJSON())
+            .toEqual({ type: "x", value: "=value" });
     });
 
     it("should unescape doubled slashes in slash form", () => {

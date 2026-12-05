@@ -243,7 +243,7 @@ export function personalNameFromString(s: string): PersonalName | null {
 }
 
 export function builtInDomainDefinedAttributeFromString(s: string): BuiltInDomainDefinedAttribute | null {
-    const eqIdx = findRFC1685LabelValueSeparator(s);
+    const eqIdx = findRFC1685LabelValueSeparator(s, true);
     if (eqIdx === -1) {
         return null;
     }
@@ -259,7 +259,7 @@ export function builtInDomainDefinedAttributeFromString(s: string): BuiltInDomai
 }
 
 export function teletexDomainDefinedAttributeFromString(s: string): TeletexDomainDefinedAttribute | null {
-    const eqIdx = findRFC1685LabelValueSeparator(s);
+    const eqIdx = findRFC1685LabelValueSeparator(s, true);
     if (eqIdx === -1) {
         return null;
     }
@@ -383,7 +383,7 @@ export function unformattedPostalAddressFromString(s: string): UnformattedPostal
 }
 
 export function universalDomainDefinedAttributeFromString(s: string): UniversalDomainDefinedAttribute | null {
-    const eqIdx = findRFC1685LabelValueSeparator(s);
+    const eqIdx = findRFC1685LabelValueSeparator(s, true);
     if (eqIdx === -1) {
         return null;
     }
