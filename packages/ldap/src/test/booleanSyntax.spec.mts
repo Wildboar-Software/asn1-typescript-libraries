@@ -17,6 +17,17 @@ function caseVariants(word: string): string[] {
 }
 
 describe("RFC 4517 Boolean syntax", () => {
+    it.each(["TRUE", "FALSE"])("returns independent buffers when encoding %s", (token) => {
+        const value = decodeBoolean(token);
+        const first = encodeBoolean(value);
+        const second = encodeBoolean(value);
+
+        expect(first).not.toBe(second);
+        first.fill(0);
+        expect(Buffer.from(second).toString("ascii")).toBe(token);
+        expect(Buffer.from(encodeBoolean(value)).toString("ascii")).toBe(token);
+    });
+
     it.each([
         ...caseVariants("TRUE").map((input) => ({ input, expected: true })),
         ...caseVariants("FALSE").map((input) => ({ input, expected: false })),

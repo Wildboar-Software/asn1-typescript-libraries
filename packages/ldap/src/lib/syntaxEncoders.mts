@@ -3,8 +3,6 @@ import { ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
 import { Buffer } from "node:buffer";
 
-const TRUE_VALUE = Buffer.from("TRUE");
-const FALSE_VALUE = Buffer.from("FALSE");
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_ZERO = 0x30;
 const ASCII_UPPERCASE_B = 0x42;
@@ -65,7 +63,7 @@ const bitString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array =
 
 export
 const boolean_: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    return (value.boolean ? TRUE_VALUE : FALSE_VALUE);
+    return Buffer.from(value.boolean ? "TRUE" : "FALSE", "ascii");
 };
 
 export
