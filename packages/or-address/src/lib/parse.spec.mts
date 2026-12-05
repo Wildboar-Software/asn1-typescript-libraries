@@ -92,8 +92,10 @@ describe("orAddressFromString RFC 1685", () => {
     });
 
     it("should not treat a mixed slash and semicolon as two pairs", () => {
-        const addr = orAddressFromString("/G=Andy;S=Wharol/C=US/");
-        expect(addr?.built_in_standard_attributes.personal_name).toBeUndefined();
+        const addr = orAddressFromString("/O=Andy;S=Wharol/C=US/");
+        expect(orAddressToAttributes(addr).organization_name).toEqual(["Andy;S=Wharol"]);
+        expect(addr.built_in_standard_attributes.personal_name).toBeUndefined();
+        expect(() => orAddressFromString("/G=Andy;S=Wharol/C=US/")).toThrow(SyntaxError);
     });
 
     it("should not unescape RFC 2156 $ quoting", () => {
@@ -317,6 +319,63 @@ describe("orAddressFromString whitespace", () => {
         const addr = orAddressFromString("O=a bank ltd;C=US");
         expect(addr?.built_in_standard_attributes.organization_name).toBe("a bank ltd");
     });
+});
+
+describe("personal names require a surname", () => {
+    it.each([
+        ["G", "John"],
+        ["I", "J"],
+        ["GQ", "Jr"],
+        ["q", "Jr"],
+    ])("rejects %s without a surname in both RFC formats", (label, value) => {
+        const components: [string, string][] = [[label, value], ["C", "US"]];
+        expect(parseAddressComponents(components)).toBeNull();
+        expect(parseAddressComponents(components, rfc2156)).toBeNull();
+
+        const rfc1685Text = `${label}=${value};C=US`;
+        const rfc2156Text = `/${label}=${value}/C=US/`;
+        expect(() => orAddressFromString(rfc1685Text)).toThrow(SyntaxError);
+        expect(() => ORAddress.fromString(rfc1685Text)).toThrow(SyntaxError);
+        expect(() => BuiltInStandardAttributes.fromString(rfc1685Text)).toThrow(SyntaxError);
+        expect(() => orAddressFromString(rfc2156Text, rfc2156)).toThrow(SyntaxError);
+        expect(() => ORAddress.fromString(rfc2156Text, rfc2156)).toThrow(SyntaxError);
+    });
+
+    it("rejects multiple supplied components and non-printable names without a surname", () => {
+        expect(() => orAddressFromString("G=John;I=J;C=US")).toThrow(SyntaxError);
+        expect(() => orAddressFromString("G=Émile;C=US")).toThrow(SyntaxError);
+        expect(() => orAddressFromString("/G=*{233}/C=US/", rfc2156)).toThrow(SyntaxError);
+    });
+
+    it("accepts addresses without any personal-name components", () => {
+        const address = orAddressFromString("CN=John;PD-PN=Smith;C=US");
+        expect(address.built_in_standard_attributes.personal_name).toBeUndefined();
+        const attributes = orAddressToAttributes(address);
+        expect(attributes.common_names).toEqual(["John"]);
+        expect(attributes.pd_personal_names).toEqual(["Smith"]);
+    });
+
+    it("preserves printable and universal names when a surname is present", () => {
+        const printable = orAddressFromString("G=John;I=J;Q=Jr;S=Smith;C=US");
+        expect(orAddressToAttributes(printable).personal_name).toEqual([{
+            surname: "Smith", "given-name": "John", initials: "J", "generation-qualifier": "Jr",
+        }]);
+        const universal = orAddressFromString("G=Émile;S=Rosé;C=US");
+        expect(orAddressToAttributes(universal).personal_name[0]).toMatchObject({
+            surname: "Rosé", "given-name": "Émile",
+        });
+        expect(orAddressFromString("S=Smith;C=US").built_in_standard_attributes.personal_name?.surname)
+            .toBe("Smith");
+    });
+
+    it.each(["/PN=Rose/GQ=Jr/C=US/", "/GQ=Jr/PN=Rose/C=US/"])(
+        "accepts a compound PN with a separate qualifier: %s",
+        (input) => {
+            const name = orAddressFromString(input, rfc2156).built_in_standard_attributes.personal_name;
+            expect(name?.surname).toBe("Rose");
+            expect(name?.generation_qualifier).toBe("Jr");
+        },
+    );
 });
 
 describe("orAddressFromString empty and malformed", () => {

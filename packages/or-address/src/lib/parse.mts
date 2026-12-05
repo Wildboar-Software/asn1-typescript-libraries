@@ -1249,6 +1249,13 @@ export function parseAddressComponents(
     }
 
     if (
+        surname === undefined
+        && (givenName !== undefined || initials !== undefined || generationQualifier !== undefined)
+    ) {
+        return null;
+    }
+
+    if (
         sawAny
         && administration_domain_name === undefined
         && (rfc === 1685 || (rfc === 2156 && country_name !== undefined))
