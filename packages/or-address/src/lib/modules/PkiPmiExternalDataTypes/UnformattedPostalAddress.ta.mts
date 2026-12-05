@@ -138,7 +138,8 @@ export class UnformattedPostalAddress {
      * 
      * This takes an IETF RFC 1685 string and converts it to a `UnformattedPostalAddress`.
      * @param s The string representation of this `UnformattedPostalAddress`.
-     * @returns The `UnformattedPostalAddress` represented by the string.
+     * @returns The `UnformattedPostalAddress`, or `null` for invalid lines.
+     * @throws If non-printable text cannot be represented by the Teletex encoder.
      */
     public static fromString(s: string): UnformattedPostalAddress | null {
         return unformattedPostalAddressFromString(s);

@@ -337,42 +337,49 @@ export function universalOrBMPStringFromString(s: string): UniversalOrBMPString 
  * 
  * This takes an IETF RFC 1685 string and converts it to a `UnformattedPostalAddress`.
  * @param s The string representation of this `UnformattedPostalAddress`.
- * @returns The `UnformattedPostalAddress` represented by the string.
+ * @returns The `UnformattedPostalAddress`, or `null` for invalid lines.
+ * @throws If non-printable text cannot be represented by the Teletex encoder.
  */
 export function unformattedPostalAddressFromString(s: string): UnformattedPostalAddress | null {
-    const delim = s.startsWith("/")
-        ? "/".codePointAt(0)!
-        : ";".codePointAt(0)!
-        ;
-    const components = Array.from(splitRFC1685AddressComponents(s, delim));
-    components.sort();
-    let isPrintable = true;
-    const lines: string[] = [];
-    for (const component of components) {
-        const eqIdx = component.indexOf("=");
-        if (eqIdx === -1) {
+    const slots: (string | undefined)[] = new Array(Number(ub_pds_physical_address_lines));
+    for (const pair of rfc1685LabelValuePairs(s.trimStart())) {
+        if (!pair) {
             return null;
         }
-        const label = component.slice(0, eqIdx);
-        const value = component.slice(eqIdx + 1);
-        if (!label.startsWith(`PD-A${lines.length + 1}=`)) {
-            continue;
+        const [rawLabel, value] = pair;
+        const label = rawLabel.toUpperCase();
+        const lineNumber = Number(label[4]);
+        if (
+            label.length !== 5
+            || !label.startsWith("PD-A")
+            || !Number.isInteger(lineNumber)
+            || lineNumber < 1
+            || lineNumber > ub_pds_physical_address_lines
+            || slots[lineNumber - 1] !== undefined
+            || value.length === 0
+            || value.length > ub_unformatted_address_length
+            || value.includes("\r")
+            || value.includes("\n")
+        ) {
+            return null;
         }
-        if (!isPrintableString(value)) {
-            isPrintable = false;
-        }
-        if (lines.length >= 6) {
-            return null; // Only 6 lines are allowed.
-        }
-        lines.push(value.replaceAll(String.fromCodePoint(delim).repeat(2), String.fromCodePoint(delim)));
+        slots[lineNumber - 1] = value;
     }
-    if (!isPrintable) {
-        return new UnformattedPostalAddress(
-            undefined,
-            stringToTeletex(lines.join("\r\n")),
-        );
+    const lines = takeContiguousSlots(slots);
+    if (!lines?.length) {
+        return null;
     }
-    return new UnformattedPostalAddress(lines);
+    if (lines.every(isPrintableString)) {
+        if (lines.some((line) => line.length > ub_pds_parameter_length)) {
+            return null;
+        }
+        return new UnformattedPostalAddress(lines);
+    }
+    const address = lines.join("\r\n");
+    if (address.length > ub_unformatted_address_length) {
+        return null;
+    }
+    return new UnformattedPostalAddress(undefined, stringToTeletex(address));
 }
 
 export function universalDomainDefinedAttributeFromString(s: string): UniversalDomainDefinedAttribute | null {
