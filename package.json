@@ -9,7 +9,8 @@
   },
   "private": true,
   "dependencies": {
-    "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.5.1",
+    "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.5.3",
+    "@wildboar/teletex": "npm:@jsr/wildboar__teletex@^1.1.0",
     "date-fns": "^4.1.0"
   },
   "devDependencies": {

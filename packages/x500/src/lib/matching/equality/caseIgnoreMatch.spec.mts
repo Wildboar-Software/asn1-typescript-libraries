@@ -38,7 +38,18 @@ describe("caseIgnoreMatch", () => {
         expect(caseExactMatch(utf8(upper), utf8(lower))).toBe(false);
     });
 
-    it.each(["\u0378", "\uE000", "\uFDD0", "\u{10FFFF}", "\u0301a"])(
+    it("matches final sigma and polytonic Greek using the case-ignore rule", () => {
+        expect(caseIgnoreMatch(utf8("σ"), utf8("ς"))).toBe(true);
+        expect(caseIgnoreMatch(utf8("\u1F80"), utf8("\u1F00\u03B9"))).toBe(true);
+        expect(caseExactMatch(utf8("σ"), utf8("ς"))).toBe(false);
+    });
+
+    it("uses Unicode 3.2 normalization for CJK compatibility characters", () => {
+        expect(caseIgnoreMatch(utf8("\u{2F868}"), utf8("\u{2136A}"))).toBe(true);
+        expect(caseIgnoreMatch(utf8("\u{2F868}"), utf8("\u36FC"))).toBe(false);
+    });
+
+    it.each(["\u0378", "\u1E9E", "\u1D2C", "\uE000", "\uFDD0", "\u{10FFFF}", "\u0301a"])(
         "rejects prohibited characters in assertions and stored values: %s",
         (invalid) => {
             expect(() => caseIgnoreMatch(utf8(invalid), utf8("a"))).toThrow(ASN1CharactersError);

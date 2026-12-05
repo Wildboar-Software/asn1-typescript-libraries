@@ -1,15 +1,14 @@
 /**
  * Compare unconditional `replace` / `normalize` with `prepString`.
  *
- * The library scans printable ASCII, and any other string of at most
- * 64 code units, and calls `replace` only for mappings that scan
- * found. Longer strings that are not printable ASCII keep the
- * unconditional steps: a scan plus `replace` was slower there when
- * the mapped character was near the end.
+ * The library scans printable ASCII and other strings of at most 64 code
+ * units. Non-ASCII strings map controls and separators in one pass; the short
+ * scan skips deletion when it finds no possible deletion. Longer strings that
+ * are not printable ASCII keep the unconditional steps.
  *
- * One run of this script (Node 22), ops/sec of `prepString` divided
- * by the unconditional copy. The copy is local to this file, so the
- * ratios understate the speedup of calling the old function:
+ * One historical run (Node 22, before Unicode 3.2 preparation), ops/sec of
+ * `prepString` divided by the unconditional copy. The copy is local to this
+ * file, so the ratios understate the speedup of calling the old function:
  *
  *   exact clean short            8.0x
  *   exact clean internal spaces  3.8x
@@ -31,63 +30,69 @@
  * Run from the repo root:
  *   node packages/dn/bench/prepString.mjs
  *
- * The unconditional copy uses the same prohibition rules as `prepString`.
- * The script throws if they disagree.
+ * The unconditional copy uses the same Unicode data and prohibition rules as
+ * `prepString`. The script throws if they disagree.
  */
 import Benchmark from "benchmark";
-import { prepString } from "../src/lib/prepString.mts";
+import { existsSync } from "node:fs";
+import { registerHooks } from "node:module";
+
+// Source imports use NodeNext's `.mjs` extension; this benchmark runs the
+// `.mts` sources directly without requiring a build.
+registerHooks({
+    resolve(specifier, context, nextResolve) {
+        if (
+            specifier.startsWith(".")
+            && specifier.endsWith(".mjs")
+            && context.parentURL?.includes("/packages/dn/src/")
+        ) {
+            const source = new URL(`${specifier.slice(0, -4)}.mts`, context.parentURL);
+            if (existsSync(source)) {
+                return { url: source.href, shortCircuit: true };
+            }
+        }
+        return nextResolve(specifier, context);
+    },
+});
+const { prepString } = await import("../src/lib/prepString.mts");
+const {
+    foldUnicode32,
+    leadingMarkUnicode32,
+    mappedToNothingUnicode32,
+    markUnicode32,
+    normalizeUnicode32,
+    prohibitedUnicode32,
+    separatorsUnicode32,
+} = await import("../src/lib/unicode32.mts");
 
 const controlsToSpace = /[\t\n\v\f\r\u0085]/g;
-const mappedToNothing = /[\u00AD\u1806\u034F\u180B-\u180D\uFE00-\uFE0F\uFFFC\u200B\p{Cc}\p{Cf}]+/ug;
-const prohibitedCharacters = /[\p{Cn}\p{Co}\p{Cs}\p{Noncharacter_Code_Point}\uFFFD]/u;
-const leadingCombiningCharacter = /^\p{M}/u;
-
-const FULL_CASE_FOLD = new Map([
-    [0x00DF, "ss"],
-    [0x0130, "i\u0307"],
-    [0x0149, "\u02BCn"],
-    [0x017F, "s"],
-    [0x01F0, "j\u030C"],
-    [0x0390, "\u03B9\u0308\u0301"],
-    [0x03B0, "\u03C5\u0308\u0301"],
-    [0x0587, "\u0565\u0582"],
-    [0x1E96, "h\u0331"],
-    [0x1E97, "t\u0308"],
-    [0x1E98, "w\u030A"],
-    [0x1E99, "y\u030A"],
-    [0x1E9A, "a\u02BE"],
-    [0x1E9E, "ss"],
-    [0xFB00, "ff"],
-    [0xFB01, "fi"],
-    [0xFB02, "fl"],
-    [0xFB03, "ffi"],
-    [0xFB04, "ffl"],
-    [0xFB05, "st"],
-    [0xFB06, "st"],
-]);
-
-function foldCase(str) {
-    let out = "";
-    for (const ch of str) {
-        const mapped = FULL_CASE_FOLD.get(ch.codePointAt(0));
-        out += mapped ?? ch.toLowerCase();
-    }
-    return out;
-}
 
 function prepStringUnconditional(str, options) {
     let mapped = str
         .replace(controlsToSpace, " ")
-        .replace(mappedToNothing, "");
+        .replace(mappedToNothingUnicode32, "")
+        .replace(separatorsUnicode32, " ");
+    if (prohibitedUnicode32.test(mapped)) return undefined;
     if (options?.caseFold === true) {
-        mapped = foldCase(mapped);
+        mapped = foldUnicode32(mapped);
     }
-    mapped = mapped.normalize("NFKC");
-    if (mapped.length === 0 || prohibitedCharacters.test(mapped) || leadingCombiningCharacter.test(mapped)) {
+    mapped = normalizeUnicode32(mapped);
+    if (mapped.length === 0 || prohibitedUnicode32.test(mapped) || leadingMarkUnicode32.test(mapped)) {
         return undefined;
     }
-    const trimmed = mapped.replace(/\s+/g, " ").trim();
-    return trimmed.length === 0 ? " " : trimmed;
+    let output = "";
+    let pending = false;
+    const chars = [...mapped];
+    for (let i = 0; i < chars.length; i++) {
+        if (chars[i] === " " && !(chars[i + 1] && markUnicode32.test(chars[i + 1]))) {
+            pending = true;
+        } else {
+            if (pending && output) output += " ";
+            output += chars[i];
+            pending = false;
+        }
+    }
+    return output || " ";
 }
 
 function assertAgrees() {
@@ -105,7 +110,15 @@ function assertAgrees() {
         "François Müller",
         "Straße",
         "STRASSE",
+        "ẞ",
+        "ς",
+        "ᾀ",
+        "\u{1D400}",
+        "\u10A0",
+        "\u{10426}",
         "John\tSmith",
+        "a\u200B\u00A0b",
+        "\u00A0\u0301a",
         "John\u00ADSmith",
         "a\u200Cb",
         "a\uFE00b",
@@ -198,16 +211,18 @@ function runSuite(title, inputs, options) {
 
 assertAgrees();
 
-for (const options of [undefined, { caseFold: true }]) {
-    const label = options ? "caseFold" : "exact";
-    await runSuite(`${label}: clean short`, cleanShort, options);
-    await runSuite(`${label}: clean internal spaces`, cleanSpaces, options);
-    await runSuite(`${label}: clean long`, cleanLong, options);
-    await runSuite(`${label}: dirty whitespace`, dirtySpace, options);
-    await runSuite(`${label}: dirty map / normalize`, dirtyMap, options);
-    await runSuite(`${label}: mixed batch`, mixed, options);
-    await runSuite(`${label}: dns labels`, dns, options);
-    await runSuite(`${label}: soft hyphen at end of 81 chars`, dirtyLate, options);
+if (!process.argv.includes("--check-only")) {
+    for (const options of [undefined, { caseFold: true }]) {
+        const label = options ? "caseFold" : "exact";
+        await runSuite(`${label}: clean short`, cleanShort, options);
+        await runSuite(`${label}: clean internal spaces`, cleanSpaces, options);
+        await runSuite(`${label}: clean long`, cleanLong, options);
+        await runSuite(`${label}: dirty whitespace`, dirtySpace, options);
+        await runSuite(`${label}: dirty map / normalize`, dirtyMap, options);
+        await runSuite(`${label}: mixed batch`, mixed, options);
+        await runSuite(`${label}: dns labels`, dns, options);
+        await runSuite(`${label}: soft hyphen at end of 81 chars`, dirtyLate, options);
+    }
 }
 
 void sink;

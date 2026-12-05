@@ -9,7 +9,7 @@ import { onStoredValue } from "./onStoredValue.spec.mjs";
 describe("dualStringMatch", () => {
     it("accepts supplementary characters while preserving case sensitivity", () => {
         const encode = (operation: string) => _encode_DualStringSyntax(
-            new DualStringSyntax({ uTF8String: operation }, { uTF8String: "file\u{1F600}" }),
+            new DualStringSyntax({ uTF8String: operation }, { uTF8String: "file\u{20000}" }),
             DER,
         );
         const matcher = onStoredValue(dualStringMatch);
@@ -24,7 +24,7 @@ describe("dualStringMatch", () => {
         )).toBeUndefined();
     });
 
-    it.each(["\u0378", "\uE000", "\uFDD0", "\u{10FFFF}"])(
+    it.each(["\u0378", "\u{1F600}", "\uE000", "\uFDD0", "\u{10FFFF}"])(
         "rejects a prohibited code point in a stored value: %s",
         (invalid) => {
             expect(dualStringMatchTyped(

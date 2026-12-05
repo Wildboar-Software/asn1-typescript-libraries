@@ -235,6 +235,15 @@ describe("compareAttributeTypeAndValue", () => {
             expect(a.toKey()).toBe(b.toKey());
         });
 
+        it("matches and keys final sigma and polytonic Greek case-fold equivalents", () => {
+            for (const [left, right] of [["σ", "ς"], ["\u1F80", "\u1F00\u03B9"]]) {
+                const a = atav(id_at_commonName, utf8(left));
+                const b = atav(id_at_commonName, utf8(right));
+                expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+                expect(a.toKey()).toBe(b.toKey());
+            }
+        });
+
         it("matches equal strings in different string types", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_commonName, printable("smith"));

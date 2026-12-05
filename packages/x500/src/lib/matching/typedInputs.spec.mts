@@ -36,6 +36,7 @@ import {
 import { evaluateLanguageContext } from "./context/languageContext.mjs";
 import { evaluateTemporalContext } from "./context/temporalContext.mjs";
 import { readDirectoryString } from "./readValue.mjs";
+import { TimeSpecification_time_absolute } from "../modules/SelectedAttributeTypes/TimeSpecification-time-absolute.ta.mjs";
 
 function uds (value: string): ASN1Element {
     return _encode_UnboundedDirectoryString(
@@ -101,7 +102,8 @@ describe("typed matching inputs", () => {
                 _encodeUTF8String("ＦＯＯ", DER),
                 { caseFold: true },
             )).toBe("foo");
-            expect(normalize).toHaveBeenCalledTimes(1);
+            // Deriving Unicode 3.2 B.2 may also normalize individual code points.
+            expect(normalize).toHaveBeenCalled();
         } finally {
             normalize.mockRestore();
         }
@@ -154,10 +156,10 @@ describe("typed matching inputs", () => {
 
     it("matches a Date assertion against a decoded TimeSpecification", () => {
         const spec = new TimeSpecification({
-            absolute: {
-                startTime: new Date("2020-01-01T00:00:00Z"),
-                endTime: new Date("2020-12-31T00:00:00Z"),
-            },
+            absolute: new TimeSpecification_time_absolute(
+                new Date("2020-01-01T00:00:00Z"),
+                new Date("2020-12-31T00:00:00Z"),
+            ),
         });
         expect(evaluateTemporalContext(new Date("2020-06-01T00:00:00Z"), spec)).toBe(true);
         expect(evaluateTemporalContext({ at: new Date("2019-01-01T00:00:00Z") }, spec)).toBe(false);

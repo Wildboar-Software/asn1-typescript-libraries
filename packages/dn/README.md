@@ -52,9 +52,10 @@ Some functionality specific to `RDNSequence` and `Name` are:
   [IETF RFC 2247](https://datatracker.ietf.org/doc/html/rfc2247).
 
 This package also exports the string preparation functionality as described in
-ITU-T Recommendation X.520 (2019), Section 7. Unicode properties and
-normalization use the JavaScript runtime's Unicode data, so results can vary
-between runtimes with different Unicode versions.
+ITU-T Recommendation X.520 (2019), Section 7. String preparation uses Unicode
+3.2 properties and normalization, and RFC 3454 Appendix B.2 case folding.
+Characters unassigned in Unicode 3.2 are prohibited. The Unicode 3.2 data is
+vendored from `@unicode/unicode-3.2.0`; see `UNICODE-DATA-LICENSE.md`.
 
 When encoding with DER or CER, attribute values and unrecognized extensions
 must already use the requested encoding rules. These are open ASN.1 types, so

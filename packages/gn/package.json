@@ -39,7 +39,7 @@
         "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.5.1",
         "@wildboar/dn": "npm:@jsr/wildboar__dn@2.x.x",
         "@wildboar/or-address": "npm:@jsr/wildboar__or-address@1.x.x",
-        "@wildboar/teletex": "npm:@jsr/wildboar__teletex@^1.0.3"
+        "@wildboar/teletex": "npm:@jsr/wildboar__teletex@^1.1.0"
     },
     "type": "module",
     "main": "./src/index.js",

@@ -39,12 +39,12 @@ describe("prepString()", () => {
     it("case-folds supplementary characters alongside special BMP mappings", () => {
         expect(prepString("\u{10400}ΣStraße", { caseFold: true }))
             .toBe("\u{10428}σstrasse");
-        expect(prepString("\u{1F600}\u{20000}")).toBe("\u{1F600}\u{20000}");
+        expect(prepString("\u{20000}\u{10400}")).toBe("\u{20000}\u{10400}");
         expect(prepString("\u{1D400}")).toBe("A");
     });
 
     it("case-folds the Deseret supplementary alphabet", () => {
-        for (let cp = 0x10400; cp <= 0x10427; cp++) {
+        for (let cp = 0x10400; cp <= 0x10425; cp++) {
             expect(prepString(String.fromCodePoint(cp), { caseFold: true }))
                 .toBe(String.fromCodePoint(cp + 0x28));
         }
@@ -64,7 +64,7 @@ describe("prepString()", () => {
     });
 
     it("allows valid pairs in the exported prohibited-character expression", () => {
-        for (const valid of ["\u{10000}", "\u{10400}\u{10428}", "A\u{1F600}B"]) {
+        for (const valid of ["\u{10400}", "\u{10400}\u{10428}", "A\u{20000}B"]) {
             expect(prohibitedCharacters.test(valid)).toBe(false);
         }
         for (const invalid of ["\uD800", "\uDC00", "\uD800\uD800\uDC00", "\uFFFD"]) {
@@ -107,7 +107,7 @@ describe("prepString()", () => {
     it("allows non-leading marks and maps ignorable leading marks before checking", () => {
         expect(prepString("x\u0301")).toBe("x\u0301".normalize("NFKC"));
         expect(prepString("a\u093Eb")).toBe("a\u093Eb");
-        expect(prepString("\u{1F600}\u0301")).toBe("\u{1F600}\u0301");
+        expect(prepString("\u{20000}\u0301")).toBe("\u{20000}\u0301");
         expect(prepString("x\u{1D165}")).toBe("x\u{1D165}");
         expect(prepString("\u034Fa")).toBe("a");
         expect(prepString("\uFE00a")).toBe("a");
@@ -115,9 +115,46 @@ describe("prepString()", () => {
         expect(prepString(" \u0301a")).toBeDefined();
     });
 
-    it("uses the runtime's Unicode assignment data", () => {
-        const character = "\u{1FAE9}";
-        expect(prepString(character)).toBe(/\p{Cn}/u.test(character) ? undefined : character);
+    it.each(["\u1E9E", "\u08E2", "\u2064", "\u1D2C", "\u{10426}", "\u{1F600}", "\u{1FAE9}"])(
+        "rejects characters unassigned in Unicode 3.2: %s",
+        (character) => {
+            expect(prohibitedCharacters.test(character)).toBe(true);
+            for (const prefix of ["", "a".repeat(70)]) {
+                expect(prepString(`${prefix}${character}`)).toBeUndefined();
+                expect(prepString(`${prefix}${character}`, { caseFold: true })).toBeUndefined();
+            }
+        },
+    );
+
+    it("uses Unicode 3.2 mark and separator properties", () => {
+        // U+06DE was an enclosing mark in 3.2, but is now a symbol.
+        expect(prepString("\u06DEa")).toBeUndefined();
+        expect(prepString("a\u2028b\u2029c")).toBe("a b c");
+        expect(prepString("a\u200Bb")).toBe("ab");
+        expect(prepString("a\u200B\u00A0b")).toBe("a b");
+        expect(prepString("\u00A0\u0301a")).toBe(" \u0301a");
+        expect(prepString(" \u0301a")).toBe(" \u0301a");
+        expect(prepString("a  \u0301b")).toBe("a  \u0301b");
+    });
+
+    it.each([0, 62, 63, 64, 70])("maps separators and deletes U+200B at prefix length %s", (length) => {
+        const input = `${"A".repeat(length)}x\u200By\u1680z\t\u0085t`;
+        const suffix = "xy z t";
+        expect(prepString(input)).toBe(`${"A".repeat(length)}${suffix}`);
+        expect(prepString(input, { caseFold: true })).toBe(`${"a".repeat(length)}${suffix}`);
+    });
+
+    it.each([
+        [0x2F868, 0x2136A],
+        [0x2F874, 0x5F33],
+        [0x2F91F, 0x43AB],
+        [0x2F95F, 0x7AAE],
+        [0x2F9BF, 0x4D57],
+    ])("uses the original Unicode 3.2 normalization for U+%s", (source, target) => {
+        const character = String.fromCodePoint(source);
+        const expected = String.fromCodePoint(target);
+        expect(prepString(character)).toBe(expected);
+        expect(prepString(character, { caseFold: true })).toBe(expected);
     });
 
     it.each([0, 70])("maps supplementary format characters at prefix length %s", (length) => {
@@ -154,6 +191,30 @@ describe("prepString()", () => {
             .toBe(prepString("Straße", { caseFold: true }));
     });
 
+    it.each([0, 62, 63, 70])("folds final sigma with a prefix of length %s", (length) => {
+        const prefix = "A".repeat(length);
+        expect(prepString(`${prefix}ς`, { caseFold: true })).toBe(`${"a".repeat(length)}σ`);
+        expect(prepString(`${prefix}σ`, { caseFold: true })).toBe(`${"a".repeat(length)}σ`);
+    });
+
+    it.each([
+        ["\u1F80", "\u1F00\u03B9"],
+        ["\u1F88", "\u1F00\u03B9"],
+        ["\u1FB7", "\u03B1\u0342\u03B9"],
+        ["\u03D2", "\u03C5"],
+        ["\u{1D400}", "a"],
+        ["\u2103", "\u00B0c"],
+    ])("uses the RFC B.2 mapping of %s", (input, expected) => {
+        expect(prepString(input, { caseFold: true })).toBe(expected.normalize("NFKC"));
+    });
+
+    it("uses B.2 rather than later lowercase mappings for Unicode 3.2", () => {
+        // U+10A0 was assigned in 3.2 but has no B.2 mapping; modern lowercase
+        // rules must not introduce a mapping that the RFC does not have.
+        expect(prepString("\u10A0", { caseFold: true })).toBe("\u10A0");
+        expect(prepString("\u13A0", { caseFold: true })).toBe("\u13A0");
+    });
+
     it("lowercases a trailing capital sigma one code point at a time", () => {
         expect(prepString("ΟΣ", { caseFold: true })).toBe("οσ");
         expect(prepString("AΣ", { caseFold: true })).toBe("aσ");
@@ -176,7 +237,7 @@ describe("prepString()", () => {
         const deleted: string[] = [
             "\u00AD", "\u1806", "\u034F", "\u180B", "\u180C", "\u180D",
             "\uFE00", "\uFE0F", "\uFFFC", "\u200B", "\u200C", "\u200D",
-            "\u2060", "\uFEFF", "\u08E2", "\u0000", "\u0001", "\u007F", "\u009F",
+            "\u2060", "\uFEFF", "\u0000", "\u0001", "\u007F", "\u009F",
         ];
         for (const ch of deleted) {
             expect(prepString(`a${ch}b`)).toBe("ab");
