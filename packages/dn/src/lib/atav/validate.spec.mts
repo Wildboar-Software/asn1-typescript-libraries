@@ -175,6 +175,12 @@ describe("validateAttributeTypeAndValueString() with escaped values", () => {
         expectInvalid("objectIdentifier=1.2\\00", true);
     });
 
+    it("preserves escaped U+FEFF when checking attribute value semantics", () => {
+        expectValid("cn=\\EF\\BB\\BF42", true);
+        expectInvalid("oidC=\\EF\\BB\\BF42", true);
+        expectInvalid("objectIdentifier=\\EF\\BB\\BF1.2.3", true);
+    });
+
     it("rejects unescaped leading and trailing spaces", () => {
         expectInvalid("cn= foo", true);
         expectInvalid("cn=foo ", true);

@@ -138,6 +138,24 @@ describe("rdnSequenceFromStringX520()", () => {
         expect(rdnSequenceToString(dn)).toBe("cn=Lučić,c=US");
     });
 
+    it.each([
+        ["\\EF\\BB\\BF", "\uFEFF"],
+        ["\\EF\\BB\\BFx", "\uFEFFx"],
+        ["x\\EF\\BB\\BFy", "x\uFEFFy"],
+        ["x\\EF\\BB\\BFy\\EF\\BB\\BFz", "x\uFEFFy\uFEFFz"],
+    ])("preserves escaped and literal U+FEFF in the attribute value %s", (escapedValue, value) => {
+        const escaped = `cn=${escapedValue},ou=People`;
+        const literal = `cn=${value},ou=People`;
+        expect(parse(escaped)).toEqual(parse(literal));
+
+        const dn = rdnSequenceFromStringX520(escaped);
+        expect(dn.map((rdn) => rdn[0].type_.toString())).toEqual(["2.5.4.3", "2.5.4.11"]);
+        expect(dn[0][0].value.utf8String).toBe(value);
+        expect(rdnSequenceToString(dn)).toBe(literal);
+        expect(rdnSequenceFromStringX520(rdnSequenceToString(dn))[0][0].value.utf8String)
+            .toBe(value);
+    });
+
     it("parses known numeric types with string values without reordering RDNs", () => {
         const dn = rdnSequenceFromStringX520("2.5.4.3=Bob,2.5.4.6=US");
         expect(dn.map((rdn) => rdn[0].type_.toString())).toEqual(["2.5.4.3", "2.5.4.6"]);

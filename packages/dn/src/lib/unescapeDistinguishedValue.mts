@@ -29,7 +29,9 @@ function isHexPairAt (str: string, index: number): boolean {
 
 function decodeUtf8 (bytes: number[]): string {
     try {
-        return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes));
+        // An escaped byte run is value data, not a BOM-signed document.
+        // `ignoreBOM: true` preserves an initial U+FEFF rather than stripping it.
+        return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(bytes));
     } catch {
         throw new SyntaxError("malformed escape");
     }
@@ -45,10 +47,11 @@ function decodeUtf8 (bytes: number[]): string {
  * `<`, `=`, `>`, or `\` yields that character. A backslash followed by
  * two hex digits yields that octet. Adjacent hex pairs are one UTF-8
  * sequence, which is how `\00` becomes NUL and `\C4\8D` becomes U+010D.
+ * An escaped U+FEFF is preserved as a character, not stripped as a BOM.
  *
  * @param str The escaped distinguished value.
  * @returns The unescaped value.
- * @throws {SyntaxError} When a backslash is not a valid escape pair.
+ * @throws {SyntaxError} When an escape is malformed or its octets are not valid UTF-8.
  * The message is lowercase.
  * @function
  */
