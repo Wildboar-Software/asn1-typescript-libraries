@@ -319,6 +319,7 @@ describe("postal addresses", () => {
 describe("distinguishedValueToString() with comparable", () => {
     const commonName = ObjectIdentifier.fromParts([2, 5, 4, 3]);
     const serialNumber = ObjectIdentifier.fromParts([2, 5, 4, 5]);
+    const urnC = ObjectIdentifier.fromParts([2, 5, 4, 89]);
     const telephoneNumber = ObjectIdentifier.fromParts([2, 5, 4, 20]);
     const postalAddress = ObjectIdentifier.fromParts([2, 5, 4, 16]);
     const dnsName = ObjectIdentifier.fromParts([2, 5, 4, 100]);
@@ -353,8 +354,15 @@ describe("distinguishedValueToString() with comparable", () => {
             .toBe(cmp(commonName, _encodeUTF8String("STRASSE", BER)));
     });
 
-    it("does not case-fold serialNumber", () => {
-        expect(cmp(serialNumber, _encodePrintableString("  ABC  123 ", BER))).toBe("ABC 123");
+    it("case-folds serialNumber", () => {
+        expect(cmp(serialNumber, _encodePrintableString("  ABC  123 ", BER))).toBe("abc 123");
+    });
+
+    it("preserves case while preparing urnC", () => {
+        expect(cmp(urnC, _encodePrintableString("  ABC  123 ", BER))).toBe("ABC 123");
+        expect(cmp(urnC, _encodePrintableString("  abc  123 ", BER))).toBe("abc 123");
+        expect(distinguishedValueToString(urnC, _encodePrintableString("  ABC  123 ", BER)))
+            .toBe("  ABC  123 ");
     });
 
     it("truncates UTCTime and GeneralizedTime to seconds", () => {

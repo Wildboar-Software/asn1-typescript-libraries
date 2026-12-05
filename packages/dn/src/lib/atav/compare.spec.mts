@@ -21,6 +21,7 @@ import {
     id_at_serialNumber,
     id_at_surname,
     id_at_telephoneNumber,
+    id_at_urnC,
     id_mail,
 } from "./distinguishedTypeToString.mjs";
 
@@ -256,12 +257,27 @@ describe("compareAttributeTypeAndValue", () => {
             expect(compareAttributeTypeAndValue(a, b)).toBe(false);
         });
 
-        it("is case-sensitive for serialNumber", () => {
+        it("matches serialNumber without regard to case or insignificant spaces", () => {
             const a = atav(id_at_serialNumber, printable("ABC123"));
             const b = atav(id_at_serialNumber, printable("abc123"));
             const c = atav(id_at_serialNumber, printable(" ABC123 "));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(false);
+            const d = atav(id_at_serialNumber, printable("ABC124"));
+            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
             expect(compareAttributeTypeAndValue(a, c)).toBe(true);
+            expect(compareAttributeTypeAndValue(a, d)).toBe(false);
+            expect(a.toKey()).toBe(b.toKey());
+            expect(a.toKey()).toBe(c.toKey());
+            expect(a.toKey()).not.toBe(d.toKey());
+        });
+
+        it("matches urnC with case exact semantics and insignificant spaces", () => {
+            const a = atav(id_at_urnC, printable("ABC 123"));
+            const same = atav(id_at_urnC, printable(" ABC  123 "));
+            const differentCase = atav(id_at_urnC, printable("abc 123"));
+            expect(compareAttributeTypeAndValue(a, same)).toBe(true);
+            expect(compareAttributeTypeAndValue(a, differentCase)).toBe(false);
+            expect(a.toKey()).toBe(same.toKey());
+            expect(a.toKey()).not.toBe(differentCase.toKey());
         });
 
         it("ignores spaces and hyphens in telephone numbers", () => {

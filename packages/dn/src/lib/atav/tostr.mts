@@ -198,7 +198,7 @@ function comparableString (
 ): string {
     const typeName: string | null = distinguishedTypeToFriendlyString(type_);
     const trimmed: string = str.trim();
-    if (typeName === "serialNumber") {
+    if (typeName === "urnC") {
         return prepString(str) ?? str;
     }
     if (telephoneTypes.has(typeName as string)) {
@@ -306,7 +306,7 @@ function timeToString (time: Date, comparable: boolean): string {
  * arbitrary attribute type is not known, this is heuristic:
  *
  * - Strings are prepared per ITU-T Recommendation X.520, Section 7, with case
- *   folding, except for `serialNumber`, which is case-sensitive.
+ *   folding, except for `urnC`, which is case-sensitive.
  * - Telephone number attribute types, and `PrintableString`s of unrecognized
  *   types that look like international telephone numbers, have spaces and
  *   hyphens removed.

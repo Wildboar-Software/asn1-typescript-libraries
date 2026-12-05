@@ -74,6 +74,18 @@ describe("compareRDNSequence", () => {
     });
 
     describe("in-order comparison", () => {
+        it("uses the serialNumber and urnC matching rules in comparisons and keys", () => {
+            const serialNumber = ObjectIdentifier.fromParts([2, 5, 4, 5]);
+            const urnC = ObjectIdentifier.fromParts([2, 5, 4, 89]);
+            const a: RDNSequence = [[atav(serialNumber, "ABC", true)], [atav(urnC, "Example", true)]];
+            const same: RDNSequence = [[atav(serialNumber, "abc", true)], [atav(urnC, " Example ", true)]];
+            const different: RDNSequence = [[atav(serialNumber, "abc", true)], [atav(urnC, "example", true)]];
+            expect(compareRDNSequence(a, same)).toBe(true);
+            expect(rdnSequenceToKey(a)).toBe(rdnSequenceToKey(same));
+            expect(compareRDNSequence(a, different)).toBe(false);
+            expect(rdnSequenceToKey(a)).not.toBe(rdnSequenceToKey(different));
+        });
+
         it("matches identical sequences", () => {
             const a: RDNSequence = [
                 [atav(id_at_countryName, "US", true)],
