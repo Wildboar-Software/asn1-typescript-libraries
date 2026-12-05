@@ -6,6 +6,7 @@
 import {
     PresentationAddress,
 } from "@wildboar/presentation-address";
+import { stringToTeletex } from "@wildboar/teletex";
 import {
     ORAddress,
     type CountryName,
@@ -141,8 +142,7 @@ export function pdsParameterFromString(s: string): PDSParameter {
     if (Array.from(s).every((c) => isPrintableCharacter(c.charCodeAt(0)))) {
         return new PDSParameter(s);
     }
-    // TODO: Validate that this is actually teletex.
-    return new PDSParameter(undefined, new TextEncoder().encode(s));
+    return new PDSParameter(undefined, stringToTeletex(s));
 }
 
 export function postalCodeFromString(s: string): PostalCode | null {
@@ -265,10 +265,9 @@ export function teletexDomainDefinedAttributeFromString(s: string): TeletexDomai
     }
     const label = s.slice(0, eqIdx);
     const value = s.slice(eqIdx + 1);
-    // TODO: Validate that this is actually teletex.
     return new TeletexDomainDefinedAttribute(
-        new TextEncoder().encode(label),
-        new TextEncoder().encode(value),
+        stringToTeletex(label),
+        stringToTeletex(value),
     );
 }
 
@@ -291,12 +290,11 @@ export function teletexPersonalNameFromString(s: string): TeletexPersonalName | 
     if (!surname) {
         return null;
     }
-    // TODO: Validate that this is actually teletex.
     return new TeletexPersonalName(
-        new TextEncoder().encode(surname),
-        givenName ? new TextEncoder().encode(givenName) : undefined,
-        initials ? new TextEncoder().encode(initials) : undefined,
-        generationQualifier ? new TextEncoder().encode(generationQualifier) : undefined,
+        stringToTeletex(surname),
+        givenName ? stringToTeletex(givenName) : undefined,
+        initials ? stringToTeletex(initials) : undefined,
+        generationQualifier ? stringToTeletex(generationQualifier) : undefined,
     );
 }
 
@@ -371,7 +369,7 @@ export function unformattedPostalAddressFromString(s: string): UnformattedPostal
     if (!isPrintable) {
         return new UnformattedPostalAddress(
             undefined,
-            new TextEncoder().encode(lines.join("\r\n")),
+            stringToTeletex(lines.join("\r\n")),
         );
     }
     return new UnformattedPostalAddress(lines);

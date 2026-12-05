@@ -129,6 +129,7 @@ export class TeletexDomainDefinedAttribute {
      * 
      * @param s The string representation of this `TeletexDomainDefinedAttribute`.
      * @returns The `TeletexDomainDefinedAttribute` represented by the string.
+     * @throws If the type or value cannot be represented by the Teletex encoder.
      */
     public static fromString(s: string): TeletexDomainDefinedAttribute | null {
         return teletexDomainDefinedAttributeFromString(s);

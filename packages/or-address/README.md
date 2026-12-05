@@ -39,6 +39,12 @@ MIXER Teletex values are interpreted as Latin-1 only. T.61-specific character
 sets and ISO 2022 character-set switching are not supported; escape and shift
 controls throw an error.
 
+Standalone Unicode-to-Teletex conversions use `@wildboar/teletex` and reject
+unsupported text. The encoder does not normalize input: precomposed characters
+without a direct mapping may require decomposition (e.g., `.normalize("NFD")`).
+Decoded accents are returned as combining characters. Full O/R address parsing
+uses universal attributes for non-PrintableString text where available.
+
 In RFC 1685, an omitted or empty ADMD means a single space, which is omitted
 when printing. In RFC 2156, an omitted ADMD defaults to a space when a country
 is present; an explicitly empty ADMD remains empty.

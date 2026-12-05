@@ -7,7 +7,7 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { escape_oraddress_attribute_value } from "../../utils.mjs";
-import { teletexToString } from "@wildboar/teletex";
+import { stringToTeletex, teletexToString } from "@wildboar/teletex";
 import { teletexPersonalNameToRFC2156String } from "../../display.mjs";
 import { type PersonalNameJSON } from "../../types.mjs";
 import { ub_surname_length } from "./ub-surname-length.va.mjs";
@@ -249,6 +249,7 @@ export class TeletexPersonalName {
      * 
      * @param s The string representation of this `TeletexPersonalName`.
      * @returns The `TeletexPersonalName` represented by the string.
+     * @throws If a name component cannot be represented by the Teletex encoder.
      */
     public static fromString(s: string): TeletexPersonalName | null {
         return teletexPersonalNameFromString(s);
@@ -288,12 +289,12 @@ export class TeletexPersonalName {
     public static fromRFC2156String(s: string): TeletexPersonalName {
         const name = PersonalName.fromRFC2156String(s);
         return new TeletexPersonalName(
-            new TextEncoder().encode(name.surname),
+            stringToTeletex(name.surname),
             name.given_name
-                ? new TextEncoder().encode(name.given_name)
+                ? stringToTeletex(name.given_name)
                 : undefined,
             name.initials
-                ? new TextEncoder().encode(name.initials)
+                ? stringToTeletex(name.initials)
                 : undefined,
         );
     }
