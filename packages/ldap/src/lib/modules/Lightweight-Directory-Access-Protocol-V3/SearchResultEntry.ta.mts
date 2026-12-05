@@ -8,8 +8,6 @@ import {
   External as _External,
   EmbeddedPDV as _PDV,
   ASN1ConstructionError as _ConstructionError,
-  ASN1TagClass,
-  ASN1UniversalType,
 } from '@wildboar/asn1';
 import * as $ from '@wildboar/asn1/functional';
 import {
@@ -246,9 +244,6 @@ export function _decode_SearchResultEntry(el: _Element): SearchResultEntry {
 export function _encode_SearchResultEntry(
   value: SearchResultEntry
 ): _Element {
-    const attrsEl = _encode_PartialAttributeList(value.attributes, $.BER);
-    attrsEl.tagClass = ASN1TagClass.universal;
-    attrsEl.tagNumber = ASN1UniversalType.sequence;
     const components: _Element[] = [
         _encode_LDAPDN(value.objectName, $.BER),
         _encode_PartialAttributeList(value.attributes, $.BER),
