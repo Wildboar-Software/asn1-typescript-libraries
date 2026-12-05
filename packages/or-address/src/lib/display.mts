@@ -476,18 +476,10 @@ export function displayORAddressComponents(address: ORAddress): string[] {
         components.push("X.121=" + na);
     }
     if (org_name) {
-        if (!org_name.includes(';')) {
-            components.push("O=" + org_name);
-        } else {
-            components.push("O=?");
-        }
+        components.push("O=" + escape_oraddress_attribute_value(org_name, DELIMITER));
     }
     if (ou_names) {
         for (const [i, ou] of ou_names.entries()) {
-            if (ou.includes(';')) {
-                components.push(`OU${i + 1}=?`);
-                continue;
-            }
             components.push(`OU${i + 1}=${escape_oraddress_attribute_value(ou, DELIMITER)}`);
         }
     }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BERElement } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
+import { stringToTeletex } from "@wildboar/teletex";
 import { orAddressFromString } from "./parse.mjs";
 import { orAddressToAttributes } from "./attrs.mjs";
 import {
@@ -19,14 +20,16 @@ import {
     BuiltInDomainDefinedAttribute,
     ExtensionAttribute,
     ORAddress,
-    PersonalName,
     physical_delivery_country_name,
     TeletexDomainDefinedAttribute,
     teletex_domain_defined_attributes,
+    teletex_organization_name,
+    teletex_organizational_unit_names,
     teletex_personal_name,
     UniversalDomainDefinedAttribute,
     universal_domain_defined_attributes,
-    universal_personal_name,
+    universal_organization_name,
+    universal_organizational_unit_names,
     _decode_ORAddress,
     _encode_ORAddress,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
@@ -107,6 +110,85 @@ describe("RFC 1685 personal name display", () => {
         expect(orAddressFromString(expected).toString()).toBe(expected);
     });
 
+});
+
+describe("RFC 1685 organization display", () => {
+    it.each([
+        ["a;b", "a;;b"],
+        [";leading", ";;leading"],
+        ["trailing;", "trailing;;"],
+        ["a;;b", "a;;;;b"],
+        [";", ";;"],
+    ])("preserves semicolons in organization and unit values: %s", (value, escaped) => {
+        const text = `O=${escaped};OU1=${escaped};C=US`;
+        const address = orAddressFromString(text);
+        expect(address.toString()).toBe(text);
+        const attributes = orAddressToAttributes(orAddressFromString(address.toString()));
+        expect(attributes.organization_name).toEqual([value]);
+        expect(attributes.organizational_unit_names).toEqual([[value]]);
+    });
+
+    it("preserves Unicode organization and unit names through ASN.1 and display", () => {
+        const text = "O=Café;;Research;OU1=Équipe;;A;OU2=Unit;;B;C=US";
+        const address = orAddressFromString(text);
+        expect(address.extension_attributes?.map((attr) => attr.extension_attribute_type))
+            .toEqual(expect.arrayContaining([
+                universal_organization_name["&id"],
+                universal_organizational_unit_names["&id"],
+            ]));
+
+        const element = new BERElement();
+        element.fromBytes(_encode_ORAddress(address, $.BER).toBytes());
+        const decoded = _decode_ORAddress(element);
+        expect(decoded.toString()).toBe(text);
+        const attributes = orAddressToAttributes(orAddressFromString(decoded.toString()));
+        expect(attributes.organization_name).toEqual(["Café;Research"]);
+        expect(attributes.organizational_unit_names).toEqual([["Équipe;A", "Unit;B"]]);
+    });
+
+    it("escapes decoded Teletex organization and unit names", () => {
+        const organization = teletex_organization_name;
+        const units = teletex_organizational_unit_names;
+        const address = new ORAddress(
+            new BuiltInStandardAttributes({ iso_3166_alpha2_code: "US" }),
+            undefined,
+            [
+                new ExtensionAttribute(organization["&id"], organization.encoderFor["&Type"]!(
+                    stringToTeletex("Cafe\u0301;Research"), $.DER,
+                )),
+                new ExtensionAttribute(units["&id"], units.encoderFor["&Type"]!(
+                    [stringToTeletex("Main;Office"), stringToTeletex("Team;;B")], $.DER,
+                )),
+            ],
+        );
+        const text = "O=Cafe\u0301;;Research;OU1=Main;;Office;OU2=Team;;;;B;C=US";
+        expect(address.toString()).toBe(text);
+        const attributes = orAddressToAttributes(orAddressFromString(text));
+        expect(attributes.organization_name).toEqual(["Cafe\u0301;Research"]);
+        expect(attributes.organizational_unit_names).toEqual([["Main;Office", "Team;;B"]]);
+    });
+
+    it("continues preferring built-in printable values", () => {
+        const organization = universal_organization_name;
+        const units = universal_organizational_unit_names;
+        const address = new ORAddress(
+            BuiltInStandardAttributes._from_object({
+                country_name: { iso_3166_alpha2_code: "US" },
+                organization_name: "Printable",
+                organizational_unit_names: ["Unit"],
+            }),
+            undefined,
+            [
+                new ExtensionAttribute(organization["&id"], organization.encoderFor["&Type"]!(
+                    new UniversalOrBMPString({ four_octets: "Other;Name" }), $.DER,
+                )),
+                new ExtensionAttribute(units["&id"], units.encoderFor["&Type"]!(
+                    [new UniversalOrBMPString({ four_octets: "Other;Unit" })], $.DER,
+                )),
+            ],
+        );
+        expect(address.toString()).toBe("O=Printable;OU1=Unit;C=US");
+    });
 });
 
 describe("RFC 1685 ISDN display", () => {

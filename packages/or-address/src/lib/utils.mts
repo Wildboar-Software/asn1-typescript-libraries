@@ -41,6 +41,9 @@ export function make_string_safe(s: string, delim: number): string {
  */
 export function escape_oraddress_attribute_value(s: string, delim: number): string {
     const d = String.fromCharCode(delim);
+    if (s.indexOf(d) < 0) {
+        return s; // Delimiter is not present: just return the string.
+    }
     const replacement = d.repeat(2);
     // At least according to ChatGPT, V8 is smart enough to return the original
     // string if the replaced substring is not found, so we don't have to worry
