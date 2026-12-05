@@ -365,6 +365,8 @@ export class AttributeTypeAndValue {
      * change as attribute names become known. String values are escaped per
      * IETF RFC 4514; if the value has no string form, it is its hexadecimal BER
      * encoding (which is never escaped). The key is not meant to be displayed.
+     * For generic SEQUENCEs, heuristic comparison can match values with
+     * different keys, including when their keys fall back to BER.
      *
      * @param stringifyAtav Optional function that replaces conversion of this
      *  attribute type and value to a key. Return `undefined` to use the
@@ -440,11 +442,12 @@ export class AttributeTypeAndValue {
      * {@link compareDistinguishedValuesHeuristically}.
      *
      * @param value The distinguished value to compare to this one's value
-     * @returns `true` if the values (probably) match; `false` otherwise
+     * @returns `true` if the values (probably) match, `false` if they do not,
+     *  or `undefined` if the recursion limit prevents a determination
      * @function
      * @public
      */
-    public compareValue(value: _Element): boolean {
+    public compareValue(value: _Element): boolean | undefined {
         return compareDistinguishedValuesHeuristically(this.type_, this.value, value);
     }
 
@@ -659,14 +662,15 @@ export class AttributeTypeAndValue {
      *
      * @param other The other attribute type and value
      * @param getMatcher Optional function to look up the equality matcher for an attribute type
-     * @returns `true` if they match; `false` otherwise
+     * @returns `true` if they match, `false` if they do not, or `undefined`
+     *  if the matching result cannot be determined
      * @function
      * @public
      */
     public compare(
         other: AttributeTypeAndValue,
         getMatcher?: GetDistinguishedValueMatcher,
-    ): boolean {
+    ): boolean | undefined {
         return compareAttributeTypeAndValue(this, other, getMatcher);
     }
 }

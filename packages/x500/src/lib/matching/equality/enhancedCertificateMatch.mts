@@ -115,7 +115,7 @@ function evaluateEnhancedCertificateAssertion (
     value: Certificate | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     if (ASN1Element.isElement(value)) {
         return evaluateEnhancedCertificateAssertion(
             assertion,
@@ -124,13 +124,16 @@ function evaluateEnhancedCertificateAssertion (
             flags,
         );
     }
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
     const tbs = value.toBeSigned;
     if (assertion.serialNumber && Buffer.compare(assertion.serialNumber, tbs.serialNumber)) {
         return false;
     }
-    if (assertion.issuer && !compareName(assertion.issuer, tbs.issuer, getEqualityMatcher)) {
-        return false;
+    let unknown = false;
+    if (assertion.issuer) {
+        const issuerMatch = compareName(assertion.issuer, tbs.issuer, getEqualityMatcher);
+        if (issuerMatch === false) return false;
+        if (issuerMatch === undefined) unknown = true;
     }
     const ext = extensionReader(tbs.extensions);
     if (assertion.subjectKeyIdentifier) {
@@ -301,9 +304,9 @@ function evaluateEnhancedCertificateAssertion (
     }
 
     if (assertion.subject) {
-        if (!compareName(assertion.subject, tbs.subject, getEqualityMatcher)) {
-            return false;
-        }
+        const subjectMatch = compareName(assertion.subject, tbs.subject, getEqualityMatcher);
+        if (subjectMatch === false) return false;
+        if (subjectMatch === undefined) unknown = true;
     }
 
     if (assertion.nameConstraints) {
@@ -316,7 +319,7 @@ function evaluateEnhancedCertificateAssertion (
         }
     }
 
-    return true;
+    return unknown ? undefined : true;
 }
 
 /**

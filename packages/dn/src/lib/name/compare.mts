@@ -14,7 +14,8 @@ import type { GetDistinguishedValueMatcher } from "../atav/compare.mjs";
  * @param b The other directory name
  * @param getMatcher Optional function to look up the equality matcher for an attribute type
  * @param reverse Whether to compare RDNs from the end (index `len - 1` down to `0`)
- * @returns `true` if the names match; `false` otherwise
+ * @returns `true` if the names match, `false` if they do not, or `undefined`
+ *  if the result cannot be determined
  * @function
  */
 export function compareName(
@@ -22,7 +23,7 @@ export function compareName(
     b: Name,
     getMatcher?: GetDistinguishedValueMatcher,
     reverse: boolean = false,
-): boolean {
+): boolean | undefined {
     if ("rdnSequence" in a && "rdnSequence" in b) {
         return compareRDNSequence(a.rdnSequence, b.rdnSequence, getMatcher, reverse);
     }
@@ -35,14 +36,15 @@ export function compareName(
  * @param a One directory name
  * @param b The other directory name
  * @param getMatcher Optional function to look up the equality matcher for an attribute type
- * @returns `true` if the names match; `false` otherwise
+ * @returns `true` if the names match, `false` if they do not, or `undefined`
+ *  if the result cannot be determined
  * @function
  */
 export function compareNameReverse(
     a: Name,
     b: Name,
     getMatcher?: GetDistinguishedValueMatcher,
-): boolean {
+): boolean | undefined {
     return compareName(a, b, getMatcher, true);
 }
 

@@ -37,16 +37,17 @@ function matchORNameExactFast (
     if (directoryNameAsserted !== directoryNamePresent) {
         return false;
     }
+    let namesMatch: boolean | undefined = true;
     if (directoryNameAsserted) {
         if (!v.directory_name || !a.directoryName) {
             return false;
         }
-        const namesMatch = compareRDNSequence(
+        namesMatch = compareRDNSequence(
             a.directoryName.rdnSequence,
             v.directory_name.rdnSequence,
             namingEqualityMatcher(getEqualityMatcher, flags),
         );
-        if (!namesMatch) {
+        if (namesMatch === false) {
             return false;
         }
     }
@@ -56,7 +57,7 @@ function matchORNameExactFast (
         return false;
     }
     if (a.addressInfo === undefined) {
-        return true;
+        return namesMatch;
     }
     if (!a.addressInfo) {
         return undefined;
@@ -65,7 +66,9 @@ function matchORNameExactFast (
     if (!vInfo) {
         return undefined;
     }
-    return compareORAddressInfo(a.addressInfo, vInfo, "exact", flags);
+    const addressMatch = compareORAddressInfo(a.addressInfo, vInfo, "exact", flags);
+    if (addressMatch === false) return false;
+    return namesMatch === undefined || addressMatch === undefined ? undefined : true;
 }
 
 function matchORNameExactConstantTime (
@@ -77,7 +80,7 @@ function matchORNameExactConstantTime (
     const aHasDN = a.directoryName !== undefined;
     const vHasDN = v.directory_name !== undefined;
     const dnPresenceOk = aHasDN === vHasDN;
-    let namesMatch = true;
+    let namesMatch: boolean | undefined = true;
     if (aHasDN && a.directoryName) {
         namesMatch = compareRDNSequence(
             a.directoryName.rdnSequence,
@@ -101,10 +104,10 @@ function matchORNameExactConstantTime (
             compareORAddressInfo(a.addressInfo, DUMMY_OR_ADDRESS_INFO, "exact", flags);
         }
     }
-    if (!dnPresenceOk || !addrPresenceOk || !namesMatch) {
+    if (!dnPresenceOk || !addrPresenceOk || namesMatch === false || addrResult === false) {
         return false;
     }
-    return addrResult;
+    return namesMatch === undefined || addrResult === undefined ? undefined : true;
 }
 
 export

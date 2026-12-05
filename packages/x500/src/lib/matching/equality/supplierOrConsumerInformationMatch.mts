@@ -50,9 +50,9 @@ function supplierOrConsumerInformationMatchTyped (
     value: ConsumerInformation | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     const v = readDecoded(value, _decode_ConsumerInformation);
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
     const idMatches = (flags & MATCH_FLAG_APPROXIMATE)
         ? approximatelyEqualInts(readInteger(a.agreement_identifier), readInteger(v.agreementID.identifier))
         // Intentional use of `==` to avoid the overhead of `BigInt` comparisons.
@@ -61,7 +61,7 @@ function supplierOrConsumerInformationMatchTyped (
         return false;
     }
     const nameMatches = compareName(a.ae_title, v.ae_title, getEqualityMatcher);
-    return idMatches && nameMatches;
+    return idMatches ? nameMatches : false;
 }
 
 supplierOrConsumerInformationMatchTyped satisfies TypedEquationFunction<AssertionType>;

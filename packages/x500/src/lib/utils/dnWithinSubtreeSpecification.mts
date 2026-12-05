@@ -74,7 +74,7 @@ import compareElements from "../comparators/compareElements.mjs";
  *  identifier that identifies a type and returns an equality matcher.
  * @returns A boolean, which will be `true` if the entry
  *  falls within the subtree specification. `undefined` if a chop exclusion
- *  choice variant is not understood.
+ *  choice variant is not understood or a name comparison is indeterminate.
  * @function
  */
 export
@@ -104,27 +104,30 @@ function dnWithinSubtreeSpecification (
     ) {
         return false;
     }
-    const namingMatcher = valueEqualityMatcher(getEqualityMatcher) ?? (() => compareElements);
-    if (!dnStartsWith(entryDN, base, namingMatcher)) {
-        return false;
-    }
+    const namingMatcher = valueEqualityMatcher(getEqualityMatcher, 0, true) ?? (() => compareElements);
+    const withinBase = dnStartsWith(entryDN, base, namingMatcher);
+    if (withinBase === false) return false;
+    let unknown = withinBase === undefined;
     const localName = asDITDescending(entryDN.slice(base.length));
     for (const spex of sts.specificExclusions ?? []) {
         if ("chopBefore" in spex) {
-            if (dnStartsWith(localName, asDITDescending(spex.chopBefore), namingMatcher)) {
-                return false;
-            }
+            const excluded = dnStartsWith(localName, asDITDescending(spex.chopBefore), namingMatcher);
+            if (excluded === true) return false;
+            if (excluded === undefined) unknown = true;
         } else if ("chopAfter" in spex) {
             const chop = asDITDescending(spex.chopAfter);
             // chopAfter excludes subordinates of the named entry, not the entry itself.
-            if (dnStartsWith(localName, chop, namingMatcher) && (localName.length > chop.length)) {
-                return false;
+            if (localName.length > chop.length) {
+                const excluded = dnStartsWith(localName, chop, namingMatcher);
+                if (excluded === true) return false;
+                if (excluded === undefined) unknown = true;
             }
         } else {
-            return undefined; // Extension not understood.
+            // A later definite exclusion still makes the overall result false.
+            unknown = true; // Extension not understood.
         }
     }
-    return true;
+    return unknown ? undefined : true;
 }
 
 export default dnWithinSubtreeSpecification;

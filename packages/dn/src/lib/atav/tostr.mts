@@ -1,4 +1,4 @@
-import { type ASN1Element, ASN1TagClass, ASN1UniversalType, type OBJECT_IDENTIFIER } from "@wildboar/asn1";
+import { type ASN1Element, ASN1Construction, ASN1Error, ASN1TagClass, ASN1UniversalType, type OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import { distinguishedTypeToFriendlyString } from "./distinguishedTypeToString.mjs";
 import teletexToString from "@wildboar/teletex";
@@ -69,21 +69,40 @@ const directoryStringTagNumbers = new Set([
     ASN1UniversalType.universalString,
 ]);
 
-export
-function looksLikeStringList(value: ASN1Element): boolean {
-    if (value.tagNumber !== ASN1UniversalType.sequence) {
-        return false;
+/**
+ * Read a flat, nonempty list of DirectoryString alternatives, or return null.
+ * @internal
+ */
+export function readStringList(value: ASN1Element): ASN1Element[] | null {
+    if (
+        value.tagClass !== ASN1TagClass.universal
+        || value.tagNumber !== ASN1UniversalType.sequence
+        || value.construction !== ASN1Construction.constructed
+    ) {
+        return null;
     }
-    const els = value.sequence;
+    let els: ASN1Element[];
+    try {
+        els = value.sequence;
+    } catch (e) {
+        // The outer SEQUENCE may be intact even when a child BER element is not.
+        if (e instanceof ASN1Error) return null;
+        throw e;
+    }
     if (els.length === 0) {
-        return false;
+        return null;
     }
     for (let i = 0; i < els.length; i++) {
-        if (!directoryStringTagNumbers.has(els[i].tagNumber)) {
-            return false;
+        if (els[i].tagClass !== ASN1TagClass.universal || !directoryStringTagNumbers.has(els[i].tagNumber)) {
+            return null;
         }
     }
-    return true;
+    return els;
+}
+
+export
+function looksLikeStringList(value: ASN1Element): boolean {
+    return readStringList(value) !== null;
 }
 
 const telephoneTypes: ReadonlySet<string> = new Set([
@@ -264,19 +283,25 @@ function comparableString (
  * `\5C` before joining the lines with `$`. DN escaping is applied separately
  * by the caller when needed.
  *
- * @param type_ The attribute type of the sequence
- * @param value The ASN.1 sequence of lines
+ * @param els The ASN.1 DirectoryString lines
  * @param comparable Whether to prepare the lines for comparison
- * @returns The stringified sequence, or `null` if a line cannot be stringified
+ * @returns The stringified sequence
  */
-function stringListToString(type_: OBJECT_IDENTIFIER, value: ASN1Element, comparable: boolean): string | null {
-    const els = value.sequence;
+function stringListToString(els: ASN1Element[], comparable: boolean): string {
     const ret = new Array<string>(els.length);
     for (let i = 0; i < els.length; i++) {
         const el = els[i];
-        const line = distinguishedValueToString(type_, el);
-        if (line === null) {
-            return null;
+        // Postal lines and heuristically recognized string lists contain
+        // DirectoryString alternatives, never nested lists.
+        // Decode them directly rather than recursively reusing the postal type.
+        let line: string;
+        switch (el.tagNumber) {
+            case ASN1UniversalType.teletexString: line = teletexToString(el.teletexString); break;
+            case ASN1UniversalType.printableString: line = el.printableString; break;
+            case ASN1UniversalType.utf8String: line = el.utf8String; break;
+            case ASN1UniversalType.bmpString: line = el.bmpString; break;
+            case ASN1UniversalType.universalString: line = el.universalString; break;
+            default: throw new Error("Invalid DirectoryString tag");
         }
         const normalized = comparable ? caseIgnore(line) : line;
         // RFC 4517 postal-address escaping precedes RFC 4514 DN escaping.
@@ -366,14 +391,15 @@ function distinguishedValueToString(
             .join(".");
         case (ASN1UniversalType.time): return value.time;
         case (ASN1UniversalType.sequence): {
-            if (
-                type_.isEqualTo(id_at_postalAddress)
-                || type_.isEqualTo(id_at_registeredAddress)
-                || looksLikeStringList(value)
-            ) {
-                return stringListToString(type_, value, comparable);
+            if (type_.isEqualTo(id_at_postalAddress) || type_.isEqualTo(id_at_registeredAddress)) {
+                // X.520 PostalAddress specifically requires a flat string list.
+                const lines = readStringList(value);
+                return lines ? stringListToString(lines, comparable) : null;
             }
-            return null;
+            // Other SEQUENCEs are only displayed this way if they resemble
+            // a string list; their actual attribute syntax may be different.
+            const lines = readStringList(value);
+            return lines ? stringListToString(lines, comparable) : null;
         }
         case (ASN1UniversalType.numericString): return s(value.numericString);
         case (ASN1UniversalType.printableString): return s(value.printableString);
@@ -513,6 +539,8 @@ export function attributeTypeAndValueToLdapString(
  * identifier. The value is normalized by {@link distinguishedValueToString}
  * with `comparable` set and escaped per IETF RFC 4514, or, if it has no string
  * form, is its hexadecimal BER encoding (which is never escaped).
+ * For generic SEQUENCEs, heuristic comparison may match values with different
+ * keys, including when their keys fall back to hexadecimal BER encodings.
  *
  * @param atav The attribute type and value
  * @param stringifyAtav Optional function that replaces conversion of this

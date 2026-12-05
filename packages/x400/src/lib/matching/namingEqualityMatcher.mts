@@ -28,6 +28,6 @@ function namingEqualityMatcher(
             new AttributeTypeAndValue(attributeType, value),
             getEqualityMatcher,
             flags | MATCH_FLAG_USED_FOR_NAME,
-        ) === true;
+        );
     };
 }

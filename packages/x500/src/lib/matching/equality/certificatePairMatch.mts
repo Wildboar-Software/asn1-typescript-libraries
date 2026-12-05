@@ -40,7 +40,7 @@ function certificatePairMatchTyped (
     value: CertificatePair | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     const v = readDecoded(value, _decode_CertificatePair);
     if (v.isEmpty()) {
         if (flags & MATCH_FLAG_DEBUG) {
@@ -54,10 +54,20 @@ function certificatePairMatchTyped (
     const issuedTo = a.issuedToThisCAAssertion;
     const issuedByCert = v.issuedByThisCA;
     const issuedToCert = v.issuedToThisCA;
-    return (
-        (!issuedBy || (!!issuedByCert && evaluateCertificateAssertion(issuedBy, issuedByCert, getMatcher, flags)))
-        && (!issuedTo || (!!issuedToCert && evaluateCertificateAssertion(issuedTo, issuedToCert, getMatcher, flags)))
-    );
+    let unknown = false;
+    if (issuedBy) {
+        if (!issuedByCert) return false;
+        const result = evaluateCertificateAssertion(issuedBy, issuedByCert, getMatcher, flags);
+        if (result === false) return false;
+        if (result === undefined) unknown = true;
+    }
+    if (issuedTo) {
+        if (!issuedToCert) return false;
+        const result = evaluateCertificateAssertion(issuedTo, issuedToCert, getMatcher, flags);
+        if (result === false) return false;
+        if (result === undefined) unknown = true;
+    }
+    return unknown ? undefined : true;
 }
 
 certificatePairMatchTyped satisfies TypedEquationFunction<CertificatePairAssertion>;

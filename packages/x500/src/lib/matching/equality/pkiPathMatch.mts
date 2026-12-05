@@ -44,7 +44,7 @@ function pkiPathMatchTyped (
     value: PkiPath | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     const v = readDecoded(value, _decode_PkiPath);
     if (v.length === 0) {
         if (flags & MATCH_FLAG_DEBUG) {
@@ -54,15 +54,16 @@ function pkiPathMatchTyped (
         }
         return false;
     }
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
     const firstCert: Certificate = v[0];
     const lastCert: Certificate = v[v.length - 1];
     const firstMatches = compareName(a.firstIssuer, firstCert.toBeSigned.issuer, getEqualityMatcher);
-    if (!firstMatches && !(flags & MATCH_FLAG_CONSTANT_TIME)) {
+    if (firstMatches === false && !(flags & MATCH_FLAG_CONSTANT_TIME)) {
         return false;
     }
     const lastMatches = compareName(a.lastSubject, lastCert.toBeSigned.subject, getEqualityMatcher);
-    return firstMatches && lastMatches;
+    if (firstMatches === false || lastMatches === false) return false;
+    return firstMatches === undefined || lastMatches === undefined ? undefined : true;
 }
 
 pkiPathMatchTyped satisfies TypedEquationFunction<PkiPathMatchSyntax>;

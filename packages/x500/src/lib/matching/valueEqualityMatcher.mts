@@ -12,13 +12,15 @@ import {
  *
  * A `Matcher` compares an assertion with an attribute. Name comparison
  * has two encoded values, so the stored value is wrapped in an
- * `AttributeTypeAndValue` of the naming attribute's type. An UNDEFINED
- * value outcome does not match.
+ * `AttributeTypeAndValue` of the naming attribute's type. By default an
+ * UNDEFINED value outcome does not match; `preserveUndefined` is for
+ * three-valued matching-rule evaluation.
  */
 export
 function valueEqualityMatcher (
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
     flags: number = 0,
+    preserveUndefined: boolean = false,
 ): GetDistinguishedValueMatcher | undefined {
     if (!getEqualityMatcher) {
         return undefined;
@@ -28,11 +30,14 @@ function valueEqualityMatcher (
         if (!matcher) {
             return undefined;
         }
-        return (assertion, value) => matcher(
-            assertion,
-            new AttributeTypeAndValue(attributeType, value),
-            getEqualityMatcher,
-            flags | MATCH_FLAG_USED_FOR_NAME,
-        ) === true;
+        return (assertion, value) => {
+            const result = matcher(
+                assertion,
+                new AttributeTypeAndValue(attributeType, value),
+                getEqualityMatcher,
+                flags | MATCH_FLAG_USED_FOR_NAME,
+            );
+            return preserveUndefined ? result : result === true;
+        };
     };
 }

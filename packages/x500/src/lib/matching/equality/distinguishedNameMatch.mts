@@ -36,7 +36,7 @@ function distinguishedNameMatchTyped (
     return compareRDNSequence(
         assertion,
         readDecoded(value, _decode_DistinguishedName),
-        valueEqualityMatcher(getMatcher, flags),
+        valueEqualityMatcher(getMatcher, flags, true),
     );
 }
 

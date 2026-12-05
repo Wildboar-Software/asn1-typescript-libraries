@@ -26,9 +26,10 @@ function matchCertificatePairFast (
     a: CertificatePairExactAssertion,
     v: CertificatePair,
     getEqualityMatcher: GetValueMatcher,
-): boolean {
+): boolean | undefined {
     const issuedTo = a.issuedToThisCAAssertion;
     const issuedBy = a.issuedByThisCAAssertion;
+    let unknown = false;
     if (issuedTo) {
         const cert = v.issuedToThisCA;
         if (!cert) {
@@ -37,9 +38,9 @@ function matchCertificatePairFast (
         if (!bytesEqual(issuedTo.serialNumber, cert.toBeSigned.serialNumber, false)) {
             return false;
         }
-        if (!compareName(cert.toBeSigned.issuer, issuedTo.issuer, getEqualityMatcher)) {
-            return false;
-        }
+        const issuer = compareName(cert.toBeSigned.issuer, issuedTo.issuer, getEqualityMatcher);
+        if (issuer === false) return false;
+        if (issuer === undefined) unknown = true;
     }
     if (issuedBy) {
         const cert = v.issuedByThisCA;
@@ -49,21 +50,22 @@ function matchCertificatePairFast (
         if (!bytesEqual(issuedBy.serialNumber, cert.toBeSigned.serialNumber, false)) {
             return false;
         }
-        if (!compareName(cert.toBeSigned.issuer, issuedBy.issuer, getEqualityMatcher)) {
-            return false;
-        }
+        const issuer = compareName(cert.toBeSigned.issuer, issuedBy.issuer, getEqualityMatcher);
+        if (issuer === false) return false;
+        if (issuer === undefined) unknown = true;
     }
-    return true;
+    return unknown ? undefined : true;
 }
 
 function matchCertificatePairConstantTime (
     a: CertificatePairExactAssertion,
     v: CertificatePair,
     getEqualityMatcher: GetValueMatcher,
-): boolean {
+): boolean | undefined {
     const issuedTo = a.issuedToThisCAAssertion;
     const issuedBy = a.issuedByThisCAAssertion;
     let matched = true;
+    let unknown = false;
     if (issuedTo) {
         const cert = v.issuedToThisCA;
         if (!cert) {
@@ -71,9 +73,10 @@ function matchCertificatePairConstantTime (
         } else {
             const serialOk = ctBytesEqual(issuedTo.serialNumber, cert.toBeSigned.serialNumber);
             const issuerOk = compareName(cert.toBeSigned.issuer, issuedTo.issuer, getEqualityMatcher);
-            if (!serialOk || !issuerOk) {
+            if (!serialOk || issuerOk === false) {
                 matched = false;
             }
+            if (issuerOk === undefined) unknown = true;
         }
     }
     if (issuedBy) {
@@ -83,12 +86,13 @@ function matchCertificatePairConstantTime (
         } else {
             const serialOk = ctBytesEqual(issuedBy.serialNumber, cert.toBeSigned.serialNumber);
             const issuerOk = compareName(cert.toBeSigned.issuer, issuedBy.issuer, getEqualityMatcher);
-            if (!serialOk || !issuerOk) {
+            if (!serialOk || issuerOk === false) {
                 matched = false;
             }
+            if (issuerOk === undefined) unknown = true;
         }
     }
-    return matched;
+    return !matched ? false : unknown ? undefined : true;
 }
 
 /**
@@ -118,9 +122,9 @@ function certificatePairExactMatchTyped (
     value: CertificatePair | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     const v = readDecoded(value, _decode_CertificatePair);
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
     const assertionEmpty = !a.issuedToThisCAAssertion && !a.issuedByThisCAAssertion;
     const valueEmpty = v.isEmpty();
     if (flags & MATCH_FLAG_DEBUG) {

@@ -402,9 +402,9 @@ export class SubtreeSpecification implements ChopSpecification {
      *  specification. Defaults to the DIT root.
      * @param {RDNSequenceDescending} otherRoot Context prefix of
      *  `other`. Defaults to the DIT root.
-     * @returns {[SubtreeSpecification, RDNSequenceDescending] | null} The
+     * @returns {[SubtreeSpecification, RDNSequenceDescending] | null | undefined} The
      *  overlap and its base distinguished name, in DIT-descending
-     *  order, or `null`.
+     *  order, `null` if disjoint, or `undefined` if comparison is indeterminate.
      * @function
      * @public
      */
@@ -415,7 +415,7 @@ export class SubtreeSpecification implements ChopSpecification {
         ) => EqualityMatcher | undefined,
         root: RDNSequenceDescending = asDITDescending([]),
         otherRoot: RDNSequenceDescending = asDITDescending([]),
-    ): [SubtreeSpecification, RDNSequenceDescending] | null {
+    ): [SubtreeSpecification, RDNSequenceDescending] | null | undefined {
         return subtreeIntersection(
             getEqualityMatcher,
             this,

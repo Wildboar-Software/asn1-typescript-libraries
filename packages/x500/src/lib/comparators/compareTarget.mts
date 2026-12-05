@@ -16,14 +16,15 @@ import { gnWithinGeneralSubtree } from "../utils/gnWithinGeneralSubtree.mjs";
  * @param b The other
  * @param getEqualityMatcher A function that takes an attribute type and
  *  returns a function that can equality-match two values of that type
- * @returns {boolean} `true` if they match; `false` otherwise
+ * @returns `true` if they match, `false` if they do not, or `undefined` if a
+ *  required subtree comparison is indeterminate
  * @function
  */
 export function compareTarget(
     a: Target,
     b: Target,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
-): boolean {
+): boolean | undefined {
     if (("targetCert" in a) && ("targetCert" in b)) {
         // Names can refer to several certificates, and digests can use different
         // algorithms. The issuer-serial identifier determines certificate identity.

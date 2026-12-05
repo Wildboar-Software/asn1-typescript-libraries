@@ -21,26 +21,28 @@ import type { RDNSequenceDescending } from "../brands.mjs";
  * @param dn The DN to test.
  * @param prefix The prospective prefix.
  * @param matcherGetter Optional function to look up the equality matcher for an attribute type.
- * @returns Whether `dn` starts with `prefix`.
+ * @returns Whether `dn` starts with `prefix`, or `undefined` if the result
+ *  cannot be determined.
  * @function
  */
 export function dnStartsWith(
     dn: RDNSequenceDescending,
     prefix: RDNSequenceDescending,
     matcherGetter?: GetDistinguishedValueMatcher,
-): boolean {
+): boolean | undefined {
     if (prefix.length > dn.length) {
         return false;
     }
     const getter: GetDistinguishedValueMatcher | undefined = matcherGetter
         ? matcherGetter
         : undefined;
+    let unknown = false;
     for (let i = 0; i < prefix.length; i++) {
-        if (!compareRelativeDistinguishedName(dn[i], prefix[i], getter)) {
-            return false;
-        }
+        const result = compareRelativeDistinguishedName(dn[i], prefix[i], getter);
+        if (result === false) return false;
+        if (result === undefined) unknown = true;
     }
-    return true;
+    return unknown ? undefined : true;
 }
 
 export default dnStartsWith;

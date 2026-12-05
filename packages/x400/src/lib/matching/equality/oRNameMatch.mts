@@ -176,13 +176,14 @@ function matchPreparedORNamesFast (
         );
     }
     if (aHasDN && aHasAddr) {
+        let namesMatch: boolean | undefined = false;
         if (vHasDN && v.directory_name && a.directoryName) {
-            const namesMatch = compareRDNSequence(
+            namesMatch = compareRDNSequence(
                 a.directoryName.rdnSequence,
                 v.directory_name.rdnSequence,
                 namingEqualityMatcher(getEqualityMatcher, innerFlags),
             );
-            if (namesMatch) {
+            if (namesMatch === true) {
                 return true;
             }
         }
@@ -190,8 +191,11 @@ function matchPreparedORNamesFast (
             return undefined;
         }
         if (!v.isEmptyOrAddress()) {
-            return matchPreparedORAddress(aInfo, v, flags, innerFlags);
+            const addressMatch = matchPreparedORAddress(aInfo, v, flags, innerFlags);
+            return addressMatch === true ? true
+                : addressMatch === undefined || namesMatch === undefined ? undefined : false;
         }
+        return namesMatch;
     }
     return false;
 }
@@ -214,7 +218,7 @@ function matchPreparedORNamesConstantTime (
         ? normalizeORAddressInfo(a.addressInfo)
         : a.addressInfo;
 
-    let dnMatch = false;
+    let dnMatch: boolean | undefined = false;
     if (aHasDN && a.directoryName) {
         const cmp = compareRDNSequence(
             a.directoryName.rdnSequence,
@@ -248,7 +252,8 @@ function matchPreparedORNamesConstantTime (
         return dnMatch;
     }
     if (aHasDN && aHasAddr) {
-        return dnMatch ? true : addrMatch;
+        if (dnMatch === true || addrMatch === true) return true;
+        return dnMatch === undefined || addrMatch === undefined ? undefined : false;
     }
     return false;
 }

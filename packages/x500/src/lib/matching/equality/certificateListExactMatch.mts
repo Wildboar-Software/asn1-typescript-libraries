@@ -57,12 +57,12 @@ function certificateListExactMatchTyped (
     value: CertificateList | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     const v = readDecoded(value, _decode_CertificateList);
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
-    if (!compareName(v.toBeSigned.issuer, a.issuer, getEqualityMatcher)) {
-        return false;
-    }
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
+    const issuerMatch = compareName(v.toBeSigned.issuer, a.issuer, getEqualityMatcher);
+    if (issuerMatch === false) return false;
+    let unknown = issuerMatch === undefined;
     const time = getDateFromTime(a.thisUpdate);
     const storedThisUpdate = getDateFromTime(v.toBeSigned.thisUpdate);
     if (flags & MATCH_FLAG_APPROXIMATE) {
@@ -101,13 +101,13 @@ function certificateListExactMatchTyped (
             if (!("nameRelativeToCRLIssuer" in a.distributionPoint)) {
                 return false;
             }
-            if (!compareRelativeDistinguishedName(
+            const distributionPointMatch = compareRelativeDistinguishedName(
                 stored.nameRelativeToCRLIssuer,
                 a.distributionPoint.nameRelativeToCRLIssuer,
                 getEqualityMatcher,
-            )) {
-                return false;
-            }
+            );
+            if (distributionPointMatch === false) return false;
+            if (distributionPointMatch === undefined) unknown = true;
         } else {
             if (flags & MATCH_FLAG_DEBUG) {
                 console.error(
@@ -122,7 +122,7 @@ function certificateListExactMatchTyped (
             }
         }
     }
-    return true;
+    return unknown ? undefined : true;
 }
 
 certificateListExactMatchTyped satisfies TypedEquationFunction<CertificateListExactAssertion>;

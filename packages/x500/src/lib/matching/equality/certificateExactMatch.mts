@@ -41,16 +41,16 @@ function certificateExactMatchTyped (
     value: Certificate | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     const v = readDecoded(value, _decode_Certificate);
     const constantTime = flags & MATCH_FLAG_CONSTANT_TIME;
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
     const serialMatches = bytesEqual(a.serialNumber, v.toBeSigned.serialNumber, constantTime);
     if (!serialMatches && !constantTime) {
         return false;
     }
     const issuerMatches = compareName(v.toBeSigned.issuer, a.issuer, getEqualityMatcher);
-    return serialMatches && issuerMatches;
+    return serialMatches ? issuerMatches : false;
 }
 
 certificateExactMatchTyped satisfies TypedEquationFunction<CertificateExactAssertion>;

@@ -24,14 +24,15 @@ import {
  * @param a One relative distinguished name
  * @param b The other relative distinguished name
  * @param getMatcher Optional function to look up the equality matcher for an attribute type
- * @returns `true` if the RDNs match; `false` otherwise
+ * @returns `true` if the RDNs match, `false` if they do not, or `undefined`
+ *  if the result cannot be determined
  * @function
  */
 export function compareRelativeDistinguishedName(
     a: RelativeDistinguishedName,
     b: RelativeDistinguishedName,
     getMatcher?: GetDistinguishedValueMatcher,
-): boolean {
+): boolean | undefined {
     if (a.length === 0 || b.length === 0) {
         return false;
     }
@@ -47,12 +48,13 @@ export function compareRelativeDistinguishedName(
     const sortedB = b
         .slice()
         .sort((x, y) => compareBytes((x.type_).toBytesUnsafe(), (y.type_).toBytesUnsafe()));
+    let unknown = false;
     for (let i = 0; i < sortedA.length; i++) {
-        if (!compareAttributeTypeAndValue(sortedA[i], sortedB[i], getMatcher)) {
-            return false;
-        }
+        const result = compareAttributeTypeAndValue(sortedA[i], sortedB[i], getMatcher);
+        if (result === false) return false;
+        if (result === undefined) unknown = true;
     }
-    return true;
+    return unknown ? undefined : true;
 }
 
 export default compareRelativeDistinguishedName;

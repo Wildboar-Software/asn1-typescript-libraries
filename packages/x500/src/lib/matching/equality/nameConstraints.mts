@@ -52,7 +52,7 @@ function withinSubtree (
     name: GeneralName,
     subtree: GeneralSubtree,
     getEqualityMatcher?: (type: OBJECT_IDENTIFIER) => Matcher | undefined,
-): boolean {
+): boolean | undefined {
     if ("uniformResourceIdentifier" in name && "uniformResourceIdentifier" in subtree.base) {
         // RFC 5280 §4.2.1.10 constrains URI DNS hosts, not complete URI strings.
         const constraint = subtree.base.uniformResourceIdentifier;
@@ -95,11 +95,12 @@ function nameWithinNameConstraints (
     if (!supportedNameForm(form)) {
         return false;
     }
-    if (excludedForForm.some((subtree) => withinSubtree(name, subtree, getEqualityMatcher))) {
+    // An indeterminate exclusion cannot safely be treated as a non-match.
+    if (excludedForForm.some((subtree) => withinSubtree(name, subtree, getEqualityMatcher) !== false)) {
         return false;
     }
     return permittedForForm.length === 0
-        || permittedForForm.some((subtree) => withinSubtree(name, subtree, getEqualityMatcher));
+        || permittedForForm.some((subtree) => withinSubtree(name, subtree, getEqualityMatcher) === true);
 }
 
 /**

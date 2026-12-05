@@ -70,9 +70,9 @@ function certificateListMatchTyped (
     value: CertificateList | ASN1Element,
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
-): boolean {
+): boolean | undefined {
     const v = readDecoded(value, _decode_CertificateList);
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
     const crlNumberExt: Extension | undefined = v.toBeSigned.crlExtensions
         ?.find((ext: Extension): boolean => (ext.extnId.isEqualTo(id_ce_cRLNumber)));
     const idpExt: Extension | undefined = v.toBeSigned.crlExtensions
@@ -93,8 +93,11 @@ function certificateListMatchTyped (
         })()
         : undefined;
 
-    if (a.issuer && !compareName(a.issuer, v.toBeSigned.issuer, getEqualityMatcher)) {
-        return false;
+    let unknown = false;
+    if (a.issuer) {
+        const issuerMatch = compareName(a.issuer, v.toBeSigned.issuer, getEqualityMatcher);
+        if (issuerMatch === false) return false;
+        if (issuerMatch === undefined) unknown = true;
     }
 
     const approximate = (flags & MATCH_FLAG_APPROXIMATE) !== 0;
@@ -166,13 +169,13 @@ function certificateListMatchTyped (
             if (!("nameRelativeToCRLIssuer" in distributionPoint)) {
                 return false;
             }
-            if (!compareRelativeDistinguishedName(
+            const distributionPointMatch = compareRelativeDistinguishedName(
                 a.distributionPoint.nameRelativeToCRLIssuer,
                 distributionPoint.nameRelativeToCRLIssuer,
                 getEqualityMatcher,
-            )) {
-                return false;
-            }
+            );
+            if (distributionPointMatch === false) return false;
+            if (distributionPointMatch === undefined) unknown = true;
         } else if (
             !ASN1Element.isElement(distributionPoint)
             || !compareElements(a.distributionPoint, distributionPoint)
@@ -197,7 +200,7 @@ function certificateListMatchTyped (
         }
     }
 
-    return true;
+    return unknown ? undefined : true;
 }
 
 certificateListMatchTyped satisfies TypedEquationFunction<CertificateListAssertion>;

@@ -278,7 +278,8 @@ function externalEncodingToElement(enc: External["encoding"]): ASN1Element | nul
  *   ... }
  * ```
  *
- * @returns {Boolean} `true` if the general name falls within the subtree
+ * @returns `true` if the name falls within the subtree, `false` if it does not,
+ *  or `undefined` if the name comparison is indeterminate
  * @function
  */
 export
@@ -286,7 +287,7 @@ function gnWithinGeneralSubtree (
     gn: GeneralName,
     subtree: GeneralSubtree,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
-): boolean {
+): boolean | undefined {
     const minimum: number = Number(subtree.minimum ?? 0);
     const maximum: number = (subtree.maximum === undefined) ? Infinity : Number(subtree.maximum);
     if (maximum < minimum) {

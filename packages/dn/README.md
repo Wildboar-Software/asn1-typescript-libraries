@@ -188,6 +188,13 @@ console.log(getTopLevelRDNFromDITAscending(ascending)?.length); // The top-level
 // 1
 ```
 
+DN, RDN, and attribute-value comparisons can return `true`, `false`, or
+`undefined`. The last means the result could not be determined, for example
+when a nested value exceeds the comparison depth limit or a supplied matcher
+returns `undefined`. A definite mismatch takes precedence over an
+indeterminate component. Test explicitly for `true` or `false`; do not use
+`!result` to distinguish a mismatch from `undefined`.
+
 ### Branded types
 
 The branded types below are erased at runtime: the type guards and assertion

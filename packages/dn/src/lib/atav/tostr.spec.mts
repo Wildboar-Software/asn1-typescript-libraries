@@ -50,6 +50,7 @@ import attributeTypeAndValueToString, {
     attributeTypeAndValueToUnescapedString,
     defaultValueEncoder,
     distinguishedValueToString,
+    looksLikeStringList,
 } from "./tostr.mjs";
 
 const INSTANT = new Date(Date.UTC(2020, 0, 2, 3, 4, 5));
@@ -313,6 +314,87 @@ describe("postal addresses", () => {
 
     it("does not display an empty sequence", () => {
         expect(distinguishedValueToString(ObjectIdentifier.fromParts([2, 5, 4, 3]), _encodeSequence([], BER))).toBeNull();
+    });
+
+    it.each([
+        ["postalAddress", ObjectIdentifier.fromString("2.5.4.16")],
+        ["registeredAddress", ObjectIdentifier.fromString("2.5.4.26")],
+        ["unrecognized", ObjectIdentifier.fromString("1.3.6.1.4.1.99999.1")],
+    ] as const)("falls back to BER for malformed %s string-list shapes", (_name, type_) => {
+        const fakeString = new BERElement(ASN1TagClass.context, ASN1Construction.primitive, ASN1UniversalType.utf8String);
+        fakeString.value = Uint8Array.of(0x41);
+        const primitiveSequence = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.sequence);
+        primitiveSequence.value = Uint8Array.of(0x0c, 1, 0x41);
+        const truncatedSequence = new BERElement(ASN1TagClass.universal, ASN1Construction.constructed, ASN1UniversalType.sequence);
+        truncatedSequence.value = Uint8Array.of(0x0c, 2, 0x41);
+        const contextSequence = new BERElement(ASN1TagClass.context, ASN1Construction.constructed, ASN1UniversalType.sequence);
+        contextSequence.value = Uint8Array.of(0x0c, 1, 0x41);
+        const valid = new AttributeTypeAndValue(type_, utf8Lines(["A"]));
+        for (const value of [
+            _encodeSequence([], BER),
+            _encodeSequence([_encodeSequence([_encodeUTF8String("A", BER)], BER)], BER),
+            _encodeSequence([_encodeUTF8String("A", BER), _encodeInteger(1, BER)], BER),
+            _encodeSequence([fakeString], BER),
+            primitiveSequence,
+            truncatedSequence,
+            contextSequence,
+        ]) {
+            const atav = new AttributeTypeAndValue(type_, value);
+            const fallback = `${type_.toString()}=${defaultValueEncoder(value)}`;
+            expect(looksLikeStringList(value)).toBe(false);
+            expect(atav.valueToString()).toBeNull();
+            expect(atav.valueToString(true)).toBeNull();
+            expect(atav.toString()).toBe(fallback);
+            expect(atav.toUnescapedString()).toBe(fallback);
+            expect(atav.toLdapString()).toBe(fallback);
+            expect(atav.toKey()).toBe(fallback);
+            expect(atav.compare(atav)).toBe(true);
+            expect(atav.compare(valid)).toBe(false);
+            expect(valid.compare(atav)).toBe(false);
+            expect(atav.toKey()).not.toBe(valid.toKey());
+        }
+    });
+
+    it.each([
+        ObjectIdentifier.fromString("2.5.4.16"),
+        ObjectIdentifier.fromString("2.5.4.26"),
+    ])("handles deeply nested BER postal values without recursing for %s", (type_) => {
+        function nested(leaf: number): BERElement {
+            let bytes = Buffer.from([0x0c, 1, leaf]);
+            for (let i = 0; i < 5000; i++) {
+                const n = bytes.length;
+                const header = n < 128 ? [0x30, n]
+                    : n < 256 ? [0x30, 0x81, n] : [0x30, 0x82, n >> 8, n & 255];
+                bytes = Buffer.concat([Buffer.from(header), bytes]);
+            }
+            const el = new BERElement();
+            el.fromBytes(bytes, true);
+            return el;
+        }
+        const a = new AttributeTypeAndValue(type_, nested(0x41));
+        const same = new AttributeTypeAndValue(type_, nested(0x41));
+        const different = new AttributeTypeAndValue(type_, nested(0x61));
+        const fallback = `${type_.toString()}=${defaultValueEncoder(a.value)}`;
+        expect(a.valueToString()).toBeNull();
+        expect(a.valueToString(true)).toBeNull();
+        expect(a.toString()).toBe(fallback);
+        expect(a.toUnescapedString()).toBe(fallback);
+        expect(a.toLdapString()).toBe(fallback);
+        expect(a.toKey()).toBe(fallback);
+        expect(a.compare(same)).toBe(true);
+        expect(a.toKey()).toBe(same.toKey());
+        expect(a.compare(different)).toBe(false);
+        expect(a.toKey()).not.toBe(different.toKey());
+    });
+
+    it("continues to decode constructed DirectoryString lines", () => {
+        const line = new BERElement(ASN1TagClass.universal, ASN1Construction.constructed, ASN1UniversalType.utf8String);
+        line.sequence = [_encodeOctetString(Buffer.from("Hello"), BER)];
+        const address = new AttributeTypeAndValue(postalAddress, _encodeSequence([line], BER));
+        const plain = new AttributeTypeAndValue(postalAddress, utf8Lines(["hello"]));
+        expect(address.valueToString()).toBe("Hello");
+        expect(address.compare(plain)).toBe(true);
+        expect(address.toKey()).toBe(plain.toKey());
     });
 });
 

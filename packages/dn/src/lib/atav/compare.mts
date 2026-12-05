@@ -1,20 +1,24 @@
 import {
     type ASN1Element,
     ASN1Construction,
+    ASN1Error,
     ASN1TagClass,
     ASN1UniversalType,
     type OBJECT_IDENTIFIER,
+    compareBitStrings,
 } from "@wildboar/asn1";
 import teletexToString from "@wildboar/teletex";
 import type { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import {
     comparableString,
-    looksLikeStringList,
+    readStringList,
 } from "./tostr.mjs";
 import {
     id_at_postalAddress,
     id_at_registeredAddress,
 } from "./distinguishedTypeToString.mjs";
+
+const MAX_SEQUENCE_COMPARISON_DEPTH = 10;
 
 /**
  * @summary A function that equality-matches two distinguished values
@@ -32,9 +36,10 @@ import {
  *
  * @param a One distinguished value
  * @param b The other distinguished value, of the same attribute type
- * @returns `true` if the values match; `false` otherwise
+ * @returns `true` if the values match, `false` if they do not, or `undefined`
+ *  if the matching rule cannot determine the result
  */
-export type DistinguishedValueMatcher = (a: ASN1Element, b: ASN1Element) => boolean;
+export type DistinguishedValueMatcher = (a: ASN1Element, b: ASN1Element) => boolean | undefined;
 
 /**
  * @summary A function that looks up the equality matcher of an attribute type
@@ -193,6 +198,17 @@ function compareStrings(
     return comparableString(type_, a.tagNumber, aStr) === comparableString(type_, b.tagNumber, bStr);
 }
 
+/** Read a generic constructed SEQUENCE without assuming its element syntax. */
+function readSequence(value: ASN1Element): ASN1Element[] | null {
+    if (value.construction !== ASN1Construction.constructed) return null;
+    try {
+        return value.sequence;
+    } catch (e) {
+        if (e instanceof ASN1Error) return null;
+        throw e;
+    }
+}
+
 /**
  * @summary Compare two distinguished values without a matching rule
  * @description
@@ -214,21 +230,30 @@ function compareStrings(
  *   fall back to heuristic normalization (such as case folding, whitespace
  *   trimming, phone number or domain normalization per X.520) only when their
  *   raw byte encodings differ.
- * - Sequences representing postal addresses or string lists are compared element-wise.
+ * - Postal addresses are compared as flat DirectoryString lists. Other
+ *   SEQUENCEs are compared element-wise with a bounded recursion depth.
+ *   For generic SEQUENCEs this is heuristic, and keys may differ even
+ *   when the values match.
  * - Values with no string form (such as context-specific tags) match if their
  *   tags and value octets are identical.
  *
  * @param type_ The attribute type both values belong to
  * @param a One distinguished value
  * @param b The other distinguished value
- * @returns `true` if the values (probably) match; `false` otherwise
+ * @param ttl Remaining SEQUENCE nesting levels to compare, capped at 10.
+ *  Invalid or nonpositive values prevent SEQUENCE descent. Byte-identical
+ *  values match even when the budget is exhausted.
+ * @returns `true` if the values (probably) match, `false` if they do not,
+ *  or `undefined` if the recursion budget prevents a determination
  * @function
  */
 export function compareDistinguishedValuesHeuristically(
     type_: OBJECT_IDENTIFIER,
     a: ASN1Element,
     b: ASN1Element,
-): boolean {
+    ttl: number = MAX_SEQUENCE_COMPARISON_DEPTH,
+): boolean | undefined {
+    if (a === b) return true;
     // 1. Fast path: identical tag and value octets match immediately with zero allocations
     if (
         a.tagClass === b.tagClass
@@ -270,18 +295,7 @@ export function compareDistinguishedValuesHeuristically(
                 return compareTimes(a, b);
 
             case ASN1UniversalType.bitString: {
-                // TODO: Use compareBitStrings() when it is published
-                const aBits = a.bitString;
-                const bBits = b.bitString;
-                if (aBits.length !== bBits.length) {
-                    return false;
-                }
-                for (let i = 0; i < aBits.length; i++) {
-                    if (aBits[i] !== bBits[i]) {
-                        return false;
-                    }
-                }
-                return true;
+                return compareBitStrings(a, b);
             }
 
             case ASN1UniversalType.octetString: {
@@ -302,26 +316,29 @@ export function compareDistinguishedValuesHeuristically(
                 return a.relativeOIDIRI.toLowerCase() === b.relativeOIDIRI.toLowerCase();
 
             case ASN1UniversalType.sequence: {
-                const isPostal = (
-                    type_.isEqualTo(id_at_postalAddress)
-                    || type_.isEqualTo(id_at_registeredAddress)
-                );
-                const aIsList = isPostal || looksLikeStringList(a);
-                const bIsList = isPostal || looksLikeStringList(b);
-                if (!aIsList || !bIsList) {
+                // Byte-identical values were handled above. When the budget is
+                // exhausted, do not descend into untrusted SEQUENCE contents.
+                if (!Number.isSafeInteger(ttl) || ttl <= 0) return undefined;
+                const nextTTL = Math.min(ttl, MAX_SEQUENCE_COMPARISON_DEPTH) - 1;
+                const isPostal = type_.isEqualTo(id_at_postalAddress)
+                    || type_.isEqualTo(id_at_registeredAddress);
+                // PostalAddress is specifically a flat DirectoryString list;
+                // other SEQUENCE types must not be assumed to have that syntax.
+                const aSeq = isPostal ? readStringList(a) : readSequence(a);
+                const bSeq = isPostal ? readStringList(b) : readSequence(b);
+                if (!aSeq || !bSeq) {
                     return false;
                 }
-                const aSeq = a.sequence;
-                const bSeq = b.sequence;
                 if (aSeq.length !== bSeq.length) {
                     return false;
                 }
+                let unknown = false;
                 for (let i = 0; i < aSeq.length; i++) {
-                    if (!compareDistinguishedValuesHeuristically(type_, aSeq[i], bSeq[i])) {
-                        return false;
-                    }
+                    const result = compareDistinguishedValuesHeuristically(type_, aSeq[i], bSeq[i], nextTTL);
+                    if (result === false) return false;
+                    if (result === undefined) unknown = true;
                 }
-                return true;
+                return unknown ? undefined : true;
             }
 
             default:
@@ -371,14 +388,15 @@ export function compareDistinguishedValuesHeuristically(
  * @param getMatcher A function that takes an attribute type and returns a
  *  function that equality-matches two distinguished values of that type, or
  *  `undefined` if the type is not recognized
- * @returns `true` if the two match; `false` otherwise
+ * @returns `true` if the two match, `false` if they do not, or `undefined`
+ *  if the matching result cannot be determined
  * @function
  */
 export function compareAttributeTypeAndValue(
     a: AttributeTypeAndValue,
     b: AttributeTypeAndValue,
     getMatcher?: GetDistinguishedValueMatcher,
-): boolean {
+): boolean | undefined {
     if (a.type_ !== b.type_ && !a.type_.isEqualTo(b.type_)) {
         return false;
     }

@@ -38,9 +38,9 @@ function uniqueMemberMatchTyped (
 ): boolean | undefined {
     const v = readDecoded(value, _decode_NameAndOptionalUID);
     const constantTime = flags & MATCH_FLAG_CONSTANT_TIME;
-    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags);
+    const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
     const dnMatches = compareRDNSequence(a.dn, v.dn, getEqualityMatcher);
-    if (!dnMatches && !constantTime) {
+    if (dnMatches === false && !constantTime) {
         return false;
     }
     // Clause 8.2.11: a stored `uid` that is absent matches any presented `uid`.
@@ -51,7 +51,7 @@ function uniqueMemberMatchTyped (
         return false;
     }
     const uidMatches = bitStringMatchTyped(a.uid, v.uid, getMatcher, flags) === true;
-    return dnMatches && uidMatches;
+    return uidMatches ? dnMatches : false;
 }
 
 uniqueMemberMatchTyped satisfies TypedEquationFunction<NameAndOptionalUID>;

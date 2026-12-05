@@ -19,7 +19,8 @@ import type { GetDistinguishedValueMatcher } from "../atav/compare.mjs";
  * @param b The other RDN sequence
  * @param getMatcher Optional function to look up the equality matcher for an attribute type
  * @param reverse Whether to compare from the end (index `len - 1` down to `0`) instead of index `0` forward
- * @returns `true` if all RDNs match; `false` otherwise
+ * @returns `true` if all RDNs match, `false` if any differ, or `undefined`
+ *  if the result cannot be determined
  * @function
  */
 export function compareRDNSequence(
@@ -27,24 +28,25 @@ export function compareRDNSequence(
     b: RDNSequence,
     getMatcher?: GetDistinguishedValueMatcher,
     reverse: boolean = false,
-): boolean {
+): boolean | undefined {
     if (a.length !== b.length) {
         return false;
     }
+    let unknown = false;
     if (reverse) {
         for (let i = a.length - 1; i >= 0; i--) {
-            if (!compareRelativeDistinguishedName(a[i], b[i], getMatcher)) {
-                return false;
-            }
+            const result = compareRelativeDistinguishedName(a[i], b[i], getMatcher);
+            if (result === false) return false;
+            if (result === undefined) unknown = true;
         }
     } else {
         for (let i = 0; i < a.length; i++) {
-            if (!compareRelativeDistinguishedName(a[i], b[i], getMatcher)) {
-                return false;
-            }
+            const result = compareRelativeDistinguishedName(a[i], b[i], getMatcher);
+            if (result === false) return false;
+            if (result === undefined) unknown = true;
         }
     }
-    return true;
+    return unknown ? undefined : true;
 }
 
 /**
@@ -58,14 +60,15 @@ export function compareRDNSequence(
  * @param a One RDN sequence
  * @param b The other RDN sequence
  * @param getMatcher Optional function to look up the equality matcher for an attribute type
- * @returns `true` if all RDNs match; `false` otherwise
+ * @returns `true` if all RDNs match, `false` if any differ, or `undefined`
+ *  if the result cannot be determined
  * @function
  */
 export function compareRDNSequenceReverse(
     a: RDNSequence,
     b: RDNSequence,
     getMatcher?: GetDistinguishedValueMatcher,
-): boolean {
+): boolean | undefined {
     return compareRDNSequence(a, b, getMatcher, true);
 }
 
@@ -78,14 +81,15 @@ export function compareRDNSequenceReverse(
  * @param a One RDN sequence
  * @param b The other RDN sequence
  * @param getMatcher Optional function to look up the equality matcher for an attribute type
- * @returns `true` if all RDNs match; `false` otherwise
+ * @returns `true` if all RDNs match, `false` if any differ, or `undefined`
+ *  if the result cannot be determined
  * @function
  */
 export const compareX500RDNSequence: (
     a: RDNSequence,
     b: RDNSequence,
     getMatcher?: GetDistinguishedValueMatcher,
-) => boolean = compareRDNSequenceReverse;
+) => boolean | undefined = compareRDNSequenceReverse;
 
 /**
  * @summary Compare two `RDNSequence`s assuming LDAP ordering (lowest entry first)
@@ -96,14 +100,15 @@ export const compareX500RDNSequence: (
  * @param a One RDN sequence
  * @param b The other RDN sequence
  * @param getMatcher Optional function to look up the equality matcher for an attribute type
- * @returns `true` if all RDNs match; `false` otherwise
+ * @returns `true` if all RDNs match, `false` if any differ, or `undefined`
+ *  if the result cannot be determined
  * @function
  */
 export function compareLdapRDNSequence(
     a: RDNSequence,
     b: RDNSequence,
     getMatcher?: GetDistinguishedValueMatcher,
-): boolean {
+): boolean | undefined {
     return compareRDNSequence(a, b, getMatcher, false);
 }
 

@@ -39,6 +39,8 @@ import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
  * `generalNameToKey(a) === generalNameToKey(b)`. `getMatcher` is only used
  * for distinguished values inside a `directoryName`, and supplying one can
  * make two names compare equal even when their keys differ.
+ * This boolean API treats an indeterminate directory-name comparison as
+ * not equal; use `compareName` when the distinction is needed.
  *
  * @param a One general name
  * @param b The other general name
@@ -71,7 +73,7 @@ export function compareGeneralName(
     }
     if ("directoryName" in a) {
         return ("directoryName" in b)
-            && compareName(a.directoryName, b.directoryName, getMatcher);
+            && compareName(a.directoryName, b.directoryName, getMatcher) === true;
     }
     if ("ediPartyName" in a) {
         return ("ediPartyName" in b) && a.ediPartyName.isEqualTo(b.ediPartyName);

@@ -43,7 +43,7 @@ function supplierAndConsumersMatchTyped (
     flags: number = 0,
 ): boolean | undefined {
     const stored = readDecoded(value, _decode_SupplierAndConsumers);
-    return compareName(assertion, stored.ae_title, valueEqualityMatcher(getMatcher, flags));
+    return compareName(assertion, stored.ae_title, valueEqualityMatcher(getMatcher, flags, true));
 }
 
 supplierAndConsumersMatchTyped satisfies TypedEquationFunction<Name>;

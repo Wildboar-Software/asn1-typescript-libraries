@@ -4,6 +4,7 @@ import {
     ASN1Construction,
     ASN1TagClass,
     ASN1UniversalType,
+    BERElement,
     DERElement,
     ObjectIdentifier,
     type OBJECT_IDENTIFIER,
@@ -11,6 +12,7 @@ import {
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import {
     compareAttributeTypeAndValue,
+    compareDistinguishedValuesHeuristically,
     type DistinguishedValueMatcher,
     type GetDistinguishedValueMatcher,
 } from "./compare.mjs";
@@ -18,6 +20,7 @@ import {
     id_at_commonName,
     id_at_dnsName,
     id_at_postalAddress,
+    id_at_registeredAddress,
     id_at_serialNumber,
     id_at_surname,
     id_at_telephoneNumber,
@@ -337,6 +340,80 @@ describe("compareAttributeTypeAndValue", () => {
             const c = atav(id_at_postalAddress, sequence(utf8("123 Main St")));
             expect(compareAttributeTypeAndValue(a, b)).toBe(true);
             expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+        });
+
+        it.each([id_at_postalAddress, id_at_registeredAddress])(
+            "does not interpret non-DirectoryString lines as a postal address (%s)",
+            (type_) => {
+                const a = atav(type_, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0xff])));
+                const b = atav(type_, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0x01])));
+                expect(compareAttributeTypeAndValue(a, b)).toBe(false);
+                expect(a.toKey()).not.toBe(b.toKey());
+            },
+        );
+
+        it("compares unknown sequences structurally, not as postal addresses", () => {
+            const a = atav(id_unknown, sequence(
+                rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0xff]),
+                sequence(integer(42), utf8("Hello")),
+            ));
+            const b = atav(id_unknown, sequence(
+                rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0x01]),
+                sequence(integer(42), printable("hello")),
+            ));
+            const different = atav(id_unknown, sequence(boolean(false), sequence(integer(42), utf8("hello"))));
+            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareAttributeTypeAndValue(b, a)).toBe(true);
+            expect(compareAttributeTypeAndValue(a, different)).toBe(false);
+            // Without a schema, nested sequence keys still fall back to BER.
+            expect(a.toKey()).not.toBe(b.toKey());
+            const flatA = atav(id_unknown, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0xff])));
+            const flatB = atav(id_unknown, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0x01])));
+            expect(compareAttributeTypeAndValue(flatA, flatB)).toBe(true);
+            expect(flatA.toKey()).not.toBe(flatB.toKey());
+        });
+
+        it("bounds recursive sequence comparison while preserving exact matches", () => {
+            function nested(depth: number, leaf: ASN1Element): ASN1Element {
+                let value = leaf;
+                for (let i = 0; i < depth; i++) value = sequence(value);
+                return value;
+            }
+            const upper = (depth: number) => nested(depth, utf8("A"));
+            const lower = (depth: number) => nested(depth, utf8("a"));
+            const cmp = (depth: number, ttl?: number) =>
+                compareDistinguishedValuesHeuristically(id_unknown, upper(depth), lower(depth), ttl);
+            expect(cmp(1, 0)).toBeUndefined();
+            expect(cmp(1, 1)).toBe(true);
+            expect(cmp(2, 1)).toBeUndefined();
+            expect(cmp(2, 2)).toBe(true);
+            expect(cmp(10)).toBe(true);
+            expect(cmp(11)).toBeUndefined();
+            expect(cmp(11, 1_000)).toBeUndefined();
+            expect(cmp(1, Number.POSITIVE_INFINITY)).toBeUndefined();
+            expect(cmp(1, Number.NaN)).toBeUndefined();
+            expect(cmp(1, -1)).toBeUndefined();
+            expect(compareDistinguishedValuesHeuristically(id_unknown, upper(11), upper(11), 0)).toBe(true);
+        });
+
+        it("bounds comparison of deeply nested unknown BER sequences", () => {
+            function nested(leaf: number): BERElement {
+                let bytes = Buffer.from([0x0c, 1, leaf]);
+                for (let i = 0; i < 5000; i++) {
+                    const n = bytes.length;
+                    const header = n < 128 ? [0x30, n]
+                        : n < 256 ? [0x30, 0x81, n] : [0x30, 0x82, n >> 8, n & 255];
+                    bytes = Buffer.concat([Buffer.from(header), bytes]);
+                }
+                const el = new BERElement();
+                el.fromBytes(bytes, true);
+                return el;
+            }
+            const a = nested(0x41);
+            const different = nested(0x61);
+            expect(compareDistinguishedValuesHeuristically(id_unknown, a, different)).toBeUndefined();
+            expect(compareDistinguishedValuesHeuristically(id_unknown, a, different, 1_000_000)).toBeUndefined();
+            expect(compareDistinguishedValuesHeuristically(id_unknown, a, nested(0x41), 0)).toBe(true);
         });
 
         it("compares values with no string form by tag and value octets", () => {

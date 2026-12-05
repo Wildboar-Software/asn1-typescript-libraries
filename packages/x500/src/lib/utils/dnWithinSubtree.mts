@@ -31,7 +31,8 @@ import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
  * @param getEqualityMatcher A function that returns a function for matching
  *  values of a given attribute type when given the attribute type's OID.
  * @returns `true` if the distinguished name falls within the
- *  asserted subtree.
+ *  asserted subtree, `false` if it does not, or `undefined` if the prefix
+ *  comparison cannot be determined.
  * @function
  */
 export
@@ -41,7 +42,7 @@ function dnWithinSubtree (
     minimum: number = 0,
     maximum: number = Number.MAX_SAFE_INTEGER,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
-): boolean {
+): boolean | undefined {
     if (dn.length < (dit.length + minimum)) {
         return false;
     }
@@ -51,7 +52,7 @@ function dnWithinSubtree (
     return dnStartsWith(
         dn,
         dit,
-        valueEqualityMatcher(getEqualityMatcher) ?? (() => compareElements),
+        valueEqualityMatcher(getEqualityMatcher, 0, true) ?? (() => compareElements),
     );
 }
 

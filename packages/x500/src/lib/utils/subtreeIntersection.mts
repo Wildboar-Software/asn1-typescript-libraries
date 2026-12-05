@@ -25,7 +25,8 @@ import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
  *  DIT-descending order.
  * @returns The subtree specification and the DN of the root of said subtree
  *  specification that constitutes of the intersection of the supplied subtrees,
- *  in DIT-descending order, or `null` if there is no overlap.
+ *  in DIT-descending order, `null` if there is no overlap, or `undefined` if
+ *  a required name comparison is indeterminate.
  *
  * @function
  */
@@ -36,12 +37,13 @@ function subtreeIntersection (
     b: SubtreeSpecification,
     a_root: RDNSequenceDescending = asDITDescending([]),
     b_root: RDNSequenceDescending = asDITDescending([]),
-): [ SubtreeSpecification, RDNSequenceDescending ] | null {
-    const matcher = valueEqualityMatcher(getEqualityMatcher);
+): [ SubtreeSpecification, RDNSequenceDescending ] | null | undefined {
+    const matcher = valueEqualityMatcher(getEqualityMatcher, 0, true);
     const a_base_dn: RDNSequenceDescending = asDITDescending([ ...a_root, ...(a.base ?? []) ]);
     const b_base_dn: RDNSequenceDescending = asDITDescending([ ...b_root, ...(b.base ?? []) ]);
     const a_is_prefix = dnStartsWith(b_base_dn, a_base_dn, matcher);
     const b_is_prefix = dnStartsWith(a_base_dn, b_base_dn, matcher);
+    if (a_is_prefix === undefined || b_is_prefix === undefined) return undefined;
     if (!a_is_prefix && !b_is_prefix) {
         // If neither base is a prefix of each other, there is no overlap.
         return null;
@@ -79,12 +81,16 @@ function subtreeIntersection (
     for (const spex of prefix_subtree.specificExclusions ?? []) {
         if ("chopBefore" in spex) {
             const chop_fqdn = asDITDescending([ ...prefix_fqdn, ...spex.chopBefore ]);
-            if (dnStartsWith(inner_fqdn, chop_fqdn, matcher)) {
+            const excludesInner = dnStartsWith(inner_fqdn, chop_fqdn, matcher);
+            if (excludesInner === undefined) return undefined;
+            if (excludesInner) {
                 // If the chop excludes the whole intersection, return null.
                 return null;
             }
             // We have to make sure the chop actually appears in the intersection still.
-            if (dnStartsWith(chop_fqdn, inner_fqdn, matcher)) {
+            const withinInner = dnStartsWith(chop_fqdn, inner_fqdn, matcher);
+            if (withinInner === undefined) return undefined;
+            if (withinInner) {
                 const adjusted_chop = chop_fqdn.slice(inner_fqdn.length);
                 if (adjusted_chop.length === 0) {
                     return null; // The whole intersection is excluded by a chop.
@@ -94,12 +100,16 @@ function subtreeIntersection (
         }
         else if ("chopAfter" in spex) {
             const chop_fqdn = asDITDescending([ ...prefix_fqdn, ...spex.chopAfter ]);
-            if (dnStartsWith(asDITDescending(inner_fqdn.slice(0, -1)), chop_fqdn, matcher)) {
+            const excludesInner = dnStartsWith(asDITDescending(inner_fqdn.slice(0, -1)), chop_fqdn, matcher);
+            if (excludesInner === undefined) return undefined;
+            if (excludesInner) {
                 // If the chop excludes the whole intersection, return null.
                 return null;
             }
             // We have to make sure the chop actually appears in the intersection still.
-            if (dnStartsWith(chop_fqdn, inner_fqdn, matcher)) {
+            const withinInner = dnStartsWith(chop_fqdn, inner_fqdn, matcher);
+            if (withinInner === undefined) return undefined;
+            if (withinInner) {
                 const adjusted_chop = chop_fqdn.slice(inner_fqdn.length);
                 prefix_specific_exclusions.push({ chopAfter: adjusted_chop });
             }
