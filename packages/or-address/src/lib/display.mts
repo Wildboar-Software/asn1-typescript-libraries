@@ -189,7 +189,7 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     let ou_names: string[] | undefined = address.built_in_standard_attributes?.organizational_unit_names;
     let printable_common_name: string | undefined = undefined;
     let unprintable_common_name: string | undefined = undefined;
-    let isdn: string | undefined = undefined;
+    let isdnComponent: string | undefined = undefined;
     let psap: string | undefined = undefined;
     let termtype: string | undefined = undefined;
 
@@ -272,7 +272,7 @@ export function displayORAddressComponents(address: ORAddress): string[] {
                 case extended_network_address["&id"]:
                     const ena = extended_network_address.decoderFor["&Type"]!(ext_value);
                     if ("e163_4_address" in ena) {
-                        isdn ??= ena.e163_4_address.toString();
+                        isdnComponent ??= ena.e163_4_address.toString();
                     } else if ("psap_address" in ena) {
                         psap ??= ena.psap_address.toString();
                     }
@@ -450,8 +450,8 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     if (personal_name) {
         components.push(personal_name);
     }
-    if (isdn) {
-        components.push("ISDN=" + isdn); // This shouldn't contain semicolons.
+    if (isdnComponent) {
+        components.push(isdnComponent);
     }
     if (psap) {
         components.push("PSAP=" + escape_oraddress_attribute_value(psap, DELIMITER));

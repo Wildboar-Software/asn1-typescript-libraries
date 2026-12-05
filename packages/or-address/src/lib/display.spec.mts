@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { BERElement } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { orAddressFromString } from "./parse.mjs";
+import { orAddressToAttributes } from "./attrs.mjs";
 import {
     displayCountryName,
     displayCountryNameValue,
+    displayORAddressComponents,
     encodeTeletexString,
     formatTeletexAndOrPs,
 } from "./display.mjs";
@@ -24,6 +27,8 @@ import {
     UniversalDomainDefinedAttribute,
     universal_domain_defined_attributes,
     universal_personal_name,
+    _decode_ORAddress,
+    _encode_ORAddress,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 
 const rfc2156 = { rfc: 2156 as const };
@@ -102,6 +107,35 @@ describe("RFC 1685 personal name display", () => {
         expect(orAddressFromString(expected).toString()).toBe(expected);
     });
 
+});
+
+describe("RFC 1685 ISDN display", () => {
+    it.each([
+        ["123", undefined],
+        ["123", "4"],
+        ["12 34", "5 67"],
+    ])("displays and reparses number %s and sub-address %s", (number, subAddress) => {
+        const component = `ISDN=${number}${subAddress ? `x${subAddress}` : ""}`;
+        const address = orAddressFromString(`${component};C=US`);
+        const element = new BERElement();
+        element.fromBytes(_encode_ORAddress(address, $.BER).toBytes());
+        const decoded = _decode_ORAddress(element);
+
+        expect(displayORAddressComponents(decoded)).toContain(component);
+        expect(decoded.toString()).toBe(`${component};C=US`);
+        const reparsed = orAddressFromString(decoded.toString());
+        expect(orAddressToAttributes(reparsed).isdn_addresses)
+            .toEqual([{ number, "sub-address": subAddress }]);
+    });
+
+    it("displays an RFC 2156 network address as an RFC 1685 ISDN component", () => {
+        const address = orAddressFromString("/NET-NUM=123/NET-SUB=4/C=US/", rfc2156);
+        expect(address.toString()).toBe("ISDN=123x4;C=US");
+        const reparsed = orAddressFromString(address.toString());
+        expect(orAddressToAttributes(reparsed).isdn_addresses)
+            .toEqual([{ number: "123", "sub-address": "4" }]);
+        expect(reparsed.toRFC2156String()).toContain("/NET-NUM=123/NET-SUB=4/");
+    });
 });
 
 describe("RFC 1685 domain-defined attribute display", () => {
