@@ -51,11 +51,13 @@ describe("atavFromStringX520()", () => {
         expect(printable.type_.toString()).toBe(oid);
         expect(printable.value.tagNumber).toBe(ASN1UniversalType.printableString);
         expect(printable.value.printableString).toBe("Wildboar");
+        expect(parse(oid, "Wildboar").value.toBytes()).toEqual(printable.value.toBytes());
 
         const utf8 = parse(type.toUpperCase(), "Jón");
         expect(utf8.type_.toString()).toBe(oid);
         expect(utf8.value.tagNumber).toBe(ASN1UniversalType.utf8String);
         expect(utf8.value.utf8String).toBe("Jón");
+        expect(parse(oid, "Jón").value.toBytes()).toEqual(utf8.value.toBytes());
     });
 
     it("rejects an empty UnboundedDirectoryString", () => {
@@ -138,6 +140,7 @@ describe("atavFromStringX520()", () => {
         expect(atav.type_.toString()).toBe(oid);
         expect(atav.value.tagNumber).toBe(ASN1UniversalType.printableString);
         expect(atav.value.printableString).toBe("+1 512 315 0280");
+        expect(parse(oid, "+1 512 315 0280").value.toBytes()).toEqual(atav.value.toBytes());
     });
 
     it("rejects a TelephoneNumber outside size 1..32", () => {
@@ -276,6 +279,9 @@ describe("atavFromStringX520()", () => {
         expect(atav.type_.toString()).toBe(oid);
         expect(atav.value.tagNumber).toBe(ASN1UniversalType.printableString);
         expect(atav.value.printableString).toBe(value);
+        expect(parse(oid, value).value.toBytes()).toEqual(atav.value.toBytes());
+        expect(() => parse(oid, "")).toThrow(SyntaxError);
+        expect(() => parse(oid, "A".repeat(max + 1))).toThrow(SyntaxError);
         expect(() => parse(type, "")).toThrow(
             new SyntaxError(`attribute type "${type}": length problem (value length 0, expected 1..${max})`),
         );
@@ -375,6 +381,43 @@ describe("atavFromStringX520()", () => {
         expect(big.value.tagNumber).toBe(ASN1UniversalType.octetString);
     });
 
+    it.each([
+        ["2.5.4.3", "cn", "Bob"],
+        ["2.5.4.3", "cn", "Jón"],
+        ["2.5.4.6", "c", "US"],
+        ["0.9.2342.19200300.100.1.25", "dc", "example"],
+        ["2.5.4.99", "n3", "840"],
+        ["2.17.1.2.2", "oidC", "42"],
+        ["2.5.4.106", "objectIdentifier", "2.5.4.3"],
+        ["2.5.4.16", "postalAddress", "A$B"],
+        ["2.6.10.3.11", "mHSCountryName", "GB"],
+    ])("encodes numeric type %s using the same syntax as %s", (oid, name, value) => {
+        const numeric = parse(oid, value);
+        const named = parse(name, value);
+        expect(numeric.type_.toString()).toBe(oid);
+        expect(numeric.type_.isEqualTo(named.type_)).toBe(true);
+        expect(numeric.value.toBytes()).toEqual(named.value.toBytes());
+    });
+
+    it("applies the known syntax constraints to numeric types", () => {
+        expect(() => parse("2.5.4.6", "USA")).toThrow(SyntaxError);
+        expect(() => parse("0.9.2342.19200300.100.1.25", "é")).toThrow(SyntaxError);
+        expect(() => parse("2.17.1.2.2", "not-an-integer")).toThrow(SyntaxError);
+        expect(() => parse("2.6.10.3.11", "ABCD")).toThrow(SyntaxError);
+    });
+
+    it("treats escaped # as text for known numeric types", () => {
+        const atav = atavFromStringX520(atavFromString("2.5.4.3=\\#Bob"));
+        expect(atav.type_.toString()).toBe("2.5.4.3");
+        expect(atav.value.utf8String).toBe("#Bob");
+    });
+
+    it("decodes escaped NUL in a known numeric string value", () => {
+        const atav = atavFromStringX520(atavFromString("2.5.4.3=a\\00b"));
+        expect(atav.type_.toString()).toBe("2.5.4.3");
+        expect(atav.value.utf8String).toBe("a\0b");
+    });
+
     it("treats escaped leading # as literal text, not a hexstring", () => {
         const escapedSharp = atavFromStringX520(atavFromString("CN=\\#0c03426f62"));
         expect(escapedSharp.value.tagNumber).toBe(ASN1UniversalType.utf8String);
@@ -406,7 +449,7 @@ describe("atavFromStringX520()", () => {
         expect(() => atavFromStringX520(atavFromString("CN=#0c03426f6200"))).toThrow(ASN1Error);
     });
 
-    it("rejects invalid numeric OIDs, unrecognized descr with hexstring, and numeric OIDs without hexstring", () => {
+    it("rejects invalid numeric OIDs and string values with unknown syntax", () => {
         expect(() => atavFromStringX520(atavFromString("9.1=#04024869"))).toThrow(SyntaxError);
         expect(() => atavFromStringX520(atavFromString("1.40=#04024869"))).toThrow(SyntaxError);
         expect(() => atavFromStringX520(atavFromString("0.40=#04024869"))).toThrow(SyntaxError);
@@ -414,8 +457,8 @@ describe("atavFromStringX520()", () => {
         expect(() => atavFromStringX520(atavFromString("foo=#04024869"))).toThrow(
             new SyntaxError('unrecognized attribute type "foo"'),
         );
-        expect(() => atavFromStringX520(atavFromString("2.5.4.3=Bob"))).toThrow(SyntaxError);
-        expect(() => atavFromStringX520(atavFromString("1.3.6.1.4.1.1466.0=Hi"))).toThrow(SyntaxError);
+        expect(() => atavFromStringX520(atavFromString("1.3.6.1.4.1.1466.0=Hi")))
+            .toThrow(/unknown syntax.*custom parser/);
         expect(() => atavFromStringX520(atavFromString("1.3.6.1.4.1.1466.0=\\#04024869")))
             .toThrow(SyntaxError);
         expect(() => atavFromStringX520(atavFromString("1.3.6.1.4.1.1466.0=\\2304024869")))

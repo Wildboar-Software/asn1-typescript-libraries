@@ -55,8 +55,10 @@ describe("validateRelativeDistinguishedNameString()", () => {
         )).not.toThrow();
     });
 
-    it("rejects numeric types without hexstring values in multi-valued RDNs", () => {
-        expectInvalid("cn=Smith+1.2.3=a0402");
+    it("accepts numeric types with string values in multi-valued RDNs", () => {
+        expect(isRelativeDistinguishedNameString("cn=Smith+1.2.3=a0402")).toBe(true);
+        expect(() => validateRelativeDistinguishedNameString("2.5.4.3=Bob+sn=Smith")).not.toThrow();
+        expectInvalid("cn=Smith+1.2.3= bad");
     });
 
     it("validates each attribute type and value as escaped", () => {

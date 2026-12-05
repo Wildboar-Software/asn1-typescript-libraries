@@ -138,6 +138,15 @@ describe("rdnSequenceFromStringX520()", () => {
         expect(rdnSequenceToString(dn)).toBe("cn=Lučić,c=US");
     });
 
+    it("parses known numeric types with string values without reordering RDNs", () => {
+        const dn = rdnSequenceFromStringX520("2.5.4.3=Bob,2.5.4.6=US");
+        expect(dn.map((rdn) => rdn[0].type_.toString())).toEqual(["2.5.4.3", "2.5.4.6"]);
+        expect(dn[0][0].value.printableString).toBe("Bob");
+        expect(dn[1][0].value.printableString).toBe("US");
+        expect(rdnSequenceToString(dn)).toBe("cn=Bob,c=US");
+        expect(compareRDNSequence(dn, rdnSequenceFromStringX520("cn=Bob,c=US"))).toBe(true);
+    });
+
     it("propagates an attribute syntax error", () => {
         expect(() => rdnSequenceFromStringX520("c=USA,o=Wildboar")).toThrow(
             new SyntaxError('attribute type "c": length problem (value length 3, expected 2)'),

@@ -329,15 +329,15 @@ function validateAttributeValueSemantics (
  *
  * Checks IETF RFC 4514, section 3, `attributeTypeAndValue`:
  * the string holds an `=`, the type is a `descr` or a valid
- * `numericoid`, and a numeric type is paired with a `hexstring`
- * value.
+ * `numericoid`, and the value form is validated independently
+ * of whether the type is a descriptor or numeric OID.
  *
  * If `escaped` is `true`, the value must satisfy the `string` or
  * `hexstring` production, including valid escape sequences, as it
  * would in a distinguished name. A leading `#` starts a
  * `hexstring`. A NUL in a string value must be escaped as `\00`.
  *
- * If `escaped` is `false`, the value of a `descr` type may be a
+ * If `escaped` is `false`, the value of either type form may be a
  * `hexstring`. Otherwise, it is taken literally: backslashes are
  * not escapes, any character may appear anywhere, including a
  * leading `#`, except that literal NUL and lone surrogates are
@@ -396,8 +396,8 @@ function validateAttributeTypeAndValueString (
     }
     if (numeric) {
         validateNumericOID(type);
-        validateHexstringValue(value);
-    } else if (!escaped) {
+    }
+    if (!escaped) {
         if (HEXSTRING_RE.test(value)) {
             return;
         }

@@ -16,9 +16,9 @@ const COMMA: number = 0x2C; // ,
  * each validated with
  * {@link validateRelativeDistinguishedNameString}. Empty RDNs
  * (from leading, trailing, or doubled commas) are rejected, as
- * are RDNs without an unescaped `=`, numeric attribute types
- * without `hexstring` values, invalid numeric OIDs, and
- * malformed escapes.
+ * are RDNs without an unescaped `=`, invalid numeric OIDs, and
+ * malformed escapes. Numeric attribute types may have string or
+ * `hexstring` values.
  *
  * @param dn The distinguished name, in RFC 4514 string form.
  * @throws {SyntaxError} If `dn` is invalid.

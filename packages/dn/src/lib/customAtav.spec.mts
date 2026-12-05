@@ -69,6 +69,25 @@ describe("custom attribute type and value conversion", () => {
             .toThrow(new SyntaxError('unrecognized attribute type "bar"'));
     });
 
+    it("uses a custom parser for unknown numeric types and preserves RDN order", () => {
+        const parseNumeric: ParseAttributeTypeAndValue = (parsed) => {
+            if (parsed.type !== id_foo.toString() || parsed.isHexstring) return undefined;
+            return new AttributeTypeAndValue(id_foo, _encodeInteger(BigInt(parsed.value), BER));
+        };
+        const dn = rdnSequenceFromStringX520(`${id_foo.toString()}=42,2.5.4.3=Bob`, parseNumeric);
+        expect(dn.map((rdn) => rdn[0].type_.toString())).toEqual([id_foo.toString(), "2.5.4.3"]);
+        expect(dn[0][0].value.integer).toBe(42);
+        expect(dn[1][0].value.printableString).toBe("Bob");
+    });
+
+    it("lets a custom parser override a known numeric type", () => {
+        const override: ParseAttributeTypeAndValue = (parsed) => parsed.type === "2.5.4.3"
+            ? utf8(commonName, "override")
+            : undefined;
+        const atav = AttributeTypeAndValue.fromStringX520("2.5.4.3=Bob", override);
+        expect(atav.value.utf8String).toBe("override");
+    });
+
     it("uses a replacement when stringifying and falls back otherwise", () => {
         const foo = new AttributeTypeAndValue(id_foo, _encodeInteger(7n, BER));
         expect(attributeTypeAndValueToString(foo, stringifyFoo)).toBe("foo=7");

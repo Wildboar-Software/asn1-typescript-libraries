@@ -57,24 +57,21 @@ describe.each([false, true])("validateAttributeTypeAndValueString(atav, %s)", (e
         expectInvalid("01.2=#0402", escaped);
     });
 
-    it("rejects numeric OIDs without hexstring values", () => {
-        expectInvalid("1.3.6.1.4.1.1466.0=Hi", escaped);
-        expectInvalid("1.2.3=", escaped);
-        expectInvalid("2.5.4.3=Smith", escaped);
-        expectInvalid("1.2.3=\\#0402", escaped);
+    it("accepts numeric OIDs with string values", () => {
+        expectValid("1.3.6.1.4.1.1466.0=Hi", escaped);
+        expectValid("1.2.3=", escaped);
+        expectValid("2.5.4.3=Smith", escaped);
+        expectValid("1.2.3=\\#0402", escaped);
+        expectValid("2.999999999999999999999999.1=value", escaped);
+        // A numeric OID's ASN.1 value syntax need not be known to validate
+        // its RFC 4514 string form.
+        expectValid("2.17.1.2.2=not-an-integer", escaped);
     });
 
-    it("rejects numeric OIDs with hex digits but no number sign", () => {
-        expectInvalid("1.2.3=a0402", escaped);
-        expectInvalid("1.2.3=04024869", escaped);
-        expectInvalid("1.2.3=\\230402", escaped); // Hex-escaped `#`.
-        expectInvalid("2.5.4.3= 0402", escaped);
-    });
-
-    it("rejects malformed hexstring values for numeric OIDs", () => {
-        expectInvalid("1.2.3=#", escaped);
-        expectInvalid("1.2.3=#0402486", escaped);
-        expectInvalid("1.2.3=#040G", escaped);
+    it("treats hex-like text without a leading number sign as a string", () => {
+        expectValid("1.2.3=a0402", escaped);
+        expectValid("1.2.3=04024869", escaped);
+        expectValid("1.2.3=\\230402", escaped); // Hex-escaped `#` in escaped mode.
     });
 
     it("checks value semantics", () => {
@@ -114,6 +111,9 @@ describe("validateAttributeTypeAndValueString() with escaped values", () => {
         expectInvalid("cn=#0", true);
         expectInvalid("cn=#0402486", true);
         expectInvalid("cn=#GG", true);
+        expectInvalid("1.2.3=#", true);
+        expectInvalid("1.2.3=#0402486", true);
+        expectInvalid("1.2.3=#040G", true);
     });
 
     it("rejects malformed escapes", () => {
@@ -123,6 +123,8 @@ describe("validateAttributeTypeAndValueString() with escaped values", () => {
         expectInvalid("cn=\\FF", true);
         expectInvalid("cn=\\C4", true);
         expectInvalid("cn=a\\*b", true);
+        expectInvalid("1.2.3=\\FF", true);
+        expectInvalid("2.5.4.3=a\\q", true);
     });
 
     it("accepts hex-escaped UTF-8 of every length", () => {
@@ -163,6 +165,11 @@ describe("validateAttributeTypeAndValueString() with escaped values", () => {
         expect(isAttributeTypeAndValueString(atav, true)).toBe(true);
     });
 
+    it("accepts escaped NUL and UTF-8 with numeric attribute types", () => {
+        expectValid("2.5.4.3=a\\00b", true);
+        expectValid("2.5.4.3=Lu\\C4\\8Di\\C4\\87", true);
+    });
+
     it("still rejects escaped NUL when it violates the attribute's syntax", () => {
         expectInvalid("oidC=1\\002", true);
         expectInvalid("objectIdentifier=1.2\\00", true);
@@ -172,6 +179,7 @@ describe("validateAttributeTypeAndValueString() with escaped values", () => {
         expectInvalid("cn= foo", true);
         expectInvalid("cn=foo ", true);
         expectInvalid("cn= ", true);
+        expectInvalid("2.5.4.3= 0402", true);
     });
 
     it("rejects unescaped special characters", () => {
@@ -235,6 +243,10 @@ describe("validateAttributeTypeAndValueString() with unescaped values", () => {
         expectValid("cn=#GG", false);
         expectValid("cn=#0402486", false);
         expectValid("cn=#1 Fan", false);
+        expectValid("1.2.3=#", false);
+        expectValid("1.2.3=#0402486", false);
+        expectValid("1.2.3=#040G", false);
+        expectValid("2.5.4.3= 0402", false);
         expectInvalid("oidC=#GG", false); // Not an integer.
         expectInvalid("oidC=#02", false); // Too short to be a hexstring.
         expectInvalid("objectIdentifier=#0603550", false); // Odd length.
@@ -253,7 +265,7 @@ describe("isAttributeTypeAndValueString()", () => {
         expect(isAttributeTypeAndValueString("cn=a,b", true)).toBe(false);
         expect(isAttributeTypeAndValueString("cn=a\\,b", true)).toBe(true);
         expect(isAttributeTypeAndValueString("cn")).toBe(false);
-        expect(isAttributeTypeAndValueString("1.2.3=foo", true)).toBe(false);
+        expect(isAttributeTypeAndValueString("1.2.3=foo", true)).toBe(true);
     });
 });
 

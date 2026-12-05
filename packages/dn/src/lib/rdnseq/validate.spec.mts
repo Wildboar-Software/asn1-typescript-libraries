@@ -9,7 +9,7 @@ describe("isRDNSequenceString()", () => {
         expect(isRDNSequenceString("")).toBe(true);
         expect(isRDNSequenceString("cn=a+sn=b,dc=example")).toBe(true);
         expect(isRDNSequenceString("cn=a,,dc=example")).toBe(false);
-        expect(isRDNSequenceString("1.2.3=foo")).toBe(false);
+        expect(isRDNSequenceString("1.2.3=foo")).toBe(true);
     });
 });
 
@@ -90,9 +90,10 @@ describe("validateRDNSequenceString()", () => {
         )).not.toThrow();
     });
 
-    it("rejects numeric OIDs without hexstring values", () => {
-        expectInvalid("1.2.3=foo,dc=example");
-        expectInvalid("dc=example,1.2.3=a0402");
+    it("accepts numeric OIDs with string values in any RDN", () => {
+        expect(() => validateRDNSequenceString("1.2.3=foo,dc=example")).not.toThrow();
+        expect(() => validateRDNSequenceString("dc=example,2.5.4.3=Bob")).not.toThrow();
+        expectInvalid("dc=example,1.2.3= bad");
     });
 
     it("rejects malformed escapes", () => {

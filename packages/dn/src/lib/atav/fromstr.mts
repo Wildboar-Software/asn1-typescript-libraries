@@ -381,6 +381,11 @@ const x520AttributeSyntaxes: ReadonlyMap<string, X520AttributeSyntax> = new Map(
     ["mhsterminaltypeattribute", { type: id_at_mhs_terminal_type, encode: withLength(1, 5)(encodeUnboundedDirectoryString) }],
 ]);
 
+/** The same known syntaxes indexed by numeric attribute type. */
+const x520AttributeSyntaxesByOID: ReadonlyMap<string, X520AttributeSyntax> = new Map(
+    Array.from(x520AttributeSyntaxes.values(), (syntax) => [syntax.type.toString(), syntax]),
+);
+
 const SHARP: number = 0x23; // #
 const NUMERIC_OID_RE: RegExp = /^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))+$/;
 const HEX_RE: RegExp = /^[0-9A-Fa-f]+$/;
@@ -435,7 +440,9 @@ function decodeHexstringValue(value: string, attributeType: string): ASN1Element
  * recognized attribute short name or a dotted-decimal `numericoid`.
  *
  * Otherwise, `strings.value` is the unescaped character value and the returned
- * `value` is a BER element of the attribute's directory syntax.
+ * `value` is a BER element of the attribute's directory syntax. Known types
+ * can be identified by short name or numeric OID. Unknown numeric types need a
+ * custom parser for string values; a `#hexstring` needs no known syntax.
  *
  * @param strings The attribute type name and parsed value.
  * @param parseAtav Optional function that replaces conversion of this
@@ -451,13 +458,17 @@ export function atavFromStringX520(
     if (custom !== undefined) {
         return custom;
     }
-    const syntax = x520AttributeSyntaxes.get(strings.type.toLowerCase());
+    const syntaxByName = x520AttributeSyntaxes.get(strings.type.toLowerCase());
+    const numeric = !syntaxByName && NUMERIC_OID_RE.test(strings.type);
+    if (numeric) {
+        validateNumericOID(strings.type);
+    }
+    const syntax = syntaxByName ?? (numeric ? x520AttributeSyntaxesByOID.get(strings.type) : undefined);
     if (strings.isHexstring) {
         let oid: OBJECT_IDENTIFIER;
         if (syntax) {
             oid = syntax.type;
-        } else if (NUMERIC_OID_RE.test(strings.type)) {
-            validateNumericOID(strings.type);
+        } else if (numeric) {
             oid = ObjectIdentifier.fromStringWithBigArcs(strings.type);
         } else {
             throw new SyntaxError(`unrecognized attribute type ${JSON.stringify(strings.type)}`);
@@ -468,10 +479,10 @@ export function atavFromStringX520(
         );
     }
     if (!syntax) {
-        if (NUMERIC_OID_RE.test(strings.type)) {
-            validateNumericOID(strings.type);
+        if (numeric) {
             throw new SyntaxError(
-                `attribute type ${JSON.stringify(strings.type)}: numeric object identifier requires a hexstring value`,
+                `attribute type ${JSON.stringify(strings.type)}: unknown syntax for string value; `
+                + "provide a custom parser or a hexstring value",
             );
         }
         throw new SyntaxError(`unrecognized attribute type ${JSON.stringify(strings.type)}`);
