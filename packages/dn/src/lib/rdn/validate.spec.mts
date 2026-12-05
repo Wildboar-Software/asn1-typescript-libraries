@@ -68,6 +68,14 @@ describe("validateRelativeDistinguishedNameString()", () => {
         )).not.toThrow();
     });
 
+    it("accepts escaped NUL but rejects literal NUL in an RDN", () => {
+        const escaped = "cn=a\\00b+sn=Smith";
+        expect(isRelativeDistinguishedNameString(escaped)).toBe(true);
+        expect(() => validateRelativeDistinguishedNameString(escaped)).not.toThrow();
+        expect(isRelativeDistinguishedNameString("cn=a\0b+sn=Smith")).toBe(false);
+        expectInvalid("cn=a\0b+sn=Smith");
+    });
+
     it("does not split on escaped plus signs", () => {
         expect(() => validateRelativeDistinguishedNameString(
             "cn=a\\+b",

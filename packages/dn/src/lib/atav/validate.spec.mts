@@ -29,8 +29,9 @@ describe.each([false, true])("validateAttributeTypeAndValueString(atav, %s)", (e
     });
 
     it("rejects raw null characters", () => {
-        expectInvalid("cn=a\0b", escaped);
-        expectInvalid("c\0n=foo", escaped);
+        for (const atav of ["cn=\0", "cn=\0a", "cn=a\0", "cn=a\0b", "c\0n=foo"]) {
+            expectInvalid(atav, escaped);
+        }
     });
 
     it("rejects a missing or empty type", () => {
@@ -150,8 +151,21 @@ describe("validateAttributeTypeAndValueString() with escaped values", () => {
         expectInvalid("cn=\\C4a\\8D", true); // Sequence split across runs.
     });
 
-    it("rejects an escaped null character", () => {
-        expectInvalid("cn=a\\00b", true);
+    it.each([
+        "cn=\\00",
+        "cn=\\00a",
+        "cn=a\\00",
+        "cn=a\\00b",
+        "cn=a\\00\\00b",
+        "cn=\\C4\\8D\\00\\C3\\A9",
+    ])("accepts escaped NUL in %s", (atav) => {
+        expectValid(atav, true);
+        expect(isAttributeTypeAndValueString(atav, true)).toBe(true);
+    });
+
+    it("still rejects escaped NUL when it violates the attribute's syntax", () => {
+        expectInvalid("oidC=1\\002", true);
+        expectInvalid("objectIdentifier=1.2\\00", true);
     });
 
     it("rejects unescaped leading and trailing spaces", () => {
@@ -244,8 +258,8 @@ describe("isAttributeTypeAndValueString()", () => {
 });
 
 describe("validateAttributeValueSemantics()", () => {
-    it("rejects null characters", () => {
-        expect(() => validateAttributeValueSemantics("cn", "a\0b")).toThrow(SyntaxError);
+    it("does not impose a generic NUL restriction on string values", () => {
+        expect(() => validateAttributeValueSemantics("cn", "a\0b")).not.toThrow();
         expect(() => validateAttributeValueSemantics("cn", "abc")).not.toThrow();
     });
 

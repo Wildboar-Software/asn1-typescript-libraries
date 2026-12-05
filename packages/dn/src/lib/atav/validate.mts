@@ -284,7 +284,6 @@ function validateStringValue (raw: string): void {
  * This performs optional checks on the unescaped value that go
  * beyond the string grammar of IETF RFC 4514, section 3:
  *
- * - string-form values contain no null bytes;
  * - values of INTEGER-syntax attribute types (such as `oidC`)
  *   are decimal integers; and
  * - values of OBJECT IDENTIFIER-syntax attribute types (such
@@ -304,12 +303,6 @@ function validateAttributeValueSemantics (
     type: string,
     value: string,
 ): void {
-    if (value.indexOf("\0") !== -1) {
-        throw new SyntaxError(
-            `null character in value of attribute type `
-            + JSON.stringify(type),
-        );
-    }
     const lowered: string = type.toLowerCase();
     if (INTEGER_TYPES.has(lowered) && !INTEGER_RE.test(value)) {
         throw new SyntaxError(
@@ -342,13 +335,13 @@ function validateAttributeValueSemantics (
  * If `escaped` is `true`, the value must satisfy the `string` or
  * `hexstring` production, including valid escape sequences, as it
  * would in a distinguished name. A leading `#` starts a
- * `hexstring`.
+ * `hexstring`. A NUL in a string value must be escaped as `\00`.
  *
  * If `escaped` is `false`, the value of a `descr` type may be a
  * `hexstring`. Otherwise, it is taken literally: backslashes are
  * not escapes, any character may appear anywhere, including a
- * leading `#`, and the only restriction is that the value must
- * not contain lone surrogates.
+ * leading `#`, except that literal NUL and lone surrogates are
+ * rejected.
  *
  * In both cases, string values (but not hexstrings) are also
  * checked with {@link validateAttributeValueSemantics}.
