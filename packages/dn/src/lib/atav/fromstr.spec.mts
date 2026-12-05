@@ -257,6 +257,36 @@ describe("atavFromStringX520()", () => {
     });
 
     it.each([
+        "2.25.9007199254740990",
+        "2.25.9007199254740991",
+        "2.25.9007199254740992",
+        "2.25.9007199254740993",
+        "2.9007199254740911",
+        "2.9007199254740912",
+        "2.9007199254740991",
+        "2.9007199254740993.3",
+        "0.39.9007199254740993",
+        "1.39.9007199254740993",
+        "1.2.999999999999999999999999999999999999",
+    ])("encodes OBJECT IDENTIFIER value %s without rounding", (oid) => {
+        const named = parse("objectIdentifier", oid);
+        const numeric = parse("2.5.4.106", oid);
+        expect(named.value.tagNumber).toBe(ASN1UniversalType.objectIdentifier);
+        expect(named.value.objectIdentifier.toString()).toBe(oid);
+        expect(numeric.value.objectIdentifier.toString()).toBe(oid);
+        expect(numeric.value.toBytes()).toEqual(named.value.toBytes());
+    });
+
+    it.each([
+        "1", "1..2", ".1.2", "1.2.", "0.40.1", "1.40.1",
+        "0.9007199254740993", "1.9007199254740993",
+        "3.0", "2.01.3", "2.5.01", "1.-2.3", "1.2.a",
+    ])("rejects malformed OBJECT IDENTIFIER value %s", (oid) => {
+        expect(() => parse("objectIdentifier", oid)).toThrow(SyntaxError);
+        expect(() => parse("2.5.4.106", oid)).toThrow(SyntaxError);
+    });
+
+    it.each([
         ["mHSCountryName", "2.6.10.3.11", 3, "GB"],
         ["mHSADMDName", "2.6.10.3.9", 16, "ATT"],
         ["mHSPRMDName", "2.6.10.3.25", 16, "ACME"],

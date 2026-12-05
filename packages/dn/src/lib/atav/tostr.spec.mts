@@ -169,6 +169,32 @@ describe("distinguishedValueToString()", () => {
         expect(distinguishedValueToString(type_, element)).toBe(expected);
     });
 
+    it.each([
+        "2.25.9007199254740990",
+        "2.25.9007199254740991",
+        "2.25.9007199254740992",
+        "2.25.9007199254740993",
+        "2.9007199254740911",
+        "2.9007199254740912",
+        "2.9007199254740991",
+        "2.9007199254740993.3",
+        "0.39.9007199254740993",
+        "1.39.9007199254740993",
+        "1.2.999999999999999999999999999999999999",
+    ])("formats a constructed OBJECT IDENTIFIER value %s exactly", (oid) => {
+        const value = _encodeObjectIdentifier(ObjectIdentifier.fromStringWithBigArcs(oid), BER);
+        expect(distinguishedValueToString(type_, value)).toBe(oid);
+        expect(distinguishedValueToString(type_, value, true)).toBe(oid);
+
+        const atav = new AttributeTypeAndValue(ObjectIdentifier.fromParts([2, 5, 4, 106]), value);
+        expect(atav.toString()).toBe(`objectIdentifier=${oid}`);
+        expect(atav.toKey()).toBe(`2.5.4.106=${oid}`);
+        const reparsed = AttributeTypeAndValue.fromStringX520(atav.toLdapString());
+        expect(reparsed.value.objectIdentifier.toString()).toBe(oid);
+        const fromJSON = AttributeTypeAndValue.fromJSON(atav.toJSON());
+        expect(fromJSON.value.objectIdentifier.toString()).toBe(oid);
+    });
+
     it("stringifies a DATE as an ISO-8601 instant", () => {
         const localDate = new Date(2020, 0, 2);
         expect(distinguishedValueToString(type_, _encodeDate(localDate, BER))).toBe(localDate.toISOString());

@@ -165,6 +165,18 @@ describe("rdnSequenceFromStringX520()", () => {
         expect(compareRDNSequence(dn, rdnSequenceFromStringX520("cn=Bob,c=US"))).toBe(true);
     });
 
+    it("round-trips large OBJECT IDENTIFIER values in the supplied RDN order", () => {
+        const oid = "2.25.9007199254740993";
+        const input = `objectIdentifier=${oid},cn=Alice`;
+        const dn = rdnSequenceFromStringX520(input);
+        expect(dn.map((rdn) => rdn[0].type_.toString())).toEqual(["2.5.4.106", "2.5.4.3"]);
+        expect(dn[0][0].value.objectIdentifier.toString()).toBe(oid);
+        expect(rdnSequenceToString(dn)).toBe(input);
+        const reparsed = rdnSequenceFromStringX520(rdnSequenceToInteropString(dn));
+        expect(reparsed[0][0].value.objectIdentifier.toString()).toBe(oid);
+        expect(compareRDNSequence(reparsed, dn)).toBe(true);
+    });
+
     it("propagates an attribute syntax error", () => {
         expect(() => rdnSequenceFromStringX520("c=USA,o=Wildboar")).toThrow(
             new SyntaxError('attribute type "c": length problem (value length 3, expected 2)'),

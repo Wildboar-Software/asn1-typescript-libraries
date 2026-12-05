@@ -260,6 +260,7 @@ function encodeInteger(value: string, attributeType: string): ASN1Element {
 
 /**
  * @summary Encode an `OBJECT IDENTIFIER` written in dot-delimited notation.
+ * Arcs are validated and encoded without losing integer precision.
  */
 function encodeObjectIdentifier(value: string, attributeType: string): ASN1Element {
     for (let i = 0; i < value.length; i++) {
@@ -272,7 +273,7 @@ function encodeObjectIdentifier(value: string, attributeType: string): ASN1Eleme
         }
     }
     try {
-        return _encodeObjectIdentifier(ObjectIdentifier.fromString(value), BER);
+        return _encodeObjectIdentifier(ObjectIdentifier.fromStringWithBigArcs(value), BER);
     } catch {
         throw new SyntaxError(
             `attribute type ${JSON.stringify(attributeType)}: value is not an object identifier`,

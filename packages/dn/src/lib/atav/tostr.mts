@@ -296,6 +296,7 @@ function timeToString (time: Date, comparable: boolean): string {
  *
  * Stringifies the value of an attribute type and value, or returns `null` if
  * the value cannot be displayed as a string.
+ * `OBJECT IDENTIFIER` values retain arbitrarily large arcs.
  * String-list values use the LDAP postal-address syntax: lines are separated
  * by `$`, with literal `$` and `\` within a line escaped as `\24` and `\5C`.
  *
@@ -354,7 +355,7 @@ function distinguishedValueToString(
         case (ASN1UniversalType.octetString):
             return `'${bytesToHex(value.octetString)}'H`;
         case (ASN1UniversalType.nill): return "NULL";
-        case (ASN1UniversalType.objectIdentifier): return value.objectIdentifier.dotDelimitedNotation;
+        case (ASN1UniversalType.objectIdentifier): return value.objectIdentifier.toString();
         case (ASN1UniversalType.objectDescriptor): return s(value.objectDescriptor);
         case (ASN1UniversalType.realNumber): return value.real.toString();
         case (ASN1UniversalType.enumerated): return value.enumerated.toString();
