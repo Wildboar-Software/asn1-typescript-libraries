@@ -311,3 +311,51 @@ const supportedAlgorithm: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array =
 // const algorithmIdentifier: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 
 // };
+
+export
+const null_: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+    return Buffer.from("NULL");
+};
+
+export
+const countryString3c: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+    return Buffer.from(value.printableString);
+}
+
+export
+const countryString3n: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+    return Buffer.from(value.numericString);
+}
+
+export
+const dnsString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+    return Buffer.from(value.utf8String);
+}
+
+export
+const intEmailString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+    return Buffer.from(value.utf8String);
+}
+
+export
+const jidString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+    return Buffer.from(value.utf8String);
+}
+
+//   UtmCoordinates ::= SEQUENCE {
+//     zone      PrintableString,
+//     easting   NumericString,
+//     northing  NumericString }
+export
+const utmCoordinates: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+    const components = value.sequence;
+    if (components.length !== 3) {
+        throw new Error("833b2654-2626-4599-b7c9-f8f073c86de3");
+    }
+    const zone = components[0].printableString
+        .slice(0, 3).replace(/"/g, ""); // Just for good measure.
+    const easting = components[1].numericString;
+    const northing = components[2].numericString;
+    const str = `{ zone "${zone}", easting "${easting}", northing "${northing}" }`;
+    return Buffer.from(str);
+};

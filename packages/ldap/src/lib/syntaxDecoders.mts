@@ -1,5 +1,18 @@
 import type LDAPSyntaxDecoder from "./types/LDAPSyntaxDecoder.mjs";
-import { ASN1Element, BERElement, ASN1TagClass, ASN1Construction, ASN1UniversalType, isPrintableString } from "@wildboar/asn1";
+import {
+    ASN1Element,
+    BERElement,
+    ASN1TagClass,
+    ASN1Construction,
+    ASN1UniversalType,
+    isPrintableString,
+} from "@wildboar/asn1";
+import {
+    _encodePrintableString,
+    _encodeNumericString,
+    _encodeUTF8String,
+    BER,
+} from "@wildboar/asn1/functional";
 import decodeLDAPOID from "./decodeLDAPOID.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import { Buffer } from "node:buffer";
@@ -487,3 +500,61 @@ const supportedAlgorithm: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element =
 // const algorithmIdentifier: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 
 // };
+
+// export
+// const authPasswordSyntax: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+//     const str = Buffer.from(value).toString("utf-8");
+// };
+
+// export
+// const componentFilter: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+//     const str = Buffer.from(value).toString("utf-8");
+// };
+
+export
+const null_: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+    // Theoretically, we could check the syntax, but there's no point other than
+    // unnecessary policing.
+    return new BERElement(
+        ASN1TagClass.universal,
+        ASN1Construction.primitive,
+        ASN1UniversalType.nill,
+        null,
+    );
+};
+
+export
+const countryString3c: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+    const str = Buffer.from(
+        value.buffer,
+        value.byteOffset,
+        value.byteLength,
+    ).toString("latin1");
+    if (str.length > 3 || !/[A-Z]/.test(str)) {
+        throw new Error();
+    }
+    return _encodePrintableString(str, BER);
+};
+
+export
+const countryString3n: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+    const str = Buffer.from(
+        value.buffer,
+        value.byteOffset,
+        value.byteLength,
+    ).toString("latin1");
+    if (str.length > 3 || !/\d+/.test(str)) {
+        throw new Error();
+    }
+    return _encodeNumericString(str, BER);
+};
+
+export
+const dnsString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+    const str = Buffer.from(
+        value.buffer,
+        value.byteOffset,
+        value.byteLength,
+    ).toString("utf-8");
+    return _encodeUTF8String(str, BER);
+};
