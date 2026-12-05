@@ -160,7 +160,11 @@ units.toRFC2156String(); // contains /OU=low/OU=high/
 Use field accessors and the equality helpers on the parts you need. Country
 comparison maps an X.121 DCC to ISO 3166-1 alpha-2, so `C=US` and DCC `310`
 match. ADMD comparison treats a single space as “any ADMD” and therefore equal
-to any other ADMD.
+to any other ADMD. ADMD, PRMD and personal-name comparisons ignore letter case
+and insignificant spaces. Universal names also use canonical Unicode
+normalization and ignore language codes. Teletex names ignore non-spacing
+underline and supported non-code-extension controls; comparisons throw for
+character-set switching and unsupported control sequences.
 
 ```typescript
 const isoUs = ORAddress.fromString("S=Wilbur;A=ATT;P=Wildboar;C=US");

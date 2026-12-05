@@ -5,6 +5,7 @@ import {
     type OPTIONAL,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
+import { standardAttributeValuesAreEqual } from "../../comparison.mjs";
 import {
     type AdministrationDomainName,
     _decode_AdministrationDomainName,
@@ -527,7 +528,8 @@ export class BuiltInStandardAttributes {
      *
      * A single-space ADMD is the X.400 "any ADMD" value. If either side has
      * that value, the ADMDs are treated as equal. See ITU-T Recommendation
-     * X.402 (1999), section 18.3.1.
+     * X.402 (1999), section 18.3.1. Otherwise case and insignificant spaces
+     * are ignored (§18.4).
      *
      * @param other The other built-in standard attributes.
      * @returns `true` if the ADMDs match, or if either is the any-ADMD value.
@@ -543,7 +545,7 @@ export class BuiltInStandardAttributes {
         ) {
             return true;
         }
-        return thisa === othera;
+        return standardAttributeValuesAreEqual(thisa, othera, true);
     }
 
     /**

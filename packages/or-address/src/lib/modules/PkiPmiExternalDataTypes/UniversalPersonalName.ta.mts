@@ -19,6 +19,7 @@ import { ub_universal_initials_length } from "./ub-universal-initials-length.va.
 import { ub_universal_generation_qualifier_length } from "./ub-universal-generation-qualifier-length.va.mjs";
 import { universalPersonalNameFromString } from "../../parse.mjs";
 import { PersonalName } from "./PersonalName.ta.mjs";
+import { standardAttributeValuesAreEqual } from "../../comparison.mjs";
 
 const DELIMITER = ";".charCodeAt(0);
 
@@ -27,7 +28,7 @@ const DELIMITER = ";".charCodeAt(0);
  *
  * @param a A UniversalOrBMPString, or `undefined` if the field is absent.
  * @param b The other UniversalOrBMPString, or `undefined` if the field is absent.
- * @returns `true` if both are absent, or both have the same text and language.
+ * @returns `true` if both are absent, or their text is equivalent. Language is ignored.
  */
 function universalOrBMPStringsAreEqual(
     a: UniversalOrBMPString | undefined,
@@ -42,7 +43,7 @@ function universalOrBMPStringsAreEqual(
     ) {
         return false;
     }
-    return (a.toString() === b.toString());
+    return standardAttributeValuesAreEqual(a.toString(), b.toString());
 }
 
 /**
@@ -232,7 +233,9 @@ export class UniversalPersonalName {
     /**
      * @summary Compares this UniversalPersonalName to another, for equality.
      * @description
-     * Compares all fields of the UniversalPersonalName. If `tolerateMissingInitials` is true,
+     * Compares text ignoring case, insignificant spaces and canonical Unicode encoding;
+     * language codes are ignored (X.402 §18.2 and §18.4).
+     * If `tolerateMissingInitials` is true,
      * then the initials are not compared; the rationale for this feature is that
      * initials are sometimes omitted from people's names in real life, and it does
      * not mean that the names do not refer to the same person. However, any other

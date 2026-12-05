@@ -31,6 +31,7 @@ import {
 import type { NameForm, ORAddressAttributes, ORAddressJSON } from "../../types.mjs";
 import { orAddressToAttributes } from "../../attrs.mjs";
 import { x121_dcc_country_code_to_iso_3166 } from "../../country.mjs";
+import { standardAttributeValuesAreEqual } from "../../comparison.mjs";
 import {
     orAddressFromString,
     type ORAddressFromStringOptions,
@@ -286,7 +287,7 @@ export class ORAddress {
         }
         if ("x121_dcc_code" in c) {
             const cnum = Number.parseInt(c.x121_dcc_code, 10);
-            return x121_dcc_country_code_to_iso_3166(cnum);
+            return x121_dcc_country_code_to_iso_3166(cnum) ?? undefined;
         } else {
             return c.iso_3166_alpha2_code;
         }
@@ -361,7 +362,8 @@ export class ORAddress {
      *
      * A single-space ADMD is the X.400 "any ADMD" value. If either side has
      * that value, the ADMDs are treated as equal. See ITU-T Recommendation
-     * X.402 (1999), section 18.3.1.
+     * X.402 (1999), section 18.3.1. Otherwise case and insignificant spaces
+     * are ignored (§18.4).
      *
      * @param other The other O/R address.
      * @returns `true` if the ADMDs match, or if either is the any-ADMD value.
@@ -369,19 +371,17 @@ export class ORAddress {
      * @function
      */
     public isEqualADMD(other: ORAddress): boolean {
-        const thisa = this.getADMDString();
-        const othera = other.getADMDString();
-        // This behavior is described in ITU-T Recommendation X.402 (1999), Section 18.3.1.
-        if (thisa === " " || othera === " ") {
-            return true;
-        }
-        return thisa === othera;
+        return this.built_in_standard_attributes.isEqualADMD(other.built_in_standard_attributes);
     }
 
+    /**
+     * Compare PRMDs ignoring case and insignificant spaces (X.402 §18.4).
+     * An absent PRMD matches only another absent PRMD.
+     */
     public isEqualPRMD(other: ORAddress): boolean {
         const thisa = this.getPRMDString();
         const othera = other.getPRMDString();
-        return thisa === othera;
+        return standardAttributeValuesAreEqual(thisa, othera, true);
     }
 
     /**

@@ -14,6 +14,7 @@ import { ub_initials_length } from "./ub-initials-length.va.mjs";
 import { ub_given_name_length } from "./ub-given-name-length.va.mjs";
 import { ub_surname_length } from "./ub-surname-length.va.mjs";
 import { personalNameFromString } from "../../parse.mjs";
+import { standardAttributeValuesAreEqual } from "../../comparison.mjs";
 
 const DELIMITER = ';'.charCodeAt(0);
 const FULL_STOP = ".".charCodeAt(0);
@@ -319,7 +320,8 @@ export class PersonalName {
     /**
      * @summary Compares this PersonalName to another, for equality.
      * @description
-     * Compares all fields of the PersonalName. If `tolerateMissingInitials` is true,
+     * Compares fields ignoring letter case and insignificant spaces (X.402 §18.4).
+     * If `tolerateMissingInitials` is true,
      * then the initials are not compared; the rationale for this feature is that
      * initials are sometimes omitted from people's names in real life, and it does
      * not mean that the names do not refer to the same person. However, any other
@@ -331,10 +333,10 @@ export class PersonalName {
      */
     public isEqualTo(other: PersonalName, tolerateMissingInitials: boolean = false): boolean {
         return (
-            (this.surname === other.surname)
-            && (this.given_name === other.given_name)
-            && (tolerateMissingInitials ? true : this.initials === other.initials)
-            && (this.generation_qualifier === other.generation_qualifier)
+            standardAttributeValuesAreEqual(this.surname, other.surname, true)
+            && standardAttributeValuesAreEqual(this.given_name, other.given_name, true)
+            && (tolerateMissingInitials ? true : standardAttributeValuesAreEqual(this.initials, other.initials, true))
+            && standardAttributeValuesAreEqual(this.generation_qualifier, other.generation_qualifier, true)
         );
     }
 
