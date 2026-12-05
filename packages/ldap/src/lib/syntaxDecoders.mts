@@ -5,7 +5,9 @@ import {
     ASN1TagClass,
     ASN1Construction,
     ASN1UniversalType,
+    ObjectIdentifier,
     isPrintableString,
+    type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
 import {
     _encodePrintableString,
@@ -13,7 +15,7 @@ import {
     _encodeUTF8String,
     BER,
 } from "@wildboar/asn1/functional";
-import decodeLDAPOID, { decodeLDAPOIDText } from "./decodeLDAPOID.mjs";
+import { decodeLDAPOIDText } from "./decodeLDAPOID.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import { Buffer } from "node:buffer";
 
@@ -300,15 +302,37 @@ const octetString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Elemen
     return el;
 };
 
-// 3.3.26. OID ...............................................19
-
+/**
+ * Decode an RFC 4517 OID syntax value.
+ *
+ * Descriptor-form values require `options.resolveOID`. The generic OID
+ * syntax does not identify a schema namespace, so the resolver is called
+ * without one.
+ */
 export
-const oid: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+const oid: LDAPSyntaxDecoder = (_desc, value, options = {}): ASN1Element => {
+    const text = typeof value === "string" ? value : bytesToBuffer(value).toString("latin1");
+    let identifier: OBJECT_IDENTIFIER;
+    if (/^[A-Za-z]/.test(text)) {
+        if (/[^A-Za-z0-9-]/.test(text)) {
+            throw new Error("Invalid LDAP OID descriptor.");
+        }
+        if (!options.resolveOID) {
+            throw new Error("An LDAP OID descriptor requires a schema resolver.");
+        }
+        const resolved = options.resolveOID(text);
+        if (!ObjectIdentifier.isOID(resolved)) {
+            throw new Error("Unknown or ambiguous LDAP OID descriptor.");
+        }
+        identifier = resolved;
+    } else {
+        identifier = decodeLDAPOIDText(text);
+    }
     return new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.objectIdentifier,
-        typeof value === "string" ? decodeLDAPOIDText(value) : decodeLDAPOID(value),
+        identifier,
     );
 };
 

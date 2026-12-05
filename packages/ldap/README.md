@@ -28,6 +28,25 @@ const value = syntaxDecoders.integer(desc, "123");
 const ldapValue = syntaxEncoders.integer(desc, value);
 ```
 
+OID syntax values may also be schema descriptors. Supply `resolveOID` to
+resolve them case-insensitively; return `undefined` for unknown or ambiguous
+names. The generic OID decoder supplies no namespace, so the resolver must
+use the caller's schema context when necessary.
+
+```typescript
+import { ObjectIdentifier } from "@wildboar/asn1";
+import { syntaxDecoders } from "@wildboar/ldap";
+
+const objectClasses = new Map([
+  ["person", ObjectIdentifier.fromString("2.5.6.6")],
+]);
+const value = syntaxDecoders.oid(
+  { descriptor: "objectClass" },
+  "Person",
+  { resolveOID: (name) => objectClasses.get(name.toLowerCase()) },
+);
+```
+
 ## Example
 
 ```typescript
