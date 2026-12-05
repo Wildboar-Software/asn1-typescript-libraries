@@ -1562,7 +1562,6 @@ export function displayRFC2156ORAddressComponents(address: ORAddress): string[] 
             escapeRFC2156StdPrintable(bisa.network_address),
         );
     }
-    pushRFC2156Pair(components, "O", formatRFC2156PTValue(org));
     components.push(
         ...formatRFC2156OrganizationalUnits(
             ouPrintable,
@@ -1570,6 +1569,7 @@ export function displayRFC2156ORAddressComponents(address: ORAddress): string[] 
             ouUniversal,
         ),
     );
+    pushRFC2156Pair(components, "O", formatRFC2156PTValue(org));
     if (bisa?.private_domain_name) {
         pushRFC2156Pair(
             components,
