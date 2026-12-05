@@ -16,6 +16,7 @@ const UUID_GROUP_OCTET_LENGTHS = [4, 2, 2, 2, 6] as const; // 8-4-4-4-12 hexadec
 
 /**
  * @summary Convert a DirectoryString to a normal JavaScript `string`.
+ * @description TeletexString uses the local Latin-1 mapping.
  * @function
  */
  export
@@ -46,30 +47,7 @@ const UUID_GROUP_OCTET_LENGTHS = [4, 2, 2, 2, 6] as const; // 8-4-4-4-12 hexadec
  }
 
 function directoryStringToBytes (ds: ASN1Element): Buffer {
-    if (ds.tagClass !== ASN1TagClass.universal) {
-        throw new Error();
-    }
-    switch (ds.tagNumber) {
-        case (ASN1UniversalType.teletexString): {
-            const t = ds.teletexString;
-            return Buffer.from(t.buffer, t.byteOffset, t.byteLength);
-        }
-        case (ASN1UniversalType.printableString): {
-            return Buffer.from(ds.printableString);
-        }
-        case (ASN1UniversalType.bmpString): {
-            return Buffer.from(ds.bmpString);
-        }
-        case (ASN1UniversalType.universalString): {
-            return Buffer.from(ds.universalString);
-        }
-        case (ASN1UniversalType.utf8String): {
-            return Buffer.from(ds.utf8String);
-        }
-        default: {
-            throw new Error();
-        }
-    }
+    return Buffer.from(directoryStringToString(ds), "utf-8");
 }
 
 export
