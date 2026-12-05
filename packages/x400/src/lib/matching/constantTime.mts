@@ -140,9 +140,9 @@ function bytesEqual (
 }
 
 /**
- * Signed code-point (UTF-16 code unit) comparison of `a` and `b` in
- * time proportional to `Math.min(a.length, b.length)`, without
- * returning on the first differing code unit.
+ * Signed Unicode code-point comparison of `a` and `b`, scanning
+ * `Math.min(a.length, b.length)` UTF-16 positions without returning
+ * on the first difference. Unpaired surrogates retain their values.
  */
 export
 function ctCompareCodePoints (a: string, b: string): number {
@@ -151,7 +151,10 @@ function ctCompareCodePoints (a: string, b: string): number {
     const minLen = Math.min(aLen, bLen);
     let result = 0;
     for (let i = 0; i < minLen; i++) {
-        const diff = a.charCodeAt(i) - b.charCodeAt(i);
+        // Examine every UTF-16 position so the iteration count does not
+        // depend on surrogate pairs. Equal pairs have equal trailing units;
+        // a differing pair is already distinguished at its leading unit.
+        const diff = a.codePointAt(i)! - b.codePointAt(i)!;
         const take = (result === 0 && diff !== 0) ? 1 : 0;
         result += take * diff;
     }

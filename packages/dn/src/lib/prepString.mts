@@ -264,17 +264,34 @@ function prepString (str: string, options?: PrepStringOptions): string | undefin
     return prepStringShortOrAscii(str, caseFold);
 }
 
+const highSurrogate: RegExp = /[\uD800-\uDBFF]/;
+
 /**
- * Unicode code-point (UTF-16) collation used by X.520 clause 8.1.2
- * ordering matching rules. Negative if `a` precedes `b`.
+ * Unicode code-point collation used by X.520 clause 8.1.2 ordering
+ * matching rules. Negative if `a` precedes `b`. Unpaired surrogates
+ * are compared by their code-unit values.
  */
 export
 function compareCodePoints (a: string, b: string): number {
-    if (a < b) {
-        return -1;
+    if (a === b) return 0;
+    let i = 0;
+    let j = 0;
+    while (i < a.length && j < b.length) {
+        let ac = a.charCodeAt(i);
+        let bc = b.charCodeAt(j);
+        // Most characters fit in one code unit. Decode high surrogates
+        // before comparison: a pair's scalar value follows every BMP value,
+        // even though its first UTF-16 unit precedes some BMP characters.
+        if (ac >= 0xD800 && ac <= 0xDBFF) ac = a.codePointAt(i)!;
+        if (bc >= 0xD800 && bc <= 0xDBFF) bc = b.codePointAt(j)!;
+        if (ac !== bc) return ac < bc ? -1 : 1;
+        i += ac > 0xFFFF ? 2 : 1;
+        j += bc > 0xFFFF ? 2 : 1;
+        // After a long common prefix, native comparison is much faster for
+        // strings with no high surrogates (and thus no supplementary pairs).
+        if (i === 32 && !highSurrogate.test(a) && !highSurrogate.test(b)) {
+            return a < b ? -1 : 1;
+        }
     }
-    if (a > b) {
-        return 1;
-    }
-    return 0;
+    return i < a.length ? 1 : j < b.length ? -1 : 0;
 }
