@@ -105,6 +105,8 @@ import {
 
 type ValueEncoder = (value: string, attributeType: string) => ASN1Element;
 
+const LONE_SURROGATE_RE: RegExp = /\p{Cs}/u;
+
 /**
  * @summary Describe a value whose length is outside `min..max`.
  */
@@ -119,16 +121,41 @@ function lengthProblem(length: number, min: number, max: number): string {
 
 /**
  * @summary Reject a value whose length is outside `min..max`, then encode it.
+ * When `unicode` is true, count Unicode code points rather than UTF-16 units.
  */
-function withLength(min: number, max: number = Infinity) {
+function withLength(min: number, max: number = Infinity, unicode: boolean = false) {
     return (encode: ValueEncoder): ValueEncoder => (value, attributeType) => {
-        if ((value.length < min) || (value.length > max)) {
+        let length = value.length;
+        if (unicode) {
+            // SIZE counts code points, not UTF-16 units or grapheme clusters.
+            // The UTF-8 encoder separately rejects any unpaired surrogates.
+            length = 0;
+            for (let i = 0; i < value.length; i++) {
+                const cp = value.codePointAt(i)!;
+                // A supplementary code point occupies two UTF-16 units.
+                if (cp > 0xFFFF) i++;
+                length++;
+            }
+        }
+        if ((length < min) || (length > max)) {
             throw new SyntaxError(
-                `attribute type ${JSON.stringify(attributeType)}: ${lengthProblem(value.length, min, max)}`,
+                `attribute type ${JSON.stringify(attributeType)}: ${lengthProblem(length, min, max)}`,
             );
         }
         return encode(value, attributeType);
     };
+}
+
+/**
+ * @summary Encode a UTF8String, rejecting unpaired UTF-16 surrogates.
+ */
+function encodeUTF8String(value: string, attributeType: string): ASN1Element {
+    if (LONE_SURROGATE_RE.test(value)) {
+        throw new SyntaxError(
+            `attribute type ${JSON.stringify(attributeType)}: character problem (value contains an unpaired surrogate)`,
+        );
+    }
+    return _encodeUTF8String(value, BER);
 }
 
 /**
@@ -140,11 +167,16 @@ function withLength(min: number, max: number = Infinity) {
  * `SIZE (1..MAX)`. New values use PrintableString when every character is in
  * that repertoire, and UTF8String otherwise. TeletexString is deprecated.
  */
-function encodeUnboundedDirectoryString(value: string): ASN1Element {
+function encodeUnboundedDirectoryString(value: string, attributeType: string): ASN1Element {
     if (isPrintableString(value)) {
         return _encodePrintableString(value, BER);
     }
-    return _encodeUTF8String(value, BER);
+    return encodeUTF8String(value, attributeType);
+}
+
+/** Bound a DirectoryString by its number of Unicode code points. */
+function boundedDirectoryString(min: number, max: number): ValueEncoder {
+    return withLength(min, max, true)(encodeUnboundedDirectoryString);
 }
 
 /**
@@ -288,8 +320,8 @@ interface X520AttributeSyntax {
 
 const directoryString = withLength(1)(encodeUnboundedDirectoryString);
 const telephoneNumber = withLength(1, 32)(encodePrintableString);
-const directoryString256 = withLength(1, 256)(encodeUnboundedDirectoryString);
-const utf8String = (value: string): ASN1Element => _encodeUTF8String(value, BER);
+const directoryString256 = boundedDirectoryString(1, 256);
+const utf8String = encodeUTF8String;
 
 /**
  * Short names from {@link distinguishedTypeToString}, plus the X.520
@@ -363,23 +395,23 @@ const x520AttributeSyntaxes: ReadonlyMap<string, X520AttributeSyntax> = new Map(
     ["dnsname", { type: id_at_dnsName, encode: utf8String }],
     ["dns name", { type: id_at_dnsName, encode: utf8String }],
     ["organizationidentifier", { type: id_at_organizationIdentifier, encode: directoryString }],
-    ["mhsadmdname", { type: id_at_mhs_admd_name, encode: withLength(1, 16)(encodeUnboundedDirectoryString) }],
-    ["mhscommonnameattribute", { type: id_at_mhs_common_name, encode: withLength(1, 64)(encodeUnboundedDirectoryString) }],
-    ["mhscountryname", { type: id_at_mhs_country_name, encode: withLength(1, 3)(encodeUnboundedDirectoryString) }],
-    ["mhsextendednetworkaddressattribute", { type: id_at_mhs_extended_network_address, encode: withLength(1, 256)(encodeUnboundedDirectoryString) }],
-    ["mhsgenerationqualifierattribute", { type: id_at_mhs_generation_qualifier, encode: withLength(1, 3)(encodeUnboundedDirectoryString) }],
-    ["mhsgivennameattribute", { type: id_at_mhs_given_name, encode: withLength(1, 16)(encodeUnboundedDirectoryString) }],
-    ["mhsinitialsattribute", { type: id_at_mhs_initials, encode: withLength(1, 5)(encodeUnboundedDirectoryString) }],
-    ["mhsnetworkaddressattribute", { type: id_at_mhs_network_address, encode: withLength(1, 16)(encodeUnboundedDirectoryString) }],
-    ["mhsnumericuseridentifierattribute", { type: id_at_mhs_numeric_user_identifier, encode: withLength(1, 32)(encodeUnboundedDirectoryString) }],
-    ["mhsorganizationname", { type: id_at_mhs_organization_name, encode: withLength(1, 64)(encodeUnboundedDirectoryString) }],
-    ["mhsorganizationalunitname", { type: id_at_mhs_organizational_unit_name, encode: withLength(1, 32)(encodeUnboundedDirectoryString) }],
-    ["mhspdsnameattribute", { type: id_at_mhs_pds_name_attribute, encode: withLength(1, 16)(encodeUnboundedDirectoryString) }],
-    ["mhspostalcodeattribute", { type: id_at_mhs_postal_code, encode: withLength(1, 16)(encodeUnboundedDirectoryString) }],
-    ["mhsprmdname", { type: id_at_mhs_prmd_name, encode: withLength(1, 16)(encodeUnboundedDirectoryString) }],
-    ["mhssurnameattribute", { type: id_at_mhs_surname, encode: withLength(1, 40)(encodeUnboundedDirectoryString) }],
-    ["mhsterminalidentifierattribute", { type: id_at_mhs_terminal_identifier, encode: withLength(1, 24)(encodeUnboundedDirectoryString) }],
-    ["mhsterminaltypeattribute", { type: id_at_mhs_terminal_type, encode: withLength(1, 5)(encodeUnboundedDirectoryString) }],
+    ["mhsadmdname", { type: id_at_mhs_admd_name, encode: boundedDirectoryString(1, 16) }],
+    ["mhscommonnameattribute", { type: id_at_mhs_common_name, encode: boundedDirectoryString(1, 64) }],
+    ["mhscountryname", { type: id_at_mhs_country_name, encode: boundedDirectoryString(1, 3) }],
+    ["mhsextendednetworkaddressattribute", { type: id_at_mhs_extended_network_address, encode: boundedDirectoryString(1, 256) }],
+    ["mhsgenerationqualifierattribute", { type: id_at_mhs_generation_qualifier, encode: boundedDirectoryString(1, 3) }],
+    ["mhsgivennameattribute", { type: id_at_mhs_given_name, encode: boundedDirectoryString(1, 16) }],
+    ["mhsinitialsattribute", { type: id_at_mhs_initials, encode: boundedDirectoryString(1, 5) }],
+    ["mhsnetworkaddressattribute", { type: id_at_mhs_network_address, encode: boundedDirectoryString(1, 16) }],
+    ["mhsnumericuseridentifierattribute", { type: id_at_mhs_numeric_user_identifier, encode: boundedDirectoryString(1, 32) }],
+    ["mhsorganizationname", { type: id_at_mhs_organization_name, encode: boundedDirectoryString(1, 64) }],
+    ["mhsorganizationalunitname", { type: id_at_mhs_organizational_unit_name, encode: boundedDirectoryString(1, 32) }],
+    ["mhspdsnameattribute", { type: id_at_mhs_pds_name_attribute, encode: boundedDirectoryString(1, 16) }],
+    ["mhspostalcodeattribute", { type: id_at_mhs_postal_code, encode: boundedDirectoryString(1, 16) }],
+    ["mhsprmdname", { type: id_at_mhs_prmd_name, encode: boundedDirectoryString(1, 16) }],
+    ["mhssurnameattribute", { type: id_at_mhs_surname, encode: boundedDirectoryString(1, 40) }],
+    ["mhsterminalidentifierattribute", { type: id_at_mhs_terminal_identifier, encode: boundedDirectoryString(1, 24) }],
+    ["mhsterminaltypeattribute", { type: id_at_mhs_terminal_type, encode: boundedDirectoryString(1, 5) }],
 ]);
 
 /** The same known syntaxes indexed by numeric attribute type. */

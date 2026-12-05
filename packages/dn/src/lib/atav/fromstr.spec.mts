@@ -195,6 +195,54 @@ describe("atavFromStringX520()", () => {
         );
     });
 
+    it.each(["uid", "userid", "0.9.2342.19200300.100.1.1", "buildingName"])(
+        "counts supplementary characters correctly for %s",
+        (type) => {
+            const character = "\u{10400}";
+            for (const value of [
+                character.repeat(129),
+                character.repeat(256),
+                `${"a".repeat(127)}${character.repeat(129)}`,
+            ]) {
+                const atav = parse(type, value);
+                expect(atav.value.tagNumber).toBe(ASN1UniversalType.utf8String);
+                expect(atav.value.utf8String).toBe(value);
+            }
+            expect(() => parse(type, character.repeat(257))).toThrow(
+                new SyntaxError(`attribute type "${type}": length problem (value length 257, expected 1..256)`),
+            );
+            expect(() => parse(type, "a\u0301".repeat(129))).toThrow(
+                new SyntaxError(`attribute type "${type}": length problem (value length 258, expected 1..256)`),
+            );
+        },
+    );
+
+    it.each([
+        ["mHSInitialsAttribute", 5],
+        ["mHSCountryName", 3],
+        ["mHSGivenNameAttribute", 16],
+        ["mHSCommonNameAttribute", 64],
+    ] as const)("counts supplementary characters in bounded %s values", (type, max) => {
+        const character = "\u{10400}";
+        expect(parse(type, character.repeat(max)).value.utf8String).toBe(character.repeat(max));
+        expect(() => parse(type, character.repeat(max + 1))).toThrow(
+            new SyntaxError(`attribute type "${type}": length problem (value length ${max + 1}, expected 1..${max})`),
+        );
+    });
+
+    it.each(["cn", "uid", "mHSInitialsAttribute", "postalAddress", "dnsName", "intEmail", "jid"])(
+        "rejects unpaired surrogates in %s string values",
+        (type) => {
+            for (const value of ["a\uD800", "a\uDC00", "\uD800a", "\uD800\uD800\uDC00"]) {
+                expect(() => parse(type, value)).toThrow(SyntaxError);
+            }
+        },
+    );
+
+    it("rejects a literal unpaired surrogate when parsing an attribute string", () => {
+        expect(() => atavFromStringX520(atavFromString("uid=a\uD800"))).toThrow(SyntaxError);
+    });
+
     it("rejects a COSINE DirectoryString longer than 256 characters", () => {
         expect(() => parse("buildingName", "A".repeat(257))).toThrow(
             new SyntaxError('attribute type "buildingName": length problem (value length 257, expected 1..256)'),
