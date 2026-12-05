@@ -133,8 +133,14 @@ address.built_in_standard_attributes.toRFC2156String();
 // same as above when there are no domain-defined or extension attributes
 ```
 
-RFC 2156 quotes `/`, `=`, and `$` in values with a `$` prefix. Organizational
-units are emitted least-significant first (rightmost is most significant).
+RFC 2156 quotes `/` and `=` in PrintableString values with a `$` prefix.
+Non-PrintableString Teletex octets use `{ddd}` notation. Universal-only values
+outside the PrintableString repertoire are not converted to Teletex and cause
+`toRFC2156String()` to throw. Presentation addresses requiring characters outside
+the MIXER syntax also cause it to throw. Organizational units are emitted
+least-significant first (rightmost is most significant).
+For multiline postal addresses, output follows RFC 2156 §4.1.1's `|` separator
+example, although its outer `std-printablestring` grammar does not list `|`.
 
 ```typescript
 const withSlash = new ORAddress(

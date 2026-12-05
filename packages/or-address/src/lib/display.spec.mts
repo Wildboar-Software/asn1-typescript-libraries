@@ -27,9 +27,12 @@ import {
     teletex_organizational_unit_names,
     teletex_personal_name,
     UniversalDomainDefinedAttribute,
+    UnformattedPostalAddress,
+    unformatted_postal_address,
     universal_domain_defined_attributes,
     universal_organization_name,
     universal_organizational_unit_names,
+    universal_unformatted_postal_address,
     _decode_ORAddress,
     _encode_ORAddress,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
@@ -289,8 +292,10 @@ describe("ORAddress.toRFC2156String", () => {
         expect(addr!.toRFC2156String()).toContain("O=a$=b");
     });
 
-    it("should dollar-quote a dollar sign in a printable value", () => {
-        expect(escapeRFC2156StdPrintable("a$c")).toBe("a$$c");
+    it("rejects characters that cannot be quoted as a PrintableString", () => {
+        for (const value of ["a$c", "a*c", "a;c", "a@c", "é"]) {
+            expect(() => escapeRFC2156StdPrintable(value)).toThrow(RangeError);
+        }
     });
 
     it("should dollar-quote equals in a domain-defined attribute type", () => {
@@ -322,16 +327,14 @@ describe("ORAddress.toRFC2156String", () => {
         expect(displayed).not.toContain("ISDN=");
     });
 
-    it("should display a presentation address as NET-PSAP with quoted slashes", () => {
+    it("rejects presentation addresses requiring non-MIXER characters", () => {
         const psap = '"1234"/"1234"/"1234"/URL+0001+https://example.com';
         const addr = orAddressFromString(
             `/NET-PSAP=${psap.replaceAll("/", "$/")}/C=US/`,
             rfc2156,
         );
         expect(addr).not.toBeNull();
-        expect(addr!.toRFC2156String()).toContain(
-            'NET-PSAP="1234"$/"1234"$/"1234"$/URL+0001+https:$/$/example.com',
-        );
+        expect(() => addr!.toRFC2156String()).toThrow(RangeError);
     });
 
     it("should reverse organizational units so the rightmost is most significant", () => {
@@ -344,7 +347,7 @@ describe("ORAddress.toRFC2156String", () => {
 });
 
 describe("encodeTeletexString", () => {
-    it("should emit non-control ASCII as itself", () => {
+    it("should emit PrintableString characters as themselves", () => {
         expect(encodeTeletexString(Uint8Array.from([0x79, 0x65, 0x6e]))).toBe("yen");
     });
 
@@ -359,6 +362,26 @@ describe("encodeTeletexString", () => {
     it("should pad a single-digit octet to three digits", () => {
         expect(encodeTeletexString(Uint8Array.from([7]))).toBe("{007}");
     });
+
+    it("encodes non-PrintableString ASCII as decimal octets", () => {
+        expect(encodeTeletexString(Uint8Array.of(0x40, 0x3b, 0x24, 0x2a, 0x7b, 0x7d)))
+            .toBe("{064059036042123125}");
+    });
+
+    it("uses only ps-char and decimal octet groups for every byte", () => {
+        const bytes = Uint8Array.from({ length: 256 }, (_, i) => i);
+        const output = encodeTeletexString(bytes);
+        expect(output).toMatch(/^(?:[A-Za-z0-9 '()+,./:=?-]|\{(?:[0-9]{3})+\})*$/);
+        const decoded: number[] = [];
+        for (const token of output.match(/[A-Za-z0-9 '()+,./:=?-]|\{(?:[0-9]{3})+\}/g)!) {
+            if (token.startsWith("{")) {
+                for (const digits of token.slice(1, -1).match(/.{3}/g)!) decoded.push(Number(digits));
+            } else {
+                decoded.push(token.charCodeAt(0));
+            }
+        }
+        expect(decoded).toEqual(Array.from(bytes));
+    });
 });
 
 describe("formatTeletexAndOrPs", () => {
@@ -369,6 +392,105 @@ describe("formatTeletexAndOrPs", () => {
     it("should prefix a non-printable teletex-only value with a star", () => {
         expect(formatTeletexAndOrPs(undefined, Uint8Array.from([0xa5])))
             .toBe("*{165}");
+    });
+
+    it("escapes non-printable octets and quotes outer slash and equals delimiters", () => {
+        const bytes = Uint8Array.of(0x41, 0x40, 0x3b, 0x24, 0x2a, 0x7b, 0x7d, 0x2f, 0x3d, 0x5a);
+        expect(formatTeletexAndOrPs(undefined, bytes)).toBe("*A{064059036042123125}$/$=Z");
+        expect(formatTeletexAndOrPs("Name", bytes)).toBe("Name*A{064059036042123125}$/$=Z");
+    });
+});
+
+describe("RFC 2156 Teletex and universal output", () => {
+    it("emits parseable Teletex organization and DDA octets", () => {
+        const organization = teletex_organization_name;
+        const ddas = teletex_domain_defined_attributes;
+        const address = new ORAddress(
+            new BuiltInStandardAttributes({ iso_3166_alpha2_code: "US" }),
+            undefined,
+            [
+                new ExtensionAttribute(organization["&id"], organization.encoderFor["&Type"]!(
+                    Uint8Array.of(0x41, 0x40, 0x3b, 0x2f, 0x3d, 0x5a), $.DER,
+                )),
+                new ExtensionAttribute(ddas["&id"], ddas.encoderFor["&Type"]!(
+                    [new TeletexDomainDefinedAttribute(Uint8Array.of(0x40), Uint8Array.of(0x3b))], $.DER,
+                )),
+            ],
+        );
+        const displayed = address.toRFC2156String();
+        expect(displayed).toContain("/O=*A{064059}$/$=Z/");
+        expect(displayed).toContain("/DD.*{064}=*{059}/");
+        const attrs = orAddressToAttributes(orAddressFromString(displayed, rfc2156));
+        expect(attrs.organization_name).toEqual(["A@;/=Z"]);
+        expect(attrs.domain_defined_attributes).toEqual([{ type: "@", value: ";" }]);
+    });
+
+    it("encodes a non-printable Teletex postal address", () => {
+        const postal = unformatted_postal_address;
+        const address = new ORAddress(
+            new BuiltInStandardAttributes({ iso_3166_alpha2_code: "US" }),
+            undefined,
+            [new ExtensionAttribute(postal["&id"], postal.encoderFor["&Type"]!(
+                new UnformattedPostalAddress(undefined, Uint8Array.of(0x41, 0x3b, 0x40, 0x42)), $.DER,
+            ))],
+        );
+        const displayed = address.toRFC2156String();
+        expect(displayed).toContain("/PD-ADDRESS=*A{059064}B/");
+        expect(orAddressToAttributes(orAddressFromString(displayed, rfc2156)).unformatted_postal_addresses)
+            .toEqual([["A;@B"]]);
+    });
+
+    it("encodes the Teletex part when a printable postal form is also present", () => {
+        const postal = unformatted_postal_address;
+        const address = new ORAddress(
+            new BuiltInStandardAttributes({ iso_3166_alpha2_code: "US" }),
+            undefined,
+            [new ExtensionAttribute(postal["&id"], postal.encoderFor["&Type"]!(
+                new UnformattedPostalAddress(["Line"], Uint8Array.of(0x40, 0x3b)), $.DER,
+            ))],
+        );
+        expect(address.toRFC2156String()).toContain("/PD-ADDRESS=Line*{064059}/");
+    });
+
+    it.each([
+        "S=Rosé;C=US",
+        "G=Émile;S=Smith;C=US",
+        "O=Café;C=US",
+        "O=a;;b;C=US",
+        "OU1=Équipe;C=US",
+        "CN=Émile;C=US",
+        "PD-OF=Café;C=US",
+        "PD-A1=Café;C=US",
+        "DDA:é=value;C=US",
+        "DDA:x=é;C=US",
+    ])("rejects universal-only non-printable output: %s", (input) => {
+        expect(() => orAddressFromString(input).toRFC2156String()).toThrow(RangeError);
+    });
+
+    it("uses a printable representation even when a non-printable universal one is present", () => {
+        const organization = universal_organization_name;
+        const address = new ORAddress(
+            BuiltInStandardAttributes._from_object({ organization_name: "Example" }),
+            undefined,
+            [new ExtensionAttribute(organization["&id"], organization.encoderFor["&Type"]!(
+                new UniversalOrBMPString({ four_octets: "Exémple" }), $.DER,
+            ))],
+        );
+        expect(address.toRFC2156String()).toBe("/O=Example/");
+    });
+
+    it("formats printable universal-only organization and postal values", () => {
+        const organization = universal_organization_name;
+        const postal = universal_unformatted_postal_address;
+        const address = new ORAddress(new BuiltInStandardAttributes(), undefined, [
+            new ExtensionAttribute(organization["&id"], organization.encoderFor["&Type"]!(
+                new UniversalOrBMPString({ four_octets: "A/B=Company" }), $.DER,
+            )),
+            new ExtensionAttribute(postal["&id"], postal.encoderFor["&Type"]!(
+                new UniversalOrBMPString({ four_octets: "Line 1\r\nLine 2" }), $.DER,
+            )),
+        ]);
+        expect(address.toRFC2156String()).toBe("/O=A$/B$=Company/PD-ADDRESS=Line 1|Line 2/");
     });
 });
 
@@ -398,10 +520,10 @@ describe("UniversalPersonalName.toRFC2156String", () => {
         expect(name.toRFC2156String()).toBe("Marshall.Rose");
     });
 
-    it("should emit G and S pairs when the name is not PrintableString", () => {
+    it("rejects universal-only names outside the PrintableString repertoire", () => {
         const name = new UniversalPersonalName(
             new UniversalOrBMPString({ four_octets: "Rosé" }),
         );
-        expect(name.toRFC2156String()).toBe("S=Rosé");
+        expect(() => name.toRFC2156String()).toThrow(RangeError);
     });
 });

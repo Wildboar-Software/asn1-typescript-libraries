@@ -186,11 +186,12 @@ export class UniversalPersonalName {
      * Convert to a string representation based on
      * [IETF RFC 2156](https://www.rfc-editor.org/rfc/rfc2156) section 4.1.
      *
-     * UniversalString / BMPString code points are converted with `toString()`.
      * Printable names use `encoded-pn` when §4.1.2 allows it; otherwise `G=` /
-     * `I=` / `S=` / `GQ=` pairs are returned.
+     * `I=` / `S=` / `GQ=` pairs are returned. Non-PrintableString values are
+     * not converted to Teletex.
      *
      * @returns The IETF RFC 2156 string representation.
+     * @throws {RangeError} If a component is not a PrintableString.
      * @public
      * @function
      */

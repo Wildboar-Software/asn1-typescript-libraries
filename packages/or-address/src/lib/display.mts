@@ -3,10 +3,10 @@
  * O/R addresses. Organizational unit order is reversed in the string forms
  * relative to the ASN.1 SEQUENCE (ITU-T X.402 (1999), §18.3.10).
  */
+import { isPrintableString, isPrintableCharacter } from "@wildboar/asn1";
 import {
     escapeRFC2156StdPrintable,
     escape_oraddress_attribute_value,
-    isPrintableString,
     make_string_safe,
 } from "./utils.mjs";
 import {
@@ -570,11 +570,6 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     return components;
 }
 
-const ASCII_SPACE = 0x20;
-const ASCII_TILDE = 0x7E;
-const ASCII_LEFT_BRACE = 0x7B;
-const ASCII_RIGHT_BRACE = 0x7D;
-
 /**
  * A printable, teletex, and/or universal encoding of one MIXER P/T attribute.
  */
@@ -588,26 +583,20 @@ interface RFC2156PTValue {
  * @summary Whether a T.61 octet can be written as itself in a `teletex-string`.
  * @description
  *
- * Non-control ASCII (U+0020 through U+007E) is emitted directly, except `{`
- * and `}` which would start or end a `t61-encoded` run.
+ * Only characters in the PrintableString repertoire can be emitted directly.
  *
  * @param b The T.61 octet.
  * @returns `true` if the octet should be written as an ASCII character.
  */
 function isDirectTeletexAsciiByte(b: number): boolean {
-    return (
-        (b >= ASCII_SPACE)
-        && (b <= ASCII_TILDE)
-        && (b !== ASCII_LEFT_BRACE)
-        && (b !== ASCII_RIGHT_BRACE)
-    );
+    return isPrintableCharacter(b);
 }
 
 /**
  * @summary Encode T.61 octets as an IETF RFC 2156 `teletex-string`.
  * @description
  *
- * Non-control ASCII octets other than `{` and `}` are written as themselves.
+ * PrintableString octets are written as themselves.
  * Every other octet is a three-digit decimal code point. Adjacent unprintable
  * octets share one `{...}` pair, so bytes 12 then 45 become `{012345}`.
  *
@@ -639,6 +628,11 @@ export function encodeTeletexString(bytes: Uint8Array): string {
         out += "}";
     }
     return out;
+}
+
+/** Quote the outer RFC 2156 delimiters in an encoded Teletex string. */
+function escapeRFC2156Teletex(bytes: Uint8Array): string {
+    return encodeTeletexString(bytes).replaceAll("/", "$/").replaceAll("=", "$=");
 }
 
 /**
@@ -687,10 +681,7 @@ export function formatTeletexAndOrPs(
         // no point in double-displaying them. Just return one.
         return escapeRFC2156StdPrintable(teletexAsPrintable);
     }
-    const encodedTeletex = escapeRFC2156StdPrintable(
-        encodeTeletexString(teletex),
-        { escapeStar: false },
-    );
+    const encodedTeletex = escapeRFC2156Teletex(teletex);
     if (typeof printable === "undefined") {
         if (typeof teletexAsPrintable !== "undefined") {
             return escapeRFC2156StdPrintable(teletexAsPrintable);
@@ -707,6 +698,7 @@ export function formatTeletexAndOrPs(
  * @param teletex The TeletexString octets, if any.
  * @param universal The UniversalString / BMPString form, if any.
  * @returns The quoted MIXER value, or `undefined` if no form is present.
+ * @throws {RangeError} If the only available form is not a PrintableString.
  */
 function formatPTOrUniversal(
     printable: string | undefined,
@@ -966,8 +958,9 @@ export function teletexPersonalNameToRFC2156String(name: TeletexPersonalName): s
  * @summary Display a `UniversalPersonalName` as IETF RFC 2156 text.
  *
  * @param name The universal personal name.
- * @returns `encoded-pn` when every component is PrintableString and §4.1.2
- * allows it; otherwise `G=` / `I=` / `S=` / `GQ=` with Unicode values.
+ * @returns `encoded-pn` when §4.1.2 allows it; otherwise `G=` / `I=` / `S=` /
+ * `GQ=` pairs.
+ * @throws {RangeError} If a component cannot be represented as PrintableString.
  */
 export function universalPersonalNameToRFC2156String(name: UniversalPersonalName): string {
     return personalNameFieldsToRFC2156String(
@@ -1098,10 +1091,7 @@ function formatRFC2156UpaString(
         ) {
             return printable;
         }
-        const encodedTeletex = escapeRFC2156StdPrintable(
-            encodeTeletexString(teletex),
-            { escapeStar: false },
-        );
+        const encodedTeletex = escapeRFC2156Teletex(teletex);
         return `${printable}*${encodedTeletex}`;
     }
     if (typeof teletex !== "undefined") {
@@ -1110,11 +1100,9 @@ function formatRFC2156UpaString(
     if (typeof universal === "undefined") {
         return undefined;
     }
-    const normalized = universal
-        .replaceAll("\r\n", "|")
-        .replaceAll("\n", "|")
-        ;
-    return escapeRFC2156StdPrintable(normalized);
+    return universal.split(/\r\n|\n/)
+        .map((line) => escapeRFC2156StdPrintable(line))
+        .join("|");
 }
 
 /**

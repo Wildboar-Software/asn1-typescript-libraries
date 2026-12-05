@@ -181,6 +181,7 @@ export class ORAddress {
      * ```
      *
      * @returns The IETF RFC 2156 string representation.
+     * @throws {RangeError} If an attribute cannot be represented in MIXER syntax.
      * @public
      * @function
      */

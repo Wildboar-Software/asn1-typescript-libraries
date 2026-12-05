@@ -1,3 +1,5 @@
+import { isPrintableString } from "@wildboar/asn1";
+
 /**
  * @summary Replace an unescaped delimiter so the result stays a PrintableString.
  * @description
@@ -52,44 +54,24 @@ export function escape_oraddress_attribute_value(s: string, delim: number): stri
 }
 
 /**
- * Options for IETF RFC 2156 `std-printablestring` quoting.
- */
-export interface EscapeRFC2156StdPrintableOptions {
-    /**
-     * When `true` (the default), prefix `*` with `$` so a printable-only value
-     * is not later parsed as `teletex-and-or-ps`.
-     */
-    escapeStar?: boolean;
-}
-
-/**
- * @summary Quote `$`, `/`, `=`, and optionally `*` for IETF RFC 2156.
+ * @summary Quote a PrintableString for IETF RFC 2156.
  * @description
  *
- * RFC 2156 §4.1.3 uses `$` to quote the next character so `/` and `=` are not
- * taken as `std-or-address` delimiters. `*` is quoted in printable-only values
- * so it is not taken as the `teletex-and-or-ps` separator.
+ * RFC 2156 §4.1.3 uses `$` to quote `/` and `=`. The character after `$`
+ * must itself be a PrintableString character, so `$` and `*` cannot be quoted
+ * this way.
  *
- * @param s The unquoted string.
- * @param options Quoting options.
+ * @param s The unquoted PrintableString.
  * @returns The quoted string.
+ * @throws {RangeError} If the input is not a PrintableString.
  */
-export function escapeRFC2156StdPrintable(
-    s: string,
-    options: EscapeRFC2156StdPrintableOptions = {},
-): string {
-    const escapeStar = options.escapeStar ?? true;
+export function escapeRFC2156StdPrintable(s: string): string {
+    if (!isPrintableString(s)) {
+        throw new RangeError("RFC 2156 output requires PrintableString characters");
+    }
     let out = "";
     for (const c of s) {
-        if (
-            (c === "$")
-            || (c === "/")
-            || (c === "=")
-            || (
-                escapeStar
-                && (c === "*")
-            )
-        ) {
+        if (c === "/" || c === "=") {
             out += "$";
         }
         out += c;
@@ -212,11 +194,6 @@ export function canEncodeAsBMPString(value: string): boolean {
         }
     }
     return true;
-}
-
-// TODO: Define this in @wildboar/asn1. I think it will be faster.
-export function isPrintableString(s: string): boolean {
-    return !/[^A-Za-z0-9 '()+,./:=?-]/.test(s);
 }
 
 /** Check a Unicode character limit without allocating an array of characters. */
