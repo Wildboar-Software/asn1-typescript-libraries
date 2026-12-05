@@ -13,6 +13,21 @@ Includes functions for implementing the LDAP syntaxes defined in
 evaluating LDAP filters, and functions for converting LDAP data structures to
 strings for transfer over the wire.
 
+## LDAP syntax codecs
+
+Syntax decoders and encoders take a `DescInfo` describing the attribute type or
+matching rule, the value, and an optional options object containing schema
+lookups. Decoders accept either a string or octets; encoders return octets.
+String input is interpreted as UTF-8. Use octets for arbitrary binary values.
+
+```typescript
+import { syntaxDecoders, syntaxEncoders, type DescInfo } from "@wildboar/ldap";
+
+const desc: DescInfo = { descriptor: "uidNumber" };
+const value = syntaxDecoders.integer(desc, "123");
+const ldapValue = syntaxEncoders.integer(desc, value);
+```
+
 ## Example
 
 ```typescript

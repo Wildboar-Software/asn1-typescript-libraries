@@ -4,10 +4,9 @@ import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 
 const MAX_SAFE_DECIMAL_ARC_DIGITS = 15; // Every arc with at most 15 digits fits in a safe number.
 
+/** Parse numeric OID text without re-encoding it as octets. */
 export
-function decodeLDAPOID (ldapoid: LDAPOID): OBJECT_IDENTIFIER {
-    // Latin-1 preserves each input octet, including high bits, in this snapshot.
-    const text = bytesToBuffer(ldapoid).toString("latin1");
+function decodeLDAPOIDText (text: string): OBJECT_IDENTIFIER {
     let arcLength = 0;
     for (let i = 0; i < text.length; i++) {
         if (text[i] === ".") {
@@ -17,6 +16,12 @@ function decodeLDAPOID (ldapoid: LDAPOID): OBJECT_IDENTIFIER {
         }
     }
     return ObjectIdentifier.fromString(text);
+}
+
+export
+function decodeLDAPOID (ldapoid: LDAPOID): OBJECT_IDENTIFIER {
+    // Latin-1 preserves each input octet, including high bits, in this snapshot.
+    return decodeLDAPOIDText(bytesToBuffer(ldapoid).toString("latin1"));
 }
 
 export default decodeLDAPOID;

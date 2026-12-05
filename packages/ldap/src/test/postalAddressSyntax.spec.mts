@@ -1,6 +1,9 @@
-import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement } from "@wildboar/asn1";
-import { postalAddress as decodePostalAddress } from "../lib/syntaxDecoders.mjs";
-import { postalAddress as encodePostalAddress } from "../lib/syntaxEncoders.mjs";
+import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, type ASN1Element } from "@wildboar/asn1";
+import { postalAddress as decodeWithContext } from "../lib/syntaxDecoders.mjs";
+import { postalAddress as encodeWithContext } from "../lib/syntaxEncoders.mjs";
+
+const decodePostalAddress = (value: Uint8Array | string) => decodeWithContext({}, value);
+const encodePostalAddress = (value: ASN1Element) => encodeWithContext({}, value);
 
 function utf8Line(value: string): BERElement {
     return new BERElement(

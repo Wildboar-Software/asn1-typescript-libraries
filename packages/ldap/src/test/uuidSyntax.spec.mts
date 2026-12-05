@@ -1,6 +1,9 @@
-import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement } from "@wildboar/asn1";
-import { uuid as decodeUUID } from "../lib/syntaxDecoders.mjs";
-import { uuid as encodeUUID } from "../lib/syntaxEncoders.mjs";
+import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, type ASN1Element } from "@wildboar/asn1";
+import { uuid as decodeWithContext } from "../lib/syntaxDecoders.mjs";
+import { uuid as encodeWithContext } from "../lib/syntaxEncoders.mjs";
+
+const decodeUUID = (value: Uint8Array | string) => decodeWithContext({}, value);
+const encodeUUID = (value: ASN1Element) => encodeWithContext({}, value);
 
 function octetString(bytes: Uint8Array): BERElement {
     return new BERElement(

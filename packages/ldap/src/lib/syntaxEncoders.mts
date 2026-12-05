@@ -3,8 +3,6 @@ import { ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
 import { Buffer } from "node:buffer";
 
-// LDAPSyntaxEncoder = (value: ASN1Element) => Uint8Array;
-
 const TRUE_VALUE = Buffer.from("TRUE");
 const FALSE_VALUE = Buffer.from("FALSE");
 const ASCII_SINGLE_QUOTE = 0x27;
@@ -75,7 +73,7 @@ function directoryStringToBytes (ds: ASN1Element): Buffer {
 }
 
 export
-const bitString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const bitString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const bs = value.bitString;
     const encoded = new Uint8Array(bs.length + BIT_STRING_WRAPPER_LENGTH);
     encoded[0] = ASCII_SINGLE_QUOTE;
@@ -88,12 +86,12 @@ const bitString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 };
 
 export
-const boolean_: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const boolean_: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return (value.boolean ? TRUE_VALUE : FALSE_VALUE);
 };
 
 export
-const countryString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const countryString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.printableString);
 };
 
@@ -114,12 +112,12 @@ function pdmToString (pdm: number | bigint): string {
 }
 
 export
-const deliveryMethod: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const deliveryMethod: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.sequence.map((el) => el.integer).map((n) => pdmToString(n)).join(" $ "));
 };
 
 export
-const directoryString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const directoryString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return directoryStringToBytes(value);
 };
 
@@ -131,24 +129,24 @@ const directoryString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 // 3.3.12. Fax ...............................................12
 
 export
-const generalizedTime: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const generalizedTime: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.value);
 };
 
 // 3.3.14. Guide .............................................14
 
 export
-const ia5String: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const ia5String: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.ia5String);
 };
 
 export
-const integer: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const integer: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.integer.toString());
 };
 
 export
-const jpeg: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const jpeg: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return value.octetString;
 };
 
@@ -159,30 +157,30 @@ const jpeg: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 // 3.3.22. Name Form Description .............................18
 
 export
-const numericString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const numericString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.numericString);
 };
 
 // 3.3.24. Object Class Description ..........................18
 
 export
-const octetString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const octetString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return value.octetString;
 };
 
 export
-const oid: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const oid: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return encodeLDAPOID(value.objectIdentifier);
 };
 
 export
-const otherMailbox: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const otherMailbox: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const [ mailboxType, mailbox ] = value.sequence;
     return Buffer.from(`${mailboxType.printableString}$${mailbox.ia5String}`);
 };
 
 export
-const postalAddress: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const postalAddress: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const lines = value.sequenceOf;
     if (lines.length === 0) {
         throw new Error("An LDAP Postal Address must have at least one line.");
@@ -214,14 +212,14 @@ const postalAddress: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 };
 
 export
-const printableString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const printableString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.printableString);
 };
 
 // 3.3.30. Substring Assertion ...............................22
 
 export
-const telephoneNumber: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const telephoneNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.printableString);
 };
 
@@ -229,7 +227,7 @@ const telephoneNumber: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 // 3.3.33. Telex Number ......................................24
 
 export
-const utcTime: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const utcTime: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.value);
 };
 
@@ -240,7 +238,7 @@ const utcTime: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
  * @returns
  */
 export
-const uuid: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const uuid: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const octets = value.octetString;
     if (octets.length !== UUID_OCTET_LENGTH) {
         throw new Error("LDAP UUID must contain exactly 16 octets.");
@@ -258,87 +256,87 @@ const uuid: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 // From IETF RFC 4523: https://www.rfc-editor.org/rfc/rfc4523.html
 
 export
-const certificate: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const certificate: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return value.toBytes();
 };
 
 export
-const certificateList: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const certificateList: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return value.toBytes();
 };
 
 export
-const certificatePair: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const certificatePair: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return value.toBytes();
 };
 
 export
-const supportedAlgorithm: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const supportedAlgorithm: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return value.toBytes();
 };
 
 // export
-// const certificateExactAssertion: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+// const certificateExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
 
 // };
 
 // export
-// const certificateAssertion: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+// const certificateAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
 
 // };
 
 // export
-// const certificatePairExactAssertion: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+// const certificatePairExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
 
 // };
 
 // export
-// const certificatePairAssertion: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+// const certificatePairAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
 
 // };
 
 // export
-// const certificateListExactAssertion: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+// const certificateListExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
 
 // };
 
 // export
-// const certificateListAssertion: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+// const certificateListAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
 
 // };
 
 // export
-// const algorithmIdentifier: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+// const algorithmIdentifier: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
 
 // };
 
 export
-const null_: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const null_: LDAPSyntaxEncoder = (_desc, _value, _options = {}): Uint8Array => {
     return Buffer.from("NULL");
 };
 
 export
-const countryString3c: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const countryString3c: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.printableString);
 }
 
 export
-const countryString3n: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const countryString3n: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.numericString);
 }
 
 export
-const dnsString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const dnsString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.utf8String);
 }
 
 export
-const intEmailString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const intEmailString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.utf8String);
 }
 
 export
-const jidString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const jidString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     return Buffer.from(value.utf8String);
 }
 
@@ -347,7 +345,7 @@ const jidString: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
 //     easting   NumericString,
 //     northing  NumericString }
 export
-const utmCoordinates: LDAPSyntaxEncoder = (value: ASN1Element): Uint8Array => {
+const utmCoordinates: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const components = value.sequence;
     if (components.length !== 3) {
         throw new Error("833b2654-2626-4599-b7c9-f8f073c86de3");

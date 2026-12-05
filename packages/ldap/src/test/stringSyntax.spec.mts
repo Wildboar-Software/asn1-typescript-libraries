@@ -1,6 +1,11 @@
-import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement } from "@wildboar/asn1";
-import { directoryString as decodeDirectoryString, ia5String as decodeIA5String } from "../lib/syntaxDecoders.mjs";
-import { directoryString as encodeDirectoryString, ia5String as encodeIA5String } from "../lib/syntaxEncoders.mjs";
+import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, type ASN1Element } from "@wildboar/asn1";
+import { directoryString as decodeDirectoryWithContext, ia5String as decodeIA5WithContext } from "../lib/syntaxDecoders.mjs";
+import { directoryString as encodeDirectoryWithContext, ia5String as encodeIA5WithContext } from "../lib/syntaxEncoders.mjs";
+
+const decodeDirectoryString = (value: Uint8Array | string) => decodeDirectoryWithContext({}, value);
+const decodeIA5String = (value: Uint8Array | string) => decodeIA5WithContext({}, value);
+const encodeDirectoryString = (value: ASN1Element) => encodeDirectoryWithContext({}, value);
+const encodeIA5String = (value: ASN1Element) => encodeIA5WithContext({}, value);
 
 describe("RFC 4517 Directory String syntax", () => {
     it.each([

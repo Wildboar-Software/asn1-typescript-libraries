@@ -49,7 +49,12 @@ decided to do this for decoding. Decoders might need to know the attribute type
 or matching rule they are decoding for so that they can translate `ENUMERATED`
 variants and such (although another feature might provide that). There is a less
 strong case for doing this with encoders, but we will do this for the sake of
-uniformity. It also means that debugging can be more informative.
+uniformity. It also means that debugging can be more informative. There will be
+an object passed in that contains both the `OBJECT IDENTIFIER` (if it can be
+resolved), the descriptor (if one is used), and any attribute options (e.g.
+`lang-en` or `binary`). Even though options should be unique (or maybe are
+_required_ to be), we are going to keep them as arrays; they are often few in
+number so the overhead of populating a `Set` may be quite high.
 
 Regarding the decision on how to represent LDAP values, they will be represented
 as `OCTET_STRING | string` when passed in as a parameter, but always encoded to
@@ -93,6 +98,12 @@ The encoder will take an `options` object that is essentially the reverse of
 this, but it is generally advised to encode values in a self-describing way.
 
 The decoder and encoder will both simply throw an error if they fail.
+
+Decoders MUST NOT mutate the input `Uint8Array` (`OCTET_STRING`). Encoders MUST
+produce a `Uint8Array` (`OCTET_STRING`) that is an owned reference; in other
+words, the value returned is owned by the caller and MUST be able to be mutated
+without affecting the inputs; usually this means copying entire buffers,
+unfortunately.
 
 That said, the type signatures for these will look like this:
 

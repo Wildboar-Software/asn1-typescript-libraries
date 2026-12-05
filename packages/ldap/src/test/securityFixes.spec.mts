@@ -11,10 +11,15 @@ import destringifyFilter from "../lib/filterFromString.mjs";
 import stringifyFilter from "../lib/filterToString.mjs";
 import evaluateFilter, { type EvaluateFilterOptions } from "../lib/evaluateFilter.mjs";
 import encodeLDAPOID from "../lib/encodeLDAPOID.mjs";
-import { integer as decodeInteger } from "../lib/syntaxDecoders.mjs";
+import { integer as decodeIntegerWithContext } from "../lib/syntaxDecoders.mjs";
 import { SubstringSelection } from "../lib/types/SubstringSelection.mjs";
 import type { ASN1Element } from "@wildboar/asn1";
 import type { LDAPString } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/LDAPString.ta.mjs";
+
+const decodeInteger = (value: Uint8Array | string) => decodeIntegerWithContext({}, value);
+const decodeUtf8 = (_desc: unknown, value: Uint8Array | string): ASN1Element => (
+    utf8Element(typeof value === "string" ? value : Buffer.from(value).toString("utf-8"))
+);
 
 function utf8Element (str: string): BERElement {
     return new BERElement(
@@ -118,7 +123,7 @@ describe("LDAP security regressions", () => {
 
     describe("evaluateFilter extensibleMatch dnAttributes", () => {
         const options: EvaluateFilterOptions = {
-            getLDAPSyntaxDecoder: () => (value: Uint8Array): ASN1Element => utf8Element(Buffer.from(value).toString("utf-8")),
+            getLDAPSyntaxDecoder: () => decodeUtf8,
             getEqualityMatcher: () => (assertion: ASN1Element, value: ASN1Element) => (
                 assertion.utf8String === value.utf8String
             ),
@@ -172,7 +177,7 @@ describe("LDAP security regressions", () => {
         ]);
 
         const options: EvaluateFilterOptions = {
-            getLDAPSyntaxDecoder: () => (value: Uint8Array): ASN1Element => utf8Element(Buffer.from(value).toString("utf-8")),
+            getLDAPSyntaxDecoder: () => decodeUtf8,
             getEqualityMatcher: () => (assertion: ASN1Element, value: ASN1Element) => (
                 assertion.utf8String === value.utf8String
             ),
@@ -258,7 +263,7 @@ describe("LDAP security regressions", () => {
                 ),
             };
             const options: EvaluateFilterOptions = {
-                getLDAPSyntaxDecoder: () => (value: Uint8Array): ASN1Element => utf8Element(Buffer.from(value).toString("utf-8")),
+                getLDAPSyntaxDecoder: () => decodeUtf8,
                 getEqualityMatcher: () => undefined,
                 getSubstringsMatcher: () => (
                     assertion: ASN1Element,
@@ -305,7 +310,7 @@ describe("LDAP security regressions", () => {
                 ),
             };
             const options: EvaluateFilterOptions = {
-                getLDAPSyntaxDecoder: () => (value: Uint8Array): ASN1Element => utf8Element(Buffer.from(value).toString("utf-8")),
+                getLDAPSyntaxDecoder: () => decodeUtf8,
                 getEqualityMatcher: () => undefined,
                 getSubstringsMatcher: () => undefined,
                 getOrderingMatcher: () => undefined,

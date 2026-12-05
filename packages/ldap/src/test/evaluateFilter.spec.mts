@@ -1,15 +1,16 @@
 import type { Filter } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/Filter.ta.mjs";
-import type AttributeTypeAndValue from "../lib/types/AttributeTypeAndValue";
+import type AttributeTypeAndValue from "../lib/types/AttributeTypeAndValue.mjs";
 import type { PartialAttributeList } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/PartialAttributeList.ta.mjs";
 import { PartialAttribute } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/PartialAttribute.ta.mjs";
 import { AttributeValueAssertion } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/AttributeValueAssertion.ta.mjs";
 import { MatchingRuleAssertion } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/MatchingRuleAssertion.ta.mjs";
 import { SubstringFilter } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/SubstringFilter.ta.mjs";
-import evaluateFilter, { EvaluateFilterOptions } from "../lib/evaluateFilter";
-import encodeLDAPOID from "../lib/encodeLDAPOID";
+import evaluateFilter, { type EvaluateFilterOptions } from "../lib/evaluateFilter.mjs";
+import encodeLDAPOID from "../lib/encodeLDAPOID.mjs";
 import { ObjectIdentifier, BERElement, ASN1TagClass, ASN1Construction, ASN1UniversalType, ASN1Element } from "@wildboar/asn1";
 import type { LDAPString } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/LDAPString.ta.mjs";
-import { SubstringSelection } from "../lib/types/SubstringSelection";
+import { SubstringSelection } from "../lib/types/SubstringSelection.mjs";
+import type LDAPSyntaxDecoder from "../lib/types/LDAPSyntaxDecoder.mjs";
 
 // Filter ::= CHOICE {
 //     and              [0]  SET SIZE (1..MAX) OF filter Filter,
@@ -82,13 +83,13 @@ const TEST_FILTER: Filter = {
     present: encodeLDAPOID(serialNumber),
 };
 
-const getLDAPSyntaxDecoder = (ad: LDAPString): (value: Uint8Array) => ASN1Element => {
-    return (value: Uint8Array): ASN1Element => {
+const getLDAPSyntaxDecoder = (ad: LDAPString): LDAPSyntaxDecoder => {
+    return (_desc, value): ASN1Element => {
         return new BERElement(
             ASN1TagClass.universal,
             ASN1Construction.primitive,
             ASN1UniversalType.utf8String,
-            Buffer.from(value).toString("utf-8"),
+            typeof value === "string" ? value : Buffer.from(value).toString("utf-8"),
         );
     };
 };
@@ -174,6 +175,65 @@ describe("evaluateFilter()", () => {
             ),
         };
         expect(evaluateFilter(filter, dn, entry, options)).toBeTruthy();
+    });
+
+    it("passes asserted and concrete descriptions to syntax decoders", () => {
+        const filter: Filter = {
+            equalityMatch: new AttributeValueAssertion(
+                Buffer.from("name;LANG-EN"),
+                Buffer.from("Alice"),
+            ),
+        };
+        const attributes: PartialAttributeList = [
+            new PartialAttribute(Buffer.from("cn;LANG-EN"), [Buffer.from("Alice")]),
+        ];
+        const decode = vi.fn(getLDAPSyntaxDecoder(Buffer.from("name")));
+        expect(evaluateFilter(filter, [], attributes, {
+            ...options,
+            isSubtype: () => true,
+            getLDAPSyntaxDecoder: () => decode,
+        })).toBe(true);
+        expect(decode).toHaveBeenCalledWith(
+            { descriptor: "name", options: ["lang-en"] },
+            Buffer.from("Alice"),
+        );
+        expect(decode).toHaveBeenCalledWith(
+            { descriptor: "cn", options: ["lang-en"] },
+            Buffer.from("Alice"),
+        );
+    });
+
+    it("passes numeric attribute descriptions as object identifiers", () => {
+        const filter: Filter = {
+            equalityMatch: new AttributeValueAssertion(
+                encodeLDAPOID(serialNumber),
+                Buffer.from("ASDF1234"),
+            ),
+        };
+        const decode = vi.fn(getLDAPSyntaxDecoder(encodeLDAPOID(serialNumber)));
+        expect(evaluateFilter(filter, dn, entry, { ...options, getLDAPSyntaxDecoder: () => decode })).toBe(true);
+        expect(decode.mock.calls[0][0].oid?.nodesBigAndSmall).toEqual(serialNumber.nodesBigAndSmall);
+    });
+
+    it("passes matching-rule and concrete attribute descriptions to extensible decoders", () => {
+        const filter: Filter = {
+            extensibleMatch: new MatchingRuleAssertion(
+                Buffer.from("2.5.13.2"),
+                undefined,
+                Buffer.from("Alice"),
+                false,
+            ),
+        };
+        const attributes: PartialAttributeList = [
+            new PartialAttribute(Buffer.from("cn;LANG-EN"), [Buffer.from("Alice")]),
+        ];
+        const decode = vi.fn(getLDAPSyntaxDecoder(Buffer.from("2.5.13.2")));
+        expect(evaluateFilter(filter, [], attributes, { ...options, getLDAPSyntaxDecoder: () => decode })).toBe(true);
+        expect(decode.mock.calls[0][0].oid?.nodesBigAndSmall).toEqual([2, 5, 13, 2]);
+        expect(decode).toHaveBeenCalledWith(
+            { descriptor: "cn", options: ["lang-en"] },
+            Buffer.from("Alice"),
+        );
     });
 
     it("evalutes a substrings filter against a match", () => {

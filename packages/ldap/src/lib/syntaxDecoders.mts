@@ -13,7 +13,7 @@ import {
     _encodeUTF8String,
     BER,
 } from "@wildboar/asn1/functional";
-import decodeLDAPOID from "./decodeLDAPOID.mjs";
+import decodeLDAPOID, { decodeLDAPOIDText } from "./decodeLDAPOID.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import { Buffer } from "node:buffer";
 
@@ -36,26 +36,57 @@ const ASCII_CASE_OFFSET = "a".charCodeAt(0) - "A".charCodeAt(0);
 const UUID_TEXT_LENGTH = 36; // 8-4-4-4-12 hexadecimal digits and four hyphens.
 const UUID_OCTET_LENGTH = 16;
 const UUID_TEXT_PATTERN = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+const FIRST_SURROGATE = 0xd800;
+const LAST_SURROGATE = 0xdfff;
+
+function requireUnicodeString(value: string): string {
+    for (const char of value) {
+        const code = char.codePointAt(0)!;
+        if (code >= FIRST_SURROGATE && code <= LAST_SURROGATE) {
+            throw new Error("Invalid Unicode string.");
+        }
+    }
+    return value;
+}
+
+/** Convert textual LDAP values to UTF-8, preserving octet inputs as-is. */
+function toOctets(value: Uint8Array | string): Uint8Array {
+    return typeof value === "string" ? Buffer.from(requireUnicodeString(value), "utf-8") : value;
+}
+
+/** Create an owned copy, encoding string input only once. */
+function copyOctets(value: Uint8Array | string): Buffer<ArrayBuffer> {
+    return typeof value === "string" ? Buffer.from(requireUnicodeString(value), "utf-8") : Buffer.from(value);
+}
+
+function toText(value: Uint8Array | string, encoding: "latin1" | "utf-8"): string {
+    return typeof value === "string" ? requireUnicodeString(value) : bytesToBuffer(value).toString(encoding);
+}
+
+/** Read an ASCII syntax character without allocating a converted string. */
+function codeUnit(value: Uint8Array | string, index: number): number {
+    return typeof value === "string" ? value.charCodeAt(index) : value[index];
+}
 
 export
-const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const bitString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     if (
         value.length < BIT_STRING_WRAPPER_LENGTH
-        || value[0] !== ASCII_SINGLE_QUOTE
-        || value[value.length - 2] !== ASCII_SINGLE_QUOTE
-        || (value[value.length - 1] !== ASCII_UPPERCASE_B
-            && value[value.length - 1] !== ASCII_LOWERCASE_B)
+        || codeUnit(value, 0) !== ASCII_SINGLE_QUOTE
+        || codeUnit(value, value.length - 2) !== ASCII_SINGLE_QUOTE
+        || (codeUnit(value, value.length - 1) !== ASCII_UPPERCASE_B
+            && codeUnit(value, value.length - 1) !== ASCII_LOWERCASE_B)
     ) {
         throw new Error("Invalid LDAP Bit String.");
     }
     for (let i = 1; i < value.length - 2; i++) {
-        if (value[i] !== ASCII_ZERO && value[i] !== ASCII_ONE) {
+        if (codeUnit(value, i) !== ASCII_ZERO && codeUnit(value, i) !== ASCII_ONE) {
             throw new Error("Invalid LDAP Bit String digit.");
         }
     }
     const bits = new Uint8ClampedArray(value.length - BIT_STRING_WRAPPER_LENGTH);
     for (let i = 0; i < bits.length; i++) {
-        bits[i] = value[i + 1] - ASCII_ZERO;
+        bits[i] = codeUnit(value, i + 1) - ASCII_ZERO;
     }
     return new BERElement(
         ASN1TagClass.universal,
@@ -66,13 +97,14 @@ const bitString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 /** Match an uppercase ASCII token using ABNF's case-insensitive rules. */
-function matchesBooleanToken(value: Uint8Array, uppercase: string): boolean {
+function matchesBooleanToken(value: Uint8Array | string, uppercase: string): boolean {
     if (value.length !== uppercase.length) {
         return false;
     }
     for (let i = 0; i < value.length; i++) {
         const letter = uppercase.charCodeAt(i);
-        if (value[i] !== letter && value[i] !== letter + ASCII_CASE_OFFSET) {
+        const octet = codeUnit(value, i);
+        if (octet !== letter && octet !== letter + ASCII_CASE_OFFSET) {
             return false;
         }
     }
@@ -80,7 +112,7 @@ function matchesBooleanToken(value: Uint8Array, uppercase: string): boolean {
 }
 
 export
-const boolean_: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const boolean_: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const isTrue = matchesBooleanToken(value, "TRUE");
     if (!isTrue && !matchesBooleanToken(value, "FALSE")) {
         throw new Error("Invalid LDAP Boolean.");
@@ -94,7 +126,8 @@ const boolean_: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 export
-const countryString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const countryString: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Element => {
+    const value = toOctets(input);
     if (value.length !== 2) {
         throw new Error();
     }
@@ -102,9 +135,7 @@ const countryString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.printableString,
-        (value instanceof Buffer)
-            ? value.toString("latin1")
-            : bytesToBuffer(value).toString("latin1"),
+        bytesToBuffer(value).toString("latin1"),
     );
 };
 
@@ -125,10 +156,8 @@ function pdmToInt (pdm: string): number {
 }
 
 export
-const deliveryMethod: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const v = (value instanceof Buffer)
-        ? value.toString("latin1")
-        : bytesToBuffer(value).toString("latin1");
+const deliveryMethod: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const v = toText(value, "latin1");
     return BERElement.fromSequence(
         v
             .split("$")
@@ -146,12 +175,14 @@ const deliveryMethod: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 // 3.3.5. Delivery Method .....................................8
 
 export
-const directoryString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    if (value.length === 0) {
+const directoryString: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Element => {
+    if (input.length === 0) {
         throw new Error("LDAP Directory String must not be empty.");
     }
-    const bytes = Buffer.from(value);
-    new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    const bytes = copyOctets(input);
+    if (typeof input !== "string") {
+        new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    }
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
@@ -169,21 +200,21 @@ const directoryString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 // 3.3.12. Fax ...............................................12
 
 export
-const generalizedTime: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const generalizedTime: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.generalizedTime,
     );
-    el.value = Buffer.from(value);
+    el.value = copyOctets(value);
     return el;
 };
 
 // 3.3.14. Guide .............................................14
 
 export
-const ia5String: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const bytes = Buffer.from(value);
+const ia5String: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const bytes = copyOctets(value);
     for (const octet of bytes) {
         if (octet > IA5_MAX_OCTET) {
             throw new Error("Invalid LDAP IA5 String.");
@@ -199,22 +230,22 @@ const ia5String: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 export
-const integer: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const integer: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     // RFC 4517 permits "0", or an optional minus and a nonzero digit followed by digits.
-    const negative = value[0] === ASCII_HYPHEN;
+    const negative = codeUnit(value, 0) === ASCII_HYPHEN;
     const digitStart = negative ? 1 : 0;
     if (
         value.length === digitStart
-        || (value[digitStart] === ASCII_ZERO && (negative || value.length - digitStart !== 1))
+        || (codeUnit(value, digitStart) === ASCII_ZERO && (negative || value.length - digitStart !== 1))
     ) {
         throw new Error("Invalid LDAP Integer.");
     }
     for (let i = digitStart; i < value.length; i++) {
-        if (value[i] < ASCII_ZERO || value[i] > ASCII_NINE) {
+        if (codeUnit(value, i) < ASCII_ZERO || codeUnit(value, i) > ASCII_NINE) {
             throw new Error("Invalid LDAP Integer.");
         }
     }
-    const str = bytesToBuffer(value).toString("latin1");
+    const str = typeof value === "string" ? value : bytesToBuffer(value).toString("latin1");
     const v = (value.length - digitStart <= MAX_ALWAYS_SAFE_INTEGER_DIGITS)
         ? Number.parseInt(str, DECIMAL_RADIX)
         : BigInt(str);
@@ -227,13 +258,14 @@ const integer: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 export
-const jpeg: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    return new BERElement(
+const jpeg: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.octetString,
-        value,
     );
+    el.value = copyOctets(value);
+    return el;
 };
 
 // 3.3.18. LDAP Syntax Description ...........................16
@@ -244,10 +276,8 @@ const jpeg: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 // 3.3.23. Numeric String ....................................18
 
 export
-const numericString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = (value instanceof Buffer)
-        ? value.toString("latin1")
-        : bytesToBuffer(value).toString("latin1");
+const numericString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
@@ -260,46 +290,47 @@ const numericString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 // 3.3.24. Object Class Description ..........................18
 
 export
-const octetString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    return new BERElement(
+const octetString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.octetString,
-        value,
     );
+    el.value = copyOctets(value);
+    return el;
 };
 
 // 3.3.26. OID ...............................................19
 
 export
-const oid: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const oid: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     return new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.objectIdentifier,
-        decodeLDAPOID(value),
+        typeof value === "string" ? decodeLDAPOIDText(value) : decodeLDAPOID(value),
     );
 };
 
 // 3.3.27. Other Mailbox .....................................20
 
 export
-const otherMailbox: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const bytes = bytesToBuffer(value);
-    const separator = bytes.indexOf("$");
+const otherMailbox: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Element => {
+    const value = toText(input, "latin1");
+    const separator = value.indexOf("$");
     if (separator <= 0) {
         throw new Error("LDAP Other Mailbox requires a nonempty type and a separator.");
     }
-    const mailboxType = bytes.toString("latin1", 0, separator);
+    const mailboxType = value.slice(0, separator);
     if (!isPrintableString(mailboxType)) {
         throw new Error("Invalid LDAP Other Mailbox type.");
     }
-    for (let i = separator + 1; i < bytes.length; i++) {
-        if (bytes[i] > IA5_MAX_OCTET) {
+    for (let i = separator + 1; i < value.length; i++) {
+        if (value.charCodeAt(i) > IA5_MAX_OCTET) {
             throw new Error("Invalid LDAP Other Mailbox IA5 string.");
         }
     }
-    const mailbox = bytes.toString("latin1", separator + 1);
+    const mailbox = value.slice(separator + 1);
     return BERElement.fromSequence([
         new BERElement(
             ASN1TagClass.universal,
@@ -340,8 +371,10 @@ function decodePostalLine(encoded: string): string {
 }
 
 export
-const postalAddress: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(value);
+const postalAddress: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = typeof value === "string"
+        ? requireUnicodeString(value)
+        : new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(value);
     const lines: ASN1Element[] = [];
     let start = 0;
     while (true) {
@@ -366,10 +399,8 @@ const postalAddress: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 export
-const printableString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = (value instanceof Buffer)
-        ? value.toString("latin1")
-        : bytesToBuffer(value).toString("latin1");
+const printableString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
@@ -382,10 +413,8 @@ const printableString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 // 3.3.30. Substring Assertion ...............................22
 
 export
-const telephoneNumber: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = (value instanceof Buffer)
-        ? value.toString("latin1")
-        : bytesToBuffer(value).toString("latin1");
+const telephoneNumber: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
@@ -399,13 +428,13 @@ const telephoneNumber: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 // 3.3.33. Telex Number ......................................24
 
 export
-const utcTime: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const utcTime: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.utcTime,
     );
-    el.value = Buffer.from(value);
+    el.value = copyOctets(value);
     return el;
 };
 
@@ -416,11 +445,12 @@ const utcTime: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
  * @returns
  */
 export
-const uuid: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const uuid: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Element => {
+    const value = toText(input, "latin1");
     if (value.length !== UUID_TEXT_LENGTH) {
         throw new Error("Invalid LDAP UUID length.");
     }
-    const text = bytesToBuffer(value).toString("latin1");
+    const text = value;
     if (!UUID_TEXT_PATTERN.test(text)) {
         throw new Error("Invalid LDAP UUID format.");
     }
@@ -439,80 +469,80 @@ const uuid: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 // From IETF RFC 4523: https://www.rfc-editor.org/rfc/rfc4523.html
 
 export
-const certificate: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const certificate: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const el = new BERElement();
-    el.fromBytes(value);
+    el.fromBytes(toOctets(value));
     return el;
 };
 
 export
-const certificateList: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const certificateList: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const el = new BERElement();
-    el.fromBytes(value);
+    el.fromBytes(toOctets(value));
     return el;
 };
 
 export
-const certificatePair: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const certificatePair: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const el = new BERElement();
-    el.fromBytes(value);
+    el.fromBytes(toOctets(value));
     return el;
 };
 
 export
-const supportedAlgorithm: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const supportedAlgorithm: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const el = new BERElement();
-    el.fromBytes(value);
+    el.fromBytes(toOctets(value));
     return el;
 };
 
 // export
-// const certificateExactAssertion: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const certificateExactAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 
 // };
 
 // export
-// const certificateAssertion: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const certificateAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 
 // };
 
 // export
-// const certificatePairExactAssertion: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const certificatePairExactAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 
 // };
 
 // export
-// const certificatePairAssertion: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const certificatePairAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 
 // };
 
 // export
-// const certificateListExactAssertion: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const certificateListExactAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 
 // };
 
 // export
-// const certificateListAssertion: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const certificateListAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 
 // };
 
 // export
-// const algorithmIdentifier: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const algorithmIdentifier: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 
 // };
 
 // export
-// const authPasswordSyntax: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const authPasswordSyntax: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 //     const str = Buffer.from(value).toString("utf-8");
 // };
 
 // export
-// const componentFilter: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+// const componentFilter: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
 //     const str = Buffer.from(value).toString("utf-8");
 // };
 
 export
-const null_: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
+const null_: LDAPSyntaxDecoder = (_desc, _value, _options = {}): ASN1Element => {
     // Theoretically, we could check the syntax, but there's no point other than
     // unnecessary policing.
     return new BERElement(
@@ -524,12 +554,8 @@ const null_: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 export
-const countryString3c: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = Buffer.from(
-        value.buffer,
-        value.byteOffset,
-        value.byteLength,
-    ).toString("latin1");
+const countryString3c: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
     if (str.length > 3 || !/[A-Z]/.test(str)) {
         throw new Error();
     }
@@ -537,12 +563,8 @@ const countryString3c: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 export
-const countryString3n: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = Buffer.from(
-        value.buffer,
-        value.byteOffset,
-        value.byteLength,
-    ).toString("latin1");
+const countryString3n: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
     if (str.length > 3 || !/\d+/.test(str)) {
         throw new Error();
     }
@@ -550,11 +572,7 @@ const countryString3n: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
 };
 
 export
-const dnsString: LDAPSyntaxDecoder = (value: Uint8Array): ASN1Element => {
-    const str = Buffer.from(
-        value.buffer,
-        value.byteOffset,
-        value.byteLength,
-    ).toString("utf-8");
+const dnsString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "utf-8");
     return _encodeUTF8String(str, BER);
 };

@@ -1,6 +1,9 @@
-import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement } from "@wildboar/asn1";
-import { boolean_ as decodeBoolean } from "../lib/syntaxDecoders.mjs";
-import { boolean_ as encodeBoolean } from "../lib/syntaxEncoders.mjs";
+import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, type ASN1Element } from "@wildboar/asn1";
+import { boolean_ as decodeWithContext } from "../lib/syntaxDecoders.mjs";
+import { boolean_ as encodeWithContext } from "../lib/syntaxEncoders.mjs";
+
+const decodeBoolean = (value: Uint8Array | string) => decodeWithContext({}, value);
+const encodeBoolean = (value: ASN1Element) => encodeWithContext({}, value);
 
 function caseVariants(word: string): string[] {
     let variants = [""];

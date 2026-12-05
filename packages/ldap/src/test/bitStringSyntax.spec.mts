@@ -1,6 +1,9 @@
-import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement } from "@wildboar/asn1";
-import { bitString as decodeBitString } from "../lib/syntaxDecoders.mjs";
-import { bitString as encodeBitString } from "../lib/syntaxEncoders.mjs";
+import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, type ASN1Element } from "@wildboar/asn1";
+import { bitString as decodeWithContext } from "../lib/syntaxDecoders.mjs";
+import { bitString as encodeWithContext } from "../lib/syntaxEncoders.mjs";
+
+const decodeBitString = (value: Uint8Array | string) => decodeWithContext({}, value);
+const encodeBitString = (value: ASN1Element) => encodeWithContext({}, value);
 
 function bitStringElement(bits: number[]): BERElement {
     return new BERElement(

@@ -9,9 +9,13 @@ import type SubstringsMatcher from "../lib/types/SubstringsMatcher.mjs";
 import type OrderingMatcher from "../lib/types/OrderingMatcher.mjs";
 import type ApproxMatcher from "../lib/types/ApproxMatcher.mjs";
 import type LDAPSyntaxDecoder from "../lib/types/LDAPSyntaxDecoder.mjs";
+import type { DescInfo } from "../lib/types/DescInfo.mjs";
+import decodeLDAPOID from "./decodeLDAPOID.mjs";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
+import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import compareUint8Arrays from "./utils/compareUint8Arrays.mjs";
 import compareElements from "./utils/compareElements.mjs";
+import { Buffer } from "node:buffer";
 
 export
 interface EvaluateFilterOptions {
@@ -88,6 +92,27 @@ interface EvaluateFilterOptions {
 }
 
 const DEFAULT_RECURSION_TTL: number = 20;
+
+/** Adapt an LDAP attribute description or matching rule to the codec API. */
+function descriptionInfo(description: LDAPString): DescInfo {
+    const text = bytesToBuffer(description).toString("utf-8");
+    const separator = text.indexOf(";");
+    const name = separator === -1 ? text : text.slice(0, separator);
+    const options: Lowercase<string>[] = [];
+    if (separator !== -1) {
+        let start = separator + 1;
+        while (true) {
+            const next = text.indexOf(";", start);
+            options.push(text.slice(start, next === -1 ? undefined : next).toLowerCase() as Lowercase<string>);
+            if (next === -1) break;
+            start = next + 1;
+        }
+    }
+    const optionInfo = options.length ? { options } : {};
+    return /^[0-9]/.test(name)
+        ? { oid: decodeLDAPOID(Buffer.from(name)), ...optionInfo }
+        : { descriptor: name, ...optionInfo };
+}
 
 /**
  * @summary Implementation of LDAP filtering, as specified in IETF RFC 4511.
@@ -204,8 +229,8 @@ function evaluateFilter (
                             // always determine equality.
                             return compareUint8Arrays(ava.assertionValue, val);
                         }
-                        const decodedAssertion = decode(ava.assertionValue);
-                        const decodedValue = decode(val);
+                        const decodedAssertion = decode(descriptionInfo(ava.attributeDesc), ava.assertionValue);
+                        const decodedValue = decode(descriptionInfo(attr.type_), val);
                         return matcher(decodedAssertion, decodedValue);
                     }));
         } catch {
@@ -236,15 +261,15 @@ function evaluateFilter (
                             if (!decode) {
                                 return undefined;
                             }
-                            const decodedValue = decode(val);
+                            const decodedValue = decode(descriptionInfo(attr.type_), val);
                             if ("initial" in ss) {
-                                const decodedAssertion = decode(ss.initial);
+                                const decodedAssertion = decode(descriptionInfo(sf.type_), ss.initial);
                                 return matcher(decodedAssertion, decodedValue, SubstringSelection.initial);
                             } else if ("any_" in ss) {
-                                const decodedAssertion = decode(ss.any_);
+                                const decodedAssertion = decode(descriptionInfo(sf.type_), ss.any_);
                                 return matcher(decodedAssertion, decodedValue, SubstringSelection.any_);
                             } else if ("final" in ss) {
-                                const decodedAssertion = decode(ss.final);
+                                const decodedAssertion = decode(descriptionInfo(sf.type_), ss.final);
                                 return matcher(decodedAssertion, decodedValue, SubstringSelection.final);
                             } else {
                                 return undefined;
@@ -278,8 +303,8 @@ function evaluateFilter (
                         if (!decode) {
                             return undefined;
                         }
-                        const decodedValue = decode(val);
-                        const decodedAssertion = decode(ava.assertionValue);
+                        const decodedValue = decode(descriptionInfo(attr.type_), val);
+                        const decodedAssertion = decode(descriptionInfo(ava.attributeDesc), ava.assertionValue);
                         return (matcher(decodedAssertion, decodedValue) >= 0);
                     }));
         } catch {
@@ -309,8 +334,8 @@ function evaluateFilter (
                     if (!decode) {
                         return undefined;
                     }
-                    const decodedValue = decode(val);
-                    const decodedAssertion = decode(ava.assertionValue);
+                        const decodedValue = decode(descriptionInfo(attr.type_), val);
+                        const decodedAssertion = decode(descriptionInfo(ava.attributeDesc), ava.assertionValue);
                     return (matcher(decodedAssertion, decodedValue) <= 0);
                 }));
         } catch {
@@ -349,8 +374,8 @@ function evaluateFilter (
                             // always determine equality.
                             return compareUint8Arrays(ava.assertionValue, val);
                         }
-                        const decodedAssertion = decode(ava.assertionValue);
-                        const decodedValue = decode(val);
+                        const decodedAssertion = decode(descriptionInfo(ava.attributeDesc), ava.assertionValue);
+                        const decodedValue = decode(descriptionInfo(attr.type_), val);
                         return matcher(decodedAssertion, decodedValue);
                     }));
         } catch {
@@ -367,7 +392,7 @@ function evaluateFilter (
             if (!assertionDecoder) {
                 return undefined;
             }
-            const decodedAssertion = assertionDecoder(mra.matchValue);
+            const decodedAssertion = assertionDecoder(descriptionInfo(mr), mra.matchValue);
             const matcher = options.getEqualityMatcher(mr) ?? compareElements;
             if (mra.type_ && !options.permittedToMatch(mra.type_)) {
                 return undefined;
@@ -386,7 +411,7 @@ function evaluateFilter (
                         if (!valueDecoder) {
                             return undefined;
                         }
-                        const decodedValue = valueDecoder(val);
+                        const decodedValue = valueDecoder(descriptionInfo(attr.type_), val);
                         return matcher(decodedAssertion, decodedValue);
                     }));
             if (entryMatched) {

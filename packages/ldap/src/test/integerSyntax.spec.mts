@@ -1,6 +1,9 @@
-import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement } from "@wildboar/asn1";
-import { integer as decodeInteger } from "../lib/syntaxDecoders.mjs";
-import { integer as encodeInteger } from "../lib/syntaxEncoders.mjs";
+import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, type ASN1Element } from "@wildboar/asn1";
+import { integer as decodeWithContext } from "../lib/syntaxDecoders.mjs";
+import { integer as encodeWithContext } from "../lib/syntaxEncoders.mjs";
+
+const decodeInteger = (value: Uint8Array | string) => decodeWithContext({}, value);
+const encodeInteger = (value: ASN1Element) => encodeWithContext({}, value);
 
 describe("RFC 4517 Integer syntax", () => {
     it.each([
