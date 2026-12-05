@@ -9,8 +9,10 @@ import {
   External as _External,
   EmbeddedPDV as _PDV,
   ASN1ConstructionError as _ConstructionError,
+  ASN1OverflowError,
 } from '@wildboar/asn1';
 import * as $ from '@wildboar/asn1/functional';
+import { maxInt } from './maxInt.va.mjs';
 
 /**
  * @summary MessageID
@@ -33,8 +35,15 @@ export type MessageID = INTEGER;
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {MessageID} The decoded data structure.
+ * @throws {ASN1OverflowError} If the value is outside 0..maxInt.
  */
-export const _decode_MessageID: $.ASN1Decoder<MessageID> = $._decodeInteger;
+export const _decode_MessageID: $.ASN1Decoder<MessageID> = (el) => {
+  const value = $._decodeInteger(el);
+  if (value < 0 || value > maxInt) {
+    throw new ASN1OverflowError('MessageID violates INTEGER (0..maxInt)', el);
+  }
+  return value;
+};
 
 /**
  * @summary Encodes a(n) MessageID into an ASN.1 Element.
