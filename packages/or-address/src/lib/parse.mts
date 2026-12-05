@@ -638,6 +638,22 @@ function numericOrPrintableDomain(
         ;
 }
 
+function rfc2156TerminalTypeFromString(value: string): number | undefined {
+    const match = /^[A-Za-z0-9-]*\(([0-9 ]+)\)$/.exec(value);
+    // JavaScript's `$` can also match just before a final newline.
+    if (!match || !value.endsWith(")")) {
+        return undefined;
+    }
+    const digits = match[1].replaceAll(" ", "");
+    if (!digits) {
+        return undefined;
+    }
+    const number = Number(digits);
+    return Number.isSafeInteger(number) && number <= ub_integer_options
+        ? number
+        : undefined;
+}
+
 function takeContiguousSlots(
     slots: (string | undefined)[],
 ): string[] | null {
@@ -1450,7 +1466,9 @@ export function parseAddressComponents(
         ));
     }
     if (typeof tty !== "undefined") {
-        const parsedTty = term_type_from_str(tty.toLowerCase());
+        const parsedTty = rfc === 2156
+            ? rfc2156TerminalTypeFromString(tty)
+            : term_type_from_str(tty.toLowerCase());
         if (
             typeof parsedTty === "undefined"
             || parsedTty < 0

@@ -72,6 +72,7 @@ import {
     universal_unique_postal_name,
     local_postal_attributes,
     universal_local_postal_attributes,
+    ub_integer_options,
     type PhysicalDeliveryCountryName,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 import { isAscii } from "node:buffer";
@@ -1167,7 +1168,7 @@ export function displayRFC2156ORAddressComponents(address: ORAddress): string[] 
     let netNum: string | undefined;
     let netSub: string | undefined;
     let psap: string | undefined;
-    let termtype: string | undefined;
+    let termtype: TerminalType | undefined;
     let pd_sn: string | undefined;
     let pd_c: string | undefined;
     let pd_pc: string | undefined;
@@ -1297,7 +1298,7 @@ export function displayRFC2156ORAddressComponents(address: ORAddress): string[] 
                 }
                 case terminal_type["&id"]: {
                     const tt = terminal_type.decoderFor["&Type"]!(ext_value);
-                    termtype ??= term_type_to_str(Number(tt));
+                    termtype ??= tt;
                     break;
                 }
                 case teletex_domain_defined_attributes["&id"]: {
@@ -1554,7 +1555,14 @@ export function displayRFC2156ORAddressComponents(address: ORAddress): string[] 
             escapeRFC2156StdPrintable(bisa.terminal_identifier),
         );
     }
-    pushRFC2156Pair(components, "T-TY", termtype);
+    if (termtype !== undefined) {
+        const number = Number(termtype);
+        if (!Number.isInteger(number) || number < 0 || number > ub_integer_options) {
+            throw new RangeError("Terminal type must be an integer between 0 and 256");
+        }
+        const label = term_type_to_str(number);
+        pushRFC2156Pair(components, "T-TY", `${label === "?" ? "" : label}(${number})`);
+    }
     if (bisa?.network_address) {
         pushRFC2156Pair(
             components,
