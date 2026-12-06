@@ -5,6 +5,9 @@ import { orAddressToAttributes } from "./attrs.mjs";
 import { parseAddressComponents } from "./parse.mjs";
 import {
     ORAddress,
+    TeletexDomainDefinedAttribute,
+    UniversalDomainDefinedAttribute,
+    UniversalPersonalName,
     _decode_ORAddress,
     _encode_ORAddress,
     universal_common_name,
@@ -104,10 +107,18 @@ describe("parsed extension attribute constraints", () => {
     });
 
     it("rejects invalid E.163/E.164 subaddresses and numeric characters", () => {
-        // expect(() => ORAddress.fromString("ISDN=123x")).toThrow();
+        expect(() => ORAddress.fromString("ISDN=123x")).toThrow();
         expect(() => ORAddress.fromString("NET-NUM=123\n;C=US")).toThrow();
         expect(() => ORAddress.fromString("NET-NUM=123;NET-SUB=1\n;C=US")).toThrow();
         expect(() => ORAddress.fromString("ISDN=123x1\n;C=US")).toThrow();
+    });
+
+    it("bounds both ISDN number and subaddress before encoding", () => {
+        expect(() => ORAddress.fromString(`ISDN=${"1".repeat(15)}x${"2".repeat(40)}`)).not.toThrow();
+        expect(() => ORAddress.fromString(`ISDN=${"1".repeat(16)}x1`)).toThrow();
+        expect(() => ORAddress.fromString(`ISDN=1x${"2".repeat(41)}`)).toThrow();
+        expect(() => ORAddress.fromString("ISDN=x1")).toThrow();
+        expect(() => ORAddress.fromString("ISDN=1x")).toThrow();
     });
 
     it("enforces universal DDA type and value limits in Unicode characters", () => {
@@ -126,6 +137,35 @@ describe("parsed extension attribute constraints", () => {
         const address = `S=${"😀".repeat(64)};G=${"😀".repeat(40)};I=${"😀".repeat(16)};Q=${"😀".repeat(16)}`;
         expect(() => ORAddress.fromString(address)).not.toThrow();
         expect(() => ORAddress.fromString(`S=${"😀".repeat(65)}`)).toThrow();
+    });
+
+    it("enforces universal personal-name fragment limits before encoding", () => {
+        expect(() => UniversalPersonalName.fromString(`S=${"😀".repeat(64)}`)).not.toThrow();
+        expect(() => UniversalPersonalName.fromString(`S=${"😀".repeat(65)}`)).toThrow();
+        expect(() => UniversalPersonalName.fromString(`S=x;G=${"😀".repeat(41)}`)).toThrow();
+        expect(() => UniversalPersonalName.fromString(`S=x;I=${"😀".repeat(17)}`)).toThrow();
+        expect(() => UniversalPersonalName.fromString(`S=x;Q=${"😀".repeat(17)}`)).toThrow();
+        expect(() => UniversalPersonalName.fromString("S=\ud800")).toThrow();
+    });
+
+    it.each([
+        ["Teletex", TeletexDomainDefinedAttribute.fromString],
+        ["Universal", UniversalDomainDefinedAttribute.fromString],
+    ])("enforces %s DDA fragment type and value limits", (_kind, parse) => {
+        expect(() => parse(`DDA:${"x".repeat(8)}=${"y".repeat(128)}`)).not.toThrow();
+        expect(() => parse(`DDA:${"x".repeat(9)}=y`)).toThrow();
+        expect(() => parse(`DDA:x=${"y".repeat(129)}`)).toThrow();
+        expect(() => parse("DDA:x=\ud800")).toThrow();
+    });
+
+    it("counts decoded Teletex accents when validating DDA fragments", () => {
+        expect(() => TeletexDomainDefinedAttribute.fromString(`DDA:${"e\u0301".repeat(4)}=x`)).not.toThrow();
+        expect(() => TeletexDomainDefinedAttribute.fromString(`DDA:${"e\u0301".repeat(5)}=x`)).toThrow();
+    });
+
+    it("rejects unsupported Teletex switching in DDA fragments", () => {
+        expect(() => TeletexDomainDefinedAttribute.fromString("DDA:\u001b=x")).toThrow(/switching/);
+        expect(() => TeletexDomainDefinedAttribute.fromString("DDA:x=\u001b")).toThrow(/switching/);
     });
 
     it("encodes supplementary Unicode as one UniversalString character", () => {

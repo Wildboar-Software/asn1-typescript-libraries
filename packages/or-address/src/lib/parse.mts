@@ -104,6 +104,7 @@ import {
 import {
     rfc1685LabelValuePairs,
     rfc2156LabelValuePairs,
+    hasTeletexCharacterSetSwitching,
     type AddressComponent,
 } from "./utils.mjs";
 import * as $ from "@wildboar/asn1/functional";
@@ -274,9 +275,16 @@ export function teletexDomainDefinedAttributeFromString(s: string): TeletexDomai
         return null;
     }
     const [label, value] = parts;
+    validateExtensionText(label, ub_domain_defined_attribute_type_length, "DDA type");
+    validateExtensionText(value, ub_domain_defined_attribute_value_length, "DDA value");
+    const typeBytes = stringToTeletex(label);
+    const valueBytes = stringToTeletex(value);
+    if (hasTeletexCharacterSetSwitching(typeBytes) || hasTeletexCharacterSetSwitching(valueBytes)) {
+        throw new Error("Teletex character-set switching is not supported");
+    }
     return new TeletexDomainDefinedAttribute(
-        stringToTeletex(label),
-        stringToTeletex(value),
+        typeBytes,
+        valueBytes,
     );
 }
 
@@ -315,6 +323,19 @@ export function universalPersonalNameFromString(s: string): UniversalPersonalNam
     } = name;
     if (!surname) {
         return null;
+    }
+    validateExtensionText(surname, ub_universal_surname_length, "UniversalPersonalName.surname");
+    if (givenName !== undefined) {
+        validateExtensionText(givenName, ub_universal_given_name_length, "UniversalPersonalName.given_name");
+    }
+    if (initials !== undefined) {
+        validateExtensionText(initials, ub_universal_initials_length, "UniversalPersonalName.initials");
+    }
+    if (generationQualifier !== undefined) {
+        validateExtensionText(
+            generationQualifier, ub_universal_generation_qualifier_length,
+            "UniversalPersonalName.generation_qualifier",
+        );
     }
     return new UniversalPersonalName(
         new UniversalOrBMPString({ four_octets: surname }),
@@ -387,6 +408,8 @@ export function universalDomainDefinedAttributeFromString(s: string): UniversalD
         return null;
     }
     const [label, value] = parts;
+    validateExtensionText(label, ub_domain_defined_attribute_type_length, "DDA type");
+    validateExtensionText(value, ub_domain_defined_attribute_value_length, "DDA value");
     return new UniversalDomainDefinedAttribute(
         new UniversalOrBMPString({ four_octets: label }),
         new UniversalOrBMPString({ four_octets: value }),
@@ -1421,6 +1444,10 @@ export function parseAddressComponents(
             || (sub_address !== undefined && !isNumericString(sub_address))
         ) {
             return null;
+        }
+        validateExtensionText(number, ub_e163_4_number_length, "ExtendedNetworkAddress-e163-4-address.number");
+        if (sub_address !== undefined) {
+            validateExtensionText(sub_address, ub_e163_4_sub_address_length, "ExtendedNetworkAddress-e163-4-address.sub-address");
         }
         ext_attrs.push(new ExtensionAttribute(
             extended_network_address["&id"],

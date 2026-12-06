@@ -144,6 +144,7 @@ export class UniversalDomainDefinedAttribute {
      * 
      * @param s The string representation of this `UniversalDomainDefinedAttribute`.
      * @returns The `UniversalDomainDefinedAttribute` represented by the string.
+     * @throws If the type or value exceeds its bound or contains invalid Unicode.
      */
     public static fromString(s: string): UniversalDomainDefinedAttribute | null {
         return universalDomainDefinedAttributeFromString(s);

@@ -193,6 +193,11 @@ export function exceedsCharacterLimit(value: string, limit: number | bigint): bo
     return false;
 }
 
+/** Whether Teletex bytes use unsupported character-set switching. */
+export function hasTeletexCharacterSetSwitching(bytes: Uint8Array): boolean {
+    return bytes.some((byte) => [0x0e, 0x0f, 0x19, 0x1b, 0x1d, 0x8e, 0x8f].includes(byte));
+}
+
 /**
  * @summary Split an IETF RFC 1685 O/R address into `LABEL=value` components.
  * @description

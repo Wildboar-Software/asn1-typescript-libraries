@@ -260,6 +260,7 @@ export class UniversalPersonalName {
      * 
      * @param s The string representation of this `UniversalPersonalName`.
      * @returns The `UniversalPersonalName` represented by the string.
+     * @throws If a component exceeds its bound or contains invalid Unicode.
      */
     public static fromString(s: string): UniversalPersonalName | null {
         return universalPersonalNameFromString(s);

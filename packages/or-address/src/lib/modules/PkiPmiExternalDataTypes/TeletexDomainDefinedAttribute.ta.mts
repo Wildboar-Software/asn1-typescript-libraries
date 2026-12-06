@@ -7,14 +7,14 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { teletexToString } from "@wildboar/teletex";
-import { escape_oraddress_attribute_value, exceedsCharacterLimit } from "../../utils.mjs";
+import { escape_oraddress_attribute_value, exceedsCharacterLimit, hasTeletexCharacterSetSwitching } from "../../utils.mjs";
 import { type DomainDefinedAttributeJSON } from "../../types.mjs";
 import { teletexDomainDefinedAttributeFromString } from "../../parse.mjs";
 import { ub_domain_defined_attribute_type_length } from "./ub-domain-defined-attribute-type-length.va.mjs";
 import { ub_domain_defined_attribute_value_length } from "./ub-domain-defined-attribute-value-length.va.mjs";
 
 function decodedTeletex(bytes: TeletexString): string {
-    if (bytes.some((byte) => [0x0e, 0x0f, 0x19, 0x1b, 0x1d, 0x8e, 0x8f].includes(byte))) {
+    if (hasTeletexCharacterSetSwitching(bytes)) {
         throw new Error("Teletex character-set switching is not supported");
     }
     return teletexToString(bytes);
@@ -133,7 +133,7 @@ export class TeletexDomainDefinedAttribute {
      * 
      * @param s The string representation of this `TeletexDomainDefinedAttribute`.
      * @returns The `TeletexDomainDefinedAttribute` represented by the string.
-     * @throws If the type or value cannot be represented by the Teletex encoder.
+     * @throws If the type or value exceeds its bound or cannot be represented in Teletex.
      */
     public static fromString(s: string): TeletexDomainDefinedAttribute | null {
         return teletexDomainDefinedAttributeFromString(s);
