@@ -9,9 +9,8 @@ See the
 that applies to this library and others to learn how to use this module.
 
 Includes functions for implementing the LDAP syntaxes defined in
-[IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517), functions for
-evaluating LDAP filters, and functions for converting LDAP data structures to
-strings for transfer over the wire.
+[IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517) and functions
+for converting LDAP data structures to strings for transfer over the wire.
 
 ## LDAP syntax codecs
 

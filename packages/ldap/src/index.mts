@@ -2,9 +2,8 @@
  * Lightweight Directory Access Protocol (LDAP) ASN.1 data structures and utilities.
  * 
  * Includes functions for implementing the LDAP syntaxes defined in
- * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517), functions for
- * evaluating LDAP filters, and functions for converting LDAP data structures to
- * strings for transfer over the wire.
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517) and functions
+ * for converting LDAP data structures to strings for transfer over the wire.
  * 
  * @example
  * ```ts
@@ -27,27 +26,20 @@
  */
 export { default as filterToString } from "./lib/filterToString.mjs";
 export { default as filterFromString } from "./lib/filterFromString.mjs";
-export type { default as ApproxMatcher } from "./lib/types/ApproxMatcher.mjs";
-export type { default as AttributeTypeAndValue } from "./lib/types/AttributeTypeAndValue.mjs";
 export type { DescInfo } from "./lib/types/DescInfo.mjs";
-export type { default as EqualityMatcher } from "./lib/types/EqualityMatcher.mjs";
 export type { InfoObjectClassName } from "./lib/types/InfoObjectClassName.mjs";
 export type { default as LDAPSyntaxDecoder } from "./lib/types/LDAPSyntaxDecoder.mjs";
 export type { LDAPSyntaxDecoderOptions } from "./lib/types/LDAPSyntaxDecoderOptions.mjs";
 export type { default as LDAPSyntaxEncoder } from "./lib/types/LDAPSyntaxEncoder.mjs";
 export type { LDAPSyntaxEncoderOptions } from "./lib/types/LDAPSyntaxEncoderOptions.mjs";
-export type { default as OrderingMatcher } from "./lib/types/OrderingMatcher.mjs";
 export type { default as StringDecoderGetter } from "./lib/types/StringDecoderGetter.mjs";
 export type { default as StringDecoder } from "./lib/types/StringDecoder.mjs";
 export type { default as StringEncoderGetter } from "./lib/types/StringEncoderGetter.mjs";
 export type { default as StringEncoder } from "./lib/types/StringEncoder.mjs";
-export { SubstringSelection } from "./lib/types/SubstringSelection.mjs";
-export type { default as SubstringsMatcher } from "./lib/types/SubstringsMatcher.mjs";
 export { default as compareAttributeDescription } from "./lib/compareAttributeDescription.mjs";
 export * as controls from "./lib/controls.mjs";
 export { default as decodeLDAPOID } from "./lib/decodeLDAPOID.mjs";
 export { default as encodeLDAPOID } from "./lib/encodeLDAPOID.mjs";
-export { default as evaluateFilter } from "./lib/evaluateFilter.mjs";
 export * as extensions from "./lib/extensions.mjs";
 export * as features from "./lib/feature.mjs";
 export { default as normalizeAttributeDescription } from "./lib/normalizeAttributeDescription.mjs";
