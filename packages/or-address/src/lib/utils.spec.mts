@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
     findRFC1685LabelValueSeparator,
     findRFC2156LabelValueSeparator,
+    escape_oraddress_attribute_value,
     make_string_safe,
     rfc1685LabelValuePairs,
     rfc2156LabelValuePairs,
@@ -11,13 +12,15 @@ import {
 
 describe("make_string_safe", () => {
     it.each([
-        ["a;b;c", ";", "a b c"],
-        ["/a//b/", "/", " a  b "],
-        ["a b  c", " ", "a?b??c"],
+        ["a;b;c", ";", "a;;b;;c"],
+        ["/a//b/", "/", "//a////b//"],
+        ["a b  c", " ", "a  b    c"],
+        ["a$b$c", "$", "a$$b$$c"],
         ["unchanged", ";", "unchanged"],
-        ["a😀b😀", "😀", "a b "],
-    ])("sanitizes %j with delimiter %j", (input, delimiter, expected) => {
+        ["a😀b😀", "😀", "a😀😀b😀😀"],
+    ])("escapes %j with delimiter %j", (input, delimiter, expected) => {
         expect(make_string_safe(input, delimiter.codePointAt(0)!)).toBe(expected);
+        expect(escape_oraddress_attribute_value(input, delimiter.codePointAt(0)!)).toBe(expected);
     });
 });
 

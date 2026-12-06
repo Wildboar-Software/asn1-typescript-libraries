@@ -42,25 +42,33 @@ import {
 const rfc2156 = { rfc: 2156 as const };
 
 describe("delimiter-safe display helpers", () => {
-    it("replaces every delimiter in ASCII and decoded Teletex", () => {
-        expect(print_teletex(Buffer.from("a;b;c"), 0x3b)).toBe("a b c");
+    it("doubles every delimiter in ASCII and decoded Teletex", () => {
+        expect(print_teletex(Buffer.from("a;b;c"), 0x3b)).toBe("a;;b;;c");
         expect(print_teletex(Buffer.from([0x52, 0xc2, 0x65, 0x3b, 0x58, 0x3b, 0x59]), 0x3b))
-            .toBe("Re\u0301 X Y");
+            .toBe("Re\u0301;;X;;Y");
         expect(print_teletex(Buffer.from([0x41, 0xa5, 0x42, 0xa5, 0x43]), 0xa5))
-            .toBe("A B C");
+            .toBe("A¥¥B¥¥C");
     });
 
-    it("replaces every delimiter in domain-name display", () => {
-        expect(displayAdmininistrationDomainName({ printable: "a/b/c" }, 0x2f)).toBe("A=a b c");
-        expect(displayAdmininistrationDomainName({ printable: "a b  c" }, 0x20)).toBe("A=a?b??c");
+    it("doubles delimiters in printable domain-name display", () => {
+        expect(displayAdmininistrationDomainName({ printable: "a/b/c" }, 0x2f)).toBe("A=a//b//c");
+        expect(displayAdmininistrationDomainName({ printable: "a b  c" }, 0x20)).toBe("A=a  b    c");
     });
 
-    it("does not replace numeric ADMD spaces with non-numeric characters", () => {
+    it("doubles numeric ADMD spaces when space is the delimiter", () => {
         expect(displayAdmininistrationDomainName({ numeric: "1 2  3" }, 0x3b)).toBe("A=1 2  3");
         expect(displayAdmininistrationDomainName({ numeric: " " }, 0x2f)).toBe("A= ");
         expect(displayAdmininistrationDomainName({ numeric: "123" }, 0x20)).toBe("A=123");
-        expect(displayAdmininistrationDomainName({ numeric: "1 2  3" }, 0x20)).toBe("A=123");
-        expect(displayAdmininistrationDomainName({ numeric: " " }, 0x20)).toBe("A=");
+        expect(displayAdmininistrationDomainName({ numeric: "1 2  3" }, 0x20)).toBe("A=1  2    3");
+        expect(displayAdmininistrationDomainName({ numeric: " " }, 0x20)).toBe("A=  ");
+    });
+
+    it("round-trips standard RFC 1685 delimiters", () => {
+        const admd = displayAdmininistrationDomainName({ printable: "a/b/c" }, 0x2f);
+        expect(orAddressFromString(`/${admd}/C=US/`).getADMDString()).toBe("a/b/c");
+        const organization = print_teletex(Buffer.from("a;b;c"), 0x3b);
+        expect(orAddressFromString(`O=${organization};C=US`).toAttributes().organization_name)
+            .toEqual(["a;b;c"]);
     });
 });
 

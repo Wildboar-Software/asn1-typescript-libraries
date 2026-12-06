@@ -1,29 +1,19 @@
 import { isPrintableString } from "@wildboar/asn1";
 
 /**
- * @summary Replace an unescaped delimiter so the result stays a PrintableString.
+ * @summary Escape a delimiter by doubling it.
  * @description
  *
- * Used when a value cannot include the O/R-address display delimiter. Space
- * delimiters become `?`; other delimiters become a space. This is a display
- * helper, not an X.400 protocol rule (ITU-T X.402 (1999) does not define this
- * substitution).
+ * RFC 1685 specifies this for `;` and `/`. Other delimiters, including space,
+ * use the same doubling convention but are not RFC 1685 delimiters.
  *
- * @param s The string to sanitize.
+ * @param s The string to escape.
  * @param delim Code point of the delimiter.
- * @returns The sanitized string.
+ * @returns The escaped string.
  * @function
  */
 export function make_string_safe(s: string, delim: number): string {
-    const replacement = (delim === " ".charCodeAt(0))
-        ? "?" // Still PrintableString
-        : " " // Still PrintableString
-        ;
-    const d = String.fromCodePoint(delim);
-    if (s.includes(d)) {
-        return s.replaceAll(d, replacement);
-    }
-    return s;
+    return escape_oraddress_attribute_value(s, delim);
 }
 
 /**
@@ -42,15 +32,12 @@ export function make_string_safe(s: string, delim: number): string {
  * @function
  */
 export function escape_oraddress_attribute_value(s: string, delim: number): string {
-    const d = String.fromCharCode(delim);
+    const d = String.fromCodePoint(delim);
     if (s.indexOf(d) < 0) {
         return s; // Delimiter is not present: just return the string.
     }
     const replacement = d.repeat(2);
-    // At least according to ChatGPT, V8 is smart enough to return the original
-    // string if the replaced substring is not found, so we don't have to worry
-    // about optimizing for the most likely "not-found" case.
-    return s.replaceAll(d, replacement);
+    return s.replaceAll(d, () => replacement);
 }
 
 /**
