@@ -274,22 +274,89 @@ describe("RFC 1685 domain-defined attribute display", () => {
         universal_domain_defined_attributes.encoderFor["&Type"]!(values, $.DER),
     );
 
-    it.each([false, true])("prefers printable, then Teletex attributes (%s)", (reverse) => {
+    it.each([false, true])("merges identical alternatives independently of extension order (%s)", (reverse) => {
         const printableDdas = [printable("x", "1")];
         const teletexDdas = teletexExtension([
-            teletex("x", "2"), teletex("y", "2"),
+            teletex("x", "1"), teletex("y", "2"),
         ]);
         const universalDdas = universalExtension([
-            universal("x", "3"), universal("y", "3"), universal("z", "3"),
+            universal("x", "1"), universal("y", "2"), universal("z", "3"),
         ]);
         const extensions = reverse ? [universalDdas, teletexDdas] : [teletexDdas, universalDdas];
         const address = new ORAddress(new BuiltInStandardAttributes(), printableDdas, extensions);
         expect(address.toString()).toBe("DDA:x=1;DDA:y=2;DDA:z=3");
     });
 
-    it.fails("preserves repeated DDA types (known issue M06)", () => {
-        const address = orAddressFromString("DDA:x=1;DDA:x=2");
+    it("round-trips repeated printable types with different values in order", () => {
+        const text = "DDA:x=1;DDA:y=2;DDA:x=4;DDA:x=3";
+        const address = orAddressFromString(text);
+        expect(address.toString()).toBe(text);
+        expect(orAddressToAttributes(orAddressFromString(address.toString())).domain_defined_attributes)
+            .toEqual([
+                { type: "x", value: "1" }, { type: "y", value: "2" },
+                { type: "x", value: "4" }, { type: "x", value: "3" },
+            ]);
+    });
+
+    it("displays repeated DDAs in the order decoded from ASN.1", () => {
+        const address = new ORAddress(new BuiltInStandardAttributes(), [
+            printable("x", "1"), printable("y", "2"), printable("x", "3"),
+        ]);
+        const element = new BERElement();
+        element.fromBytes(_encode_ORAddress(address, $.BER).toBytes());
+        expect(_decode_ORAddress(element).toString()).toBe("DDA:x=1;DDA:y=2;DDA:x=3");
+    });
+
+    it.each(["teletex", "universal"] as const)("preserves distinct repeated %s types", (kind) => {
+        const extension = kind === "teletex"
+            ? teletexExtension([teletex("x", "1"), teletex("y", "2"), teletex("x", "3"), teletex("x", "3")])
+            : universalExtension([universal("x", "1"), universal("y", "2"), universal("x", "3"), universal("x", "3")]);
+        const address = new ORAddress(new BuiltInStandardAttributes(), undefined, [extension]);
+        expect(address.toString()).toBe("DDA:x=1;DDA:y=2;DDA:x=3");
+    });
+
+    it("deduplicates identical serialized DDAs within and across sequences", () => {
+        const address = new ORAddress(new BuiltInStandardAttributes(), [
+            printable("x", "1"), printable("x", "1"), printable("x", "2"),
+        ], [
+            teletexExtension([teletex("x", "1"), teletex("x", "2"), teletex("x", "2")]),
+            universalExtension([universal("x", "1"), universal("x", "1"), universal("x", "2")]),
+        ]);
         expect(address.toString()).toBe("DDA:x=1;DDA:x=2");
+    });
+
+    it("retains different values of the same type across character sets", () => {
+        const address = new ORAddress(new BuiltInStandardAttributes(), [printable("x", "1")], [
+            teletexExtension([teletex("x", "2")]),
+            universalExtension([universal("x", "3")]),
+        ]);
+        expect(address.toString()).toBe("DDA:x=1;DDA:x=2;DDA:x=3");
+    });
+
+    it("displays unique DDAs in first-seen encoding order", () => {
+        const address = new ORAddress(new BuiltInStandardAttributes(), [
+            printable("x", "1"), printable("y", "2"), printable("x", "3"),
+        ], [
+            universalExtension([universal("z", "4"), universal("x", "1"), universal("x", "3")]),
+        ]);
+        expect(address.toString()).toBe("DDA:x=1;DDA:y=2;DDA:x=3;DDA:z=4");
+    });
+
+    it("deduplicates alternatives even when sequence orders conflict", () => {
+        const address = new ORAddress(new BuiltInStandardAttributes(), [
+            printable("x", "1"), printable("y", "2"), printable("z", "3"),
+        ], [
+            universalExtension([universal("z", "3"), universal("x", "1"), universal("y", "2")]),
+        ]);
+        expect(address.toString()).toBe("DDA:x=1;DDA:y=2;DDA:z=3");
+    });
+
+    it("escapes repeated DDA types and values", () => {
+        const address = new ORAddress(new BuiltInStandardAttributes(), undefined, [
+            universalExtension([universal("a=b", "one;two"), universal("a=b", "three;four")]),
+        ]);
+        expect(address.toString()).toBe("DDA:a==b=one;;two;DDA:a==b=three;;four");
+        expect(orAddressFromString(address.toString()).toString()).toBe(address.toString());
     });
 });
 

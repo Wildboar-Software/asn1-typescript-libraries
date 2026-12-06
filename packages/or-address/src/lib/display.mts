@@ -171,6 +171,8 @@ export function displayDomainNameValue(dn: AdministrationDomainName | PrivateDom
     }
 }
 
+type DisplayDDA = { type: string; value: string };
+
 /**
  * @summary Convert an O/R address into IETF RFC 1685 `LABEL=value` components.
  * @description
@@ -178,6 +180,8 @@ export function displayDomainNameValue(dn: AdministrationDomainName | PrivateDom
  * Produces the semicolon-delimited display form described in
  * [IETF RFC 1685](https://www.rfc-editor.org/info/rfc1685) section F.3.
  * Printable syntax is preferred over teletex and universal encodings.
+ * Identical displayed DDAs are emitted only once, including repeated
+ * occurrences within one sequence. Distinct values are retained.
  * Join the returned strings with `;` to form the address string.
  *
  * @param address The O/R address to display.
@@ -228,11 +232,11 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     let univ_pd_r: string | undefined;
     let univ_pd_b: string | undefined;
 
-    const printable_ddas = new Map<string, string>(
-        address.built_in_domain_defined_attributes?.map((dda) => [dda.type_, dda.value]),
-    );
-    const teletex_ddas = new Map<string, string>();
-    const universal_ddas = new Map<string, string>();
+    const printable_ddas: DisplayDDA[] = address.built_in_domain_defined_attributes?.map(
+        (dda) => ({ type: dda.type_, value: dda.value }),
+    ) ?? [];
+    const teletex_ddas: DisplayDDA[] = [];
+    const universal_ddas: DisplayDDA[] = [];
 
     const extensions = address.extension_attributes ?? [];
     for (const ext of extensions) {
@@ -290,14 +294,14 @@ export function displayORAddressComponents(address: ORAddress): string[] {
                 case teletex_domain_defined_attributes["&id"]: {
                     const attributes = teletex_domain_defined_attributes.decoderFor["&Type"]!(ext_value);
                     for (const attr of attributes) {
-                        teletex_ddas.set(teletexToString(attr.type_), teletexToString(attr.value));
+                        teletex_ddas.push({ type: teletexToString(attr.type_), value: teletexToString(attr.value) });
                     }
                     break;
                 }
                 case universal_domain_defined_attributes["&id"]: {
                     const attributes = universal_domain_defined_attributes.decoderFor["&Type"]!(ext_value);
                     for (const attr of attributes) {
-                        universal_ddas.set(attr.type_.toString(), attr.value.toString());
+                        universal_ddas.push({ type: attr.type_.toString(), value: attr.value.toString() });
                     }
                     break;
                 }
@@ -564,15 +568,14 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     if (pd_sn) {
         components.push("PD-SN=" + pd_sn);
     }
-    for (const ddas of [printable_ddas, teletex_ddas, universal_ddas]) {
-        for (const [type, value] of ddas) {
+    const ddas = new Set<string>();
+    for (const sequence of [printable_ddas, teletex_ddas, universal_ddas]) {
+        for (const { type, value } of sequence) {
             const label = type.replaceAll("=", "==");
-            components.push(`DDA:${label}=${escape_oraddress_attribute_value(value, DELIMITER)}`);
-            printable_ddas.delete(type);
-            teletex_ddas.delete(type);
-            universal_ddas.delete(type);
+            ddas.add(`DDA:${label}=${escape_oraddress_attribute_value(value, DELIMITER)}`);
         }
     }
+    components.push(...ddas);
     return components;
 }
 
