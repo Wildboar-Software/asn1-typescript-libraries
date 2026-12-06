@@ -9,8 +9,10 @@ import {
   External as _External,
   EmbeddedPDV as _PDV,
   ASN1ConstructionError as _ConstructionError,
+  ASN1OverflowError,
 } from '@wildboar/asn1';
 import * as $ from '@wildboar/asn1/functional';
+import { requireElement } from '../../utils/requireElement.mjs';
 import {
   type LDAPDN,
   _decode_LDAPDN,
@@ -191,6 +193,13 @@ export function _decode_BindRequest(el: _Element): BindRequest {
                 ' elements.'
             );
           }
+          requireElement(sequence[0], _TagClass.universal, _UniversalType.integer, _Construction.primitive, 'BindRequest.version');
+          requireElement(sequence[1], _TagClass.universal, _UniversalType.octetString, _Construction.primitive, 'BindRequest.name');
+          if (sequence[2].tagClass === _TagClass.context && sequence[2].tagNumber === 0) {
+            requireElement(sequence[2], _TagClass.context, 0, _Construction.primitive, 'BindRequest.simple');
+          } else if (sequence[2].tagClass === _TagClass.context && sequence[2].tagNumber === 3) {
+            requireElement(sequence[2], _TagClass.context, 3, _Construction.constructed, 'BindRequest.sasl');
+          }
           sequence[0].name = 'version';
           sequence[1].name = 'name';
           sequence[2].name = 'authentication';
@@ -198,6 +207,9 @@ export function _decode_BindRequest(el: _Element): BindRequest {
           let name!: LDAPDN;
           let authentication!: AuthenticationChoice;
           version = $._decodeInteger(sequence[0]);
+          if (version < 1 || version > 127) {
+            throw new ASN1OverflowError('BindRequest.version violates INTEGER (1..127).', sequence[0]);
+          }
           name = _decode_LDAPDN(sequence[1]);
           authentication = _decode_AuthenticationChoice(sequence[2]);
           return new BindRequest(

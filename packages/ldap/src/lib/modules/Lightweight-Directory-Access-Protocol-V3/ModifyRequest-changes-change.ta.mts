@@ -23,10 +23,10 @@ import {
 } from '../Lightweight-Directory-Access-Protocol-V3/PartialAttribute.ta.mjs';
 import {
   foldLdifLine,
-  ldapString,
   ldifModifyOperation,
 } from '../../textual.mjs';
 import type { PartialAttributeJSON } from '../Lightweight-Directory-Access-Protocol-V3/PartialAttribute.ta.mjs';
+import { attributeDescriptionText } from '../../identifiers.mjs';
 
 /**
  * JSON encoding of one {@link ModifyRequest_changes_change}.
@@ -138,7 +138,7 @@ export class ModifyRequest_changes_change {
    * @public
    */
   public toString(): string {
-    const description: string = ldapString(this.modification.type_);
+    const description: string = attributeDescriptionText(this.modification.type_);
     const header: string = foldLdifLine(
       `${ldifModifyOperation(this.operation)}: ${description}`,
     );

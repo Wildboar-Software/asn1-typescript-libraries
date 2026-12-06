@@ -10,6 +10,7 @@ import {
   ASN1ConstructionError as _ConstructionError,
 } from '@wildboar/asn1';
 import * as $ from '@wildboar/asn1/functional';
+import { MAX_FILTER_DEPTH, validateFilterDepth } from '../../utils/validateFilterDepth.mjs';
 import {
   AttributeValueAssertion,
   _decode_AttributeValueAssertion,
@@ -79,7 +80,6 @@ export type Filter =
 
 let _cached_decoder_for_Filter: $.ASN1Decoder<Filter> | null = null;
 
-const MAX_FILTER_DECODE_DEPTH: number = 20;
 let _filterDecodeDepth: number = 0;
 
 /**
@@ -91,7 +91,7 @@ let _filterDecodeDepth: number = 0;
 export function _decode_Filter(el: _Element): Filter {
   _filterDecodeDepth++;
   try {
-    if (_filterDecodeDepth > MAX_FILTER_DECODE_DEPTH) {
+    if (_filterDecodeDepth > MAX_FILTER_DEPTH) {
       throw new _ConstructionError('Filter nesting too deep.');
     }
   if (!_cached_decoder_for_Filter) {
@@ -151,7 +151,11 @@ export function _decode_Filter(el: _Element): Filter {
       ],
     });
   }
-  return _cached_decoder_for_Filter(el);
+  const decoded = _cached_decoder_for_Filter(el);
+  if (("and" in decoded && !decoded.and.length) || ("or" in decoded && !decoded.or.length)) {
+    throw new _ConstructionError('An AND or OR filter requires at least one child.', el);
+  }
+  return decoded;
   } finally {
     _filterDecodeDepth--;
   }
@@ -165,27 +169,33 @@ let _cached_encoder_for_Filter: $.ASN1Encoder<Filter> | null = null;
  * @param value The element being encoded.
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The Filter, encoded as an ASN.1 Element.
+ * @throws If the filter is cyclic or exceeds the decoding depth limit.
  */
 export function _encode_Filter(value: Filter, elGetter: $.ASN1Encoder<Filter>): _Element {
+  validateFilterDepth(value);
+  return encodeFilterInner(value, elGetter);
+}
+
+function encodeFilterInner(value: Filter, elGetter: $.ASN1Encoder<Filter>): _Element {
   if (!_cached_encoder_for_Filter) {
     _cached_encoder_for_Filter = $._encode_choice<Filter>(
       {
         and: $._encode_implicit(
           _TagClass.context,
           0,
-          () => $._encodeSetOf<Filter>(() => _encode_Filter, $.BER),
+          () => $._encodeSetOf<Filter>(() => encodeFilterInner, $.BER),
           $.BER
         ),
         or: $._encode_implicit(
           _TagClass.context,
           1,
-          () => $._encodeSetOf<Filter>(() => _encode_Filter, $.BER),
+          () => $._encodeSetOf<Filter>(() => encodeFilterInner, $.BER),
           $.BER
         ),
         not: $._encode_explicit(
           _TagClass.context,
           2,
-          () => _encode_Filter,
+          () => encodeFilterInner,
           $.BER
         ),
         equalityMatch: $._encode_implicit(

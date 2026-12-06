@@ -1,5 +1,5 @@
 import type { Filter } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/Filter.ta.mjs";
-import { BERElement, ObjectIdentifier, ASN1ConstructionError } from "@wildboar/asn1";
+import { BERElement, ObjectIdentifier, ASN1ConstructionError, ASN1TagClass } from "@wildboar/asn1";
 import { _decode_Filter, _encode_Filter } from "../lib/modules/Lightweight-Directory-Access-Protocol-V3/Filter.ta.mjs";
 import destringifyFilter from "../lib/filterFromString.mjs";
 import stringifyFilter from "../lib/filterToString.mjs";
@@ -71,11 +71,14 @@ describe("LDAP security regressions", () => {
         });
 
         it("rejects excessively nested BER-encoded filters", () => {
-            let filter: Filter = { present: encodeLDAPOID(cn) };
+            let el = _encode_Filter({ present: encodeLDAPOID(cn) }, () => new BERElement());
             for (let i = 0; i < 25; i++) {
-                filter = { not: filter };
+                const wrapper = new BERElement();
+                wrapper.inner = el;
+                wrapper.tagClass = ASN1TagClass.context;
+                wrapper.tagNumber = 2;
+                el = wrapper;
             }
-            const el = _encode_Filter(filter, () => new BERElement());
             expect(() => _decode_Filter(el)).toThrow(ASN1ConstructionError);
         });
     });

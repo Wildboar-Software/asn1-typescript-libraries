@@ -3,6 +3,7 @@ import { AttributeValueAssertion } from "./modules/Lightweight-Directory-Access-
 import { MatchingRuleAssertion } from "./modules/Lightweight-Directory-Access-Protocol-V3/MatchingRuleAssertion.ta.mjs";
 import { SubstringFilter } from "./modules/Lightweight-Directory-Access-Protocol-V3/SubstringFilter.ta.mjs";
 import { Buffer } from "node:buffer";
+import { ATTRIBUTE_DESCRIPTION_PATTERN, END_OF_INPUT, OID_PATTERN } from "./identifiers.mjs";
 
 interface ParserState {
     readonly input: string;
@@ -12,11 +13,6 @@ interface ParserState {
 
 const DEFAULT_RECURSION_TTL: number = 20;
 
-// RFC 4512 descriptions and OIDs, used by the RFC 4515 filter grammar.
-const OID_PATTERN = "(?:[a-zA-Z][a-zA-Z0-9-]*|(?:0|1|2)(?:\\.(?:0|[1-9][0-9]*))+)";
-const ATTRIBUTE_DESCRIPTION_PATTERN = `${OID_PATTERN}(?:;[a-zA-Z0-9-]+)*`;
-// Unlike $, this also rejects a final line terminator.
-const END_OF_INPUT = "(?![\\s\\S])";
 const ATTRIBUTE_DESCRIPTION = new RegExp(`^${ATTRIBUTE_DESCRIPTION_PATTERN}${END_OF_INPUT}`);
 const EXTENSIBLE_LHS = new RegExp(
     `^(?:${ATTRIBUTE_DESCRIPTION_PATTERN}(?::dn)?(?::${OID_PATTERN})?|(?::dn)?:${OID_PATTERN}):${END_OF_INPUT}`,

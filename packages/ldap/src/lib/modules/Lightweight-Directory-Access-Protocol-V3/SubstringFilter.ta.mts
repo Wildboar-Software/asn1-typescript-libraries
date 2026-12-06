@@ -10,6 +10,7 @@ import {
   ASN1ConstructionError as _ConstructionError,
 } from '@wildboar/asn1';
 import * as $ from '@wildboar/asn1/functional';
+import { requireElement } from '../../utils/requireElement.mjs';
 import {
   type AttributeDescription,
   _decode_AttributeDescription,
@@ -235,6 +236,23 @@ export function _decode_SubstringFilter(el: _Element): SubstringFilter {
             sequence.length.toString() +
             ' elements.'
         );
+    }
+    requireElement(sequence[0], _TagClass.universal, _UniversalType.octetString, _Construction.primitive, 'SubstringFilter.type');
+    requireElement(sequence[1], _TagClass.universal, _UniversalType.sequence, _Construction.constructed, 'SubstringFilter.substrings');
+    const components = sequence[1].sequence;
+    if (!components.length) {
+        throw new _ConstructionError('SubstringFilter requires at least one component.', sequence[1]);
+    }
+    for (let i = 0; i < components.length; i++) {
+        const component = components[i];
+        if (component.tagClass !== _TagClass.context || component.construction !== _Construction.primitive
+            || component.tagNumber < 0 || component.tagNumber > 2) {
+            throw new _ConstructionError('Invalid substring component.', component);
+        }
+        if ((component.tagNumber === 0 && i !== 0)
+            || (component.tagNumber === 2 && i !== components.length - 1)) {
+            throw new _ConstructionError('Substring initial must be first and final must be last.', component);
+        }
     }
     sequence[0].name = 'type';
     sequence[1].name = 'substrings';

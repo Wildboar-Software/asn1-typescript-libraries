@@ -10,8 +10,11 @@ import {
   External as _External,
   EmbeddedPDV as _PDV,
   ASN1ConstructionError as _ConstructionError,
+  ASN1OverflowError,
 } from '@wildboar/asn1';
 import * as $ from '@wildboar/asn1/functional';
+import { requireElement } from '../../utils/requireElement.mjs';
+import { maxInt } from './maxInt.va.mjs';
 import {
   type LDAPDN,
   _decode_LDAPDN,
@@ -327,6 +330,13 @@ export function _decode_SearchRequest(el: _Element): SearchRequest {
                 ' elements.'
             );
           }
+          requireElement(sequence[0], _TagClass.universal, _UniversalType.octetString, _Construction.primitive, 'SearchRequest.baseObject');
+          requireElement(sequence[1], _TagClass.universal, _UniversalType.enumerated, _Construction.primitive, 'SearchRequest.scope');
+          requireElement(sequence[2], _TagClass.universal, _UniversalType.enumerated, _Construction.primitive, 'SearchRequest.derefAliases');
+          requireElement(sequence[3], _TagClass.universal, _UniversalType.integer, _Construction.primitive, 'SearchRequest.sizeLimit');
+          requireElement(sequence[4], _TagClass.universal, _UniversalType.integer, _Construction.primitive, 'SearchRequest.timeLimit');
+          requireElement(sequence[5], _TagClass.universal, _UniversalType.boolean, _Construction.primitive, 'SearchRequest.typesOnly');
+          requireElement(sequence[7], _TagClass.universal, _UniversalType.sequence, _Construction.constructed, 'SearchRequest.attributes');
           sequence[0].name = 'baseObject';
           sequence[1].name = 'scope';
           sequence[2].name = 'derefAliases';
@@ -348,7 +358,16 @@ export function _decode_SearchRequest(el: _Element): SearchRequest {
           derefAliases = _decode_SearchRequest_derefAliases(sequence[2]);
           sizeLimit = $._decodeInteger(sequence[3]);
           timeLimit = $._decodeInteger(sequence[4]);
+          if (sizeLimit < 0 || sizeLimit > maxInt) {
+            throw new ASN1OverflowError('SearchRequest.sizeLimit violates INTEGER (0..maxInt).', sequence[3]);
+          }
+          if (timeLimit < 0 || timeLimit > maxInt) {
+            throw new ASN1OverflowError('SearchRequest.timeLimit violates INTEGER (0..maxInt).', sequence[4]);
+          }
           typesOnly = $._decodeBoolean(sequence[5]);
+          if (sequence[5].value.length !== 1 || (typesOnly && sequence[5].value[0] !== 0xFF)) {
+            throw new _ConstructionError('Invalid LDAP BOOLEAN encoding for SearchRequest.typesOnly.', sequence[5]);
+          }
           filter = _decode_Filter(sequence[6]);
           attributes = _decode_AttributeSelection(sequence[7]);
           return new SearchRequest(

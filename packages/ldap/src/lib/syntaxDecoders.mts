@@ -490,34 +490,35 @@ const uuid: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Element => {
     );
 };
 
-// From IETF RFC 4523: https://www.rfc-editor.org/rfc/rfc4523.html
+// These RFC 4523 syntaxes contain one BER value. Parsing is not certificate
+// schema, signature, or trust validation.
+function decodeSingleBER (value: Uint8Array | string): ASN1Element {
+    const bytes = toOctets(value);
+    const el = new BERElement();
+    if (el.fromBytes(bytes) !== bytes.length) {
+        throw new Error("Trailing bytes after BER value.");
+    }
+    return el;
+}
 
 export
 const certificate: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
-    const el = new BERElement();
-    el.fromBytes(toOctets(value));
-    return el;
+    return decodeSingleBER(value);
 };
 
 export
 const certificateList: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
-    const el = new BERElement();
-    el.fromBytes(toOctets(value));
-    return el;
+    return decodeSingleBER(value);
 };
 
 export
 const certificatePair: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
-    const el = new BERElement();
-    el.fromBytes(toOctets(value));
-    return el;
+    return decodeSingleBER(value);
 };
 
 export
 const supportedAlgorithm: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
-    const el = new BERElement();
-    el.fromBytes(toOctets(value));
-    return el;
+    return decodeSingleBER(value);
 };
 
 // export

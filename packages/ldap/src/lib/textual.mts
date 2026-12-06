@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer";
+import { attributeDescriptionText, matchingRuleText } from "./identifiers.mjs";
 
 /**
  * JSON encoding of an octet string. `hex` is always the lowercase
@@ -161,7 +162,7 @@ export function rfc4515SubstringFilter(
     type_: Uint8Array,
     substrings: readonly object[],
 ): string {
-    return `(${ldapString(type_)}=${rfc4515Substrings(substrings)})`;
+    return `(${attributeDescriptionText(type_)}=${rfc4515Substrings(substrings)})`;
 }
 
 /**
@@ -176,10 +177,13 @@ export function rfc4515Extensible(options: {
     readonly matchValue: Uint8Array;
     readonly dnAttributes?: boolean | undefined;
 }): string {
-    const attr: string = options.type_ ? ldapString(options.type_) : "";
+    if (!options.type_ && !options.matchingRule) {
+        throw new Error("An extensible filter requires an attribute or matching rule.");
+    }
+    const attr: string = options.type_ ? attributeDescriptionText(options.type_) : "";
     const dn: string = options.dnAttributes ? ":dn" : "";
     const rule: string = options.matchingRule
-        ? `:${ldapString(options.matchingRule)}`
+        ? `:${matchingRuleText(options.matchingRule)}`
         : "";
     return `(${attr}${dn}${rule}:=${rfc4515Value(options.matchValue)})`;
 }
@@ -301,11 +305,13 @@ export function foldLdifLine(line: string): string {
  * @param description The attribute description
  * @param value The raw value octets
  * @returns The folded LDIF line
+ * @throws If the attribute description is invalid.
  */
 export function formatLdifAttribute(
     description: string,
     value: Uint8Array,
 ): string {
+    attributeDescriptionText(description);
     if (isLdifSafe(value)) {
         const text: string = (value.length === 0)
             ? ""

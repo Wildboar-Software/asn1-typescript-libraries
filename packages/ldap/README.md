@@ -19,6 +19,11 @@ matching rule, the value, and an optional options object containing schema
 lookups. Decoders accept either a string or octets; encoders return octets.
 String input is interpreted as UTF-8. Use octets for arbitrary binary values.
 
+The `certificate`, `certificateList`, `certificatePair`, and
+`supportedAlgorithm` decoders only parse one complete BER element. They do
+not validate the expected ASN.1 schema, signatures, certificate chains, or
+trust; use an appropriate certificate validator before making trust decisions.
+
 ```typescript
 import { syntaxDecoders, syntaxEncoders, type DescInfo } from "@wildboar/ldap";
 
@@ -45,6 +50,11 @@ const value = syntaxDecoders.oid(
   { resolveOID: (name) => objectClasses.get(name.toLowerCase()) },
 );
 ```
+
+## Protocol validation boundary
+
+Filter serialization and encoding reject cycles and nesting deeper than 20
+filter nodes. Parsing and decoding have their own nesting limits.
 
 ## Example
 

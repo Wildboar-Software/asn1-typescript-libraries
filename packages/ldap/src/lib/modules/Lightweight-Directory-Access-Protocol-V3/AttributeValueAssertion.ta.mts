@@ -26,6 +26,7 @@ import {
   rfc4515Value,
   type OctetsJSON,
 } from '../../textual.mjs';
+import { attributeDescriptionText } from '../../identifiers.mjs';
 
 /**
  * JSON encoding of {@link AttributeValueAssertion}.
@@ -132,7 +133,7 @@ export class AttributeValueAssertion {
    * @public
    */
   public toString(): string {
-    return `${ldapString(this.attributeDesc)}=${rfc4515Value(this.assertionValue)}`;
+    return `${attributeDescriptionText(this.attributeDesc)}=${rfc4515Value(this.assertionValue)}`;
   }
 
   /**
