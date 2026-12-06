@@ -337,7 +337,10 @@ export function orAddressToAttributes(orAddress: ORAddress): ORAddressAttributes
             case (extended_network_address["&id"]): {
                 const decoded = extended_network_address.decoderFor["&Type"]!(value);
                 if ("e163_4_address" in decoded) {
-                    ret.isdn_addresses.push(decoded.e163_4_address.toJSON());
+                    ret.isdn_addresses.push({
+                        number: decoded.e163_4_address.number_,
+                        subaddress: decoded.e163_4_address.sub_address,
+                    });
                 } else {
                     ret.psap_addresses.push(decoded.psap_address.toJSON());
                 }

@@ -210,7 +210,7 @@ describe("RFC 1685 ISDN display", () => {
         expect(decoded.toString()).toBe(`${component};C=US`);
         const reparsed = orAddressFromString(decoded.toString());
         expect(orAddressToAttributes(reparsed).isdn_addresses)
-            .toEqual([{ number, "sub-address": subAddress }]);
+            .toEqual([{ number, subaddress: subAddress }]);
     });
 
     it("displays an RFC 2156 network address as an RFC 1685 ISDN component", () => {
@@ -218,7 +218,7 @@ describe("RFC 1685 ISDN display", () => {
         expect(address.toString()).toBe("ISDN=123x4;C=US");
         const reparsed = orAddressFromString(address.toString());
         expect(orAddressToAttributes(reparsed).isdn_addresses)
-            .toEqual([{ number: "123", "sub-address": "4" }]);
+            .toEqual([{ number: "123", subaddress: "4" }]);
         expect(reparsed.toRFC2156String()).toContain("/NET-NUM=123/NET-SUB=4/");
     });
 });
