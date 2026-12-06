@@ -7,7 +7,7 @@
  * between those encodings is insignificant; this table implements that mapping.
  * One ISO country may have several DCCs (e.g. `310`–`316` → `US`). If X.121
  * allocates more than one number to a country, which number appears in an
- * address is not standardized. Returns `undefined` when the DCC is unknown.
+ * address is not standardized. Returns `null` when the DCC is unknown.
  *
  * @param dcc Numeric X.121 DCC (typically three digits).
  * @returns ISO 3166-1 alpha-2 code, or `null` if a mismatch.

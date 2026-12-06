@@ -351,19 +351,17 @@ export class ORAddress {
      * @summary Whether two addresses name the same country.
      * @description
      *
-     * Compares ISO 3166-1 alpha-2 codes, so an X.121 DCC and an ISO code for
-     * the same country are treated as equal.
+     * Compares mapped X.121 DCCs with their ISO 3166-1 alpha-2 codes.
+     * Unmapped DCCs match only identical DCCs; an absent country matches
+     * only another absent country.
      *
      * @param other The other O/R address.
-     * @returns `true` if both country values map to the same ISO code (including
-     * both being absent).
+     * @returns `true` if the country values match.
      * @public
      * @function
      */
     public isEqualCountry(other: ORAddress): boolean {
-        const thisc = this.getISO3166Country();
-        const otherc = other.getISO3166Country();
-        return thisc === otherc;
+        return this.built_in_standard_attributes.isEqualCountry(other.built_in_standard_attributes);
     }
 
     /**

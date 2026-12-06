@@ -508,19 +508,31 @@ export class BuiltInStandardAttributes {
      * @summary Whether two addresses name the same country.
      * @description
      *
-     * Compares ISO 3166-1 alpha-2 codes, so an X.121 DCC and an ISO code for
-     * the same country are treated as equal.
+     * Compares mapped X.121 DCCs with their ISO 3166-1 alpha-2 codes.
+     * Unmapped DCCs match only identical DCCs; an absent country matches
+     * only another absent country.
      *
      * @param other The other built-in standard attributes.
-     * @returns `true` if both country values map to the same ISO code (including
-     * both being absent).
+     * @returns `true` if the country values match.
      * @public
      * @function
      */
     public isEqualCountry(other: BuiltInStandardAttributes): boolean {
+        const country = this.country_name;
+        const otherCountry = other.country_name;
+        if (!country || !otherCountry) {
+            return country === otherCountry;
+        }
+        if (
+            "x121_dcc_code" in country
+            && "x121_dcc_code" in otherCountry
+            && country.x121_dcc_code === otherCountry.x121_dcc_code
+        ) {
+            return true;
+        }
         const thisc = this.getISO3166Country();
         const otherc = other.getISO3166Country();
-        return thisc === otherc;
+        return thisc !== null && thisc !== undefined && thisc === otherc;
     }
 
     /**
