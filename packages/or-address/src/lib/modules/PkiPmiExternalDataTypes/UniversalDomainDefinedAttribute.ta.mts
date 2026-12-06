@@ -10,7 +10,8 @@ import {
     _decode_UniversalOrBMPString,
     _encode_UniversalOrBMPString,
 } from "../PkiPmiExternalDataTypes/UniversalOrBMPString.ta.mjs";
-import { escape_oraddress_attribute_value, exceedsCharacterLimit } from "../../utils.mjs";
+import { escape_oraddress_attribute_value } from "../../utils.mjs";
+import { validateUniversalString } from "../../universalString.mjs";
 import { type DomainDefinedAttributeJSON } from "../../types.mjs";
 import { ub_domain_defined_attribute_type_length } from "./ub-domain-defined-attribute-type-length.va.mjs";
 import { ub_domain_defined_attribute_value_length } from "./ub-domain-defined-attribute-value-length.va.mjs";
@@ -21,6 +22,8 @@ import { universalDomainDefinedAttributeFromString } from "../../parse.mjs";
  * @description
  *
  * Defined in ITU-T X.402 (1999) (§18).
+ * The ASN.1 decoder validates field lengths in Unicode scalar values; the constructor
+ * does not validate them.
  *
  * ### ASN.1 Definition:
  *
@@ -51,14 +54,6 @@ export class UniversalDomainDefinedAttribute {
     ) {
         this.type_ = type_;
         this.value = value;
-        const t = this.type_.toString();
-        const v = this.value.toString();
-        if (exceedsCharacterLimit(t, ub_domain_defined_attribute_type_length)) {
-            throw new Error("UniversalDomainDefinedAttribute.type must be 16 characters or less");
-        }
-        if (exceedsCharacterLimit(v, ub_domain_defined_attribute_value_length)) {
-            throw new Error("UniversalDomainDefinedAttribute.value must be 16 characters or less");
-        }
     }
 
     /**
@@ -203,6 +198,7 @@ let _cached_decoder_for_UniversalDomainDefinedAttribute: $.ASN1Decoder<Universal
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {UniversalDomainDefinedAttribute} The decoded data structure.
+ * @throws If a field has an invalid size or Unicode encoding.
  */
 export function _decode_UniversalDomainDefinedAttribute(el: _Element): UniversalDomainDefinedAttribute {
     if (!_cached_decoder_for_UniversalDomainDefinedAttribute) {
@@ -222,7 +218,9 @@ export function _decode_UniversalDomainDefinedAttribute(el: _Element): Universal
             let type_!: UniversalOrBMPString;
             let value!: UniversalOrBMPString;
             type_ = _decode_UniversalOrBMPString(sequence[0]);
+            validateUniversalString(type_, ub_domain_defined_attribute_type_length, "UniversalDomainDefinedAttribute.type");
             value = _decode_UniversalOrBMPString(sequence[1]);
+            validateUniversalString(value, ub_domain_defined_attribute_value_length, "UniversalDomainDefinedAttribute.value");
             return new UniversalDomainDefinedAttribute(type_, value);
         };
     }

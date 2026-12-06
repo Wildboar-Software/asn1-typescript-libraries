@@ -10,7 +10,8 @@ import {
     _decode_UniversalOrBMPString,
     _encode_UniversalOrBMPString,
 } from "../PkiPmiExternalDataTypes/UniversalOrBMPString.ta.mjs";
-import { escape_oraddress_attribute_value, exceedsCharacterLimit } from "../../utils.mjs";
+import { escape_oraddress_attribute_value } from "../../utils.mjs";
+import { validateUniversalString } from "../../universalString.mjs";
 import { universalPersonalNameToRFC2156String } from "../../display.mjs";
 import { type PersonalNameJSON } from "../../types.mjs";
 import { ub_universal_surname_length } from "./ub-universal-surname-length.va.mjs";
@@ -52,6 +53,8 @@ function universalOrBMPStringsAreEqual(
  *
  * Universal-string twin of `PersonalName`. Language codes are ignored in comparison (ITU-T
  * X.402 (1999), §18.2).
+ * The ASN.1 decoder validates field lengths in Unicode scalar values; the constructor
+ * does not validate them.
  *
  * ### ASN.1 Definition:
  *
@@ -106,19 +109,6 @@ export class UniversalPersonalName {
         this.given_name = given_name;
         this.initials = initials;
         this.generation_qualifier = generation_qualifier;
-        const s = this.surname.toString();
-        if (exceedsCharacterLimit(s, ub_universal_surname_length)) {
-            throw new Error("UniversalPersonalName.surname must be 64 characters or less");
-        }
-        if (given_name && exceedsCharacterLimit(given_name.toString(), ub_universal_given_name_length)) {
-            throw new Error("UniversalPersonalName.given_name must be 40 characters or less");
-        }
-        if (initials && exceedsCharacterLimit(initials.toString(), ub_universal_initials_length)) {
-            throw new Error("UniversalPersonalName.initials must be 16 characters or less");
-        }
-        if (generation_qualifier && exceedsCharacterLimit(generation_qualifier.toString(), ub_universal_generation_qualifier_length)) {
-            throw new Error("UniversalPersonalName.generation_qualifier must be 16 characters or less");
-        }
     }
 
     /**
@@ -379,6 +369,7 @@ let _cached_decoder_for_UniversalPersonalName: $.ASN1Decoder<UniversalPersonalNa
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {UniversalPersonalName} The decoded data structure.
+ * @throws If a field has an invalid size or Unicode encoding.
  */
 export function _decode_UniversalPersonalName(el: _Element): UniversalPersonalName {
     if (!_cached_decoder_for_UniversalPersonalName) {
@@ -421,6 +412,19 @@ export function _decode_UniversalPersonalName(el: _Element): UniversalPersonalNa
                 _root_component_type_list_2_spec_for_UniversalPersonalName,
                 undefined
             );
+            validateUniversalString(surname, ub_universal_surname_length, "UniversalPersonalName.surname");
+            if (given_name !== undefined) {
+                validateUniversalString(given_name, ub_universal_given_name_length, "UniversalPersonalName.given_name");
+            }
+            if (initials !== undefined) {
+                validateUniversalString(initials, ub_universal_initials_length, "UniversalPersonalName.initials");
+            }
+            if (generation_qualifier !== undefined) {
+                validateUniversalString(
+                    generation_qualifier, ub_universal_generation_qualifier_length,
+                    "UniversalPersonalName.generation_qualifier",
+                );
+            }
             return new UniversalPersonalName(
                 /* SET_CONSTRUCTOR_CALL */ surname,
                 given_name,
