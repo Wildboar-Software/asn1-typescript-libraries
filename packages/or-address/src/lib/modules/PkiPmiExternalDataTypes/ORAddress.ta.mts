@@ -17,6 +17,7 @@ import {
     _encode_ExtensionAttributes,
     _decode_TeletexPersonalName,
     _decode_UniversalPersonalName,
+    extended_network_address,
     physical_delivery_country_name,
     unformatted_postal_address,
     universal_unformatted_postal_address,
@@ -50,7 +51,7 @@ const DELIMITER = ';'.charCodeAt(0);
  * (case of letters, Numeric vs Printable for the same digits, Printable/Teletex/Universal
  * alternatives, collapsed spaces, and disregarding `iso-639-language-code`). There is no
  * single unambiguous whole-address equality. Name form is determined by X.402 §18.5.5:
- * `numeric-user-identifier` ⇒ numeric; `network-address` ⇒ terminal;
+ * `numeric-user-identifier` ⇒ numeric; built-in or extended `network-address` ⇒ terminal;
  * `physical-delivery-country-name` ⇒ postal; otherwise mnemonic.
  * `built-in-domain-defined-attributes` is a SEQUENCE omit it rather than send empty.
  * `extension-attributes` is a SET SIZE (1..256) keyed by integer `extension-type`; order
@@ -222,6 +223,9 @@ export class ORAddress {
      * > If a postal OR-address contains an unformatted-postal-address it is an
      * > unformatted postal OR-address, otherwise it is a formatted postal
      * > OR-address.
+     *
+     * Both built-in X.121 and extended E.164/PSAP network addresses count as
+     * a network-address.
      * 
      * @returns The name form of the O/R address: one of `mnem`, `numr`, `post_f`, `post_u`, or `term`.
      * @public
@@ -231,7 +235,12 @@ export class ORAddress {
         if (this.built_in_standard_attributes.numeric_user_identifier) {
             return "numr";
         }
-        if (this.built_in_standard_attributes.network_address) {
+        if (
+            this.built_in_standard_attributes.network_address
+            || this.extension_attributes?.some(
+                (ext) => ext.extension_attribute_type == extended_network_address["&id"],
+            )
+        ) {
             return "term";
         }
         const has_pd_country = this.extension_attributes
