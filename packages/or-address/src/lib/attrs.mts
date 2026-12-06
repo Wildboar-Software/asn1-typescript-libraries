@@ -60,6 +60,7 @@ import {
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 import teletexToString from "@wildboar/teletex";
 import { splitPostalAddressLines } from "./postalAddress.mjs";
+import { extensionAttributeId } from "./extensionAttributeId.mjs";
 
 export function orAddressToAttributes(orAddress: ORAddress): ORAddressAttributes {
     const ret: ORAddressAttributes = {
@@ -131,7 +132,7 @@ export function orAddressToAttributes(orAddress: ORAddress): ORAddressAttributes
     const exts = orAddress.extension_attributes ?? [];
     for (const ext of exts) {
         const value = ext.extension_attribute_value;
-        switch (ext.extension_attribute_type) {
+        switch (extensionAttributeId(ext.extension_attribute_type)) {
             case (common_name["&id"]): {
                 const decoded = common_name.decoderFor["&Type"]!(value);
                 ret.common_names.push(decoded);

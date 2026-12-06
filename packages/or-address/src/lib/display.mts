@@ -80,6 +80,7 @@ import { isAscii } from "node:buffer";
 import { teletexToString } from "@wildboar/teletex";
 import { x121_dcc_country_code_to_iso_3166 } from "./country.mjs";
 import { splitPostalAddressLines, validatePostalLineCount } from "./postalAddress.mjs";
+import { extensionAttributeId } from "./extensionAttributeId.mjs";
 
 const DELIMITER = ';'.charCodeAt(0);
 
@@ -234,7 +235,7 @@ export function displayORAddressComponents(address: ORAddress): string[] {
 
     const extensions = address.extension_attributes ?? [];
     for (const ext of extensions) {
-        const ext_type = ext.extension_attribute_type;
+        const ext_type = extensionAttributeId(ext.extension_attribute_type);
         const ext_value = ext.extension_attribute_value;
         try {
             switch (ext_type) {
@@ -1211,7 +1212,7 @@ export function displayRFC2156ORAddressComponents(address: ORAddress): string[] 
 
     const extensions = address.extension_attributes ?? [];
     for (const ext of extensions) {
-        const ext_type = ext.extension_attribute_type;
+        const ext_type = extensionAttributeId(ext.extension_attribute_type);
         const ext_value = ext.extension_attribute_value;
         try {
             switch (ext_type) {
