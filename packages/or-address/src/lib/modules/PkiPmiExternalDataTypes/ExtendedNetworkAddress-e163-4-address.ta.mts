@@ -237,7 +237,8 @@ export function _encode_ExtendedNetworkAddress_e163_4_address(
 ): _Element {
     if (!_cached_encoder_for_ExtendedNetworkAddress_e163_4_address) {
         _cached_encoder_for_ExtendedNetworkAddress_e163_4_address = function (
-            value: ExtendedNetworkAddress_e163_4_address        ): _Element {
+            value: ExtendedNetworkAddress_e163_4_address, elGetter: $.ASN1Encoder<any>
+        ): _Element {
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
@@ -245,19 +246,19 @@ export function _encode_ExtendedNetworkAddress_e163_4_address(
                             _TagClass.context,
                             0,
                             () => $._encodeNumericString,
-                            $.DER
-                        )(value.number_, $.DER),
+                            elGetter
+                        )(value.number_, elGetter),
                         /* IF_ABSENT  */ value.sub_address === undefined
                             ? undefined
                             : $._encode_explicit(
                                   _TagClass.context,
                                   1,
                                   () => $._encodeNumericString,
-                                  $.DER
-                              )(value.sub_address, $.DER),
+                                  elGetter
+                              )(value.sub_address, elGetter),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+                elGetter
             );
         };
     }

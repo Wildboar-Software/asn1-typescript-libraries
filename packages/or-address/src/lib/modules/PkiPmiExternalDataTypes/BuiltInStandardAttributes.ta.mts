@@ -847,15 +847,15 @@ export function _decode_BuiltInStandardAttributes(el: _Element): BuiltInStandard
  * @returns {_Element} The BuiltInStandardAttributes, encoded as an ASN.1 Element.
  */
 export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttributes,
-    _elGetter: $.ASN1Encoder<BuiltInStandardAttributes>): _Element {
+    elGetter: $.ASN1Encoder<any>): _Element {
     const components: _Element[] = [];
     if (value.country_name) {
-        components.push(_encode_CountryName(value.country_name, $.BER));
+        components.push(_encode_CountryName(value.country_name, elGetter));
     }
     if (value.administration_domain_name) {
         const c = _encode_AdministrationDomainName(
             value.administration_domain_name,
-            $.BER
+            elGetter
         );
         components.push(c);
     }
@@ -864,8 +864,8 @@ export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttribut
             _TagClass.context,
             0,
             () => _encode_NetworkAddress,
-            $.BER
-        )(value.network_address, $.BER);
+            elGetter
+        )(value.network_address, elGetter);
         components.push(c);
     }
     if (value.terminal_identifier) {
@@ -873,8 +873,8 @@ export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttribut
             _TagClass.context,
             1,
             () => _encode_TerminalIdentifier,
-            $.BER
-        )(value.terminal_identifier, $.BER);
+            elGetter
+        )(value.terminal_identifier, elGetter);
         components.push(c);
     }
     if (value.private_domain_name) {
@@ -882,8 +882,8 @@ export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttribut
             _TagClass.context,
             2,
             () => _encode_PrivateDomainName,
-            $.BER
-        )(value.private_domain_name, $.BER);
+            elGetter
+        )(value.private_domain_name, elGetter);
         components.push(c);
     }
     if (value.organization_name) {
@@ -891,8 +891,8 @@ export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttribut
             _TagClass.context,
             3,
             () => _encode_OrganizationName,
-            $.BER
-        )(value.organization_name, $.BER);
+            elGetter
+        )(value.organization_name, elGetter);
         components.push(c);
     }
     if (value.numeric_user_identifier) {
@@ -900,8 +900,8 @@ export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttribut
             _TagClass.context,
             4,
             () => _encode_NumericUserIdentifier,
-            $.BER
-        )(value.numeric_user_identifier, $.BER);
+            elGetter
+        )(value.numeric_user_identifier, elGetter);
         components.push(c);
     }
     if (value.personal_name) {
@@ -909,8 +909,8 @@ export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttribut
             _TagClass.context,
             5,
             () => _encode_PersonalName,
-            $.BER
-        )(value.personal_name, $.BER);
+            elGetter
+        )(value.personal_name, elGetter);
         components.push(c);
     }
     if (value.organizational_unit_names?.length) {
@@ -918,11 +918,11 @@ export function _encode_BuiltInStandardAttributes(value: BuiltInStandardAttribut
             _TagClass.context,
             6,
             () => _encode_OrganizationalUnitNames,
-            $.BER
-        )(value.organizational_unit_names, $.BER);
+            elGetter
+        )(value.organizational_unit_names, elGetter);
         components.push(c);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, elGetter);
 }
 
 

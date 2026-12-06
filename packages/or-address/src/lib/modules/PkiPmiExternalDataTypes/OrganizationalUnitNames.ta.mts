@@ -43,10 +43,8 @@ export const _decode_OrganizationalUnitNames: $.ASN1Decoder<OrganizationalUnitNa
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The OrganizationalUnitNames, encoded as an ASN.1 Element.
  */
-export const _encode_OrganizationalUnitNames: $.ASN1Encoder<OrganizationalUnitNames> = $._encodeSequenceOf<OrganizationalUnitName>(
-    () => _encode_OrganizationalUnitName,
-    $.BER
-);
+export const _encode_OrganizationalUnitNames: $.ASN1Encoder<OrganizationalUnitNames> = (value, elGetter) =>
+    $._encodeSequenceOf<OrganizationalUnitName>(() => _encode_OrganizationalUnitName, elGetter)(value, elGetter);
 
 
 /* eslint-enable */

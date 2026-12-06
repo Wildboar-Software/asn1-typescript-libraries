@@ -47,9 +47,6 @@ export function _decode_PrivateDomainName(el: _Element): PrivateDomainName {
     return _cached_decoder_for_PrivateDomainName(el);
 }
 
-let _cached_encoder_for_PrivateDomainName: $.ASN1Encoder<PrivateDomainName> | null =
-    null;
-
 /**
  * @summary Encodes a(n) PrivateDomainName into an ASN.1 Element.
  * @function
@@ -58,17 +55,10 @@ let _cached_encoder_for_PrivateDomainName: $.ASN1Encoder<PrivateDomainName> | nu
  * @returns {_Element} The PrivateDomainName, encoded as an ASN.1 Element.
  */
 export function _encode_PrivateDomainName(value: PrivateDomainName, elGetter: $.ASN1Encoder<PrivateDomainName>): _Element {
-    if (!_cached_encoder_for_PrivateDomainName) {
-        _cached_encoder_for_PrivateDomainName =
-            $._encode_choice<PrivateDomainName>(
-                {
-                    numeric: $._encodeNumericString,
-                    printable: $._encodePrintableString,
-                },
-                $.BER
-            );
-    }
-    return _cached_encoder_for_PrivateDomainName(value, elGetter);
+    return $._encode_choice<PrivateDomainName>({
+        numeric: $._encodeNumericString,
+        printable: $._encodePrintableString,
+    }, elGetter)(value, elGetter);
 }
 
 

@@ -54,8 +54,6 @@ export function _decode_CountryName(el: _Element): CountryName {
     return _cached_decoder_for_CountryName(el);
 }
 
-let _cached_encoder_for_CountryName: $.ASN1Encoder<CountryName> | null = null;
-
 /**
  * @summary Encodes a(n) CountryName into an ASN.1 Element.
  * @function
@@ -64,22 +62,15 @@ let _cached_encoder_for_CountryName: $.ASN1Encoder<CountryName> | null = null;
  * @returns {_Element} The CountryName, encoded as an ASN.1 Element.
  */
 export function _encode_CountryName(value: CountryName, elGetter: $.ASN1Encoder<CountryName>): _Element {
-    if (!_cached_encoder_for_CountryName) {
-        _cached_encoder_for_CountryName = $._encode_explicit(
-            _TagClass.application,
-            1,
-            () =>
-                $._encode_choice<CountryName>(
-                    {
-                        x121_dcc_code: $._encodeNumericString,
-                        iso_3166_alpha2_code: $._encodePrintableString,
-                    },
-                    $.BER
-                ),
-            $.BER
-        );
-    }
-    return _cached_encoder_for_CountryName(value, elGetter);
+    return $._encode_explicit(
+        _TagClass.application,
+        1,
+        () => $._encode_choice<CountryName>({
+            x121_dcc_code: $._encodeNumericString,
+            iso_3166_alpha2_code: $._encodePrintableString,
+        }, elGetter),
+        elGetter,
+    )(value, elGetter);
 }
 
 

@@ -3,10 +3,14 @@ import {
     ASN1ConstructionError as _ConstructionError,
     type ASN1Element as _Element,
     ASN1TagClass as _TagClass,
+    ASN1UniversalType as _UniversalType,
+    DERElement,
     type INTEGER,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import type { ExtensionAttributeJSON } from "../../types.mjs";
+import { extensionAttributeId } from "../../extensionAttributeId.mjs";
+import { ExtensionAttributeTable } from "./ExtensionAttributeTable.osa.mjs";
 
 /**
  * @summary ExtensionAttribute
@@ -162,27 +166,60 @@ export function _decode_ExtensionAttribute(el: _Element): ExtensionAttribute {
 
 /**
  * @summary Encodes a(n) ExtensionAttribute into an ASN.1 Element.
+ * @description
+ *
+ * DER output re-encodes known BER extension values using their ASN.1 type.
+ * Supplied DER elements are assumed canonical; unknown extension values must
+ * be supplied as DER elements.
  * @function
  * @param value The element being encoded.
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The ExtensionAttribute, encoded as an ASN.1 Element.
+ * @throws If a known value cannot be decoded or an unknown value is not a DER element.
  */
-export function _encode_ExtensionAttribute(value: ExtensionAttribute): _Element {
+export function _encode_ExtensionAttribute(
+    value: ExtensionAttribute,
+    elGetter: $.ASN1Encoder<any> = $.BER,
+): _Element {
+    const outer = elGetter(value, elGetter);
+    let extensionValue = value.extension_attribute_value;
+    if (DERElement.isElement(outer)) {
+        if (DERElement.isElement(extensionValue)) {
+            const copy = new DERElement();
+            copy.fromBytes(extensionValue.toBytes());
+            extensionValue = copy;
+        } else {
+            const id = extensionAttributeId(value.extension_attribute_type);
+            const attribute = ExtensionAttributeTable.find((item) => Number(item["&id"]) === id);
+            const decoder = attribute?.decoderFor["&Type"];
+            const encoder = attribute?.encoderFor["&Type"];
+            if (!decoder || !encoder) {
+                throw new Error("DER encoding an unknown extension requires a DER element");
+            }
+            extensionValue = encoder(decoder(extensionValue), $.DER);
+            if (!DERElement.isElement(extensionValue)) {
+                throw new Error(`Extension ${id} cannot be encoded as DER`);
+            }
+        }
+    }
     const components: _Element[] = [
         /* REQUIRED   */ $._encode_explicit(
             _TagClass.context,
             0,
             () => $._encodeInteger,
-            $.BER
-        )(value.extension_attribute_type, $.BER),
+            elGetter
+        )(value.extension_attribute_type, elGetter),
         /* REQUIRED   */ $._encode_explicit(
             _TagClass.context,
             1,
             () => $._encodeAny,
-            $.BER
-        )(value.extension_attribute_value, $.BER),
+            elGetter
+        )(extensionValue, elGetter),
     ];
-    return $._encodeSequence(components, $.BER);
+    outer.tagClass = _TagClass.universal;
+    outer.tagNumber = _UniversalType.sequence;
+    outer.sequence = components;
+    return outer;
 }
 
 

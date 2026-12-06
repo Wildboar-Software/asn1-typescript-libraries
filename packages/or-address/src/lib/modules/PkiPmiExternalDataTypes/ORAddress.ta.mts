@@ -551,28 +551,28 @@ export function _decode_ORAddress(el: _Element): ORAddress {
  * @returns {_Element} The ORAddress, encoded as an ASN.1 Element.
  */
 export function _encode_ORAddress(value: ORAddress,
-    _elGetter: $.ASN1Encoder<ORAddress>): _Element {
+    elGetter: $.ASN1Encoder<any>): _Element {
     const components: _Element[] = [
         /* REQUIRED   */ _encode_BuiltInStandardAttributes(
             value.built_in_standard_attributes,
-            $.BER
+            elGetter
         ),
     ];
     if (value.built_in_domain_defined_attributes?.length) {
         const c = _encode_BuiltInDomainDefinedAttributes(
             value.built_in_domain_defined_attributes,
-            $.BER
+            elGetter
         );
         components.push(c);
     }
     if (value.extension_attributes?.length) {
         const c = _encode_ExtensionAttributes(
             value.extension_attributes,
-            $.BER
+            elGetter
         );
         components.push(c);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, elGetter);
 }
 
 

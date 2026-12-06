@@ -43,9 +43,6 @@ export function _decode_ExtensionAttributes(el: _Element): ExtensionAttributes {
     return _cached_decoder_for_ExtensionAttributes(el);
 }
 
-let _cached_encoder_for_ExtensionAttributes: $.ASN1Encoder<ExtensionAttributes> | null =
-    null;
-
 /**
  * @summary Encodes a(n) ExtensionAttributes into an ASN.1 Element.
  * @function
@@ -54,14 +51,7 @@ let _cached_encoder_for_ExtensionAttributes: $.ASN1Encoder<ExtensionAttributes> 
  * @returns {_Element} The ExtensionAttributes, encoded as an ASN.1 Element.
  */
 export function _encode_ExtensionAttributes(value: ExtensionAttributes, elGetter: $.ASN1Encoder<ExtensionAttributes>): _Element {
-    if (!_cached_encoder_for_ExtensionAttributes) {
-        _cached_encoder_for_ExtensionAttributes =
-            $._encodeSetOf<ExtensionAttribute>(
-                () => _encode_ExtensionAttribute,
-                $.BER
-            );
-    }
-    return _cached_encoder_for_ExtensionAttributes(value, elGetter);
+    return $._encodeSetOf<ExtensionAttribute>(() => _encode_ExtensionAttribute, elGetter)(value, elGetter);
 }
 
 

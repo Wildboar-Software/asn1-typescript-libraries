@@ -6,9 +6,15 @@ import {
     External,
     ObjectIdentifier,
 } from "@wildboar/asn1";
-import { BER, _encodePrintableString } from "@wildboar/asn1/functional";
+import { BER, DER, _encodePrintableString } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue } from "@wildboar/dn";
-import { BuiltInStandardAttributes, ORAddress } from "@wildboar/or-address";
+import {
+    BuiltInStandardAttributes,
+    ExtensionAttribute,
+    ORAddress,
+    common_name,
+    terminal_type,
+} from "@wildboar/or-address";
 import { describe, expect, it } from "vitest";
 import { compareGeneralName } from "./compareGeneralName.mjs";
 import { EDIPartyName } from "./EDIPartyName.ta.mjs";
@@ -157,6 +163,23 @@ describe("compareGeneralName", () => {
         const b = make();
         expect(compareGeneralName(a, b)).toBe(true);
         agree(a, b);
+    });
+
+    it("compares X.400 SET OF extensions independently of their order", () => {
+        const common = new ExtensionAttribute(
+            common_name["&id"], common_name.encoderFor["&Type"]!("Example", DER),
+        );
+        const terminal = new ExtensionAttribute(
+            terminal_type["&id"], terminal_type.encoderFor["&Type"]!(5, DER),
+        );
+        const a: GeneralName = {
+            x400Address: new ORAddress(new BuiltInStandardAttributes(), undefined, [common, terminal]),
+        };
+        const b: GeneralName = {
+            x400Address: new ORAddress(new BuiltInStandardAttributes(), undefined, [terminal, common]),
+        };
+        expect(compareGeneralName(a, b)).toBe(true);
+        expect(generalNameToKey(a)).toBe(generalNameToKey(b));
     });
 
     it("lets a directory-name matcher disagree with the key", () => {

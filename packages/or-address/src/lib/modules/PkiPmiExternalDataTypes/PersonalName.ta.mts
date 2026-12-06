@@ -489,7 +489,8 @@ let _cached_encoder_for_PersonalName: $.ASN1Encoder<PersonalName> | null = null;
 export function _encode_PersonalName(value: PersonalName, elGetter: $.ASN1Encoder<PersonalName>): _Element {
     if (!_cached_encoder_for_PersonalName) {
         _cached_encoder_for_PersonalName = function (
-            value: PersonalName        ): _Element {
+            value: PersonalName, elGetter: $.ASN1Encoder<any>
+        ): _Element {
             return $._encodeSet(
                 ([] as (_Element | undefined)[])
                     .concat([
@@ -497,24 +498,24 @@ export function _encode_PersonalName(value: PersonalName, elGetter: $.ASN1Encode
                             _TagClass.context,
                             0,
                             () => $._encodePrintableString,
-                            $.BER
-                        )(value.surname, $.BER),
+                            elGetter
+                        )(value.surname, elGetter),
                         /* IF_ABSENT  */ value.given_name === undefined
                             ? undefined
                             : $._encode_explicit(
                                   _TagClass.context,
                                   1,
                                   () => $._encodePrintableString,
-                                  $.BER
-                              )(value.given_name, $.BER),
+                                  elGetter
+                              )(value.given_name, elGetter),
                         /* IF_ABSENT  */ value.initials === undefined
                             ? undefined
                             : $._encode_explicit(
                                   _TagClass.context,
                                   2,
                                   () => $._encodePrintableString,
-                                  $.BER
-                              )(value.initials, $.BER),
+                                  elGetter
+                              )(value.initials, elGetter),
                         /* IF_ABSENT  */ value.generation_qualifier ===
                         undefined
                             ? undefined
@@ -522,11 +523,11 @@ export function _encode_PersonalName(value: PersonalName, elGetter: $.ASN1Encode
                                   _TagClass.context,
                                   3,
                                   () => $._encodePrintableString,
-                                  $.BER
-                              )(value.generation_qualifier, $.BER),
+                                  elGetter
+                              )(value.generation_qualifier, elGetter),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                elGetter
             );
         };
     }

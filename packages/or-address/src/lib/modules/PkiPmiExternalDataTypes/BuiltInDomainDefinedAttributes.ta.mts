@@ -46,9 +46,6 @@ export function _decode_BuiltInDomainDefinedAttributes(el: _Element): BuiltInDom
     return _cached_decoder_for_BuiltInDomainDefinedAttributes(el);
 }
 
-let _cached_encoder_for_BuiltInDomainDefinedAttributes: $.ASN1Encoder<BuiltInDomainDefinedAttributes> | null =
-    null;
-
 /**
  * @summary Encodes a(n) BuiltInDomainDefinedAttributes into an ASN.1 Element.
  * @function
@@ -57,14 +54,10 @@ let _cached_encoder_for_BuiltInDomainDefinedAttributes: $.ASN1Encoder<BuiltInDom
  * @returns {_Element} The BuiltInDomainDefinedAttributes, encoded as an ASN.1 Element.
  */
 export function _encode_BuiltInDomainDefinedAttributes(value: BuiltInDomainDefinedAttributes, elGetter: $.ASN1Encoder<BuiltInDomainDefinedAttributes>): _Element {
-    if (!_cached_encoder_for_BuiltInDomainDefinedAttributes) {
-        _cached_encoder_for_BuiltInDomainDefinedAttributes =
-            $._encodeSequenceOf<BuiltInDomainDefinedAttribute>(
-                () => _encode_BuiltInDomainDefinedAttribute,
-                $.BER
-            );
-    }
-    return _cached_encoder_for_BuiltInDomainDefinedAttributes(value, elGetter);
+    return $._encodeSequenceOf<BuiltInDomainDefinedAttribute>(
+        () => _encode_BuiltInDomainDefinedAttribute,
+        elGetter,
+    )(value, elGetter);
 }
 
 

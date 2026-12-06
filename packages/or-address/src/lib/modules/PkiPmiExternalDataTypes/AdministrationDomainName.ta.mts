@@ -56,9 +56,6 @@ export function _decode_AdministrationDomainName(el: _Element): AdministrationDo
     return _cached_decoder_for_AdministrationDomainName(el);
 }
 
-let _cached_encoder_for_AdministrationDomainName: $.ASN1Encoder<AdministrationDomainName> | null =
-    null;
-
 /**
  * @summary Encodes a(n) AdministrationDomainName into an ASN.1 Element.
  * @function
@@ -67,22 +64,15 @@ let _cached_encoder_for_AdministrationDomainName: $.ASN1Encoder<AdministrationDo
  * @returns {_Element} The AdministrationDomainName, encoded as an ASN.1 Element.
  */
 export function _encode_AdministrationDomainName(value: AdministrationDomainName, elGetter: $.ASN1Encoder<AdministrationDomainName>): _Element {
-    if (!_cached_encoder_for_AdministrationDomainName) {
-        _cached_encoder_for_AdministrationDomainName = $._encode_explicit(
-            _TagClass.application,
-            2,
-            () =>
-                $._encode_choice<AdministrationDomainName>(
-                    {
-                        numeric: $._encodeNumericString,
-                        printable: $._encodePrintableString,
-                    },
-                    $.BER
-                ),
-            $.BER
-        );
-    }
-    return _cached_encoder_for_AdministrationDomainName(value, elGetter);
+    return $._encode_explicit(
+        _TagClass.application,
+        2,
+        () => $._encode_choice<AdministrationDomainName>({
+            numeric: $._encodeNumericString,
+            printable: $._encodePrintableString,
+        }, elGetter),
+        elGetter,
+    )(value, elGetter);
 }
 
 

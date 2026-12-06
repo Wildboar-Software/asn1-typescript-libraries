@@ -64,8 +64,6 @@ export function _decode_ExtendedNetworkAddress(el: _Element): ExtendedNetworkAdd
     return _cached_decoder_for_ExtendedNetworkAddress(el);
 }
 
-let _cached_encoder_for_ExtendedNetworkAddress: $.ASN1Encoder<ExtendedNetworkAddress> | null = null;
-
 /**
  * @summary Encodes a(n) ExtendedNetworkAddress into an ASN.1 Element.
  * @function
@@ -77,21 +75,18 @@ export function _encode_ExtendedNetworkAddress(
     value: ExtendedNetworkAddress,
     elGetter: $.ASN1Encoder<ExtendedNetworkAddress>
 ): _Element {
-    if (!_cached_encoder_for_ExtendedNetworkAddress) {
-        _cached_encoder_for_ExtendedNetworkAddress = $._encode_choice<ExtendedNetworkAddress>(
-            {
-                e163_4_address: _encode_ExtendedNetworkAddress_e163_4_address,
-                psap_address: $._encode_explicit(
-                    _TagClass.context,
-                    0,
-                    () => _encode_PresentationAddress,
-                    $.DER
-                ),
-            },
-            $.DER
-        );
-    }
-    return _cached_encoder_for_ExtendedNetworkAddress(value, elGetter);
+    return $._encode_choice<ExtendedNetworkAddress>(
+        {
+            e163_4_address: _encode_ExtendedNetworkAddress_e163_4_address,
+            psap_address: $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_PresentationAddress,
+                elGetter,
+            ),
+        },
+        elGetter,
+    )(value, elGetter);
 }
 
 

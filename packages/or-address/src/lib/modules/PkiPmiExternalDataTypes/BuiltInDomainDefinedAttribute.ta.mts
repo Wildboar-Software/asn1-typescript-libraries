@@ -222,12 +222,15 @@ export function _decode_BuiltInDomainDefinedAttribute(el: _Element): BuiltInDoma
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The BuiltInDomainDefinedAttribute, encoded as an ASN.1 Element.
  */
-export function _encode_BuiltInDomainDefinedAttribute(value: BuiltInDomainDefinedAttribute): _Element {
+export function _encode_BuiltInDomainDefinedAttribute(
+    value: BuiltInDomainDefinedAttribute,
+    elGetter: $.ASN1Encoder<any> = $.BER,
+): _Element {
     const components: _Element[] = [
-        $._encodePrintableString(value.type_, $.BER),
-        $._encodePrintableString(value.value, $.BER),
+        $._encodePrintableString(value.type_, elGetter),
+        $._encodePrintableString(value.value, elGetter),
     ];
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, elGetter);
 }
 
 

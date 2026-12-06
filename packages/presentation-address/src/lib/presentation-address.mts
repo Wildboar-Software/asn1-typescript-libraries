@@ -1,7 +1,9 @@
 import {
     type ASN1Element as _Element,
     ASN1TagClass as _TagClass,
+    ASN1UniversalType as _UniversalType,
     BERElement,
+    DERElement,
     type OCTET_STRING,
     type OPTIONAL,
 } from "@wildboar/asn1";
@@ -931,20 +933,27 @@ export function _decode_PresentationAddress(el: _Element): PresentationAddress {
 
 /**
 * @summary Encodes a(n) PresentationAddress into an ASN.1 Element.
+* @description
+*
+* Unknown extensions must already be canonical DER elements when DER is requested.
 * @function
 * @param value The element being encoded.
-* @param elGetter A function that can be used to get new ASN.1 elements.
+* @param elGetter A function that can be used to get new ASN.1 elements; defaults to BER.
 * @returns {_Element} The PresentationAddress, encoded as an ASN.1 Element.
 */
-export function _encode_PresentationAddress(value: PresentationAddress): _Element {
+export function _encode_PresentationAddress(
+    value: PresentationAddress,
+    elGetter: $.ASN1Encoder<any> = $.BER,
+): _Element {
+    const outer = elGetter(value, elGetter);
     const components: _Element[] = [];
     if (value.pSelector) {
         const c = $._encode_explicit(
             _TagClass.context,
             0,
             () => $._encodeOctetString,
-            $.BER
-        )(value.pSelector, $.BER);
+            elGetter
+        )(value.pSelector, elGetter);
         components.push(c);
     }
     if (value.sSelector) {
@@ -952,8 +961,8 @@ export function _encode_PresentationAddress(value: PresentationAddress): _Elemen
             _TagClass.context,
             1,
             () => $._encodeOctetString,
-            $.BER
-        )(value.sSelector, $.BER);
+            elGetter
+        )(value.sSelector, elGetter);
         components.push(c);
     }
     if (value.tSelector) {
@@ -961,8 +970,8 @@ export function _encode_PresentationAddress(value: PresentationAddress): _Elemen
             _TagClass.context,
             2,
             () => $._encodeOctetString,
-            $.BER
-        )(value.tSelector, $.BER);
+            elGetter
+        )(value.tSelector, elGetter);
         components.push(c);
     }
     components.push($._encode_explicit(
@@ -973,8 +982,13 @@ export function _encode_PresentationAddress(value: PresentationAddress): _Elemen
                 () => $._encodeOctetString,
                 $.DER
             ),
-        $.BER
-    )(value.nAddresses, $.BER));
-    components.push(...value._unrecognizedExtensionsList ?? []);
-    return $._encodeSequence(components, $.BER);
+        elGetter
+    )(value.nAddresses, elGetter));
+    for (const extension of value._unrecognizedExtensionsList ?? []) {
+        components.push(extension);
+    }
+    outer.tagClass = _TagClass.universal;
+    outer.tagNumber = _UniversalType.sequence;
+    outer.sequence = components;
+    return outer;
 }
