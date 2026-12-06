@@ -101,7 +101,7 @@ describe("parsed extension attribute constraints", () => {
         expect(() => ORAddress.fromString(`/PD-ADDRESS=*${"x".repeat(180)}/`, mixer)).not.toThrow();
         expect(() => ORAddress.fromString(`/PD-ADDRESS=*${"x".repeat(181)}/`, mixer)).toThrow();
         expect(() => ORAddress.fromString(`/PD-ADDRESS=*${Array(7).fill("x").join("{013010}")}/`, mixer))
-            .not.toThrow();
+            .toThrow();
     });
 
     it("rejects invalid E.163/E.164 subaddresses and numeric characters", () => {

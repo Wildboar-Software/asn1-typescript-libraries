@@ -62,6 +62,7 @@ import {
     universal_extension_physical_delivery_address_components,
     unformatted_postal_address,
     universal_unformatted_postal_address,
+    type UnformattedPostalAddress,
     street_address,
     universal_street_address,
     post_office_box_address,
@@ -78,6 +79,7 @@ import {
 import { isAscii } from "node:buffer";
 import { teletexToString } from "@wildboar/teletex";
 import { x121_dcc_country_code_to_iso_3166 } from "./country.mjs";
+import { splitPostalAddressLines, validatePostalLineCount } from "./postalAddress.mjs";
 
 const DELIMITER = ';'.charCodeAt(0);
 
@@ -205,7 +207,7 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     let non_univ_pd_of: string | undefined;
     let non_univ_pd_o: string | undefined;
     let non_univ_pd_s: string | undefined;
-    let non_univ_pd_a: string[] | undefined;
+    let non_univ_pd_a: UnformattedPostalAddress | undefined;
     let non_univ_pd_u: string | undefined;
     let non_univ_pd_l: string | undefined;
     let non_univ_pd_r: string | undefined;
@@ -218,7 +220,7 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     let univ_pd_of: string | undefined;
     let univ_pd_o: string | undefined;
     let univ_pd_s: string | undefined;
-    let univ_pd_a: string[] | undefined;
+    let univ_pd_a: string | undefined;
     let univ_pd_u: string | undefined;
     let univ_pd_l: string | undefined;
     let univ_pd_r: string | undefined;
@@ -378,12 +380,12 @@ export function displayORAddressComponents(address: ORAddress): string[] {
                 }
                 case unformatted_postal_address["&id"]: {
                     const decoded = unformatted_postal_address.decoderFor["&Type"]!(ext_value);
-                    non_univ_pd_a ??= decoded.toLines();
+                    non_univ_pd_a ??= decoded;
                     break;
                 }
                 case universal_unformatted_postal_address["&id"]: {
                     const decoded = universal_unformatted_postal_address.decoderFor["&Type"]!(ext_value);
-                    univ_pd_a ??= decoded.toString().split(/\r?\n/);
+                    univ_pd_a ??= decoded.toString();
                     break;
                 }
                 case street_address["&id"]: {
@@ -506,7 +508,8 @@ export function displayORAddressComponents(address: ORAddress): string[] {
     const pd_of = non_univ_pd_of ?? univ_pd_of;
     const pd_o = non_univ_pd_o ?? univ_pd_o;
     const pd_s = non_univ_pd_s ?? univ_pd_s;
-    const pd_a = non_univ_pd_a ?? univ_pd_a;
+    const pd_a = non_univ_pd_a?.toLines()
+        ?? (univ_pd_a === undefined ? undefined : splitPostalAddressLines(univ_pd_a));
     const pd_u = non_univ_pd_u ?? univ_pd_u;
     const pd_l = non_univ_pd_l ?? univ_pd_l;
     const pd_r = non_univ_pd_r ?? univ_pd_r;
@@ -1074,6 +1077,7 @@ function formatRFC2156UpaString(
         printableLines
         && (printableLines.length > 0)
     ) {
+        validatePostalLineCount(printableLines);
         const printable = printableLines
             .map((line) => escapeRFC2156StdPrintable(line))
             .join("|")
@@ -1081,6 +1085,7 @@ function formatRFC2156UpaString(
         if (typeof teletex === "undefined") {
             return printable;
         }
+        splitPostalAddressLines(teletexToString(teletex));
         const teletexAsPrintable = teletexBytesToPrintableString(teletex);
         if (
             (typeof teletexAsPrintable !== "undefined")
@@ -1096,12 +1101,13 @@ function formatRFC2156UpaString(
         return `${printable}*${encodedTeletex}`;
     }
     if (typeof teletex !== "undefined") {
+        splitPostalAddressLines(teletexToString(teletex));
         return formatTeletexAndOrPs(undefined, teletex);
     }
     if (typeof universal === "undefined") {
         return undefined;
     }
-    return universal.split(/\r\n|\n/)
+    return splitPostalAddressLines(universal)
         .map((line) => escapeRFC2156StdPrintable(line))
         .join("|");
 }

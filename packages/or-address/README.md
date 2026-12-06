@@ -141,6 +141,8 @@ the MIXER syntax also cause it to throw. Organizational units are emitted
 least-significant first (rightmost is most significant).
 For multiline postal addresses, output follows RFC 2156 §4.1.1's `|` separator
 example, although its outer `std-printablestring` grammar does not list `|`.
+Encoded unformatted postal strings are split on CRLF or LFCR; bare CR and LF
+are accepted for compatibility. More than six lines are rejected.
 
 ```typescript
 const withSlash = new ORAddress(

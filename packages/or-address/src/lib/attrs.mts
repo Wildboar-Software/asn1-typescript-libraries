@@ -59,6 +59,7 @@ import {
     teletex_personal_name,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
 import teletexToString from "@wildboar/teletex";
+import { splitPostalAddressLines } from "./postalAddress.mjs";
 
 export function orAddressToAttributes(orAddress: ORAddress): ORAddressAttributes {
     const ret: ORAddressAttributes = {
@@ -280,7 +281,7 @@ export function orAddressToAttributes(orAddress: ORAddress): ORAddressAttributes
             }
             case (universal_unformatted_postal_address["&id"]): {
                 const decoded = universal_unformatted_postal_address.decoderFor["&Type"]!(value);
-                ret.unformatted_postal_addresses.push(decoded.toString().split(/\r?\n/));
+                ret.unformatted_postal_addresses.push(splitPostalAddressLines(decoded.toString()));
                 break;
             }
             case (street_address["&id"]): {

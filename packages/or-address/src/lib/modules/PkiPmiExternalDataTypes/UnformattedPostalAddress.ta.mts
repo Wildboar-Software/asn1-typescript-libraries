@@ -8,6 +8,7 @@ import {
 import * as $ from "@wildboar/asn1/functional";
 import teletexToString from "@wildboar/teletex";
 import { unformattedPostalAddressFromString } from "../../parse.mjs";
+import { splitPostalAddressLines, validatePostalLineCount } from "../../postalAddress.mjs";
 
 /**
  * @summary UnformattedPostalAddress
@@ -80,16 +81,17 @@ export class UnformattedPostalAddress {
 
     /**
      * @returns The lines of the UnformattedPostalAddress.
+     * @throws {RangeError} If the address has more than six lines.
      * @public
      * @function
      */
     public toLines(): string[] {
         if (this.printable_address) {
+            validatePostalLineCount(this.printable_address);
             return this.printable_address;
         }
         return this.teletex_string
-            ? teletexToString(this.teletex_string)
-                .split(/\r?\n/)
+            ? splitPostalAddressLines(teletexToString(this.teletex_string))
             : []
             ;
     }

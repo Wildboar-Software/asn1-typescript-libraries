@@ -108,6 +108,7 @@ import {
 } from "./utils.mjs";
 import * as $ from "@wildboar/asn1/functional";
 import { term_type_from_str } from "./display.mjs";
+import { splitPostalAddressLines } from "./postalAddress.mjs";
 
 // This should also work for PhysicalDeliveryCountryName.
 export function countryNameFromString(s: string): CountryName {
@@ -617,8 +618,9 @@ function parseUpaString(s: string): string[] | null {
     if (teletexPart !== undefined) {
         const decoded = decodeT61EncodedString(teletexPart, ub_unformatted_address_length);
         validateExtensionText(decoded, ub_unformatted_address_length, "Teletex postal address");
+        const decodedLines = splitPostalAddressLines(decoded);
         if (lines.length === 0) {
-            return decoded.split("\r\n");
+            return decodedLines;
         }
     }
     return lines;
@@ -1154,6 +1156,9 @@ export function parseAddressComponents(
                 if (sawPdAddress) {
                     return null;
                 }
+                if (rawValue.includes("\r") || rawValue.includes("\n")) {
+                    return null;
+                }
                 sawPdALines = true;
                 const slot = Number.parseInt(canonical.slice(4), 10) - 1;
                 validateExtensionText(rawValue, ub_unformatted_address_length, canonical);
@@ -1350,6 +1355,9 @@ export function parseAddressComponents(
             return null;
         }
         address_lines = numbered;
+    }
+    if (address_lines.length) {
+        splitPostalAddressLines(address_lines.join("\r\n"));
     }
     if (
         address_lines.some((address_line) => !isPrintableString(address_line))
