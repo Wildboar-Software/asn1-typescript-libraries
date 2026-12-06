@@ -2,11 +2,24 @@ import { describe, expect, it } from "vitest";
 import {
     findRFC1685LabelValueSeparator,
     findRFC2156LabelValueSeparator,
+    make_string_safe,
     rfc1685LabelValuePairs,
     rfc2156LabelValuePairs,
     splitRFC1685AddressComponents,
     splitRFC2156AddressComponents,
 } from "./utils.mjs";
+
+describe("make_string_safe", () => {
+    it.each([
+        ["a;b;c", ";", "a b c"],
+        ["/a//b/", "/", " a  b "],
+        ["a b  c", " ", "a?b??c"],
+        ["unchanged", ";", "unchanged"],
+        ["a😀b😀", "😀", "a b "],
+    ])("sanitizes %j with delimiter %j", (input, delimiter, expected) => {
+        expect(make_string_safe(input, delimiter.codePointAt(0)!)).toBe(expected);
+    });
+});
 
 describe("findRFC1685LabelValueSeparator", () => {
     it("should return the index of the first equals sign", () => {

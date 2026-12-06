@@ -133,8 +133,15 @@ export function term_type_from_str(tt: string): TerminalType | undefined {
     }
 }
 
+/**
+ * Format an ADMD using a delimiter-safe value.
+ * Numeric spaces are removed when space is the delimiter.
+ */
 export function displayAdmininistrationDomainName(adm: AdministrationDomainName, delim: number): string {
     if ("numeric" in adm) {
+        if (delim === 0x20) {
+            return "A=" + adm.numeric.replaceAll(" ", "");
+        }
         return "A=" + make_string_safe(adm.numeric, delim);
     } else {
         return "A=" + make_string_safe(adm.printable, delim);

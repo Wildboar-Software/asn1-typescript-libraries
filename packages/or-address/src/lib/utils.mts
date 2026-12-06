@@ -19,9 +19,9 @@ export function make_string_safe(s: string, delim: number): string {
         ? "?" // Still PrintableString
         : " " // Still PrintableString
         ;
-    const d = String.fromCharCode(delim);
+    const d = String.fromCodePoint(delim);
     if (s.includes(d)) {
-        return s.replace(d, replacement);
+        return s.replaceAll(d, replacement);
     }
     return s;
 }
