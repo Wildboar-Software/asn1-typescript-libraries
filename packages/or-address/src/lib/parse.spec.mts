@@ -226,10 +226,25 @@ describe("orAddressFromString RFC 2156", () => {
         ]);
     });
 
+    it("accepts DDA. as an input alias and generates the primary DD. form", () => {
+        const address = orAddressFromString("/DDA.Role=Manager/C=US/", rfc2156);
+        expect(orAddressToAttributes(address).domain_defined_attributes)
+            .toEqual([{ type: "Role", value: "Manager" }]);
+        expect(address.toRFC2156String()).toContain("/DD.Role=Manager/");
+        expect(address.toRFC2156String()).not.toContain("/DDA.");
+        expect(parseAddressComponents([["DDA.Role", "Manager"]], rfc2156)
+            ?.built_in_domain_defined_attributes?.[0].toJSON())
+            .toEqual({ type: "Role", value: "Manager" });
+    });
+
     it.each([
         ["/DD.*{165}=*{233}/C=US/", "¥", "é"],
         ["/DD:*{165}=*{233}/C=US/", "¥", "é"],
         ["/DDA:*{165}=*{233}/C=US/", "¥", "é"],
+        ["/DDA.*{165}=*{233}/C=US/", "¥", "é"],
+        ["/dDa.Role=Manager/C=US/", "Role", "Manager"],
+        ["/DDA.a$=b=Manager/C=US/", "a=b", "Manager"],
+        ["/DDA.a$/b=Manager/C=US/", "a/b", "Manager"],
         ["/DD1.*{165}=*{233}/C=US/", "¥", "é"],
         ["/DD1:*{165}=*{233}/C=US/", "¥", "é"],
         ["/DD.Role*{165}=Manager*{233}/C=US/", "¥", "é"],
@@ -309,6 +324,31 @@ describe("orAddressFromString RFC 2156", () => {
         const addr = orAddressFromString("/DD.a=1/DD.b=2/C=US/", rfc2156);
         expect(addr?.built_in_domain_defined_attributes?.map((d) => d.type_))
             .toEqual(["b", "a"]);
+    });
+
+    it("keeps RFC 2156 occurrence order across mixed DDA aliases", () => {
+        const address = orAddressFromString("/DDA.a=1/DD.b=2/DDA:c=3/DD:d=4/", rfc2156);
+        expect(orAddressToAttributes(address).domain_defined_attributes).toEqual([
+            { type: "d", value: "4" }, { type: "c", value: "3" },
+            { type: "b", value: "2" }, { type: "a", value: "1" },
+        ]);
+        expect(address.toRFC2156String()).toBe("/DD.a=1/DD.b=2/DD.c=3/DD.d=4/");
+    });
+
+    it("keeps RFC 1685 occurrence order across accepted unnumbered aliases", () => {
+        const address = orAddressFromString("DDA:a=1;DD.b=2;DDA.c=3");
+        expect(orAddressToAttributes(address).domain_defined_attributes).toEqual([
+            { type: "a", value: "1" }, { type: "b", value: "2" }, { type: "c", value: "3" },
+        ]);
+    });
+
+    it.each([
+        "/DDA.=value/",
+        "/DDA.a=1/DD1.b=2/",
+        "/DD1.b=2/DDA.a=1/",
+        "/DDAA.a=1/",
+    ])("rejects invalid or mixed DDA labels: %s", (input) => {
+        expect(() => orAddressFromString(input, rfc2156)).toThrow(SyntaxError);
     });
 
     it("should fail when bare OU is mixed with OU1", () => {

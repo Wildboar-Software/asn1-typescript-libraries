@@ -95,10 +95,14 @@ import {
     ub_e163_4_number_length,
     ub_e163_4_sub_address_length,
 } from "./modules/PkiPmiExternalDataTypes/index.mjs";
-import { isPrintableCharacter, type INTEGER, isNumericString } from "@wildboar/asn1";
+import {
+    isPrintableCharacter,
+    type INTEGER,
+    isNumericString,
+    isPrintableString,
+} from "@wildboar/asn1";
 import {
     findRFC1685LabelValueSeparator,
-    isPrintableString,
     rfc1685LabelValuePairs,
     rfc2156LabelValuePairs,
     splitRFC1685AddressComponents,
@@ -486,8 +490,12 @@ type ClassifiedLabel =
     | { kind: "unknown" };
 
 function classifyLabel(label: string): ClassifiedLabel {
-    if (label.slice(0, 4).toUpperCase() === "DDA:") {
+    const prefix = label.slice(0, 4).toUpperCase();
+    if (prefix === "DDA:") {
         return { kind: "dda-rfc1685", type: label.slice(4) };
+    }
+    if (prefix === "DDA.") {
+        return { kind: "dda-rfc2156", type: label.slice(4) };
     }
     const numbered = /^DD([1-4])[.:]/i.exec(label);
     if (numbered) {
@@ -747,8 +755,7 @@ export function parseAddressComponents(
     const numberedOus: (string | undefined)[] = [undefined, undefined, undefined, undefined];
     let sawBareOu = false;
     let sawNumberedOu = false;
-    const rfc1685Ddas: DomainDefinedPair[] = [];
-    const rfc2156Ddas: DomainDefinedPair[] = [];
+    const unnumberedDdas: DomainDefinedPair[] = [];
     const numberedDdas: (DomainDefinedPair | undefined)[] = [
         undefined,
         undefined,
@@ -820,7 +827,7 @@ export function parseAddressComponents(
         ) {
             return null;
         }
-        if (classified.kind === "dda-rfc1685") {
+        if (classified.kind === "dda-rfc1685" || classified.kind === "dda-rfc2156") {
             if (
                 (classified.type.length === 0)
                 || sawNumberedDda
@@ -834,24 +841,7 @@ export function parseAddressComponents(
             }
             validateDda(type, value);
             sawUnnumberedDda = true;
-            rfc1685Ddas.push({ type, value });
-            continue;
-        }
-        if (classified.kind === "dda-rfc2156") {
-            if (
-                (classified.type.length === 0)
-                || sawNumberedDda
-            ) {
-                return null;
-            }
-            sawUnnumberedDda = true;
-            const type = interpretAttributeValue(classified.type, rfc, ub_domain_defined_attribute_type_length);
-            const value = interpretAttributeValue(rawValue, rfc, ub_domain_defined_attribute_value_length);
-            if (!type || value === null) {
-                return null;
-            }
-            validateDda(type, value);
-            rfc2156Ddas.push({ type, value });
+            unnumberedDdas.push({ type, value });
             continue;
         }
         if (classified.kind === "dda-numbered") {
@@ -1256,7 +1246,7 @@ export function parseAddressComponents(
                 }
                 sawUnnumberedDda = true;
                 validateDda("RFC-822", rawValue);
-                rfc2156Ddas.push({ type: "RFC-822", value: rawValue });
+                unnumberedDdas.push({ type: "RFC-822", value: rawValue });
                 break;
             }
             default:
@@ -1595,8 +1585,7 @@ export function parseAddressComponents(
             }
         }
     } else {
-        orderedDdas.push(...rfc2156Ddas.slice().reverse());
-        orderedDdas.push(...rfc1685Ddas);
+        orderedDdas.push(...(rfc === 2156 ? unnumberedDdas.slice().reverse() : unnumberedDdas));
     }
     const bidda: BuiltInDomainDefinedAttribute[] = [];
     const universal_ddas: UniversalDomainDefinedAttribute[] = [];
