@@ -7,15 +7,28 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { teletexToString } from "@wildboar/teletex";
-import { escape_oraddress_attribute_value } from "../../utils.mjs";
+import { escape_oraddress_attribute_value, exceedsCharacterLimit } from "../../utils.mjs";
 import { type DomainDefinedAttributeJSON } from "../../types.mjs";
 import { teletexDomainDefinedAttributeFromString } from "../../parse.mjs";
+import { ub_domain_defined_attribute_type_length } from "./ub-domain-defined-attribute-type-length.va.mjs";
+import { ub_domain_defined_attribute_value_length } from "./ub-domain-defined-attribute-value-length.va.mjs";
+
+function decodedTeletex(bytes: TeletexString): string {
+    if (bytes.some((byte) => [0x0e, 0x0f, 0x19, 0x1b, 0x1d, 0x8e, 0x8f].includes(byte))) {
+        throw new Error("Teletex character-set switching is not supported");
+    }
+    return teletexToString(bytes);
+}
 
 /**
  * @summary TeletexDomainDefinedAttribute
  * @description
  *
  * Defined in ITU-T X.402 (1999) (§18).
+ * The ASN.1 decoder checks sizes by counting decoded code points, including
+ * non-spacing accents and controls, without Unicode normalization.
+ * Character-set switching is not supported by that validation. The constructor
+ * does not validate the supplied bytes.
  *
  * ### ASN.1 Definition:
  *
@@ -46,15 +59,6 @@ export class TeletexDomainDefinedAttribute {
     ) {
         this.type_ = type_;
         this.value = value;
-        // We use 32 here because I think diacritics don't count as characters
-        // for these purposes. This limit is the worst-case scenario: a
-        // diacritic on every character.
-        if (type_.length > 32) {
-            throw new Error("TeletexDomainDefinedAttribute.type must be 16 characters or less");
-        }
-        if (value.length > 32) {
-            throw new Error("TeletexDomainDefinedAttribute.value must be 16 characters or less");
-        }
     }
 
     /**
@@ -185,6 +189,7 @@ let _cached_decoder_for_TeletexDomainDefinedAttribute: $.ASN1Decoder<TeletexDoma
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {TeletexDomainDefinedAttribute} The decoded data structure.
+ * @throws If a field has an invalid size, malformed Teletex, or unsupported character-set switching.
  */
 export function _decode_TeletexDomainDefinedAttribute(el: _Element): TeletexDomainDefinedAttribute {
     if (!_cached_decoder_for_TeletexDomainDefinedAttribute) {
@@ -204,7 +209,15 @@ export function _decode_TeletexDomainDefinedAttribute(el: _Element): TeletexDoma
             let type_!: TeletexString;
             let value!: TeletexString;
             type_ = $._decodeTeletexString(sequence[0]);
+            const type = decodedTeletex(type_);
+            if (type.length === 0 || exceedsCharacterLimit(type, ub_domain_defined_attribute_type_length)) {
+                throw new Error("TeletexDomainDefinedAttribute.type must be 1 to 8 characters");
+            }
             value = $._decodeTeletexString(sequence[1]);
+            const text = decodedTeletex(value);
+            if (text.length === 0 || exceedsCharacterLimit(text, ub_domain_defined_attribute_value_length)) {
+                throw new Error("TeletexDomainDefinedAttribute.value must be 1 to 128 characters");
+            }
             return new TeletexDomainDefinedAttribute(type_, value);
         };
     }
