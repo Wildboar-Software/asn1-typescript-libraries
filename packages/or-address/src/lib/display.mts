@@ -7,6 +7,7 @@ import { isPrintableString, isPrintableCharacter } from "@wildboar/asn1";
 import {
     escapeRFC2156StdPrintable,
     escape_oraddress_attribute_value,
+    hasTeletexCharacterSetSwitching,
     make_string_safe,
 } from "./utils.mjs";
 import {
@@ -186,6 +187,7 @@ type DisplayDDA = { type: string; value: string };
  *
  * @param address The O/R address to display.
  * @returns RFC 1685 attribute components, without a wrapping delimiter.
+ * @throws If a Teletex domain-defined attribute cannot be decoded.
  */
 export function displayORAddressComponents(address: ORAddress): string[] {
     const components: string[] = [];
@@ -448,6 +450,9 @@ export function displayORAddressComponents(address: ORAddress): string[] {
                     break;
             }
         } catch (error) {
+            if (ext_type === teletex_domain_defined_attributes["&id"]) {
+                throw error;
+            }
             continue;
         }
     }
@@ -602,20 +607,29 @@ function isDirectTeletexAsciiByte(b: number): boolean {
 }
 
 /**
- * @summary Encode T.61 octets as an IETF RFC 2156 `teletex-string`.
+ * @summary Encode T.61 text as an IETF RFC 2156 `teletex-string`.
  * @description
  *
- * PrintableString octets are written as themselves.
- * Every other octet is a three-digit decimal code point. Adjacent unprintable
- * octets share one `{...}` pair, so bytes 12 then 45 become `{012345}`.
+ * T.61 text is transcoded to RFC 2156's default Latin-1 page. PrintableString
+ * octets are written as themselves; other octets use three-digit decimal
+ * codes. Adjacent non-printable octets share one `{...}` pair.
  *
  * @param bytes The TeletexString octets.
  * @returns The MIXER `teletex-string`.
+ * @throws If the T.61 text is malformed or cannot be represented in Latin-1.
  */
 export function encodeTeletexString(bytes: Uint8Array): string {
+    if (hasTeletexCharacterSetSwitching(bytes)) {
+        throw new RangeError("Teletex character-set switching is not supported");
+    }
+    const text = teletexToString(bytes).normalize("NFC");
     let out = "";
     let inBraces = false;
-    for (const b of bytes) {
+    for (const character of text) {
+        const b = character.codePointAt(0)!;
+        if (b > 0xff) {
+            throw new RangeError("Teletex text cannot be represented in MIXER Latin-1");
+        }
         if (isDirectTeletexAsciiByte(b)) {
             if (inBraces) {
                 out += "}";
@@ -1162,6 +1176,7 @@ function formatRFC2156OrganizationalUnits(
  *
  * @param address The O/R address to display.
  * @returns RFC 2156 attribute components, without a wrapping delimiter.
+ * @throws If Teletex text cannot be decoded or represented in MIXER.
  */
 export function displayRFC2156ORAddressComponents(address: ORAddress): string[] {
     const bisa: BuiltInStandardAttributes | undefined = address
@@ -1516,7 +1531,10 @@ export function displayRFC2156ORAddressComponents(address: ORAddress): string[] 
                 default:
                     break;
             }
-        } catch {
+        } catch (error) {
+            if (ext_type === teletex_domain_defined_attributes["&id"]) {
+                throw error;
+            }
             continue;
         }
     }

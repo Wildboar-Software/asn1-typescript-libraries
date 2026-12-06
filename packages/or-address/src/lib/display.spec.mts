@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BERElement } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
-import { stringToTeletex } from "@wildboar/teletex";
+import { stringToTeletex, teletexToString } from "@wildboar/teletex";
 import { orAddressFromString } from "./parse.mjs";
 import { orAddressToAttributes } from "./attrs.mjs";
 import {
@@ -22,9 +22,12 @@ import {
     BuiltInDomainDefinedAttribute,
     ExtensionAttribute,
     ORAddress,
+    PDSParameter,
     physical_delivery_country_name,
+    physical_delivery_office_name,
     TeletexDomainDefinedAttribute,
     teletex_domain_defined_attributes,
+    teletex_common_name,
     teletex_organization_name,
     teletex_organizational_unit_names,
     teletex_personal_name,
@@ -358,6 +361,25 @@ describe("RFC 1685 domain-defined attribute display", () => {
         expect(address.toString()).toBe("DDA:a==b=one;;two;DDA:a==b=three;;four");
         expect(orAddressFromString(address.toString()).toString()).toBe(address.toString());
     });
+
+    it.each(["type", "value"] as const)("rejects unsupported Teletex switching in the DDA %s", (field) => {
+        const switching = Uint8Array.of(0x1b, 0x28, 0x42, 0x41);
+        const plain = Uint8Array.of(0x41);
+        const extension = teletexExtension([
+            teletex("valid", "value"),
+            new TeletexDomainDefinedAttribute(
+                field === "type" ? switching : plain,
+                field === "value" ? switching : plain,
+            ),
+        ]);
+        const address = new ORAddress(
+            new BuiltInStandardAttributes(),
+            [printable("known", "value")],
+            [extension],
+        );
+        expect(() => address.toString()).toThrow(/character-set switching/);
+        expect(() => address.toRFC2156String()).toThrow(/character-set switching/);
+    });
 });
 
 describe("ORAddress.toRFC2156String", () => {
@@ -468,19 +490,40 @@ describe("encodeTeletexString", () => {
             .toBe("{064059036042123125}");
     });
 
-    it("uses only ps-char and decimal octet groups for every byte", () => {
-        const bytes = Uint8Array.from({ length: 256 }, (_, i) => i);
-        const output = encodeTeletexString(bytes);
-        expect(output).toMatch(/^(?:[A-Za-z0-9 '()+,./:=?-]|\{(?:[0-9]{3})+\})*$/);
-        const decoded: number[] = [];
-        for (const token of output.match(/[A-Za-z0-9 '()+,./:=?-]|\{(?:[0-9]{3})+\}/g)!) {
-            if (token.startsWith("{")) {
-                for (const digits of token.slice(1, -1).match(/.{3}/g)!) decoded.push(Number(digits));
-            } else {
-                decoded.push(token.charCodeAt(0));
+    it("transcodes T.61 text to the MIXER Latin-1 page", () => {
+        expect(encodeTeletexString(Uint8Array.of(0xe9))).toBe("{216}"); // T.61 Ø
+        expect(encodeTeletexString(Uint8Array.of(0xc2, 0x65))).toBe("{233}"); // T.61 é
+        expect(formatTeletexAndOrPs(undefined, Uint8Array.of(0xe9))).toBe("*{216}");
+    });
+
+    it("uses only ps-char and decimal groups for representable T.61 bytes", () => {
+        const switching = new Set([0x0e, 0x0f, 0x19, 0x1b, 0x1d, 0x8e, 0x8f]);
+        for (let byte = 0; byte <= 255; byte++) {
+            if (switching.has(byte) || (byte >= 0xc1 && byte <= 0xcf)) continue;
+            const bytes = Uint8Array.of(byte);
+            const text = teletexToString(bytes).normalize("NFC");
+            if (text.codePointAt(0)! > 0xff) {
+                expect(() => encodeTeletexString(bytes)).toThrow(RangeError);
+                continue;
             }
+            const output = encodeTeletexString(bytes);
+            expect(output).toMatch(/^(?:[A-Za-z0-9 '()+,./:=?-]|\{(?:[0-9]{3})+\})*$/);
+            const decoded: number[] = [];
+            for (const token of output.match(/[A-Za-z0-9 '()+,./:=?-]|\{(?:[0-9]{3})+\}/g)!) {
+                if (token.startsWith("{")) {
+                    for (const digits of token.slice(1, -1).match(/.{3}/g)!) decoded.push(Number(digits));
+                } else {
+                    decoded.push(token.charCodeAt(0));
+                }
+            }
+            expect(String.fromCharCode(...decoded)).toBe(text);
         }
-        expect(decoded).toEqual(Array.from(bytes));
+    });
+
+    it("rejects unrepresentable or unsupported T.61 text", () => {
+        expect(() => encodeTeletexString(Uint8Array.of(0xea))).toThrow(RangeError); // Œ
+        expect(() => encodeTeletexString(Uint8Array.of(0x1b, 0x28, 0x42))).toThrow(/switching/);
+        expect(() => encodeTeletexString(Uint8Array.of(0xc2))).toThrow(/accent/);
     });
 });
 
@@ -502,6 +545,65 @@ describe("formatTeletexAndOrPs", () => {
 });
 
 describe("RFC 2156 Teletex and universal output", () => {
+    it("preserves T.61 characters in MIXER organization, DDA and postal text", () => {
+        const address = new ORAddress(
+            new BuiltInStandardAttributes({ iso_3166_alpha2_code: "US" }),
+            undefined,
+            [
+                new ExtensionAttribute(teletex_organization_name["&id"],
+                    teletex_organization_name.encoderFor["&Type"]!(Uint8Array.of(0xe9), $.DER)),
+                new ExtensionAttribute(teletex_domain_defined_attributes["&id"],
+                    teletex_domain_defined_attributes.encoderFor["&Type"]!([
+                        new TeletexDomainDefinedAttribute(Uint8Array.of(0xe9), Uint8Array.of(0xc2, 0x65)),
+                    ], $.DER)),
+                new ExtensionAttribute(unformatted_postal_address["&id"],
+                    unformatted_postal_address.encoderFor["&Type"]!(
+                        new UnformattedPostalAddress(undefined, Uint8Array.of(0xe9)), $.DER,
+                    )),
+            ],
+        );
+        const displayed = address.toRFC2156String();
+        expect(displayed).toContain("/O=*{216}/");
+        expect(displayed).toContain("/DD.*{216}=*{233}/");
+        expect(displayed).toContain("/PD-ADDRESS=*{216}/");
+        const attributes = orAddressToAttributes(orAddressFromString(displayed, rfc2156));
+        expect(attributes.organization_name).toEqual(["Ø"]);
+        expect(attributes.domain_defined_attributes).toEqual([{ type: "Ø", value: "é" }]);
+        expect(attributes.unformatted_postal_addresses).toEqual([["Ø"]]);
+    });
+
+    it("transcodes Teletex names, organizational units and PDS parameters", () => {
+        const value = Uint8Array.of(0xe9);
+        const address = new ORAddress(new BuiltInStandardAttributes(), undefined, [
+            new ExtensionAttribute(teletex_common_name["&id"],
+                teletex_common_name.encoderFor["&Type"]!(value, $.DER)),
+            new ExtensionAttribute(teletex_personal_name["&id"],
+                teletex_personal_name.encoderFor["&Type"]!(new TeletexPersonalName(value), $.DER)),
+            new ExtensionAttribute(teletex_organizational_unit_names["&id"],
+                teletex_organizational_unit_names.encoderFor["&Type"]!([value], $.DER)),
+            new ExtensionAttribute(physical_delivery_office_name["&id"],
+                physical_delivery_office_name.encoderFor["&Type"]!(new PDSParameter(undefined, value), $.DER)),
+        ]);
+        const displayed = address.toRFC2156String();
+        expect(displayed).toContain("/CN=*{216}/");
+        expect(displayed).toContain("/S=*{216}/");
+        expect(displayed).toContain("/OU=*{216}/");
+        expect(displayed).toContain("/PD-OFFICE=*{216}/");
+        const attrs = orAddressToAttributes(orAddressFromString(displayed, rfc2156));
+        expect(attrs.common_names).toEqual(["Ø"]);
+        expect(attrs.personal_name[0].surname).toBe("Ø");
+        expect(attrs.organizational_unit_names).toEqual([["Ø"]]);
+        expect(attrs.pd_office_names).toEqual(["Ø"]);
+    });
+
+    it("rejects T.61 text outside the supported MIXER Latin-1 page", () => {
+        const address = new ORAddress(new BuiltInStandardAttributes(), undefined, [
+            new ExtensionAttribute(teletex_organization_name["&id"],
+                teletex_organization_name.encoderFor["&Type"]!(Uint8Array.of(0xea), $.DER)),
+        ]);
+        expect(() => address.toRFC2156String()).toThrow(/Latin-1/);
+    });
+
     it("emits parseable Teletex organization and DDA octets", () => {
         const organization = teletex_organization_name;
         const ddas = teletex_domain_defined_attributes;
@@ -608,6 +710,11 @@ describe("TeletexPersonalName.toRFC2156String", () => {
         const displayed = name.toRFC2156String();
         expect(displayed).toContain("{165}");
         expect(displayed).toBe("S=*{165}");
+    });
+
+    it("transcodes a T.61 Ø in the surname to MIXER Latin-1", () => {
+        const name = new TeletexPersonalName(Uint8Array.of(0xe9));
+        expect(name.toRFC2156String()).toBe("S=*{216}");
     });
 });
 

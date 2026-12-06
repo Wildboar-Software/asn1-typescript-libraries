@@ -161,6 +161,7 @@ export class ORAddress {
      * ```
      * 
      * @returns The IETF RFC 1685 string representation.
+     * @throws If a Teletex domain-defined attribute cannot be decoded.
      * @public
      * @function
      */
@@ -182,7 +183,7 @@ export class ORAddress {
      * ```
      *
      * @returns The IETF RFC 2156 string representation.
-     * @throws {RangeError} If an attribute cannot be represented in MIXER syntax.
+     * @throws If an attribute cannot be decoded or represented in MIXER syntax.
      * @public
      * @function
      */
