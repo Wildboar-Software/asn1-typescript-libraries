@@ -107,9 +107,12 @@ function isBytes(value: unknown): value is Uint8Array {
  * `initial` is written first and `final` last, which is the order RFC 4511
  * requires, even if the SEQUENCE lists them differently. Stars separate the
  * pieces; a missing side still contributes its star (`foo*`, `*bar`, `*baz*`).
+ * Empty `initial` and `final` components have no unambiguous RFC 4515
+ * representation and are rejected instead of being silently omitted.
  *
  * @param substrings The substring choices
  * @returns The RFC 4515 substring value
+ * @throws If a component cannot be represented.
  */
 export function rfc4515Substrings(substrings: readonly object[]): string {
     let initial: Uint8Array | undefined;
@@ -119,8 +122,8 @@ export function rfc4515Substrings(substrings: readonly object[]): string {
         if (
             ("initial" in sub)
             && isBytes(sub.initial)
-            && (initial === undefined)
         ) {
+            if (initial !== undefined) throw new Error("Duplicate initial substring.");
             initial = sub.initial;
             continue;
         }
@@ -131,17 +134,22 @@ export function rfc4515Substrings(substrings: readonly object[]): string {
         if (
             ("final" in sub)
             && isBytes(sub.final)
-            && (final_ === undefined)
         ) {
+            if (final_ !== undefined) throw new Error("Duplicate final substring.");
             final_ = sub.final;
+            continue;
         }
+        throw new Error("Cannot stringify an unrecognized substring component.");
     }
     if (
         (initial === undefined)
         && (final_ === undefined)
         && (anys.length === 0)
     ) {
-        return "";
+        throw new Error("A substring filter requires at least one component.");
+    }
+    if (initial?.length === 0 || final_?.length === 0) {
+        throw new Error("An empty initial or final substring cannot be represented unambiguously.");
     }
     const parts: string[] = [initial ? rfc4515Value(initial) : ""];
     for (const any of anys) {

@@ -4,6 +4,7 @@ import { MatchingRuleAssertion } from "./modules/Lightweight-Directory-Access-Pr
 import { SubstringFilter } from "./modules/Lightweight-Directory-Access-Protocol-V3/SubstringFilter.ta.mjs";
 import { Buffer } from "node:buffer";
 import { ATTRIBUTE_DESCRIPTION_PATTERN, END_OF_INPUT, OID_PATTERN } from "./identifiers.mjs";
+import { MAX_FILTER_DEPTH } from "./utils/validateFilterDepth.mjs";
 
 interface ParserState {
     readonly input: string;
@@ -11,7 +12,7 @@ interface ParserState {
     filter: Filter;
 }
 
-const DEFAULT_RECURSION_TTL: number = 20;
+const DEFAULT_RECURSION_TTL: number = MAX_FILTER_DEPTH - 1;
 
 const ATTRIBUTE_DESCRIPTION = new RegExp(`^${ATTRIBUTE_DESCRIPTION_PATTERN}${END_OF_INPUT}`);
 const EXTENSIBLE_LHS = new RegExp(

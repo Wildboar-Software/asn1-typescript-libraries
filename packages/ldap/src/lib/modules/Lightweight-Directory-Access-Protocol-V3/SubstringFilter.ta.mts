@@ -140,8 +140,10 @@ export class SubstringFilter {
    * Includes the surrounding parentheses. `initial` is written first and
    * `final` last. Assertion values are escaped per RFC 4515, so a star
    * inside a piece is not another substring separator.
+   * Empty initial or final components cannot be represented unambiguously.
    *
    * @returns The filter string
+   * @throws If a component cannot be represented.
    * @public
    */
   public toString(): string {

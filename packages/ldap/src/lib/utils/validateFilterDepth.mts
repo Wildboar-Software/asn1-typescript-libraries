@@ -1,8 +1,8 @@
 import { ASN1ConstructionError } from "@wildboar/asn1";
 import type { Filter } from "../modules/Lightweight-Directory-Access-Protocol-V3/Filter.ta.mjs";
 
-/** Match the BER decoder's maximum number of filters on a path. */
-export const MAX_FILTER_DEPTH: number = 20;
+/** Twenty nested composite filters plus their leaf, shared by BER and text. */
+export const MAX_FILTER_DEPTH: number = 21;
 
 /** Reject cycles and excessive depth without recursively traversing the input. */
 export function validateFilterDepth(filter: Filter): void {

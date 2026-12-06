@@ -1,5 +1,4 @@
-import decodeLDAPOID from "../lib/decodeLDAPOID";
-import { ObjectIdentifier } from "@wildboar/asn1";
+import decodeLDAPOID from "../lib/decodeLDAPOID.mjs";
 
 describe("decodeLDAPOID", () => {
 

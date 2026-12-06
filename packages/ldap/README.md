@@ -53,8 +53,11 @@ const value = syntaxDecoders.oid(
 
 ## Protocol validation boundary
 
-Filter serialization and encoding reject cycles and nesting deeper than 20
-filter nodes. Parsing and decoding have their own nesting limits.
+Filter serialization and encoding reject cycles and more than 20 nested
+composite filters (21 nodes including the leaf). Parsing and BER decoding use
+the same default limit; a caller-supplied parser limit may differ.
+Unrecognized filter choices and empty initial or final substring components
+cannot be represented unambiguously as RFC 4515 text and are rejected.
 
 ## Example
 

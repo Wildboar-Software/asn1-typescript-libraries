@@ -14,7 +14,7 @@ import { validateFilterDepth } from "./utils/validateFilterDepth.mjs";
  * 
  * @param filter The filter to stringify.
  * @returns The stringified filter.
- * @throws If an identifier is invalid, or the filter is cyclic or too deep.
+ * @throws If the filter cannot be represented, is cyclic, or is too deep.
  * @function
  */
 export
@@ -51,7 +51,7 @@ function stringifyFilterInner (filter: Filter): string {
     } else if ("extensibleMatch" in filter) {
         return filter.extensibleMatch.toString();
     } else {
-        return "";
+        throw new Error("Cannot stringify an unrecognized LDAP filter choice.");
     }
 }
 
