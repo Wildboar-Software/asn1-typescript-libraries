@@ -102,10 +102,8 @@ import {
     isPrintableString,
 } from "@wildboar/asn1";
 import {
-    findRFC1685LabelValueSeparator,
     rfc1685LabelValuePairs,
     rfc2156LabelValuePairs,
-    splitRFC1685AddressComponents,
     type AddressComponent,
 } from "./utils.mjs";
 import * as $ from "@wildboar/asn1/functional";
@@ -113,7 +111,7 @@ import { term_type_from_str } from "./display.mjs";
 
 // This should also work for PhysicalDeliveryCountryName.
 export function countryNameFromString(s: string): CountryName {
-    if (s.startsWith("C=")) {
+    if (s.slice(0, 2).toUpperCase() === "C=") {
         s = s.slice(2).trimStart();
     }
     if (s.length === 3 && /^[0-9]{3}$/.test(s)) {
@@ -169,19 +167,20 @@ export interface NameComponents {
     generationQualifier: string | undefined;
 }
 
-function getNameComponents(components: string[]): NameComponents | null {
+function getNameComponents(s: string): NameComponents | null {
     let givenName: string | undefined;
     let initials: string | undefined;
     let surname: string | undefined;
     let generationQualifier: string | undefined;
-    for (const component of components) {
-        const eqIdx = findRFC1685LabelValueSeparator(component);
-        if (eqIdx === -1) {
+    for (const component of rfc1685LabelValuePairs(s.trimStart())) {
+        if (component === null) {
             return null;
         }
-        const label = component.slice(0, eqIdx);
-        const value = component.slice(eqIdx + 1);
-        switch (label) {
+        const [label, value] = component;
+        if (value.length === 0) {
+            return null;
+        }
+        switch (label.toUpperCase()) {
             case "G":
                 if (typeof givenName !== "undefined") {
                     return null;
@@ -201,6 +200,7 @@ function getNameComponents(components: string[]): NameComponents | null {
                 surname = value;
                 break;
             case "Q":
+            case "GQ":
                 if (typeof generationQualifier !== "undefined") {
                     return null;
                 }
@@ -214,12 +214,7 @@ function getNameComponents(components: string[]): NameComponents | null {
 }
 
 export function personalNameFromString(s: string): PersonalName | null {
-    const delim = s.startsWith("/")
-        ? "/".codePointAt(0)!
-        : ";".codePointAt(0)!
-        ;
-    const components = Array.from(splitRFC1685AddressComponents(s, delim));
-    const name = getNameComponents(components);
+    const name = getNameComponents(s);
     if (!name) {
         return null;
     }
@@ -246,16 +241,26 @@ export function personalNameFromString(s: string): PersonalName | null {
     );
 }
 
-export function builtInDomainDefinedAttributeFromString(s: string): BuiltInDomainDefinedAttribute | null {
-    const eqIdx = findRFC1685LabelValueSeparator(s, true);
-    if (eqIdx === -1) {
+function domainDefinedAttributeParts(s: string): AddressComponent | null {
+    const pairs = rfc1685LabelValuePairs(s.trimStart(), true);
+    const first = pairs.next();
+    if (first.done || first.value === null || !pairs.next().done) {
         return null;
     }
-    let label = s.slice(0, eqIdx);
-    const value = s.slice(eqIdx + 1);
-    if (label.startsWith("DDA:")) {
-        label = label.slice(4);
+    const [rawLabel, value] = first.value;
+    const label = rawLabel.slice(0, 4).toUpperCase() === "DDA:" ? rawLabel.slice(4) : rawLabel;
+    if (!label || !value) {
+        return null;
     }
+    return [label, value];
+}
+
+export function builtInDomainDefinedAttributeFromString(s: string): BuiltInDomainDefinedAttribute | null {
+    const parts = domainDefinedAttributeParts(s);
+    if (!parts) {
+        return null;
+    }
+    const [label, value] = parts;
     if (!isPrintableString(label) || !isPrintableString(value)) {
         return null;
     }
@@ -263,12 +268,11 @@ export function builtInDomainDefinedAttributeFromString(s: string): BuiltInDomai
 }
 
 export function teletexDomainDefinedAttributeFromString(s: string): TeletexDomainDefinedAttribute | null {
-    const eqIdx = findRFC1685LabelValueSeparator(s, true);
-    if (eqIdx === -1) {
+    const parts = domainDefinedAttributeParts(s);
+    if (!parts) {
         return null;
     }
-    const label = s.slice(0, eqIdx);
-    const value = s.slice(eqIdx + 1);
+    const [label, value] = parts;
     return new TeletexDomainDefinedAttribute(
         stringToTeletex(label),
         stringToTeletex(value),
@@ -276,12 +280,7 @@ export function teletexDomainDefinedAttributeFromString(s: string): TeletexDomai
 }
 
 export function teletexPersonalNameFromString(s: string): TeletexPersonalName | null {
-    const delim = s.startsWith("/")
-        ? "/".codePointAt(0)!
-        : ";".codePointAt(0)!
-        ;
-    const components = Array.from(splitRFC1685AddressComponents(s, delim));
-    const name = getNameComponents(components);
+    const name = getNameComponents(s);
     if (!name) {
         return null;
     }
@@ -303,12 +302,7 @@ export function teletexPersonalNameFromString(s: string): TeletexPersonalName | 
 }
 
 export function universalPersonalNameFromString(s: string): UniversalPersonalName | null {
-    const delim = s.startsWith("/")
-        ? "/".codePointAt(0)!
-        : ";".codePointAt(0)!
-        ;
-    const components = Array.from(splitRFC1685AddressComponents(s, delim));
-    const name = getNameComponents(components);
+    const name = getNameComponents(s);
     if (!name) {
         return null;
     }
@@ -387,15 +381,11 @@ export function unformattedPostalAddressFromString(s: string): UnformattedPostal
 }
 
 export function universalDomainDefinedAttributeFromString(s: string): UniversalDomainDefinedAttribute | null {
-    const eqIdx = findRFC1685LabelValueSeparator(s, true);
-    if (eqIdx === -1) {
+    const parts = domainDefinedAttributeParts(s);
+    if (!parts) {
         return null;
     }
-    let label = s.slice(0, eqIdx);
-    const value = s.slice(eqIdx + 1);
-    if (label.startsWith("DDA:")) {
-        label = label.slice(4);
-    }
+    const [label, value] = parts;
     return new UniversalDomainDefinedAttribute(
         new UniversalOrBMPString({ four_octets: label }),
         new UniversalOrBMPString({ four_octets: value }),

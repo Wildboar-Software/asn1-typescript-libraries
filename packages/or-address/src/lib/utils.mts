@@ -297,19 +297,24 @@ function unescapeRFC1685DdaType(label: string): string {
  * undoes `==` only in a `DDA:<type>`. Yields `null` for a malformed component.
  *
  * @param s The RFC 1685 address string.
+ * @param bareDdaType Treat a bare label as a DDA type for fragment parsing.
  */
 export function* rfc1685LabelValuePairs(
     s: string,
+    bareDdaType: boolean = false,
 ): Generator<AddressComponent | null, void, undefined> {
     const delimiter_code_point = rfc1685DelimiterCodePoint(s);
     const delimiter = String.fromCodePoint(delimiter_code_point);
     for (const chunk of splitRFC1685AddressComponents(s, delimiter_code_point)) {
-        const eqIdx = findRFC1685LabelValueSeparator(chunk);
+        const eqIdx = bareDdaType
+            ? findRFC1685LabelValueSeparator(chunk, true)
+            : findRFC1685LabelValueSeparator(chunk);
         if (eqIdx === -1) {
             yield null;
             return;
         }
-        const label = unescapeRFC1685DdaType(chunk.slice(0, eqIdx));
+        const rawLabel = chunk.slice(0, eqIdx);
+        const label = bareDdaType ? rawLabel.replaceAll("==", "=") : unescapeRFC1685DdaType(rawLabel);
         const value = chunk.slice(eqIdx + 1).replaceAll(delimiter.repeat(2), delimiter);
         yield [label, value];
     }
