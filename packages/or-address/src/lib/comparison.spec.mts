@@ -51,6 +51,25 @@ describe("X.402 personal-name equivalence", () => {
             .isEqualTo(new UniversalPersonalName(universal("Rose")))).toBe(false);
     });
 
+    it.each(["\u00a0", "\u2003", "\u202f", "\ufeff", "\t", "\n"])(
+        "does not ignore non-space Unicode character %j at the ends of a name",
+        (character) => {
+            const plain = new UniversalPersonalName(universal("Rose"));
+            for (const text of [`${character}Rose`, `Rose${character}`, ` ${character}Rose `]) {
+                const decorated = new UniversalPersonalName(universal(text));
+                expect(decorated.isEqualTo(plain)).toBe(false);
+                expect(plain.isEqualTo(decorated)).toBe(false);
+            }
+        },
+    );
+
+    it("keeps spaces adjacent to non-space characters at the ends", () => {
+        const withSpaces = new UniversalPersonalName(universal(" \n Rose \n "));
+        const withoutSpaces = new UniversalPersonalName(universal("\nRose\n"));
+        expect(withSpaces.isEqualTo(withoutSpaces)).toBe(false);
+        expect(withSpaces.isEqualTo(new UniversalPersonalName(universal("\n Rose \n")))).toBe(true);
+    });
+
     it("distinguishes absent fields from present empty fields", () => {
         expect(new PersonalName("Rose").isEqualTo(new PersonalName("Rose", ""))).toBe(false);
         expect(new TeletexPersonalName(ascii("Rose"))
@@ -120,6 +139,19 @@ describe("X.402 domain equivalence", () => {
         expect(new ORAddress(any).isEqualADMD(new ORAddress(printable))).toBe(true);
         expect(new BuiltInStandardAttributes().isEqualADMD(printable)).toBe(false);
     });
+
+    it.each([{ printable: " " }, { numeric: " " }] as const)(
+        "matches an absent ADMD against any-ADMD %o in either direction",
+        (value) => {
+            const absent = new BuiltInStandardAttributes();
+            const any = new BuiltInStandardAttributes(undefined, value);
+            expect(absent.isEqualADMD(any)).toBe(true);
+            expect(any.isEqualADMD(absent)).toBe(true);
+            expect(absent.isEqualADMD(new BuiltInStandardAttributes())).toBe(true);
+            expect(new ORAddress(absent).isEqualADMD(new ORAddress(any))).toBe(true);
+            expect(new ORAddress(any).isEqualADMD(new ORAddress(absent))).toBe(true);
+        },
+    );
 
     it("compares PRMDs using case, space and numeric/printable equivalence", () => {
         const address = (prmd: { printable: string } | { numeric: string } | undefined) =>

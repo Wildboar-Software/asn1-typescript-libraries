@@ -13,7 +13,11 @@ export function standardAttributeValuesAreEqual(
         return a === b;
     }
     const normalize = (value: string): string => {
-        const spaced = value.trim().replace(/ +/g, " ");
+        let start = 0;
+        let end = value.length;
+        while (value[start] === " ") start++;
+        while (end > start && value[end - 1] === " ") end--;
+        const spaced = value.slice(start, end).replace(/ +/g, " ");
         return printableOrNumeric
             ? spaced.toUpperCase()
             : spaced.normalize("NFC").toLowerCase().toUpperCase().normalize("NFC");

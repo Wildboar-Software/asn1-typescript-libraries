@@ -539,10 +539,9 @@ export class BuiltInStandardAttributes {
      * @summary Whether two addresses name the same administration domain.
      * @description
      *
-     * A single-space ADMD is the X.400 "any ADMD" value. If either side has
-     * that value, the ADMDs are treated as equal. See ITU-T Recommendation
-     * X.402 (1999), section 18.3.1. Otherwise case and insignificant spaces
-     * are ignored (§18.4).
+     * A single-space ADMD is the X.400 "any ADMD" value (X.402 §18.3.1).
+     * This helper treats it as matching even an absent ADMD. Otherwise case
+     * and insignificant spaces are ignored (§18.4).
      *
      * @param other The other built-in standard attributes.
      * @returns `true` if the ADMDs match, or if either is the any-ADMD value.
