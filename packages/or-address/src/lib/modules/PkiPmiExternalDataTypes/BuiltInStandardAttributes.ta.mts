@@ -3,6 +3,7 @@ import {
     type ASN1Element as _Element,
     ASN1TagClass as _TagClass,
     type OPTIONAL,
+    isPrintableString,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { standardAttributeValuesAreEqual } from "../../comparison.mjs";
@@ -57,7 +58,7 @@ import {
     displayRFC2156ORAddressComponents,
     formatRFC2156Address,
 } from "../../display.mjs";
-import { escape_oraddress_attribute_value, isPrintableString } from "../../utils.mjs";
+import { escape_oraddress_attribute_value } from "../../utils.mjs";
 import { builtInStandardAttributesFromString } from "../../parse.mjs";
 import { type BuiltInStandardAttributesJSON } from "../../types.mjs";
 import { ORAddress } from "./ORAddress.ta.mjs";

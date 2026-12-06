@@ -4,9 +4,10 @@ import {
     type ASN1Element as _Element,
     ASN1TagClass as _TagClass,
     type PrintableString,
+    isPrintableString,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
-import { escape_oraddress_attribute_value, isPrintableString } from "../../utils.mjs";
+import { escape_oraddress_attribute_value } from "../../utils.mjs";
 import { type DomainDefinedAttributeJSON } from "../../types.mjs";
 import { ub_domain_defined_attribute_type_length } from "./ub-domain-defined-attribute-type-length.va.mjs";
 import { ub_domain_defined_attribute_value_length } from "./ub-domain-defined-attribute-value-length.va.mjs";

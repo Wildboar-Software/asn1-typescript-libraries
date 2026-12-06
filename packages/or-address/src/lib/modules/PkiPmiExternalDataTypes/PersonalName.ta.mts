@@ -4,9 +4,10 @@ import {
     ASN1TagClass as _TagClass,
     type OPTIONAL,
     type PrintableString,
+    isPrintableString,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
-import { escape_oraddress_attribute_value, isPrintableString } from "../../utils.mjs";
+import { escape_oraddress_attribute_value } from "../../utils.mjs";
 import { personalNameFieldsToRFC2156String } from "../../display.mjs";
 import { type PersonalNameJSON } from "../../types.mjs";
 import { ub_generation_qualifier_length } from "./ub-generation-qualifier-length.va.mjs";

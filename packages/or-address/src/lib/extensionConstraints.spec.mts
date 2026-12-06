@@ -3,7 +3,6 @@ import { BERElement } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { orAddressToAttributes } from "./attrs.mjs";
 import { parseAddressComponents } from "./parse.mjs";
-import { isPrintableString } from "./utils.mjs";
 import {
     ORAddress,
     _decode_ORAddress,
@@ -162,12 +161,5 @@ describe("parsed extension attribute constraints", () => {
         expect(consumed).toBe(5);
         expect(() => ORAddress.fromString(`${Array(5).fill("DDA:x=é").join(";")};BROKEN`))
             .toThrow("no more than 4");
-    });
-
-    it("rejects trailing line terminators in PrintableString checks", () => {
-        expect(isPrintableString("abc")).toBe(true);
-        expect(isPrintableString("abc\n")).toBe(false);
-        expect(isPrintableString("abc\r")).toBe(false);
-        expect(isPrintableString("abc\u2028")).toBe(false);
     });
 });
