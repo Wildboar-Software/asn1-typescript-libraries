@@ -35,10 +35,10 @@ import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
  * DER-encoded and then compared. X.400 addresses in certificates are rare
  * enough that this is cheaper than reimplementing O/R address equality here.
  *
- * With no `getMatcher`, the result agrees with
- * `generalNameToKey(a) === generalNameToKey(b)`. `getMatcher` is only used
- * for distinguished values inside a `directoryName`, and supplying one can
- * make two names compare equal even when their keys differ.
+ * `getMatcher` is only used for distinguished values inside a
+ * `directoryName`. The default directory-name key is heuristic and need not
+ * agree with this comparator, even without a matcher. Supplying a matcher can
+ * also make two names compare equal when their default keys differ.
  * This boolean API treats an indeterminate directory-name comparison as
  * not equal; use `compareName` when the distinction is needed.
  *

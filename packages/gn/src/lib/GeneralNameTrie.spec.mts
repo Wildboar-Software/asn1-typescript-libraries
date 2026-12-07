@@ -1,7 +1,8 @@
 import { ObjectIdentifier } from "@wildboar/asn1";
-import { BER, _encodePrintableString } from "@wildboar/asn1/functional";
+import { BER, _encodePrintableString, _encodeUTF8String } from "@wildboar/asn1/functional";
 import {
     AttributeTypeAndValue,
+    relativeDistinguishedNameToKey,
     type DistinguishedName,
 } from "@wildboar/dn";
 import type { GeneralName } from "./GeneralName.ta.mjs";
@@ -85,6 +86,25 @@ describe("GeneralNameTrie", () => {
         const [ _, x500Root ]  = trie.z__testingInternals();
         expect(x500Root.size).toBe(1);
         expect(trie.getValue(gn)).toBe(5);
+    });
+
+    it("indexes a UTF8String directory value containing the unit separator", () => {
+        const rdn = [new AttributeTypeAndValue(commonName, _encodeUTF8String("\x1F", BER))];
+        // Preparation cannot reduce this to a nonempty string, so the DN
+        // heuristic retains the raw unit separator in its key.
+        expect(relativeDistinguishedNameToKey(rdn)).toContain("\x1F");
+        const parent: GeneralName = { directoryName: { rdnSequence: [rdn] } };
+        const child: GeneralName = {
+            directoryName: {
+                rdnSequence: [rdn, [new AttributeTypeAndValue(commonName, printable("child"))]],
+            },
+        };
+        const trie = new GeneralNameTrie<number>();
+        expect(trie.setValue(parent, 1)).toBe(true);
+        expect(trie.setValue(child, 2)).toBe(true);
+        expect(trie.getValue(parent)).toBe(1);
+        expect(trie.getValue(child)).toBe(2);
+        expect(Array.from(trie.descendValues(child))).toEqual([1, 2]);
     });
 
     it("can index a value with an OID", () => {

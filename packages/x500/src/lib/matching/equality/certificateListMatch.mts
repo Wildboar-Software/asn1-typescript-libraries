@@ -161,7 +161,7 @@ function certificateListMatchTyped (
             // X.509 13.3.6 requires a shared name in at least one name form.
             // Use built-in keys for unordered matching, as in exact CRL
             // matching, rather than a quadratic pairwise name search.
-            const storedNames = new Set(distributionPoint.fullName.map(generalNameToKey));
+            const storedNames = new Set(distributionPoint.fullName.map((name) => generalNameToKey(name)));
             if (!a.distributionPoint.fullName.some((name) => storedNames.has(generalNameToKey(name)))) {
                 return false;
             }

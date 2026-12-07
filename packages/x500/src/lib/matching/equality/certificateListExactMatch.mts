@@ -93,7 +93,7 @@ function certificateListExactMatchTyped (
             // equality of the entire GeneralNames collection. As with other
             // unordered name comparisons, use built-in canonical keys rather
             // than custom matchers; intersection takes expected O(n + m) work.
-            const storedNames = new Set(stored.fullName.map(generalNameToKey));
+            const storedNames = new Set(stored.fullName.map((name) => generalNameToKey(name)));
             if (!a.distributionPoint.fullName.some((name) => storedNames.has(generalNameToKey(name)))) {
                 return false;
             }

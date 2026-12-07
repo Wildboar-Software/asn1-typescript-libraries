@@ -60,11 +60,20 @@ Comparison follows RFC 5280. The local-part of an email address is exact and
 the domain is case-insensitive. A DNS name is case-insensitive. A URI's scheme
 and host are case-insensitive and the rest is exact, so a `mailto:` URI (which
 has no host) only ignores case in the scheme. An `iPAddress` is compared as
-bytes, including the 8- and 32-octet range form. Without an equality matcher
-for directory names, `compareGeneralName(a, b)` is the same answer as
-`generalNameToKey(a) === generalNameToKey(b)`. An X.400 address is the
+bytes, including the 8- and 32-octet range form. Directory-name keys use the
+`@wildboar/dn` heuristic by default; they need not agree with
+`compareGeneralName`, even without a custom equality matcher. An X.400 address is the
 documented exception to the cheap comparison: both values are DER-encoded and
 then compared, because `@wildboar/or-address` has no field-by-field equality.
+
+For schema-aware directory-name keys, pass a `StringifyAttributeTypeAndValue`
+callback to `generalNameToKey` or the `GeneralNameTrie` constructor. It returns
+the complete, escaped attribute-type-and-value key, consistent with the
+intended equality rule. Returning `undefined` uses the DN heuristic for that
+attribute. A trie's callback and its results must remain stable for its
+lifetime. Trie RDN keys are escaped so they may contain U+001F and backslashes.
+When mapping names in TypeScript, use `names.map((name) => generalNameToKey(name))`;
+the optional second parameter is not an array index.
 
 ## Showcase
 

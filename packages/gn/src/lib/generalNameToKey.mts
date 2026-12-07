@@ -1,6 +1,6 @@
 import type { External } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
-import { nameToKey } from "@wildboar/dn";
+import { nameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
 import { _encode_ORAddress } from "@wildboar/or-address";
 import { elementKey } from "./compareElements.mjs";
 import type { GeneralName } from "./GeneralName.ta.mjs";
@@ -13,9 +13,8 @@ import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
  *
  * For a `Map` or a `Set`. Building the string allocates, and that is
  * expected: this is the many-to-many path. The key is the CHOICE alternative,
- * a colon, and a value normalized the same way {@link compareGeneralName}
- * compares that alternative, so two names compare equal (with no equality
- * matcher) exactly when their keys are equal.
+ * a colon, and a normalized value. Directory-name keys are heuristic by
+ * default and do not always agree with {@link compareGeneralName}.
  *
  * `rfc822Name` keeps the local-part as written and lowercases only `A`-`Z` in
  * the domain. `dNSName` lowercases `A`-`Z`. A URI lowercases `A`-`Z` in the
@@ -23,11 +22,20 @@ import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
  * `EDIPartyName.toKey()`. `x400Address` is `#` and the hexadecimal DER
  * encoding, which is the one comparison that has to encode.
  *
+ * A supplied `stringifyAtav` can override directory attribute keys. It must
+ * return a complete, escaped attribute-type-and-value key consistent with the
+ * intended equality rule. Returning `undefined` uses the DN heuristic for
+ * that attribute.
+ *
  * @param gn The general name
+ * @param stringifyAtav Optional directory attribute key formatter
  * @returns A string that can be used as a map key
  * @function
  */
-export function generalNameToKey(gn: GeneralName): string {
+export function generalNameToKey(
+    gn: GeneralName,
+    stringifyAtav?: StringifyAttributeTypeAndValue,
+): string {
     if ("otherName" in gn) {
         return otherNameKey(gn.otherName);
     }
@@ -41,7 +49,10 @@ export function generalNameToKey(gn: GeneralName): string {
         return `x400Address:#${bytesToHex(_encode_ORAddress(gn.x400Address, DER).toBytes())}`;
     }
     if ("directoryName" in gn) {
-        return `directoryName:${nameToKey(gn.directoryName)}`;
+        // Array.prototype.map passes an index as its second argument. Existing
+        // callers use map(generalNameToKey), so only a function is a formatter.
+        const stringify = typeof stringifyAtav === "function" ? stringifyAtav : undefined;
+        return `directoryName:${nameToKey(gn.directoryName, stringify)}`;
     }
     if ("ediPartyName" in gn) {
         return `ediPartyName:${gn.ediPartyName.toKey()}`;

@@ -39,5 +39,6 @@ export {
     type GeneralNameJSON,
 } from "./lib/generalNameToJSON.mjs";
 export { generalNameToKey } from "./lib/generalNameToKey.mjs";
+export type { StringifyAttributeTypeAndValue } from "@wildboar/dn";
 export { generalNameToString } from "./lib/generalNameToString.mjs";
 export { getGeneralNameEncodedLength } from "./lib/getGeneralNameEncodedLength.mjs";

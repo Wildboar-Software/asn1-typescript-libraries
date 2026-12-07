@@ -1,5 +1,5 @@
 import type { GeneralName } from "./GeneralName.ta.mjs";
-import { relativeDistinguishedNameToKey } from "@wildboar/dn";
+import { relativeDistinguishedNameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
 
 const ASCII_UNIT_SEPARATOR: "\x1F" = "\x1F";
 
@@ -27,9 +27,20 @@ function domainToASCII(domain: string): string {
  * character separates the labels in the key. `setValue` returns `false` for
  * such a name, and for any alternative that is not hierarchical.
  *
+ * An optional constructor callback supplies directory attribute keys. When it
+ * returns `undefined`, the DN heuristic is used for that attribute. Its
+ * results must remain stable for the lifetime of the trie. RDN keys are
+ * escaped before joining, so they can contain U+001F or backslashes.
+ *
  * @typeParam V The value stored at each name
  */
 export class GeneralNameTrie<V> {
+    private readonly stringifyAtav: StringifyAttributeTypeAndValue | undefined;
+
+    constructor(stringifyAtav?: StringifyAttributeTypeAndValue) {
+        this.stringifyAtav = stringifyAtav;
+    }
+
     /** @internal */
     protected dnsRoot: Map<string, V> = new Map();
     /** @internal */
@@ -52,8 +63,11 @@ export class GeneralNameTrie<V> {
                 .reverse();
             return [ needle, this.dnsRoot ];
         } else if ("directoryName" in gn && ("rdnSequence" in gn.directoryName)) {
-            const needle: string[] = gn.directoryName.rdnSequence
-                .map((rdn) => relativeDistinguishedNameToKey(rdn));
+            // JSON quotes and escapes each key, so an embedded unit separator
+            // or backslash cannot be confused with an RDN boundary.
+            const needle = gn.directoryName.rdnSequence.map(
+                (rdn) => JSON.stringify(relativeDistinguishedNameToKey(rdn, this.stringifyAtav)),
+            );
             return [ needle, this.x500Root ];
         } else if ("registeredID" in gn) {
             const needle: string[] = gn.registeredID.nodes.map((n) => n.toString());
@@ -77,7 +91,7 @@ export class GeneralNameTrie<V> {
      *  well-defined hierarchical structure.
      * @param value The value to set for the given general name.
      * @returns `true` if the general name was inserted, or `false` if it did
-     *  not have a known, hierarchical variant.
+     *  not have a known, hierarchical variant or could not be keyed.
      */
     public setValue (gn: GeneralName, value: V): boolean {
         const needleAndHaystack: [ string[], Map<string, V> ] | null
