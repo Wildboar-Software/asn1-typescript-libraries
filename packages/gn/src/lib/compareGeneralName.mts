@@ -1,4 +1,5 @@
 import {
+    ASN1Error,
     type ASN1Element,
     type External,
     type OBJECT_IDENTIFIER,
@@ -12,6 +13,7 @@ import {
 import { _encode_ORAddress } from "@wildboar/or-address";
 import { compareElements } from "./compareElements.mjs";
 import type { GeneralName } from "./GeneralName.ta.mjs";
+import { validateKnownIA5Element } from "./ia5.mjs";
 import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
 
 /**
@@ -41,6 +43,8 @@ import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
  * also make two names compare equal when their default keys differ.
  * This boolean API treats an indeterminate directory-name comparison as
  * not equal; use `compareName` when the distinction is needed.
+ * An IA5 alternative containing a non-IA5 character is also not equal,
+ * including to itself.
  *
  * @param a One general name
  * @param b The other general name
@@ -93,7 +97,17 @@ export function compareGeneralName(
         || "uniformResourceIdentifier" in b || "iPAddress" in b || "registeredID" in b) {
         return false;
     }
-    return compareElements(a as ASN1Element, b as ASN1Element);
+    // All recognized alternatives have been handled, leaving raw elements.
+    try {
+        validateKnownIA5Element(a);
+        validateKnownIA5Element(b);
+    } catch (error) {
+        if (error instanceof ASN1Error) {
+            return false;
+        }
+        throw error;
+    }
+    return compareElements(a, b);
 }
 
 function otherNameEqual(a: External, b: External): boolean {

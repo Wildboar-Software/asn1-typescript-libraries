@@ -1,6 +1,6 @@
 /* eslint-disable */
 import {
-    type ASN1Element as _Element,
+    ASN1Element as _Element,
     ASN1TagClass as _TagClass,
     type IA5String,
     type INSTANCE_OF,
@@ -19,6 +19,10 @@ import {
     _decode_ORAddress,
     _encode_ORAddress,
 } from "@wildboar/or-address";
+import { decodeIA5String, requireIA5String, validateKnownIA5Element } from "./ia5.mjs";
+
+const encodeIA5String: $.ASN1Encoder<IA5String> = (value, elGetter) =>
+    $._encodeIA5String(requireIA5String(value, "GeneralName"), elGetter);
 
 /**
  * @summary GeneralName
@@ -78,6 +82,7 @@ let _cached_decoder_for_GeneralName: $.ASN1Decoder<GeneralName> | null = null;
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {GeneralName} The decoded data structure.
+ * @throws {ASN1CharactersError} If an IA5 alternative contains a non-IA5 octet.
  */
 export function _decode_GeneralName(el: _Element): GeneralName {
     if (!_cached_decoder_for_GeneralName) {
@@ -89,11 +94,11 @@ export function _decode_GeneralName(el: _Element): GeneralName {
                 ],
                 "CONTEXT 1": [
                     "rfc822Name",
-                    $._decode_implicit<IA5String>(() => $._decodeIA5String),
+                    $._decode_implicit<IA5String>(() => decodeIA5String),
                 ],
                 "CONTEXT 2": [
                     "dNSName",
-                    $._decode_implicit<IA5String>(() => $._decodeIA5String),
+                    $._decode_implicit<IA5String>(() => decodeIA5String),
                 ],
                 "CONTEXT 3": [
                     "x400Address",
@@ -111,7 +116,7 @@ export function _decode_GeneralName(el: _Element): GeneralName {
                 ],
                 "CONTEXT 6": [
                     "uniformResourceIdentifier",
-                    $._decode_implicit<IA5String>(() => $._decodeIA5String),
+                    $._decode_implicit<IA5String>(() => decodeIA5String),
                 ],
                 "CONTEXT 7": [
                     "iPAddress",
@@ -138,8 +143,15 @@ let _cached_encoder_for_GeneralName: $.ASN1Encoder<GeneralName> | null = null;
  * @param value The element being encoded.
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The GeneralName, encoded as an ASN.1 Element.
+ * @throws {SyntaxError} If an IA5 alternative contains a non-IA5 character.
+ * @throws {ASN1CharactersError} If a raw element with an IA5 tag contains a non-IA5 octet.
  */
 export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<GeneralName>): _Element {
+    // Raw extension elements pass through the CHOICE encoder unchanged. Do
+    // not let an element with a known IA5 tag bypass repertoire validation.
+    if (_Element.isElement(value)) {
+        validateKnownIA5Element(value);
+    }
     if (!_cached_encoder_for_GeneralName) {
         _cached_encoder_for_GeneralName = $._encode_choice<GeneralName>(
             {
@@ -152,13 +164,13 @@ export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<
                 rfc822Name: $._encode_implicit(
                     _TagClass.context,
                     1,
-                    () => $._encodeIA5String,
+                    () => encodeIA5String,
                     $.BER
                 ),
                 dNSName: $._encode_implicit(
                     _TagClass.context,
                     2,
-                    () => $._encodeIA5String,
+                    () => encodeIA5String,
                     $.BER
                 ),
                 x400Address: $._encode_implicit(
@@ -182,7 +194,7 @@ export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<
                 uniformResourceIdentifier: $._encode_implicit(
                     _TagClass.context,
                     6,
-                    () => $._encodeIA5String,
+                    () => encodeIA5String,
                     $.BER
                 ),
                 iPAddress: $._encode_implicit(

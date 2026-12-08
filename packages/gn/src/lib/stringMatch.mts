@@ -1,11 +1,13 @@
+import { isIA5String, requireIA5String } from "./ia5.mjs";
+
 /**
  * @summary Case handling for the IA5 alternatives of `GeneralName`
  * @description
  *
  * RFC 5280 compares `rfc822Name` with an exact local-part and a
  * case-insensitive domain, `dNSName` case-insensitively, and a URI's scheme
- * and host case-insensitively (section 7.4) with the rest exact. These values
- * are IA5, so `toLowerCase` folds only `A`-`Z` and does not change the length.
+ * and host case-insensitively (section 7.4) with the rest exact. Inputs are
+ * checked for IA5 before `toLowerCase`, so it folds only `A`-`Z`.
  *
  * `bench/compareGeneralName.mjs` timed an index scan against `toLowerCase`
  * and `slice`. `toLowerCase` won on every case, including mismatches, because
@@ -81,6 +83,9 @@ export function rfc822Equal(a: string, b: string): boolean {
     if (a.length !== b.length) {
         return false;
     }
+    if (!isIA5String(a) || !isIA5String(b)) {
+        return false;
+    }
     const at: number = a.lastIndexOf("@");
     if (b.lastIndexOf("@") !== at) {
         return false;
@@ -94,12 +99,16 @@ export function rfc822Equal(a: string, b: string): boolean {
 
 /** @internal */
 export function dnsEqual(a: string, b: string): boolean {
-    return a.length === b.length && a.toLowerCase() === b.toLowerCase();
+    return a.length === b.length && isIA5String(a) && isIA5String(b)
+        && a.toLowerCase() === b.toLowerCase();
 }
 
 /** @internal */
 export function uriEqual(a: string, b: string): boolean {
     if (a.length !== b.length) {
+        return false;
+    }
+    if (!isIA5String(a) || !isIA5String(b)) {
         return false;
     }
     const schemeEnd: number = a.indexOf(":");
@@ -124,6 +133,7 @@ export function uriEqual(a: string, b: string): boolean {
 
 /** @internal */
 export function rfc822Key(s: string): string {
+    requireIA5String(s, "rfc822Name");
     const at: number = s.lastIndexOf("@");
     if (at < 0) {
         return s;
@@ -133,11 +143,13 @@ export function rfc822Key(s: string): string {
 
 /** @internal */
 export function dnsKey(s: string): string {
+    requireIA5String(s, "dNSName");
     return s.toLowerCase();
 }
 
 /** @internal */
 export function uriKey(s: string): string {
+    requireIA5String(s, "uniformResourceIdentifier");
     const schemeEnd: number = s.indexOf(":");
     if (schemeEnd < 0) {
         return s;

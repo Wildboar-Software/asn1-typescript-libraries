@@ -23,13 +23,14 @@ import {
 } from "./EDIPartyName.ta.mjs";
 import type { GeneralName } from "./GeneralName.ta.mjs";
 import { bytesToHex, hexToBytes } from "./hex.mjs";
+import { requireIA5String, validateKnownIA5Element } from "./ia5.mjs";
 
 /**
  * @summary Reversible JSON for a `GeneralName`
  * @description
  *
- * One key, the CHOICE alternative. `generalNameFromJSON` reverses it, with
- * one exception noted on `x400Address`.
+ * One key, the CHOICE alternative. `generalNameFromJSON` reverses valid
+ * values, with one exception noted on `x400Address`.
  */
 export type GeneralNameJSON =
     | { otherName: { "type-id": string; value: string } }
@@ -74,6 +75,8 @@ export type GeneralNameJER =
  * {@link nameToJSON}. An unrecognized alternative is `{ "_unrecognized":
  * "#hex" }`; an identifier cannot start with `_`, so this cannot collide
  * with a real alternative.
+ * IA5 alternatives are preserved verbatim, including invalid characters, for
+ * diagnostics. Such values cannot be read back by {@link generalNameFromJSON}.
  *
  * @param gn The general name
  * @returns A single-key object
@@ -161,6 +164,7 @@ export function generalNameToJER(gn: GeneralName): GeneralNameJER {
  * @param json A single-key object from {@link generalNameToJSON}
  * @returns The general name
  * @throws {SyntaxError} If `json` is malformed, or an X.400 address has extension attributes
+ * @throws {ASN1CharactersError} If a raw element with an IA5 tag contains a non-IA5 octet
  * @function
  */
 export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
@@ -171,10 +175,10 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
         return { otherName: otherNameFromJSON(json.otherName) };
     }
     if ("rfc822Name" in json) {
-        return { rfc822Name: requireString(json.rfc822Name, "rfc822Name") };
+        return { rfc822Name: requireIA5String(requireString(json.rfc822Name, "rfc822Name"), "rfc822Name") };
     }
     if ("dNSName" in json) {
-        return { dNSName: requireString(json.dNSName, "dNSName") };
+        return { dNSName: requireIA5String(requireString(json.dNSName, "dNSName"), "dNSName") };
     }
     if ("x400Address" in json) {
         return { x400Address: orAddressFromJSON(json.x400Address) };
@@ -187,8 +191,8 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
     }
     if ("uniformResourceIdentifier" in json) {
         return {
-            uniformResourceIdentifier: requireString(
-                json.uniformResourceIdentifier,
+            uniformResourceIdentifier: requireIA5String(
+                requireString(json.uniformResourceIdentifier, "uniformResourceIdentifier"),
                 "uniformResourceIdentifier",
             ),
         };
@@ -200,7 +204,9 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
         return { registeredID: ObjectIdentifier.fromString(requireString(json.registeredID, "registeredID")) };
     }
     if ("_unrecognized" in json) {
-        return elementFromHex(requireString(json._unrecognized, "_unrecognized"));
+        const el = elementFromHex(requireString(json._unrecognized, "_unrecognized"));
+        validateKnownIA5Element(el);
+        return el;
     }
     throw new SyntaxError("GeneralName JSON must contain one alternative");
 }

@@ -2,6 +2,7 @@ import { ObjectIdentifier } from "@wildboar/asn1";
 import { rdnSequenceFromStringX520 } from "@wildboar/dn";
 import { ORAddress } from "@wildboar/or-address";
 import type { GeneralName } from "./GeneralName.ta.mjs";
+import { requireIA5String } from "./ia5.mjs";
 import { ipAddressFromString } from "./ipAddress.mjs";
 import { otherNameFromString } from "./otherNameToString.mjs";
 
@@ -49,13 +50,13 @@ export function generalNameFromString(text: string): GeneralName {
     switch (alternative) {
         case "rfc822name":
         case "rfc822":
-            return { rfc822Name: requireIa5(value, alternative) };
+            return { rfc822Name: requireIA5String(value, alternative) };
         case "dnsname":
         case "dns":
-            return { dNSName: requireIa5(value, alternative) };
+            return { dNSName: requireIA5String(value, alternative) };
         case "uniformresourceidentifier":
         case "uri":
-            return { uniformResourceIdentifier: requireIa5(value, alternative) };
+            return { uniformResourceIdentifier: requireIA5String(value, alternative) };
         case "ipaddress":
         case "ip":
             return { iPAddress: ipAddressFromString(value) };
@@ -83,15 +84,6 @@ export function generalNameFromString(text: string): GeneralName {
         default:
             throw new SyntaxError(`unknown GeneralName alternative: ${alternative}`);
     }
-}
-
-function requireIa5(value: string, alternative: string): string {
-    for (let i: number = 0; i < value.length; i++) {
-        if (value.charCodeAt(i) > 0x7F) {
-            throw new SyntaxError(`${alternative} must be an IA5String`);
-        }
-    }
-    return value;
 }
 
 export default generalNameFromString;

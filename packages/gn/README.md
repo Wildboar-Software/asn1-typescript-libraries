@@ -50,11 +50,11 @@ malformed value throw `SyntaxError`. A malformed `registeredID`, or a
 `HardwareModuleName` `hwType` that is not a valid object identifier, throws
 the `Error` from `ObjectIdentifier.fromString`.
 
-`generalNameFromJSON` reverses `generalNameToJSON`, except for an X.400 address
-whose JSON has a non-empty `extension-attributes`. `ORAddress.toJSON()` does
-not keep those values, so this throws `SyntaxError` instead of dropping them.
-`generalNameToJER` is not reversed: an `otherName` value there is whatever the
-value element's `toJSON()` returns.
+For valid names, `generalNameFromJSON` reverses `generalNameToJSON`, except for
+an X.400 address whose JSON has a non-empty `extension-attributes`.
+`ORAddress.toJSON()` does not keep those values, so this throws `SyntaxError`
+instead of dropping them. `generalNameToJER` is not reversed: an `otherName`
+value there is whatever the value element's `toJSON()` returns.
 
 Comparison follows RFC 5280. The local-part of an email address is exact and
 the domain is case-insensitive. A DNS name is case-insensitive. A URI's scheme
