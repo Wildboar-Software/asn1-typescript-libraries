@@ -37,6 +37,10 @@ For a `GeneralName` the package provides:
 - `GeneralNameTrie`, a prefix trie of DNS names, directory names, and object
   identifiers
 
+For DNS names, the trie strips a leading `*.`: `*.example.com` and
+`example.com` use the same node, which applies to the base and all descendants.
+A lone `*` denotes the DNS root. This is not TLS wildcard identity matching.
+
 `generalNameFromString` is a best effort, not an inverse of
 `generalNameToString`. It accepts `rfc822Name`, `dNSName`,
 `uniformResourceIdentifier`, `iPAddress` (including a prefix such as

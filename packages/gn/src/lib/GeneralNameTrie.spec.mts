@@ -134,6 +134,169 @@ describe("GeneralNameTrie", () => {
         expect(trie.getValue(gn)).toBeUndefined();
     });
 
+    it("does not interpret DNS names as URLs or silently discard characters", () => {
+        const trie = new GeneralNameTrie<string>();
+        expect(trie.setValue({ dNSName: "." }, "root")).toBe(true);
+        expect(trie.setValue({ dNSName: "example.com" }, "zone")).toBe(true);
+        const invalid = [
+            "example.com/path",
+            "example.com:443",
+            "https://example.com",
+            "http:example.com",
+            "intruder@example.com",
+            "example.com?query",
+            "example.com#fragment",
+            "example.com\\path",
+            "ex%61mple.com",
+            " example.com",
+            "example.com ",
+            "exa\tmple.com",
+            "example.com\n",
+            "example.\x1Fcom",
+            "example.\u0085com",
+            "example.\u200Bcom",
+            "exa\u00ADmple.com",
+            "example.com\uFEFF",
+            "a\u200Cb.example",
+            "example\u00A0.com",
+            "example\uFF0Fpath.com",
+            "intruder\uFF20example.com",
+            ".example.com",
+            "example..com",
+            "example.com..",
+            "\uD800.example",
+            "a;b.example",
+            "a!b.example",
+            "-bad.example",
+            "bad-.example",
+            "_service.example",
+            "bücher.a;b.example",
+            "bücher.-bad.example",
+        ];
+        for (const domain of invalid) {
+            const name: GeneralName = { dNSName: domain };
+            expect(trie.setValue(name, "invalid"), domain).toBe(false);
+            expect(trie.getValue(name), domain).toBeUndefined();
+            expect(Array.from(trie.descendValues(name)), domain).toEqual([]);
+            expect(Array.from(trie.descendOptionalValues(name)), domain).toEqual([]);
+        }
+        expect(trie.getValue({ dNSName: "." })).toBe("root");
+        expect(trie.getValue({ dNSName: "example.com" })).toBe("zone");
+    });
+
+    it("enforces DNS label and complete-name length limits", () => {
+        const trie = new GeneralNameTrie<string>();
+        const label63 = "a".repeat(63);
+        const valid = [label63, label63, label63, "b".repeat(61)].join(".");
+        const tooLong = [label63, label63, label63, "b".repeat(62)].join(".");
+        expect(valid.length).toBe(253);
+        expect(tooLong.length).toBe(254);
+        expect(trie.setValue({ dNSName: valid }, "valid")).toBe(true);
+        expect(trie.getValue({ dNSName: `${valid}.` })).toBe("valid");
+        expect(trie.setValue({ dNSName: tooLong }, "invalid")).toBe(false);
+        expect(trie.getValue({ dNSName: tooLong })).toBeUndefined();
+        expect(trie.setValue({ dNSName: `${"a".repeat(64)}.example` }, "invalid")).toBe(false);
+        expect(trie.setValue({ dNSName: `${"a".repeat(60)}ü.example` }, "invalid")).toBe(false);
+    });
+
+    it("matches valid ASCII labels case-insensitively", () => {
+        const trie = new GeneralNameTrie<string>();
+        expect(trie.setValue({ dNSName: "Z-9.Example" }, "valid")).toBe(true);
+        expect(trie.getValue({ dNSName: "z-9.EXAMPLE." })).toBe("valid");
+        expect(trie.setValue({ dNSName: "1.2" }, "numeric")).toBe(true);
+        expect(trie.getValue({ dNSName: "1.2" })).toBe("numeric");
+    });
+
+    it("keeps numeric-looking DNS labels distinct instead of rewriting IPv4", () => {
+        const trie = new GeneralNameTrie<string>();
+        const values = [
+            ["0x1", "hex"],
+            ["0x01", "hex-leading-zero"],
+            ["010.001.000.001", "octal-looking"],
+            ["8.1.0.1", "decimal"],
+            ["0x7f.0.0.1", "hex-address-looking"],
+            ["127.0.0.1", "address-looking"],
+        ] as const;
+        for (const [domain, value] of values) {
+            expect(trie.setValue({ dNSName: domain }, value)).toBe(true);
+        }
+        for (const [domain, value] of values) {
+            expect(trie.getValue({ dNSName: domain }), domain).toBe(value);
+        }
+        expect(trie.setValue({ dNSName: "www.0x1" }, "child")).toBe(true);
+        expect(Array.from(trie.descendValues({ dNSName: "www.0x1" }))).toEqual(["hex", "child"]);
+        expect(Array.from(trie.descendValues({ dNSName: "www.0x01" }))).toEqual(["hex-leading-zero"]);
+        expect(trie.setValue({ dNSName: "bücher.0x1" }, "idn-child")).toBe(true);
+        expect(trie.getValue({ dNSName: "xn--bcher-kva.0x1" })).toBe("idn-child");
+        expect(Array.from(trie.descendValues({ dNSName: "bücher.0x1" }))).toEqual(["hex", "idn-child"]);
+    });
+
+    it("normalizes IDNs and DNS separators without altering the hierarchy", () => {
+        const trie = new GeneralNameTrie<string>();
+        expect(trie.setValue({ dNSName: "xn--bcher-kva.example" }, "books")).toBe(true);
+        expect(trie.getValue({ dNSName: "BÜCHER.Example." })).toBe("books");
+        expect(trie.getValue({ dNSName: "BÜCHER。Example．" })).toBe("books");
+        expect(Array.from(trie.descendValues({ dNSName: "www.BÜCHER｡example" }))).toEqual(["books"]);
+        expect(trie.setValue({ dNSName: "xn--fa-hia.example" }, "sharp-s")).toBe(true);
+        expect(trie.getValue({ dNSName: "faß.example" })).toBe("sharp-s");
+        expect(trie.setValue({ dNSName: "xn--mgba3gch31f060k.example" }, "joiner")).toBe(true);
+        expect(trie.getValue({ dNSName: "نامه‌ای.example" })).toBe("joiner");
+        expect(trie.setValue({ dNSName: "*.example" }, "wildcard-label")).toBe(true);
+        expect(trie.getValue({ dNSName: "*.example" })).toBe("wildcard-label");
+        expect(trie.getValue({ dNSName: "example" })).toBe("wildcard-label");
+        expect(trie.getValue({ dNSName: "www.example" })).toBeUndefined();
+        expect(Array.from(trie.descendValues({ dNSName: "www.example" }))).toEqual(["wildcard-label"]);
+    });
+
+    it("indexes a leading DNS wildcard at its base for all trie operations", () => {
+        const trie = new GeneralNameTrie<string>();
+        expect(trie.setValue({ dNSName: "*.Example.COM" }, "wildcard")).toBe(true);
+        expect(trie.getValue({ dNSName: "example.com" })).toBe("wildcard");
+        expect(trie.getValue({ dNSName: "*.EXAMPLE.COM." })).toBe("wildcard");
+        expect(trie.getValue({ dNSName: "www.example.com" })).toBeUndefined();
+        expect(Array.from(trie.descendValues({ dNSName: "example.com" }))).toEqual(["wildcard"]);
+        expect(Array.from(trie.descendValues({ dNSName: "*.example.com" }))).toEqual(["wildcard"]);
+        expect(Array.from(trie.descendValues({ dNSName: "www.example.com" }))).toEqual(["wildcard"]);
+        expect(Array.from(trie.descendValues({ dNSName: "a.b.example.com" }))).toEqual(["wildcard"]);
+        expect(trie.setValue({ dNSName: "example.com" }, "replacement")).toBe(true);
+        expect(trie.getValue({ dNSName: "*.example.com" })).toBe("replacement");
+        expect(trie.z__testingInternals()[0]?.size).toBe(1);
+        expect(trie.setValue({ dNSName: "www.example.com" }, "host")).toBe(true);
+        expect(Array.from(trie.descendValues({ dNSName: "*.www.example.com" })))
+            .toEqual(["replacement", "host"]);
+        expect(Array.from(trie.descendOptionalValues({ dNSName: "*.www.example.com" })))
+            .toEqual([undefined, "replacement", "host"]);
+    });
+
+    it("maps a lone wildcard to the DNS root exactly once", () => {
+        const trie = new GeneralNameTrie<number>();
+        expect(Array.from(trie.descendOptionalValues({ dNSName: "*" }))).toEqual([]);
+        expect(trie.setValue({ dNSName: "*" }, 0)).toBe(true);
+        for (const domain of ["*", "*.", ".", ""]) {
+            expect(trie.getValue({ dNSName: domain })).toBe(0);
+            expect(Array.from(trie.descendOptionalValues({ dNSName: domain }))).toEqual([0]);
+            expect(Array.from(trie.descendValues({ dNSName: domain }))).toEqual([0]);
+        }
+        expect(Array.from(trie.descendValues({ dNSName: "example.com" }))).toEqual([0]);
+    });
+
+    it("truncates a leading wildcard after IDN and separator normalization", () => {
+        const trie = new GeneralNameTrie<string>();
+        expect(trie.setValue({ dNSName: "*。BÜCHER.Example．" }, "books")).toBe(true);
+        expect(trie.getValue({ dNSName: "xn--bcher-kva.example" })).toBe("books");
+        expect(trie.getValue({ dNSName: "*.bücher.example" })).toBe("books");
+        expect(Array.from(trie.descendValues({ dNSName: "shop.bücher.example" }))).toEqual(["books"]);
+    });
+
+    it("only truncates the leftmost complete wildcard label", () => {
+        const trie = new GeneralNameTrie<string>();
+        expect(trie.setValue({ dNSName: "*.*.example" }, "inner-wildcard")).toBe(true);
+        expect(trie.getValue({ dNSName: "*.*.example" })).toBe("inner-wildcard");
+        expect(trie.getValue({ dNSName: "example" })).toBeUndefined();
+        expect(Array.from(trie.descendValues({ dNSName: "www.*.example" }))).toEqual(["inner-wildcard"]);
+        expect(trie.setValue({ dNSName: "foo*.example" }, "partial")).toBe(false);
+    });
+
     it("can index a value with the DNS root '.'", () => {
         const gn: GeneralName = {
             dNSName: ".",

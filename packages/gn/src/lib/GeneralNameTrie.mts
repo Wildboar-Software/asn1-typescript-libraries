@@ -2,13 +2,57 @@ import type { GeneralName } from "./GeneralName.ta.mjs";
 import { relativeDistinguishedNameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
 
 const ASCII_UNIT_SEPARATOR: "\x1F" = "\x1F";
+const URL_DELIMITERS_OR_CONTROLS: RegExp = /[\u0000-\u0020\u007F-\u009F#%/:?@[\\\]]/;
+const ASCII_ONLY: RegExp = /^[\x00-\x7F]+$/;
+const UNICODE_DOTS: RegExp = /[\u3002\uFF0E\uFF61]/g;
+const JOIN_CONTROLS: RegExp = /[\u200C\u200D]/g;
+const DEFAULT_IGNORABLE: RegExp = /\p{Default_Ignorable_Code_Point}/u;
+const DNS_LABEL: RegExp = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
 
-// Polyfill for Node.js so we can use fewer Node.js-specific APIs.
-function domainToASCII(domain: string): string {
-    if (domain === "." || domain === "") {
+function isValidASCIIName(name: string): boolean {
+    return name.length <= 253
+        && name.split(".").every((label) => label === "*" || DNS_LABEL.test(label));
+}
+
+// The URL API supplies IDN conversion in browsers and Node. Reject URL syntax
+// first, and append a nonnumeric label so it cannot interpret DNS as IPv4.
+function domainToASCII(domain: string): string | undefined {
+    if (URL_DELIMITERS_OR_CONTROLS.test(domain)) {
+        return undefined;
+    }
+    const dotted: string = domain.replace(UNICODE_DOTS, ".");
+    if (dotted === "." || dotted === "") {
         return "";
     }
-    return new URL(`http://${domain}`).hostname;
+    const name: string = dotted.endsWith(".") ? dotted.slice(0, -1) : dotted;
+    if (name.startsWith(".") || name.endsWith(".") || name.includes("..")) {
+        return undefined;
+    }
+    // ASCII does not mean valid DNS: validate each label before case folding.
+    // Avoid URL parsing here, which can reinterpret numeric labels as IPv4.
+    if (ASCII_ONLY.test(name)) {
+        return isValidASCIIName(name) ? name.toLowerCase() : undefined;
+    }
+    // UTS #46 may silently delete these characters. Join controls have
+    // context-sensitive IDNA rules and are checked by the URL conversion.
+    if (DEFAULT_IGNORABLE.test(name.replace(JOIN_CONTROLS, ""))) {
+        return undefined;
+    }
+    try {
+        const suffix: string = ".invalid";
+        const hostname: string = new URL(`http://${name}${suffix}`).hostname;
+        if (!hostname.endsWith(suffix)) {
+            return undefined;
+        }
+        const ascii: string = hostname.slice(0, -suffix.length);
+        if (!isValidASCIIName(ascii)
+            || ascii.split(".").length !== name.split(".").length) {
+            return undefined;
+        }
+        return ascii.toLowerCase();
+    } catch {
+        return undefined;
+    }
 }
 
 /**
@@ -23,9 +67,20 @@ function domainToASCII(domain: string): string {
  * are taken from the root arc outward.
  *
  * A trailing dot on a DNS name is stripped, and `.` and the empty string are
- * the DNS root. A DNS name that contains U+001F cannot be stored: that
- * character separates the labels in the key. `setValue` returns `false` for
- * such a name, and for any alternative that is not hierarchical.
+ * the DNS root. Unicode names are converted to ASCII. URL delimiters, percent
+ * escapes, controls, invalid label syntax or lengths, ignored Unicode
+ * characters (other than contextual join controls), and failed IDN
+ * conversions are rejected; `setValue` returns `false`, `getValue` returns
+ * `undefined`, and descent yields nothing. Unicode conversion uses the
+ * runtime's URL/IDNA processing; this is not a complete DNS or
+ * certificate-profile validator.
+ * An empty descent also occurs when a valid name has no stored matches, so
+ * validate untrusted names separately before applying security policies.
+ *
+ * A leading complete wildcard label is stripped: `*.example.com` and
+ * `example.com` name the same trie node, and `*` names the DNS root. The node
+ * is found for its base and all descendants. Other wildcard labels are
+ * literal. These prefix semantics are not TLS wildcard identity matching.
  *
  * An optional constructor callback supplies directory attribute keys. When it
  * returns `undefined`, the DN heuristic is used for that attribute. Its
@@ -50,17 +105,16 @@ export class GeneralNameTrie<V> {
 
     private getNeedleAndHaystack(gn: GeneralName): [ string[], Map<string, V> ] | null {
         if ("dNSName" in gn) {
-            if (gn.dNSName.indexOf("\x1F") > -1) {
+            const dnsName: string | undefined = domainToASCII(gn.dNSName);
+            if (dnsName === undefined) {
                 return null;
             }
-            let dnsName: string = gn.dNSName.trim();
-            if (dnsName.endsWith(".")) {
-                dnsName = dnsName.slice(0, -1);
-            }
-            const needle: string[] = domainToASCII(dnsName)
-                .toLowerCase()
-                .split(".")
-                .reverse();
+            const baseName: string = dnsName === "*"
+                ? ""
+                : dnsName.startsWith("*.")
+                    ? dnsName.slice(2)
+                    : dnsName;
+            const needle: string[] = baseName ? baseName.split(".").reverse() : [];
             return [ needle, this.dnsRoot ];
         } else if ("directoryName" in gn && ("rdnSequence" in gn.directoryName)) {
             // JSON quotes and escapes each key, so an embedded unit separator
@@ -108,7 +162,7 @@ export class GeneralNameTrie<V> {
     /**
      * @summary The value stored at exactly this name
      * @param gn The general name
-     * @returns The value, or `undefined` if this name was not stored
+     * @returns The value, or `undefined` if this name was invalid or not stored
      */
     public getValue(gn: GeneralName): V | undefined {
         const maybe: [ string[], Map<string, V> ] | null = this.getNeedleAndHaystack(gn);
@@ -130,7 +184,8 @@ export class GeneralNameTrie<V> {
      * the first yielded entry is the first label, arc, or RDN.
      *
      * @param gn The name to descend
-     * @yields The value at each level, or `undefined` where nothing was stored
+     * @yields The value at each level, or `undefined` where nothing was stored.
+     * Invalid names yield nothing.
      */
     public* descendOptionalValues(gn: GeneralName): IterableIterator<V | undefined> {
         const maybe: [ string[], Map<string, V> ] | null = this.getNeedleAndHaystack(gn);
