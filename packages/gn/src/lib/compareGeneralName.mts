@@ -21,16 +21,17 @@ import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
  * @description
  *
  * Returns `false` as soon as the two values use different CHOICE alternatives.
- * `rfc822Name`, `dNSName`, and `uniformResourceIdentifier` use `toLowerCase`
- * and `slice`. A benchmark found that faster than walking the characters,
- * because these strings are short (see `stringMatch`). `iPAddress` is a byte
- * loop. `directoryName` uses `compareName`.
+ * `rfc822Name` and `dNSName` use case folding; URI comparison uses a shared
+ * normalization form. `iPAddress` is a byte loop. `directoryName` uses
+ * `compareName`.
  *
- * Where this differs from a straight byte or character compare, it follows
- * RFC 5280: the domain of an email address is case-insensitive and the
- * local-part is not; a DNS name is case-insensitive; a URI's scheme and host
- * are case-insensitive and the rest is exact; an EDI party name uses
- * case-ignore directory-string matching.
+ * The domain of an email address is case-insensitive and the local-part is
+ * not; a DNS name is case-insensitive; URIs use WHATWG URL to approximate
+ * RFC 5280 section 7.4 normalization; an EDI party name uses case-ignore
+ * directory-string matching. URI comparison uses WHATWG URL semantics, which
+ * can merge distinct inputs (including numeric hosts or empty credentials)
+ * and may not match all equivalent URIs. Inputs URL cannot parse compare
+ * exactly; this is not URI validation.
  *
  * `x400Address` is the exception. `@wildboar/or-address` has no field-by-field
  * equality and does not keep the original encoding, so both addresses are

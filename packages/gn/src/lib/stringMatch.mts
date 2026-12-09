@@ -1,13 +1,14 @@
 import { isIA5String, requireIA5String } from "./ia5.mjs";
+import { normalizedURIKey } from "./uriNormalization.mjs";
 
 /**
  * @summary Case handling for the IA5 alternatives of `GeneralName`
  * @description
  *
  * RFC 5280 compares `rfc822Name` with an exact local-part and a
- * case-insensitive domain, `dNSName` case-insensitively, and a URI's scheme
- * and host case-insensitively (section 7.4) with the rest exact. Inputs are
- * checked for IA5 before `toLowerCase`, so it folds only `A`-`Z`.
+ * case-insensitive domain, and `dNSName` case-insensitively. URI comparison
+ * uses a shared approximation of RFC 5280 section 7.4. Inputs are checked for
+ * IA5 before case folding.
  *
  * `bench/compareGeneralName.mjs` timed an index scan against `toLowerCase`
  * and `slice`. `toLowerCase` won on every case, including mismatches, because
@@ -105,30 +106,10 @@ export function dnsEqual(a: string, b: string): boolean {
 
 /** @internal */
 export function uriEqual(a: string, b: string): boolean {
-    if (a.length !== b.length) {
-        return false;
-    }
     if (!isIA5String(a) || !isIA5String(b)) {
         return false;
     }
-    const schemeEnd: number = a.indexOf(":");
-    if (schemeEnd < 0 || b.indexOf(":") !== schemeEnd) {
-        return a === b;
-    }
-    if (a.slice(0, schemeEnd).toLowerCase() !== b.slice(0, schemeEnd).toLowerCase()) {
-        return false;
-    }
-    const hostA = hostSpan(a, schemeEnd + 1);
-    const hostB = hostSpan(b, schemeEnd + 1);
-    if (!hostA || !hostB || hostA.start !== hostB.start || hostA.end !== hostB.end) {
-        if (!hostA && !hostB) {
-            return a.slice(schemeEnd) === b.slice(schemeEnd);
-        }
-        return false;
-    }
-    return a.slice(schemeEnd, hostA.start) === b.slice(schemeEnd, hostA.start)
-        && a.slice(hostA.start, hostA.end).toLowerCase() === b.slice(hostB.start, hostB.end).toLowerCase()
-        && a.slice(hostA.end) === b.slice(hostB.end);
+    return normalizedURIKey(a) === normalizedURIKey(b);
 }
 
 /** @internal */
@@ -150,17 +131,5 @@ export function dnsKey(s: string): string {
 /** @internal */
 export function uriKey(s: string): string {
     requireIA5String(s, "uniformResourceIdentifier");
-    const schemeEnd: number = s.indexOf(":");
-    if (schemeEnd < 0) {
-        return s;
-    }
-    const host = hostSpan(s, schemeEnd + 1);
-    const scheme: string = s.slice(0, schemeEnd).toLowerCase();
-    if (!host) {
-        return scheme + s.slice(schemeEnd);
-    }
-    return scheme
-        + s.slice(schemeEnd, host.start)
-        + s.slice(host.start, host.end).toLowerCase()
-        + s.slice(host.end);
+    return normalizedURIKey(s);
 }

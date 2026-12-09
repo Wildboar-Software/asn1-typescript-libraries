@@ -105,6 +105,22 @@ describe.each([
             expected: true,
         },
         {
+            description: "a URI normalized by default port, path, and percent encoding",
+            asserted: { fullName: [{ uniformResourceIdentifier: "HTTPS://POINT.EXAMPLE:443/a/../%63rl" }] },
+            stored: new IssuingDistPointSyntax({ fullName: [
+                { uniformResourceIdentifier: "https://point.example/crl" },
+            ] }),
+            expected: true,
+        },
+        {
+            description: "URI reserved escapes are not path separators",
+            asserted: { fullName: [{ uniformResourceIdentifier: "https://point.example/a%2Fb" }] },
+            stored: new IssuingDistPointSyntax({ fullName: [
+                { uniformResourceIdentifier: "https://point.example/a/b" },
+            ] }),
+            expected: false,
+        },
+        {
             description: "a missing issuingDistributionPoint extension",
             asserted: { fullName: [{ dNSName: "point.example" }] },
             expected: false,

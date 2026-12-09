@@ -102,6 +102,18 @@ describe.each([
             stored: { fullName: [{ uniformResourceIdentifier: "https://point.example/crl" }, { dNSName: "point.example" }, { rfc822Name: "admin@example.com" }] },
             expected: true,
         },
+        {
+            description: "a normalized URI distribution point",
+            asserted: { fullName: [{ uniformResourceIdentifier: "HTTPS://POINT.EXAMPLE:443/a/../%63rl" }] },
+            stored: { fullName: [{ uniformResourceIdentifier: "https://point.example/crl" }] },
+            expected: true,
+        },
+        {
+            description: "URI reserved escapes remain distinct",
+            asserted: { fullName: [{ uniformResourceIdentifier: "https://point.example/a%2Fb" }] },
+            stored: { fullName: [{ uniformResourceIdentifier: "https://point.example/a/b" }] },
+            expected: false,
+        },
         { description: "equal relative names", asserted: relative, stored: relative, expected: true },
         { description: "different relative names", asserted: relative, stored: otherRelative, expected: false },
         { description: "full against relative", asserted: full, stored: relative, expected: false },

@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hostSpan } from "./stringMatch.mjs";
 
 /**
- * `afterScheme` is the index just past the scheme's colon, which is where
- * `uriEqual` and `uriKey` call `hostSpan`.
+ * `afterScheme` is the index just past the scheme's colon.
  */
 function host(uri: string): string | null {
     const span = hostSpan(uri, uri.indexOf(":") + 1);

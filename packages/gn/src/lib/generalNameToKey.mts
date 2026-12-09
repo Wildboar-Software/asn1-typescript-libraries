@@ -17,10 +17,12 @@ import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
  * default and do not always agree with {@link compareGeneralName}.
  *
  * `rfc822Name` keeps the local-part as written and lowercases only `A`-`Z` in
- * the domain. `dNSName` lowercases `A`-`Z`. A URI lowercases `A`-`Z` in the
- * scheme and the host. `directoryName` uses `nameToKey`. `ediPartyName` uses
- * `EDIPartyName.toKey()`. `x400Address` is `#` and the hexadecimal DER
- * encoding, which is the one comparison that has to encode.
+ * the domain. `dNSName` lowercases `A`-`Z`. URI keys use the same approximate
+ * normalization as `compareGeneralName` and are opaque. WHATWG URL can merge
+ * distinct inputs; inputs URL cannot parse compare exactly. `directoryName`
+ * uses `nameToKey`.
+ * `ediPartyName` uses `EDIPartyName.toKey()`. `x400Address` is `#` and the
+ * hexadecimal DER encoding.
  *
  * A supplied `stringifyAtav` can override directory attribute keys. It must
  * return a complete, escaped attribute-type-and-value key consistent with the

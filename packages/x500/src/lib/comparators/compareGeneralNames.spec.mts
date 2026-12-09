@@ -46,6 +46,19 @@ describe("compareGeneralNames()", () => {
         expectSymmetric(a, b, true);
     });
 
+    it("compares normalized URIs without decoding reserved separators", () => {
+        expectSymmetric(
+            [{ uniformResourceIdentifier: "HTTPS://EXAMPLE.COM:443/a/../%7euser" }],
+            [{ uniformResourceIdentifier: "https://example.com/~user" }],
+            true,
+        );
+        expectSymmetric(
+            [{ uniformResourceIdentifier: "https://example.com/a%2Fb" }],
+            [{ uniformResourceIdentifier: "https://example.com/a/b" }],
+            false,
+        );
+    });
+
     it("does not treat a duplicate as covering a missing name", () => {
         const a: GeneralNames = [
             { dNSName: "a.example" },

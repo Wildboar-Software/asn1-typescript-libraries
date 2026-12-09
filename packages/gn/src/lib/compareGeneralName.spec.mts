@@ -133,7 +133,7 @@ describe("compareGeneralName", () => {
         expect(compareGeneralName(
             { uniformResourceIdentifier: "mailto:user@Example.com" },
             { uniformResourceIdentifier: "mailto:user@example.com" },
-        )).toBe(false);
+        )).toBe(true);
     });
 
     it("treats a primitive and a constructed otherName value as the same characters", () => {
