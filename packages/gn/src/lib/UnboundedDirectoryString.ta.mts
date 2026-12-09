@@ -1,11 +1,12 @@
 /* eslint-disable */
-import type {
-    ASN1Element as _Element,
-    BMPString,
-    PrintableString,
-    TeletexString,
-    UniversalString,
-    UTF8String,
+import {
+    ASN1SizeError,
+    type ASN1Element as _Element,
+    type BMPString,
+    type PrintableString,
+    type TeletexString,
+    type UniversalString,
+    type UTF8String,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { teletexToString } from "@wildboar/teletex";
@@ -53,19 +54,37 @@ export type UnboundedDirectoryStringJSON =
     | { universalString: string }
     | { uTF8String: string };
 
-/**
- * @summary Decodes an ASN.1 element into a(n) UnboundedDirectoryString
- * @function
- * @param {_Element} el The element being decoded.
- * @returns {UnboundedDirectoryString} The decoded data structure.
- */
-export const _decode_UnboundedDirectoryString: $.ASN1Decoder<UnboundedDirectoryString> = $._decode_inextensible_choice<UnboundedDirectoryString>({
+const decodeChoice: $.ASN1Decoder<UnboundedDirectoryString> = $._decode_inextensible_choice<UnboundedDirectoryString>({
     "UNIVERSAL 20": ["teletexString", $._decodeTeletexString],
     "UNIVERSAL 19": ["printableString", $._decodePrintableString],
     "UNIVERSAL 30": ["bmpString", $._decodeBMPString],
     "UNIVERSAL 28": ["universalString", $._decodeUniversalString],
     "UNIVERSAL 12": ["uTF8String", $._decodeUTF8String],
 });
+
+/**
+ * @summary Decodes an ASN.1 element into a(n) UnboundedDirectoryString
+ * @function
+ * @param {_Element} el The element being decoded.
+ * @returns {UnboundedDirectoryString} The decoded data structure.
+ * @throws {ASN1SizeError} If the decoded string is empty.
+ */
+export function _decode_UnboundedDirectoryString(el: _Element): UnboundedDirectoryString {
+    const value = decodeChoice(el);
+    requireNonEmpty(value, el);
+    return value;
+}
+
+function requireNonEmpty(value: UnboundedDirectoryString, el?: _Element): void {
+    const text = "teletexString" in value ? value.teletexString
+        : "printableString" in value ? value.printableString
+        : "bmpString" in value ? value.bmpString
+        : "universalString" in value ? value.universalString
+        : value.uTF8String;
+    if (text.length === 0) {
+        throw new ASN1SizeError("UnboundedDirectoryString must not be empty", el);
+    }
+}
 
 /**
  * @summary Encodes a(n) UnboundedDirectoryString into an ASN.1 Element.
@@ -152,7 +171,7 @@ export function unboundedDirectoryStringFromJSON(
         throw new SyntaxError("invalid UnboundedDirectoryString json");
     }
     if ("teletexString" in json) {
-        if (typeof json.teletexString !== "string") {
+        if (typeof json.teletexString !== "string" || json.teletexString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         if (isAscii(json.teletexString)) {
@@ -161,25 +180,25 @@ export function unboundedDirectoryStringFromJSON(
         return { uTF8String: json.teletexString };
     }
     if ("printableString" in json) {
-        if (typeof json.printableString !== "string") {
+        if (typeof json.printableString !== "string" || json.printableString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         return { printableString: json.printableString };
     }
     if ("bmpString" in json) {
-        if (typeof json.bmpString !== "string") {
+        if (typeof json.bmpString !== "string" || json.bmpString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         return { bmpString: json.bmpString };
     }
     if ("universalString" in json) {
-        if (typeof json.universalString !== "string") {
+        if (typeof json.universalString !== "string" || json.universalString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         return { universalString: json.universalString };
     }
     if ("uTF8String" in json) {
-        if (typeof json.uTF8String !== "string") {
+        if (typeof json.uTF8String !== "string" || json.uTF8String.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         return { uTF8String: json.uTF8String };

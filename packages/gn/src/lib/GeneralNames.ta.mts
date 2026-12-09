@@ -4,6 +4,7 @@ import {
     ASN1TagClass as _TagClass,
     ASN1Construction as _Construction,
     ASN1UniversalType as _UniversalType,
+    ASN1SizeError,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import {
@@ -29,15 +30,24 @@ import {
  */
 export type GeneralNames = GeneralName[]; // SequenceOfType
 
+const decodeSequence: $.ASN1Decoder<GeneralNames> = $._decodeSequenceOf<GeneralName>(
+    () => _decode_GeneralName,
+);
+
 /**
  * @summary Decodes an ASN.1 element into a(n) GeneralNames
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {GeneralNames} The decoded data structure.
+ * @throws {ASN1SizeError} If the sequence is empty.
  */
-export const _decode_GeneralNames: $.ASN1Decoder<GeneralNames> = $._decodeSequenceOf<GeneralName>(
-    () => _decode_GeneralName,
-);
+export function _decode_GeneralNames(el: _Element): GeneralNames {
+    const names = decodeSequence(el);
+    if (names.length === 0) {
+        throw new ASN1SizeError("GeneralNames must contain at least one name", el);
+    }
+    return names;
+}
 
 /**
  * @summary Encodes a(n) GeneralNames into an ASN.1 Element.

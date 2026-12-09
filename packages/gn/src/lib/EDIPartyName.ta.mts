@@ -186,7 +186,7 @@ export class EDIPartyName {
             throw new SyntaxError("invalid EDIPartyName json");
         }
         return new EDIPartyName(
-            json.nameAssigner
+            json.nameAssigner !== undefined
                 ? unboundedDirectoryStringFromJSON(json.nameAssigner)
                 : undefined,
             unboundedDirectoryStringFromJSON(json.partyName),
@@ -308,6 +308,7 @@ export const _extension_additions_list_spec_for_EDIPartyName: $.ComponentSpec[] 
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {EDIPartyName} The decoded data structure.
+ * @throws {ASN1SizeError} If either present directory string is empty.
  */
 export function _decode_EDIPartyName(el: _Element): EDIPartyName {
     let nameAssigner: OPTIONAL<UnboundedDirectoryString>;
