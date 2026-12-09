@@ -127,7 +127,7 @@ export function otherNameToString(otherName: External): string {
         return `HardwareModuleName:{ hwType:${hwType.objectIdentifier.toString()}, hwSerialNum:${bytesToHex(serial.octetString)} }`;
     }
     if (typeId.isEqualTo(ID_XMPP_ADDR)) {
-        return `XMPPAddr:${encoding.ia5String}`;
+        return `XMPPAddr:${encoding.utf8String}`;
     }
     if (typeId.isEqualTo(ID_SIM)) {
         const components: ASN1Element[] | undefined = readSequence(encoding);
