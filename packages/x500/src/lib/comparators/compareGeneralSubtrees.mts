@@ -1,5 +1,5 @@
 import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import { generalNameToKey } from "@wildboar/gn";
+import { generalNameToKey, normalizeConstraintBase } from "@wildboar/gn";
 import type { Matcher } from "../types/matching.mjs";
 import type {
     GeneralSubtree,
@@ -13,10 +13,9 @@ import compareGeneralSubtree from "./compareGeneralSubtree.mjs";
  * @summary Key for one `GeneralSubtree`
  * @description
  *
- * `generalNameToKey` hashes the base name the same way
- * `compareGeneralName` compares it when no equality matcher is
- * supplied. Minimum defaults to 0. Absent maximum is an empty field
- * so it does not collide with maximum 0.
+ * Email and URI domain constraint bases are folded before keying. Minimum
+ * defaults to 0. Absent maximum is an empty field so it does not collide with
+ * maximum 0. Directory-name keys retain the GeneralName key's limitations.
  *
  * @param subtree The subtree to hash
  * @returns A string that can be used as a multiset key
@@ -25,7 +24,7 @@ import compareGeneralSubtree from "./compareGeneralSubtree.mjs";
 function subtreeKey (subtree: GeneralSubtree): string {
     const minimum = subtree.minimum ?? 0;
     const maximum: string = subtree.maximum === undefined ? "" : String(subtree.maximum);
-    return `${minimum}:${maximum}:${generalNameToKey(subtree.base)}`;
+    return `${minimum}:${maximum}:${generalNameToKey(normalizeConstraintBase(subtree.base))}`;
 }
 
 /**
@@ -36,7 +35,7 @@ function subtreeKey (subtree: GeneralSubtree): string {
  * subtree in the same position. When `exactOrdering` is false, order
  * is not significant, but multiplicities are: each subtree must pair
  * with a distinct equal subtree on the other side. Unordered equality
- * uses built-in `generalNameToKey` normalization and subtree bounds,
+ * uses constraint-base and `generalNameToKey` normalization and subtree bounds,
  * not custom equality matchers. Counting keys takes expected O(n)
  * time and O(n) space, excluding key generation and hashing costs.
  *

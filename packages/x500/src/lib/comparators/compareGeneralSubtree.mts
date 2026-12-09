@@ -4,7 +4,7 @@ import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
 import type {
     GeneralSubtree,
 } from "../modules/CertificateExtensions/GeneralSubtree.ta.mjs";
-import { compareGeneralName } from "@wildboar/gn";
+import { compareGeneralName, normalizeConstraintBase } from "@wildboar/gn";
 
 const DEFAULT_MINIMUM: number = 0;
 
@@ -29,7 +29,11 @@ function compareGeneralSubtree (
     if (a.maximum != b.maximum) {
         return false;
     }
-    return compareGeneralName(a.base, b.base, valueEqualityMatcher(getEqualityMatcher));
+    return compareGeneralName(
+        normalizeConstraintBase(a.base),
+        normalizeConstraintBase(b.base),
+        valueEqualityMatcher(getEqualityMatcher),
+    );
 }
 
 export default compareGeneralSubtree;
