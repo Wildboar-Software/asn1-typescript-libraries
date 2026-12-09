@@ -1,4 +1,5 @@
 import {
+    BERElement,
     DERElement,
     External,
     ObjectIdentifier,
@@ -227,7 +228,7 @@ function elementFromHex(hex: string): ASN1Element {
     if (!hex.startsWith("#")) {
         throw new SyntaxError("encoded element JSON must start with #");
     }
-    const el: DERElement = new DERElement();
+    const el: BERElement = new BERElement();
     el.fromBytes(hexToBytes(hex.slice(1)));
     return el;
 }
