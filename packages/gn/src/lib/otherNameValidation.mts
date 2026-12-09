@@ -30,8 +30,8 @@ export function requireOtherName(value: External): ValidOtherName {
     return value;
 }
 
-/** Validate the IMPLICIT [0] INSTANCE OF wrapper before delegated decoding. */
-export function validateOtherNameElement(el: ASN1Element): void {
+/** Validate and extract the IMPLICIT [0] INSTANCE OF components. */
+export function validateOtherNameElement(el: ASN1Element): [OBJECT_IDENTIFIER, ASN1Element] {
     if (el.construction !== ASN1Construction.constructed) {
         throw new ASN1ConstructionError("otherName must be constructed", el);
     }
@@ -45,11 +45,12 @@ export function validateOtherNameElement(el: ASN1Element): void {
         || value?.tagClass !== ASN1TagClass.context
         || value.tagNumber !== 0
         || value.construction !== ASN1Construction.constructed
-        || value.sequence.length !== 1
     ) {
         throw new ASN1ConstructionError("otherName must contain a type-id and one explicit [0] value", el);
     }
-    // Parse the OID as well, so malformed content cannot pass through as a raw
-    // known alternative without being decoded.
-    void typeId.objectIdentifier;
+    const children = value.sequence;
+    if (children.length !== 1) {
+        throw new ASN1ConstructionError("otherName must contain one explicit [0] value", el);
+    }
+    return [typeId.objectIdentifier, children[0]!];
 }

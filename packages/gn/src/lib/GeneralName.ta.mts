@@ -2,6 +2,7 @@
 import {
     ASN1Element as _Element,
     ASN1TagClass as _TagClass,
+    External,
     type IA5String,
     type INSTANCE_OF,
     type OBJECT_IDENTIFIER,
@@ -82,6 +83,10 @@ let _cached_decoder_for_GeneralName: $.ASN1Decoder<GeneralName> | null = null;
 
 /**
  * @summary Decodes an ASN.1 element into a(n) GeneralName
+ * @description
+ *
+ * `otherName` components are decoded with the input element's codec, so
+ * constructed BER and CER open values retain their decoding semantics.
  * @function
  * @param {_Element} el The element being decoded.
  * @returns {GeneralName} The decoded data structure.
@@ -95,8 +100,8 @@ export function _decode_GeneralName(el: _Element): GeneralName {
                 "CONTEXT 0": [
                     "otherName",
                     $._decode_implicit<INSTANCE_OF>(() => (element) => {
-                        validateOtherNameElement(element);
-                        return $._decodeInstanceOf(element);
+                        const [typeId, value] = validateOtherNameElement(element);
+                        return new External(typeId, undefined, undefined, value);
                     }),
                 ],
                 "CONTEXT 1": [
@@ -149,8 +154,8 @@ export function _decode_GeneralName(el: _Element): GeneralName {
  * The requested element factory is used for the selected alternative and its
  * wrappers. Open values and unrecognized extensions are passed through and
  * must already conform to the requested encoding rules. The dependency's
- * EXTERNAL codec currently encodes otherName components as DER and cannot
- * decode CER otherName wrappers.
+ * EXTERNAL encoder currently encodes otherName components as DER, including
+ * when CER is requested.
  * @function
  * @param value The element being encoded.
  * @param elGetter A function that can be used to get new ASN.1 elements.
