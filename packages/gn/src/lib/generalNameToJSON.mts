@@ -1,5 +1,4 @@
 import {
-    ASN1TagClass,
     DERElement,
     External,
     ObjectIdentifier,
@@ -22,10 +21,10 @@ import {
     EDIPartyName,
     type EDIPartyNameJSON,
 } from "./EDIPartyName.ta.mjs";
-import type { GeneralName } from "./GeneralName.ta.mjs";
+import { _decode_GeneralName, type GeneralName } from "./GeneralName.ta.mjs";
 import { bytesToHex, hexToBytes } from "./hex.mjs";
-import { requireIA5String, validateKnownIA5Element } from "./ia5.mjs";
-import { requireOtherName, validateOtherNameElement } from "./otherNameValidation.mjs";
+import { requireIA5String } from "./ia5.mjs";
+import { requireOtherName } from "./otherNameValidation.mjs";
 
 /**
  * @summary Reversible JSON for a `GeneralName`
@@ -79,6 +78,8 @@ export type GeneralNameJER =
  * with a real alternative.
  * IA5 alternatives are preserved verbatim, including invalid characters, for
  * diagnostics. Such values cannot be read back by {@link generalNameFromJSON}.
+ * A raw element with a known GeneralName tag is decoded as that known
+ * alternative when read back.
  *
  * @param gn The general name
  * @returns A single-key object
@@ -163,12 +164,13 @@ export function generalNameToJER(gn: GeneralName): GeneralNameJER {
  * cannot be rebuilt. This throws `SyntaxError` in that case rather than
  * returning an address with the extensions missing. A complete
  * `ORAddress.fromJSON` belongs in `@wildboar/or-address`.
+ * An `_unrecognized` element with a known tag is decoded into its recognized
+ * alternative; malformed known values are rejected by the ASN.1 decoder.
  *
  * @param json A single-key object from {@link generalNameToJSON}
  * @returns The general name
  * @throws {SyntaxError} If `json` is malformed, or an X.400 address has extension attributes
- * @throws {ASN1CharactersError} If a raw element with an IA5 tag contains a non-IA5 octet
- * @throws {ASN1ConstructionError} If a raw `otherName` has an invalid structure
+ * @throws {ASN1Error} If a recognized ASN.1 element is malformed.
  * @function
  */
 export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
@@ -209,11 +211,7 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
     }
     if ("_unrecognized" in json) {
         const el = elementFromHex(requireString(json._unrecognized, "_unrecognized"));
-        validateKnownIA5Element(el);
-        if (el.tagClass === ASN1TagClass.context && el.tagNumber === 0) {
-            validateOtherNameElement(el);
-        }
-        return el;
+        return _decode_GeneralName(el);
     }
     throw new SyntaxError("GeneralName JSON must contain one alternative");
 }
