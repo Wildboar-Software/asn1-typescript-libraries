@@ -1,4 +1,5 @@
 import {
+    ASN1TagClass,
     DERElement,
     External,
     ObjectIdentifier,
@@ -24,6 +25,7 @@ import {
 import type { GeneralName } from "./GeneralName.ta.mjs";
 import { bytesToHex, hexToBytes } from "./hex.mjs";
 import { requireIA5String, validateKnownIA5Element } from "./ia5.mjs";
+import { requireOtherName, validateOtherNameElement } from "./otherNameValidation.mjs";
 
 /**
  * @summary Reversible JSON for a `GeneralName`
@@ -80,14 +82,16 @@ export type GeneralNameJER =
  *
  * @param gn The general name
  * @returns A single-key object
+ * @throws {ASN1ConstructionError} If an `otherName` is not an INSTANCE OF value.
  * @function
  */
 export function generalNameToJSON(gn: GeneralName): GeneralNameJSON {
     if ("otherName" in gn) {
+        const otherName = requireOtherName(gn.otherName);
         return {
             otherName: {
-                "type-id": gn.otherName.directReference?.toString() ?? "",
-                value: `#${bytesToHex(valueElementBytes(gn.otherName))}`,
+                "type-id": otherName.directReference.toString(),
+                value: `#${bytesToHex(otherName.encoding.toBytes())}`,
             },
         };
     }
@@ -122,24 +126,23 @@ export function generalNameToJSON(gn: GeneralName): GeneralNameJSON {
  * @summary Convert a `GeneralName` to irreversible JER
  * @description
  *
- * `otherName`'s value is the value element's `toJSON()`, or hex when the
- * encoding is raw octets. `directoryName` uses {@link nameToJER}.
+ * `otherName`'s value is the value element's `toJSON()`.
+ * `directoryName` uses {@link nameToJER}.
  * `x400Address` is still `ORAddress.toJSON()`, the same as
  * {@link generalNameToJSON}.
  *
  * @param gn The general name
  * @returns A single-key object
+ * @throws {ASN1ConstructionError} If an `otherName` is not an INSTANCE OF value.
  * @function
  */
 export function generalNameToJER(gn: GeneralName): GeneralNameJER {
     if ("otherName" in gn) {
-        const encoding = gn.otherName.encoding;
+        const otherName = requireOtherName(gn.otherName);
         return {
             otherName: {
-                "type-id": gn.otherName.directReference?.toString() ?? "",
-                value: (encoding instanceof Uint8Array || encoding instanceof Uint8ClampedArray)
-                    ? bytesToHex(encoding)
-                    : encoding.toJSON(),
+                "type-id": otherName.directReference.toString(),
+                value: otherName.encoding.toJSON(),
             },
         };
     }
@@ -165,6 +168,7 @@ export function generalNameToJER(gn: GeneralName): GeneralNameJER {
  * @returns The general name
  * @throws {SyntaxError} If `json` is malformed, or an X.400 address has extension attributes
  * @throws {ASN1CharactersError} If a raw element with an IA5 tag contains a non-IA5 octet
+ * @throws {ASN1ConstructionError} If a raw `otherName` has an invalid structure
  * @function
  */
 export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
@@ -206,6 +210,9 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
     if ("_unrecognized" in json) {
         const el = elementFromHex(requireString(json._unrecognized, "_unrecognized"));
         validateKnownIA5Element(el);
+        if (el.tagClass === ASN1TagClass.context && el.tagNumber === 0) {
+            validateOtherNameElement(el);
+        }
         return el;
     }
     throw new SyntaxError("GeneralName JSON must contain one alternative");
@@ -227,33 +234,30 @@ function elementFromHex(hex: string): ASN1Element {
     return el;
 }
 
-function valueElementBytes(otherName: External): Uint8Array {
-    const encoding = otherName.encoding;
-    if (encoding instanceof Uint8ClampedArray) {
-        return Uint8Array.from(encoding);
-    }
-    if (encoding instanceof Uint8Array) {
-        return encoding;
-    }
-    return encoding.toBytes();
-}
-
 function otherNameFromJSON(json: { "type-id": string; value: string }): External {
     if (
         (typeof json !== "object")
         || (json === null)
         || typeof json["type-id"] !== "string"
+        || json["type-id"].length === 0
         || typeof json.value !== "string"
+        || Object.keys(json).length !== 2
     ) {
         throw new SyntaxError("otherName JSON must have a type-id and a #hex value");
     }
+    if (!json.value.startsWith("#")) {
+        throw new SyntaxError("encoded element JSON must start with #");
+    }
+    const bytes = hexToBytes(json.value.slice(1));
+    const value = new DERElement();
+    if (value.fromBytes(bytes) !== bytes.length) {
+        throw new SyntaxError("otherName value must contain exactly one ASN.1 element");
+    }
     return new External(
-        json["type-id"].length === 0
-            ? undefined
-            : ObjectIdentifier.fromString(json["type-id"]),
+        ObjectIdentifier.fromString(json["type-id"]),
         undefined,
         undefined,
-        elementFromHex(json.value),
+        value,
     );
 }
 

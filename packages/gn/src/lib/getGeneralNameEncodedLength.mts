@@ -1,14 +1,14 @@
-import type { ASN1Element, External } from "@wildboar/asn1";
+import { ASN1TagClass, type ASN1Element } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
 import { getNameEncodedLength } from "@wildboar/dn";
 import type { GeneralName } from "./GeneralName.ta.mjs";
 import {
     definiteElementLength,
-    integerContentLength,
     tlvLength,
     utf8ByteLength,
 } from "./encodedLength.mjs";
 import { _encode_GeneralName } from "./GeneralName.ta.mjs";
+import { requireOtherName, validateOtherNameElement } from "./otherNameValidation.mjs";
 
 /**
  * @summary Length of the BER encoding of a `GeneralName`, without encoding it
@@ -28,11 +28,15 @@ import { _encode_GeneralName } from "./GeneralName.ta.mjs";
  *
  * @param gn The general name
  * @returns The number of bytes `_encode_GeneralName` would produce
+ * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
  * @function
  */
 export function getGeneralNameEncodedLength(gn: GeneralName): number {
     if ("otherName" in gn) {
-        return tlvLength(1, externalContentLength(gn.otherName));
+        const other = requireOtherName(gn.otherName);
+        return tlvLength(1,
+            tlvLength(1, other.directReference.byteLength())
+            + tlvLength(1, definiteElementLength(other.encoding)));
     }
     if ("rfc822Name" in gn) {
         return tlvLength(1, utf8ByteLength(gn.rfc822Name));
@@ -58,36 +62,11 @@ export function getGeneralNameEncodedLength(gn: GeneralName): number {
     if ("registeredID" in gn) {
         return tlvLength(1, gn.registeredID.byteLength());
     }
-    return definiteElementLength(gn as ASN1Element);
-}
-
-/**
- * Content octets of an `EXTERNAL` / `INSTANCE OF`, matching
- * `@wildboar/asn1`'s `encodeExternal`: absent components are skipped, and so
- * is an `indirectReference` of `0` or an empty descriptor, because that
- * encoder treats both as missing.
- */
-function externalContentLength(otherName: External): number {
-    let content: number = 0;
-    if (otherName.directReference) {
-        content += tlvLength(1, otherName.directReference.byteLength());
+    const element = gn as ASN1Element;
+    if (element.tagClass === ASN1TagClass.context && element.tagNumber === 0) {
+        validateOtherNameElement(element);
     }
-    if (otherName.indirectReference) {
-        content += tlvLength(1, integerContentLength(otherName.indirectReference));
-    }
-    if (otherName.dataValueDescriptor) {
-        content += tlvLength(1, utf8ByteLength(otherName.dataValueDescriptor));
-    }
-    const encoding = otherName.encoding;
-    // `encodeExternal` tests `Uint8Array` before `Uint8ClampedArray`, and a
-    // clamped array is a `Uint8Array`, so a bit-string encoding is written as
-    // an octet string. The length follows that.
-    if (encoding instanceof Uint8Array || encoding instanceof Uint8ClampedArray) {
-        content += tlvLength(1, encoding.length);
-    } else {
-        content += tlvLength(1, definiteElementLength(encoding));
-    }
-    return content;
+    return definiteElementLength(element);
 }
 
 export default getGeneralNameEncodedLength;

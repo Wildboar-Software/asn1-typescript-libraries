@@ -19,7 +19,8 @@ import {
     _decode_ORAddress,
     _encode_ORAddress,
 } from "@wildboar/or-address";
-import { decodeIA5String, requireIA5String, validateKnownIA5Element } from "./ia5.mjs";
+import { decodeIA5String, requireIA5String } from "./ia5.mjs";
+import { validateOtherNameElement } from "./otherNameValidation.mjs";
 
 const encodeIA5String: $.ASN1Encoder<IA5String> = (value, elGetter) =>
     $._encodeIA5String(requireIA5String(value, "GeneralName"), elGetter);
@@ -44,7 +45,9 @@ const encodeIA5String: $.ASN1Encoder<IA5String> = (value, elGetter) =>
  * - `iPAddress`: raw address octets, not a dotted string: 4 octets for IPv4
  *   (RFC 791) or 16 octets for IPv6 (RFC 2460).
  * - `uniformResourceIdentifier`: URI per RFC 1630, as `IA5String`.
- * - `otherName`: `INSTANCE OF OTHER-NAME` (`TYPE-IDENTIFIER`).
+ * - `otherName`: `INSTANCE OF OTHER-NAME` (`TYPE-IDENTIFIER`). Although its
+ *   TypeScript representation is `External`, it must contain a direct OID and
+ *   one ASN.1 element, without indirect reference or descriptor fields.
  * - `ediPartyName`: see {@link EDIPartyName}.
  *
  * ### ASN.1 Definition:
@@ -83,6 +86,7 @@ let _cached_decoder_for_GeneralName: $.ASN1Decoder<GeneralName> | null = null;
  * @param {_Element} el The element being decoded.
  * @returns {GeneralName} The decoded data structure.
  * @throws {ASN1CharactersError} If an IA5 alternative contains a non-IA5 octet.
+ * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
  */
 export function _decode_GeneralName(el: _Element): GeneralName {
     if (!_cached_decoder_for_GeneralName) {
@@ -90,7 +94,10 @@ export function _decode_GeneralName(el: _Element): GeneralName {
             $._decode_extensible_choice<GeneralName>({
                 "CONTEXT 0": [
                     "otherName",
-                    $._decode_implicit<INSTANCE_OF>(() => $._decodeInstanceOf),
+                    $._decode_implicit<INSTANCE_OF>(() => (element) => {
+                        validateOtherNameElement(element);
+                        return $._decodeInstanceOf(element);
+                    }),
                 ],
                 "CONTEXT 1": [
                     "rfc822Name",
@@ -150,13 +157,9 @@ export function _decode_GeneralName(el: _Element): GeneralName {
  * @returns {_Element} The GeneralName, encoded as an ASN.1 Element.
  * @throws {SyntaxError} If an IA5 alternative contains a non-IA5 character.
  * @throws {ASN1CharactersError} If a raw element with an IA5 tag contains a non-IA5 octet.
+ * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
  */
 export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<GeneralName>): _Element {
-    // Raw extension elements pass through the CHOICE encoder unchanged. Do
-    // not let an element with a known IA5 tag bypass repertoire validation.
-    if (_Element.isElement(value)) {
-        validateKnownIA5Element(value);
-    }
     return $._encode_choice<GeneralName>(
         {
             otherName: $._encode_implicit(

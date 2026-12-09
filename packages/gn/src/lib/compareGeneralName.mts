@@ -2,7 +2,6 @@ import {
     ASN1Error,
     type ASN1Element,
     type External,
-    type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
 import {
@@ -15,6 +14,7 @@ import { compareElements } from "./compareElements.mjs";
 import type { GeneralName } from "./GeneralName.ta.mjs";
 import { validateKnownIA5Element } from "./ia5.mjs";
 import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
+import { isValidOtherName } from "./otherNameValidation.mjs";
 
 /**
  * @summary Compare two `GeneralName`s, one to one
@@ -45,6 +45,8 @@ import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
  * This boolean API treats an indeterminate directory-name comparison as
  * not equal; use `compareName` when the distinction is needed.
  * An IA5 alternative containing a non-IA5 character is also not equal,
+ * including to itself.
+ * An `otherName` with an invalid INSTANCE OF structure is not equal,
  * including to itself.
  *
  * @param a One general name
@@ -112,44 +114,10 @@ export function compareGeneralName(
 }
 
 function otherNameEqual(a: External, b: External): boolean {
-    const aRef: OBJECT_IDENTIFIER | undefined = a.directReference;
-    const bRef: OBJECT_IDENTIFIER | undefined = b.directReference;
-    if (Boolean(aRef) !== Boolean(bRef)) {
-        return false;
-    }
-    if (aRef && bRef && !aRef.isEqualTo(bRef)) {
-        return false;
-    }
-    const aIndirect = a.indirectReference ? a.indirectReference : undefined;
-    const bIndirect = b.indirectReference ? b.indirectReference : undefined;
-    if (aIndirect !== bIndirect) {
-        return false;
-    }
-    if ((a.dataValueDescriptor ?? "") !== (b.dataValueDescriptor ?? "")) {
-        return false;
-    }
-    return encodingEqual(a.encoding, b.encoding);
-}
-
-function asUint8Array(value: Uint8Array | Uint8ClampedArray): Uint8Array {
-    return value instanceof Uint8ClampedArray ? Uint8Array.from(value) : value;
-}
-
-function encodingEqual(
-    a: External["encoding"],
-    b: External["encoding"],
-): boolean {
-    if (a instanceof Uint8ClampedArray || b instanceof Uint8ClampedArray) {
-        return a instanceof Uint8ClampedArray
-            && b instanceof Uint8ClampedArray
-            && compareBytes(asUint8Array(a), asUint8Array(b)) === 0;
-    }
-    if (a instanceof Uint8Array || b instanceof Uint8Array) {
-        return a instanceof Uint8Array
-            && b instanceof Uint8Array
-            && compareBytes(a, b) === 0;
-    }
-    return compareElements(a, b);
+    return isValidOtherName(a)
+        && isValidOtherName(b)
+        && a.directReference.isEqualTo(b.directReference)
+        && compareElements(a.encoding, b.encoding);
 }
 
 export default compareGeneralName;

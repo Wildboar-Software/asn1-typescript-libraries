@@ -6,6 +6,7 @@ import { elementKey } from "./compareElements.mjs";
 import type { GeneralName } from "./GeneralName.ta.mjs";
 import { bytesToHex } from "./hex.mjs";
 import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
+import { requireOtherName } from "./otherNameValidation.mjs";
 
 /**
  * @summary A key for comparing many `GeneralName`s
@@ -32,6 +33,7 @@ import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
  * @param gn The general name
  * @param stringifyAtav Optional directory attribute key formatter
  * @returns A string that can be used as a map key
+ * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
  * @function
  */
 export function generalNameToKey(
@@ -72,26 +74,8 @@ export function generalNameToKey(
 }
 
 function otherNameKey(otherName: External): string {
-    const typeId: string = otherName.directReference?.toString() ?? "";
-    const indirect: string = otherName.indirectReference
-        ? String(otherName.indirectReference)
-        : "";
-    const descriptor: string = otherName.dataValueDescriptor ?? "";
-    const encoding: string = encodingKey(otherName.encoding);
-    if (indirect.length === 0 && descriptor.length === 0) {
-        return `otherName:${typeId}#${encoding}`;
-    }
-    return `otherName:${typeId};${indirect};${JSON.stringify(descriptor)}#${encoding}`;
-}
-
-function encodingKey(encoding: External["encoding"]): string {
-    if (encoding instanceof Uint8ClampedArray) {
-        return `bits:${bytesToHex(encoding)}`;
-    }
-    if (encoding instanceof Uint8Array) {
-        return `octets:${bytesToHex(encoding)}`;
-    }
-    return elementKey(encoding);
+    const valid = requireOtherName(otherName);
+    return `otherName:${valid.directReference.toString()}#${elementKey(valid.encoding)}`;
 }
 
 export default generalNameToKey;
