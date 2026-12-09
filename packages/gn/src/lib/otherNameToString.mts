@@ -194,7 +194,7 @@ export function otherNameFromString(text: string): External {
         case "upn":
             return utf8OtherName(ID_UPN, value);
         case "xmppaddr":
-            return ia5OtherName(ID_XMPP_ADDR, kind, value);
+            return utf8OtherName(ID_XMPP_ADDR, value);
         case "srvname":
             return ia5OtherName(ID_SRV_NAME, kind, value);
         case "nairealm":
