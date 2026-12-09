@@ -74,16 +74,21 @@ export const _decode_UnboundedDirectoryString: $.ASN1Decoder<UnboundedDirectoryS
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The UnboundedDirectoryString, encoded as an ASN.1 Element.
  */
-export const _encode_UnboundedDirectoryString: $.ASN1Encoder<UnboundedDirectoryString> = $._encode_choice<UnboundedDirectoryString>(
-    {
-        teletexString: $._encodeTeletexString,
-        printableString: $._encodePrintableString,
-        bmpString: $._encodeBMPString,
-        universalString: $._encodeUniversalString,
-        uTF8String: $._encodeUTF8String,
-    },
-    $.BER
-);
+export function _encode_UnboundedDirectoryString(
+    value: UnboundedDirectoryString,
+    elGetter: $.ASN1Encoder<UnboundedDirectoryString>,
+): _Element {
+    return $._encode_choice<UnboundedDirectoryString>(
+        {
+            teletexString: $._encodeTeletexString,
+            printableString: $._encodePrintableString,
+            bmpString: $._encodeBMPString,
+            universalString: $._encodeUniversalString,
+            uTF8String: $._encodeUTF8String,
+        },
+        elGetter,
+    )(value, elGetter);
+}
 
 /**
  * @summary Convert a directory string to a JavaScript `string`

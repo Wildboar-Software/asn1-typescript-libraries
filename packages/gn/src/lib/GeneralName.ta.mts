@@ -135,10 +135,15 @@ export function _decode_GeneralName(el: _Element): GeneralName {
     return _cached_decoder_for_GeneralName(el);
 }
 
-let _cached_encoder_for_GeneralName: $.ASN1Encoder<GeneralName> | null = null;
-
 /**
  * @summary Encodes a(n) GeneralName into an ASN.1 Element.
+ * @description
+ *
+ * The requested element factory is used for the selected alternative and its
+ * wrappers. Open values and unrecognized extensions are passed through and
+ * must already conform to the requested encoding rules. The dependency's
+ * EXTERNAL codec currently encodes otherName components as DER and cannot
+ * decode CER otherName wrappers.
  * @function
  * @param value The element being encoded.
  * @param elGetter A function that can be used to get new ASN.1 elements.
@@ -152,68 +157,65 @@ export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<
     if (_Element.isElement(value)) {
         validateKnownIA5Element(value);
     }
-    if (!_cached_encoder_for_GeneralName) {
-        _cached_encoder_for_GeneralName = $._encode_choice<GeneralName>(
-            {
-                otherName: $._encode_implicit(
-                    _TagClass.context,
-                    0,
-                    () => $._encodeInstanceOf,
-                    $.BER
-                ),
-                rfc822Name: $._encode_implicit(
-                    _TagClass.context,
-                    1,
-                    () => encodeIA5String,
-                    $.BER
-                ),
-                dNSName: $._encode_implicit(
-                    _TagClass.context,
-                    2,
-                    () => encodeIA5String,
-                    $.BER
-                ),
-                x400Address: $._encode_implicit(
-                    _TagClass.context,
-                    3,
-                    () => _encode_ORAddress,
-                    $.BER
-                ),
-                directoryName: $._encode_explicit(
-                    _TagClass.context,
-                    4,
-                    () => _encode_Name,
-                    $.BER
-                ),
-                ediPartyName: $._encode_implicit(
-                    _TagClass.context,
-                    5,
-                    () => _encode_EDIPartyName,
-                    $.BER
-                ),
-                uniformResourceIdentifier: $._encode_implicit(
-                    _TagClass.context,
-                    6,
-                    () => encodeIA5String,
-                    $.BER
-                ),
-                iPAddress: $._encode_implicit(
-                    _TagClass.context,
-                    7,
-                    () => $._encodeOctetString,
-                    $.BER
-                ),
-                registeredID: $._encode_implicit(
-                    _TagClass.context,
-                    8,
-                    () => $._encodeObjectIdentifier,
-                    $.BER
-                ),
-            },
-            $.BER
-        );
-    }
-    return _cached_encoder_for_GeneralName(value, elGetter);
+    return $._encode_choice<GeneralName>(
+        {
+            otherName: $._encode_implicit(
+                _TagClass.context,
+                0,
+                () => $._encodeInstanceOf,
+                elGetter,
+            ),
+            rfc822Name: $._encode_implicit(
+                _TagClass.context,
+                1,
+                () => encodeIA5String,
+                elGetter,
+            ),
+            dNSName: $._encode_implicit(
+                _TagClass.context,
+                2,
+                () => encodeIA5String,
+                elGetter,
+            ),
+            x400Address: $._encode_implicit(
+                _TagClass.context,
+                3,
+                () => _encode_ORAddress,
+                elGetter,
+            ),
+            directoryName: $._encode_explicit(
+                _TagClass.context,
+                4,
+                () => _encode_Name,
+                elGetter,
+            ),
+            ediPartyName: $._encode_implicit(
+                _TagClass.context,
+                5,
+                () => _encode_EDIPartyName,
+                elGetter,
+            ),
+            uniformResourceIdentifier: $._encode_implicit(
+                _TagClass.context,
+                6,
+                () => encodeIA5String,
+                elGetter,
+            ),
+            iPAddress: $._encode_implicit(
+                _TagClass.context,
+                7,
+                () => $._encodeOctetString,
+                elGetter,
+            ),
+            registeredID: $._encode_implicit(
+                _TagClass.context,
+                8,
+                () => $._encodeObjectIdentifier,
+                elGetter,
+            ),
+        },
+        elGetter,
+    )(value, elGetter);
 }
 
 
