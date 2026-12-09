@@ -248,7 +248,7 @@ function otherNameFromJSON(json: { "type-id": string; value: string }): External
         throw new SyntaxError("encoded element JSON must start with #");
     }
     const bytes = hexToBytes(json.value.slice(1));
-    const value = new DERElement();
+    const value = new BERElement();
     if (value.fromBytes(bytes) !== bytes.length) {
         throw new SyntaxError("otherName value must contain exactly one ASN.1 element");
     }
