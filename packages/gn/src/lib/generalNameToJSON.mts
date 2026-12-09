@@ -205,7 +205,7 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
         return { iPAddress: hexToBytes(requireString(json.iPAddress, "iPAddress")) };
     }
     if ("registeredID" in json) {
-        return { registeredID: ObjectIdentifier.fromString(requireString(json.registeredID, "registeredID")) };
+        return { registeredID: ObjectIdentifier.fromStringWithBigArcs(requireString(json.registeredID, "registeredID")) };
     }
     if ("_unrecognized" in json) {
         const el = elementFromHex(requireString(json._unrecognized, "_unrecognized"));
@@ -254,7 +254,7 @@ function otherNameFromJSON(json: { "type-id": string; value: string }): External
         throw new SyntaxError("otherName value must contain exactly one ASN.1 element");
     }
     return new External(
-        ObjectIdentifier.fromString(json["type-id"]),
+        ObjectIdentifier.fromStringWithBigArcs(json["type-id"]),
         undefined,
         undefined,
         value,

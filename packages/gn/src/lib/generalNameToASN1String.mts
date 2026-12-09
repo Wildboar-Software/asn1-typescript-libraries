@@ -55,7 +55,7 @@ export function generalNameToASN1String(gn: GeneralName): string {
         return `iPAddress : '${bytesToHex(gn.iPAddress).toUpperCase()}'H`;
     }
     if ("registeredID" in gn) {
-        return `registeredID : ${gn.registeredID.asn1Notation}`;
+        return `registeredID : { ${gn.registeredID.nodesBigAndSmall.join(" ")} }`;
     }
     return (gn as ASN1Element).toString();
 }

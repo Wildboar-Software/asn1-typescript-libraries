@@ -52,7 +52,7 @@ and the `otherName` type name are matched without regard to case.
 `ediPartyName`, `PermanentIdentifier`, `SIM`, an unknown alternative, and a
 malformed value throw `SyntaxError`. A malformed `registeredID`, or a
 `HardwareModuleName` `hwType` that is not a valid object identifier, throws
-the `Error` from `ObjectIdentifier.fromString`.
+the `Error` from `ObjectIdentifier.fromStringWithBigArcs`.
 
 For valid names, `generalNameFromJSON` reverses `generalNameToJSON`, except for
 an X.400 address whose JSON has a non-empty `extension-attributes`.

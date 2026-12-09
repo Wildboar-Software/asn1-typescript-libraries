@@ -124,7 +124,7 @@ export class GeneralNameTrie<V> {
             );
             return [ needle, this.x500Root ];
         } else if ("registeredID" in gn) {
-            const needle: string[] = gn.registeredID.nodes.map((n) => n.toString());
+            const needle: string[] = gn.registeredID.nodesBigAndSmall.map((n) => n.toString());
             return [ needle, this.oidRoot ];
         } else {
             return null;

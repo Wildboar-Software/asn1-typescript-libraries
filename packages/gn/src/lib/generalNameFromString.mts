@@ -32,7 +32,7 @@ import { otherNameFromString } from "./otherNameToString.mjs";
  * `PermanentIdentifier`, `SIM`, an unknown alternative, and a malformed
  * value throw `SyntaxError`. A malformed `registeredID`, or a
  * `HardwareModuleName` `hwType` that is not a valid object identifier,
- * throws the `Error` raised by `ObjectIdentifier.fromString`.
+ * throws the `Error` raised by `ObjectIdentifier.fromStringWithBigArcs`.
  *
  * @param text `alternative:value`
  * @returns The general name
@@ -62,7 +62,7 @@ export function generalNameFromString(text: string): GeneralName {
             return { iPAddress: ipAddressFromString(value) };
         case "registeredid":
         case "oid":
-            return { registeredID: ObjectIdentifier.fromString(value) };
+            return { registeredID: ObjectIdentifier.fromStringWithBigArcs(value) };
         case "directoryname":
         case "dn":
         case "x500":

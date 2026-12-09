@@ -255,7 +255,7 @@ function hardwareModuleNameFromString(value: string): External {
         undefined,
         undefined,
         _encodeSequence([
-            _encodeObjectIdentifier(ObjectIdentifier.fromString(hwType), BER),
+            _encodeObjectIdentifier(ObjectIdentifier.fromStringWithBigArcs(hwType), BER),
             _encodeOctetString(hexToBytes(serialHex), BER),
         ], BER),
     );
