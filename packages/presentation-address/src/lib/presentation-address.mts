@@ -3,7 +3,6 @@ import {
     ASN1TagClass as _TagClass,
     ASN1UniversalType as _UniversalType,
     BERElement,
-    DERElement,
     type OCTET_STRING,
     type OPTIONAL,
 } from "@wildboar/asn1";

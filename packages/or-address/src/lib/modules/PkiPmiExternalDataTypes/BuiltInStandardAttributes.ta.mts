@@ -600,13 +600,13 @@ export class BuiltInStandardAttributes {
             ;
         const a = this.administration_domain_name
             ? (("numeric" in this.administration_domain_name)
-                ? this.administration_domain_name.numeric
+                ? this.administration_domain_name.numeric.replaceAll(" ", "")
                 : this.administration_domain_name.printable)
             : undefined
             ;
         const p = this.private_domain_name
             ? (("numeric" in this.private_domain_name)
-                ? this.private_domain_name.numeric
+                ? this.private_domain_name.numeric.replaceAll(" ", "")
                 : this.private_domain_name.printable)
             : undefined
             ;
@@ -643,7 +643,7 @@ export class BuiltInStandardAttributes {
         }
         let a;
         if (typeof json["administration-domain-name"] === "string") {
-            if (/^[0-9]+$/.test(json["administration-domain-name"])) {
+            if (/^[0-9 ]+$/.test(json["administration-domain-name"])) {
                 a = { numeric: json["administration-domain-name"] };
             } else {
                 a = { printable: json["administration-domain-name"] };
@@ -651,7 +651,7 @@ export class BuiltInStandardAttributes {
         }
         let p;
         if (json["private-domain-name"]) {
-            if (/^[0-9]+$/.test(json["private-domain-name"])) {
+            if (/^[0-9 ]+$/.test(json["private-domain-name"])) {
                 p = { numeric: json["private-domain-name"] };
             } else {
                 p = { printable: json["private-domain-name"] };
