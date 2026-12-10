@@ -65,7 +65,7 @@ describe("generalNameToJSON", () => {
         expect("ediPartyName" in back && back.ediPartyName.isEqualTo(edi.ediPartyName)).toBe(true);
     });
 
-    it("round-trips an otherName value element and uses element toJSON for JER", () => {
+    it("round-trips an otherName value and marks unknown JER schemas as diagnostic", () => {
         const value = _encodeUTF8String("user@example.com", BER);
         const name = {
             otherName: new External(
@@ -85,7 +85,7 @@ describe("generalNameToJSON", () => {
         expect(back.otherName.encoding.utf8String).toBe("user@example.com");
         const jer = generalNameToJER(name);
         if (!("otherName" in jer)) throw new Error("Expected otherName JER");
-        expect(jer.otherName.value).toEqual(value.toJSON());
+        expect(jer.otherName.value).toEqual({ _diagnosticBER: `#${Buffer.from(value.toBytes()).toString("hex")}` });
     });
 
     it("round-trips an X.400 address that has no extension attributes", () => {

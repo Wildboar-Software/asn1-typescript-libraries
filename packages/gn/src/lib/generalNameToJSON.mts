@@ -1,6 +1,5 @@
 import {
     BERElement,
-    DERElement,
     External,
     ObjectIdentifier,
     type ASN1Element,
@@ -26,6 +25,8 @@ import { _decode_GeneralName, type GeneralName } from "./GeneralName.ta.mjs";
 import { bytesToHex, hexToBytes } from "./hex.mjs";
 import { requireIA5String } from "./ia5.mjs";
 import { requireOtherName } from "./otherNameValidation.mjs";
+import { otherNameToJER } from "./otherNameToJER.mjs";
+import { unboundedDirectoryStringToJSON, type UnboundedDirectoryString } from "./UnboundedDirectoryString.ta.mjs";
 
 /**
  * @summary Reversible JSON for a `GeneralName`
@@ -50,10 +51,11 @@ export type GeneralNameJSON =
  * @summary Irreversible JSON Encoding Rules form of a `GeneralName`
  * @description
  *
- * Like {@link GeneralNameJSON}, except `otherName`'s value is whatever the
- * value element's `toJSON()` returns, and `directoryName` uses JER. Neither
- * can be turned back into a `GeneralName`. `x400Address` is the same object
- * `ORAddress.toJSON()` returns in both forms.
+ * Known `otherName` values use their ASN.1 schemas. Unsupported open types
+ * are represented diagnostically as `{ "_diagnosticBER": "#hex" }`, not as
+ * JER. Directory names delegate to `nameToJER`, whose open values may also be
+ * diagnostic; X.400 values delegate to `ORAddress.toJSON()` and remain
+ * diagnostic. This form is not reversible.
  */
 export type GeneralNameJER =
     | { otherName: { "type-id": string; value: unknown } }
@@ -128,10 +130,12 @@ export function generalNameToJSON(gn: GeneralName): GeneralNameJSON {
  * @summary Convert a `GeneralName` to irreversible JER
  * @description
  *
- * `otherName`'s value is the value element's `toJSON()`.
- * `directoryName` uses {@link nameToJER}.
- * `x400Address` is still `ORAddress.toJSON()`, the same as
- * {@link generalNameToJSON}.
+ * Recognized `otherName` types are encoded using their schemas. Unknown or
+ * unrecognized open-value shapes use an explicit `_diagnosticBER` representation
+ * rather than claiming to be JER. A SIM with unknown algorithm parameters is
+ * likewise diagnostic. `directoryName` uses {@link nameToJER}; X.400 uses
+ * `ORAddress.toJSON()` and is diagnostic, not guaranteed JER. Unknown EDI
+ * extensions are omitted.
  *
  * @param gn The general name
  * @returns A single-key object
@@ -144,14 +148,29 @@ export function generalNameToJER(gn: GeneralName): GeneralNameJER {
         return {
             otherName: {
                 "type-id": otherName.directReference.toString(),
-                value: otherName.encoding.toJSON(),
+                value: otherNameToJER(otherName.directReference, otherName.encoding),
             },
         };
     }
     if ("directoryName" in gn) {
         return { directoryName: nameToJER(gn.directoryName) };
     }
+    if ("ediPartyName" in gn) {
+        const edi: EDIPartyNameJSON = {
+            partyName: directoryStringToJER(gn.ediPartyName.partyName),
+        };
+        if (gn.ediPartyName.nameAssigner !== undefined) {
+            edi.nameAssigner = directoryStringToJER(gn.ediPartyName.nameAssigner);
+        }
+        return { ediPartyName: edi };
+    }
     return generalNameToJSON(gn);
+}
+
+function directoryStringToJER(value: UnboundedDirectoryString): EDIPartyNameJSON["partyName"] {
+    return "teletexString" in value
+        ? { teletexString: bytesToHex(value.teletexString) }
+        : unboundedDirectoryStringToJSON(value);
 }
 
 /**

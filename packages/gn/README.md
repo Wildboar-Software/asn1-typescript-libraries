@@ -57,8 +57,10 @@ the `Error` from `ObjectIdentifier.fromStringWithBigArcs`.
 For valid names, `generalNameFromJSON` reverses `generalNameToJSON`, except for
 an X.400 address whose JSON has a non-empty `extension-attributes`.
 `ORAddress.toJSON()` does not keep those values, so this throws `SyntaxError`
-instead of dropping them. `generalNameToJER` is not reversed: an `otherName`
-value there is whatever the value element's `toJSON()` returns.
+instead of dropping them. `generalNameToJER` is not reversed: supported
+`otherName` values use their ASN.1 schemas, while unsupported open values are
+marked with `_diagnosticBER`. X.400 output remains diagnostic rather than
+guaranteed JER.
 
 Comparison follows RFC 5280. The local-part of an email address is exact and
 the domain is case-insensitive. A DNS name is case-insensitive. A URI's scheme
