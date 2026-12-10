@@ -100,6 +100,8 @@ export function ipAddressToString(octets: Uint8Array): string {
  * 8 or 32 octets. A prefix is `0` through `32` for IPv4 and `0` through `128`
  * for IPv6. Mixing an IPv4 address with an IPv6 mask, or anything else that
  * is not one of these forms, throws `SyntaxError`.
+ * IPv4 octets must be unambiguous decimal without leading zeroes. An IPv4
+ * dotted quad in an IPv6 address or mask must occupy the final 32 bits.
  *
  * @internal
  */
@@ -159,7 +161,7 @@ function parseIPv4(text: string): Uint8Array | null {
     const out: Uint8Array = new Uint8Array(4);
     for (let i: number = 0; i < 4; i++) {
         const part: string | undefined = parts[i];
-        if (!part || !/^\d{1,3}$/.test(part)) {
+        if (!part || !/^\d{1,3}$/.test(part) || (part.length > 1 && part[0] === "0")) {
             return null;
         }
         const n: number = Number.parseInt(part, 10);
@@ -241,6 +243,11 @@ function parseIPv6(text: string): Uint8Array | null {
     }
     const pieces: string[] = text.split("::");
     if (pieces.length > 2) {
+        return null;
+    }
+    // The `::` expansion inserts groups after the head, so a dotted quad
+    // there cannot occupy the final 32 bits of the complete address.
+    if (pieces.length === 2 && pieces[0]!.includes(".")) {
         return null;
     }
     const head: number[] | null = parseIPv6Side(pieces[0] ?? "");
