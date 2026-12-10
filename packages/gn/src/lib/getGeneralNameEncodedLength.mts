@@ -29,6 +29,7 @@ import { requireOtherName, validateOtherNameElement } from "./otherNameValidatio
  * @param gn The general name
  * @returns The number of bytes `_encode_GeneralName` would produce
  * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
+ * @throws {ASN1CharactersError} If an EDI UniversalString has an unpaired surrogate.
  * @function
  */
 export function getGeneralNameEncodedLength(gn: GeneralName): number {

@@ -53,7 +53,8 @@ export function definiteElementLength(el: ASN1Element): number {
  *
  * `@wildboar/asn1` encodes `UTF8String`, `IA5String`, `PrintableString`, and
  * `ObjectDescriptor` with a UTF-8 conversion. For a legal IA5 or Printable
- * string every character is one byte, and this returns `s.length`.
+ * string every character is one byte, and this returns `s.length`. Unpaired
+ * surrogates count as the three-byte replacement character, as in TextEncoder.
  *
  * @internal
  */
@@ -65,7 +66,8 @@ export function utf8ByteLength(s: string): number {
             n += 1;
         } else if (c < 0x800) {
             n += 2;
-        } else if (c >= 0xD800 && c <= 0xDBFF) {
+        } else if (c >= 0xD800 && c <= 0xDBFF
+            && s.charCodeAt(i + 1) >= 0xDC00 && s.charCodeAt(i + 1) <= 0xDFFF) {
             n += 4;
             i += 1;
         } else {

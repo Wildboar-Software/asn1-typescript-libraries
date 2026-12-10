@@ -1,6 +1,7 @@
 /* eslint-disable */
 import {
     ASN1Construction as _Construction,
+    ASN1CharactersError,
     type ASN1Element as _Element,
     ASN1TagClass as _TagClass,
     ASN1UniversalType as _UniversalType,
@@ -254,6 +255,7 @@ export class EDIPartyName {
      * Unrecognized extensions contribute their encoded length.
      *
      * @returns The number of bytes `_encode_EDIPartyName` would produce
+     * @throws {ASN1CharactersError} If a UniversalString has an unpaired surrogate.
      * @function
      * @public
      */
@@ -444,7 +446,15 @@ function directoryStringContentLength(ds: UnboundedDirectoryString): number {
         return ds.bmpString.length * 2;
     }
     if ("universalString" in ds) {
-        return ds.universalString.length * 4;
+        let count = 0;
+        for (const char of ds.universalString) {
+            const code = char.codePointAt(0)!;
+            if (code >= 0xD800 && code <= 0xDFFF) {
+                throw new ASN1CharactersError("UniversalString contains an unpaired surrogate.");
+            }
+            count++;
+        }
+        return count * 4;
     }
     if ("printableString" in ds) {
         return utf8ByteLength(ds.printableString);
