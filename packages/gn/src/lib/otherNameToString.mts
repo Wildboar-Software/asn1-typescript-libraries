@@ -1,4 +1,7 @@
 import {
+    ASN1Construction,
+    ASN1Error,
+    ASN1TagClass,
     ASN1UniversalType,
     External,
     ObjectIdentifier,
@@ -14,6 +17,7 @@ import {
     _encodeUTF8String,
 } from "@wildboar/asn1/functional";
 import { bytesToHex, hexToBytes } from "./hex.mjs";
+import { isValidOtherName } from "./otherNameValidation.mjs";
 
 /**
  * @summary Print the value of an `otherName` (`INSTANCE OF OTHER-NAME`)
@@ -21,8 +25,10 @@ import { bytesToHex, hexToBytes } from "./hex.mjs";
  *
  * Recognizes the `otherName` forms that show up in certificates: a Microsoft
  * UPN, and the forms in RFC 4043, RFC 4683, and RFC 4985. Anything else is
- * the type-id and the hexadecimal encoding of the value. The result does not
- * include the `otherName:` prefix; {@link generalNameToString} adds that.
+ * the type-id and a bounded hexadecimal preview of the value. Text containing
+ * controls, quotes or backslashes is rendered as a JSON-quoted string. The
+ * result does not include the `otherName:` prefix; {@link generalNameToString}
+ * adds that.
  *
  * The SIM `hashAlg` is an `AlgorithmIdentifier`. Only the algorithm OID is
  * printed, and only when the parameters are absent or `NULL`, so this does
@@ -42,20 +48,41 @@ const ID_SMTP_UTF8: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5
 const ID_ACP_NODE_NAME: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.10");
 const ID_BUNDLE_EID: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.11");
 
-function elementHex(encoding: ASN1Element): string {
-    return bytesToHex(encoding.toBytes());
+function unknownOrBad(typeId: OBJECT_IDENTIFIER, encoding: ASN1Element): string {
+    try {
+        const oid = typeId.toString();
+        const bytes = encoding.toBytes();
+        return `${oid.length > 128 ? `${oid.slice(0, 128)}...` : oid}:0x${bytesToHex(bytes.subarray(0, 64))}${bytes.length > 64 ? "..." : ""}`;
+    } catch {
+        return "[Cannot display malformed OTHER-NAME]";
+    }
 }
 
-function unknownOrBad(typeId: OBJECT_IDENTIFIER, encoding: ASN1Element): string {
-    return `${typeId.toString()}:0x${elementHex(encoding)}`;
+function hasTag(el: ASN1Element | undefined, tag: ASN1UniversalType): el is ASN1Element {
+    return el !== undefined && el.tagClass === ASN1TagClass.universal && el.tagNumber === tag
+        && (tag !== ASN1UniversalType.objectIdentifier || el.construction === ASN1Construction.primitive);
 }
 
 function readSequence(encoding: ASN1Element): ASN1Element[] | undefined {
-    try {
-        return encoding.sequence;
-    } catch {
-        return undefined;
-    }
+    return hasTag(encoding, ASN1UniversalType.sequence)
+        && encoding.construction === ASN1Construction.constructed ? encoding.sequence : undefined;
+}
+
+function quoteText(value: string): string {
+    // JSON.stringify escapes quotes, backslashes and C0 controls. Also escape
+    // DEL/C1 controls (007F–009F), Unicode line/paragraph separators
+    // (2028–2029), bidi embeddings/overrides (202A–202E), and bidi isolates
+    // (2066–2069), which JSON.stringify otherwise leaves literal.
+    return JSON.stringify(value).replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g,
+        (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
+function displayText(value: string): string {
+    // Quote when text contains a quote, backslash, C0 control, or any of the
+    // DEL/C1, separator or bidi controls listed in quoteText. Ordinary text
+    // stays unquoted for readability and compatibility.
+    return /["\\\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/.test(value)
+        ? quoteText(value) : value;
 }
 
 /**
@@ -71,18 +98,17 @@ function readSequence(encoding: ASN1Element): ASN1Element[] | undefined {
 function algorithmOid(el: ASN1Element): string | undefined {
     const components: ASN1Element[] | undefined = readSequence(el);
     const algorithm: ASN1Element | undefined = components?.[0];
-    if (!algorithm || algorithm.tagNumber !== ASN1UniversalType.objectIdentifier) {
+    if (!components || components.length < 1 || components.length > 2
+        || !hasTag(algorithm, ASN1UniversalType.objectIdentifier)) {
         return undefined;
     }
     const parameters: ASN1Element | undefined = components?.[1];
-    if (parameters && parameters.tagNumber !== ASN1UniversalType.nill) {
+    if (parameters && (!hasTag(parameters, ASN1UniversalType.nill)
+        || parameters.construction !== ASN1Construction.primitive
+        || parameters.value.length !== 0)) {
         return undefined;
     }
-    try {
-        return algorithm.objectIdentifier.toString();
-    } catch {
-        return undefined;
-    }
+    return algorithm.objectIdentifier.toString();
 }
 
 /**
@@ -90,51 +116,61 @@ function algorithmOid(el: ASN1Element): string | undefined {
  * @internal
  */
 export function otherNameToString(otherName: External): string {
-    const encoding = otherName.encoding;
-    if (
-        !otherName.directReference
-        || encoding instanceof Uint8Array
-        || encoding instanceof Uint8ClampedArray
-    ) {
+    if (!isValidOtherName(otherName)) {
         return "[Cannot display malformed OTHER-NAME]";
     }
     const typeId: OBJECT_IDENTIFIER = otherName.directReference;
+    const encoding: ASN1Element = otherName.encoding;
+    try {
+        return formatOtherName(typeId, encoding);
+    } catch (error) {
+        if (error instanceof ASN1Error) return unknownOrBad(typeId, encoding);
+        throw error;
+    }
+}
+
+function formatOtherName(typeId: OBJECT_IDENTIFIER, encoding: ASN1Element): string {
     if (typeId.isEqualTo(ID_UPN)) {
-        return `UPN:${encoding.utf8String}`;
+        return hasTag(encoding, ASN1UniversalType.utf8String)
+            ? `UPN:${displayText(encoding.utf8String)}` : unknownOrBad(typeId, encoding);
     }
     if (typeId.isEqualTo(ID_PERMANENT_ID)) {
         const components: ASN1Element[] | undefined = readSequence(encoding);
-        const first: ASN1Element | undefined = components?.[0];
-        const second: ASN1Element | undefined = components?.[1];
-        if (!first) {
-            return "PermanentIdentifier:{}";
+        if (!components || components.length > 2) return unknownOrBad(typeId, encoding);
+        let i = 0;
+        const fields: string[] = [];
+        if (hasTag(components[i], ASN1UniversalType.utf8String)) {
+            fields.push(`identifierValue:${quoteText(components[i++]!.utf8String)}`);
         }
-        if (second) {
-            return `PermanentIdentifier:{ identifierValue:"${first.utf8String}", assigner:${second.objectIdentifier.toString()} }`;
+        if (hasTag(components[i], ASN1UniversalType.objectIdentifier)) {
+            fields.push(`assigner:${components[i++]!.objectIdentifier.toString()}`);
         }
-        if (first.tagNumber === ASN1UniversalType.utf8String) {
-            return `PermanentIdentifier:{ identifierValue:"${first.utf8String}" }`;
-        }
-        return `PermanentIdentifier:{ assigner:${first.objectIdentifier.toString()} }`;
+        if (i !== components.length) return unknownOrBad(typeId, encoding);
+        return fields.length ? `PermanentIdentifier:{ ${fields.join(", ")} }` : "PermanentIdentifier:{}";
     }
     if (typeId.isEqualTo(ID_HW_MODULE_NAME)) {
         const components: ASN1Element[] | undefined = readSequence(encoding);
         const hwType: ASN1Element | undefined = components?.[0];
         const serial: ASN1Element | undefined = components?.[1];
-        if (!hwType || !serial) {
+        if (!components || components.length !== 2
+            || !hasTag(hwType, ASN1UniversalType.objectIdentifier)
+            || !hasTag(serial, ASN1UniversalType.octetString)) {
             return unknownOrBad(typeId, encoding);
         }
         return `HardwareModuleName:{ hwType:${hwType.objectIdentifier.toString()}, hwSerialNum:${bytesToHex(serial.octetString)} }`;
     }
     if (typeId.isEqualTo(ID_XMPP_ADDR)) {
-        return `XMPPAddr:${encoding.utf8String}`;
+        return hasTag(encoding, ASN1UniversalType.utf8String)
+            ? `XMPPAddr:${displayText(encoding.utf8String)}` : unknownOrBad(typeId, encoding);
     }
     if (typeId.isEqualTo(ID_SIM)) {
         const components: ASN1Element[] | undefined = readSequence(encoding);
         const hashAlg: ASN1Element | undefined = components?.[0];
         const authorityRandom: ASN1Element | undefined = components?.[1];
         const pepsi: ASN1Element | undefined = components?.[2];
-        if (!hashAlg || !authorityRandom || !pepsi) {
+        if (!components || components.length !== 3 || !hashAlg
+            || !hasTag(authorityRandom, ASN1UniversalType.octetString)
+            || !hasTag(pepsi, ASN1UniversalType.octetString)) {
             return unknownOrBad(typeId, encoding);
         }
         const algorithm: string | undefined = algorithmOid(hashAlg);
@@ -147,19 +183,24 @@ export function otherNameToString(otherName: External): string {
         return `SIM:{ hashAlg:${s1}, authorityRandom:${s2}, pEPSI:${s3} }`;
     }
     if (typeId.isEqualTo(ID_SRV_NAME)) {
-        return `SRVName:${encoding.ia5String}`;
+        return hasTag(encoding, ASN1UniversalType.ia5String)
+            ? `SRVName:${displayText(encoding.ia5String)}` : unknownOrBad(typeId, encoding);
     }
     if (typeId.isEqualTo(ID_NAI_REALM)) {
-        return `NAIRealm:${encoding.utf8String}`;
+        return hasTag(encoding, ASN1UniversalType.utf8String)
+            ? `NAIRealm:${displayText(encoding.utf8String)}` : unknownOrBad(typeId, encoding);
     }
     if (typeId.isEqualTo(ID_SMTP_UTF8)) {
-        return `SmtpUTF8Mailbox:${encoding.utf8String}`;
+        return hasTag(encoding, ASN1UniversalType.utf8String)
+            ? `SmtpUTF8Mailbox:${displayText(encoding.utf8String)}` : unknownOrBad(typeId, encoding);
     }
     if (typeId.isEqualTo(ID_ACP_NODE_NAME)) {
-        return `AcpNodeName:${encoding.ia5String}`;
+        return hasTag(encoding, ASN1UniversalType.ia5String)
+            ? `AcpNodeName:${displayText(encoding.ia5String)}` : unknownOrBad(typeId, encoding);
     }
     if (typeId.isEqualTo(ID_BUNDLE_EID)) {
-        return `BundleEID:${encoding.ia5String}`;
+        return hasTag(encoding, ASN1UniversalType.ia5String)
+            ? `BundleEID:${displayText(encoding.ia5String)}` : unknownOrBad(typeId, encoding);
     }
     return unknownOrBad(typeId, encoding);
 }
@@ -169,7 +210,8 @@ export function otherNameToString(otherName: External): string {
  * @description
  *
  * The type name is matched without regard to case (`srvname`, `upn`). The
- * value is everything after the next colon. String forms are encoded as the
+ * value is everything after the next colon; a JSON-quoted string is unescaped.
+ * String forms are encoded as the
  * same ASN.1 string type the printer reads. `HardwareModuleName` reverses
  * `{ hwType:oid, hwSerialNum:hex }`. `PermanentIdentifier` and `SIM` are
  * not parsed.
@@ -189,7 +231,16 @@ export function otherNameFromString(text: string): External {
         throw new SyntaxError("otherName string must be type:value");
     }
     const kind: string = text.slice(0, colon).toLowerCase();
-    const value: string = text.slice(colon + 1);
+    const rawValue: string = text.slice(colon + 1);
+    let value: string = rawValue;
+    if (rawValue.startsWith('"')) {
+        try {
+            const parsed: unknown = JSON.parse(rawValue);
+            if (typeof parsed === "string") value = parsed;
+        } catch {
+            // Retain legacy unquoted input if it is not a JSON string.
+        }
+    }
     switch (kind) {
         case "upn":
             return utf8OtherName(ID_UPN, value);

@@ -1,5 +1,5 @@
 import { External, ObjectIdentifier } from "@wildboar/asn1";
-import { BER, _encodeIA5String, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { BER, _encodeUTF8String } from "@wildboar/asn1/functional";
 import { describe, expect, it } from "vitest";
 import { otherNameToString } from "./otherNameToString.mjs";
 
@@ -15,7 +15,7 @@ describe("otherNameToString", () => {
             ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.5"),
             undefined,
             undefined,
-            _encodeIA5String("user@example.com", BER),
+            _encodeUTF8String("user@example.com", BER),
         ))).toBe("XMPPAddr:user@example.com");
     });
 

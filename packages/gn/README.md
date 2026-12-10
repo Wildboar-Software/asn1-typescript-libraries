@@ -49,6 +49,9 @@ A lone `*` denotes the DNS root. This is not TLS wildcard identity matching.
 `NAIRealm`, `SmtpUTF8Mailbox`, `AcpNodeName`, `BundleEID`, and
 `HardwareModuleName:{ hwType:oid, hwSerialNum:hex }`. The alternative name
 and the `otherName` type name are matched without regard to case.
+Other-name text containing control characters, quotes or backslashes is
+JSON-quoted for display and can be parsed back in that form. Unknown or
+malformed values use a bounded hexadecimal diagnostic preview.
 `ediPartyName`, `PermanentIdentifier`, `SIM`, an unknown alternative, and a
 malformed value throw `SyntaxError`. A malformed `registeredID`, or a
 `HardwareModuleName` `hwType` that is not a valid object identifier, throws
