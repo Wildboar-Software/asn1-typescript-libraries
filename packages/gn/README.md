@@ -62,7 +62,8 @@ malformed values use a bounded hexadecimal diagnostic preview.
 `ediPartyName`, `PermanentIdentifier`, `SIM`, an unknown alternative, and a
 malformed value throw `SyntaxError`. A malformed `registeredID`, or a
 `HardwareModuleName` `hwType` that is not a valid object identifier, throws
-the `Error` from `ObjectIdentifier.fromStringWithBigArcs`.
+the `Error` from `ObjectIdentifier.fromStringWithBigArcs`. Translated parser
+errors are retained as the `SyntaxError`'s `cause`.
 
 For valid names, `generalNameFromJSON` reverses `generalNameToJSON`, except for
 an X.400 address whose JSON has a non-empty `extension-attributes`.
@@ -70,7 +71,8 @@ an X.400 address whose JSON has a non-empty `extension-attributes`.
 instead of dropping them. `generalNameToJER` is not reversed: supported
 `otherName` values use their ASN.1 schemas, while unsupported open values are
 marked with `_diagnosticBER`. X.400 output remains diagnostic rather than
-guaranteed JER.
+guaranteed JER. Expected OID and ASN.1 parsing errors for malformed JSON are
+reported as `SyntaxError`; translated errors are retained as the `cause`.
 
 Comparison follows RFC 5280. The local-part of an email address is exact and
 the domain is case-insensitive. A DNS name is case-insensitive. A URI's scheme

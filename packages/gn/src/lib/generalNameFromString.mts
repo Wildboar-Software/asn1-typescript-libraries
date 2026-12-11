@@ -5,6 +5,7 @@ import type { GeneralName } from "./GeneralName.ta.mjs";
 import { requireIA5String } from "./ia5.mjs";
 import { ipAddressFromString } from "./ipAddress.mjs";
 import { otherNameFromString } from "./otherNameToString.mjs";
+import { parseWithSyntaxError } from "./parseWithSyntaxError.mjs";
 
 /**
  * @summary Best-effort parse of a string from {@link generalNameToString}
@@ -33,6 +34,7 @@ import { otherNameFromString } from "./otherNameToString.mjs";
  * value throw `SyntaxError`. A malformed `registeredID`, or a
  * `HardwareModuleName` `hwType` that is not a valid object identifier,
  * throws the `Error` raised by `ObjectIdentifier.fromStringWithBigArcs`.
+ * Translated dependency errors are available as the `SyntaxError`'s `cause`.
  *
  * @param text `alternative:value`
  * @returns The general name
@@ -66,13 +68,13 @@ export function generalNameFromString(text: string): GeneralName {
         case "directoryname":
         case "dn":
         case "x500":
-            return { directoryName: { rdnSequence: rdnSequenceFromStringX520(value) } };
+            return { directoryName: { rdnSequence: parseWithSyntaxError(
+                "invalid directoryName string",
+                () => rdnSequenceFromStringX520(value),
+            ) } };
         case "x400":
         case "x400address": {
-            const address: ORAddress | null = ORAddress.fromString(value);
-            if (!address) {
-                throw new SyntaxError("invalid x400Address string");
-            }
+            const address = parseWithSyntaxError("invalid x400Address string", () => ORAddress.fromString(value));
             return { x400Address: address };
         }
         case "othername":

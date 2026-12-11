@@ -27,6 +27,7 @@ import { requireIA5String } from "./ia5.mjs";
 import { requireOtherName } from "./otherNameValidation.mjs";
 import { otherNameToJER } from "./otherNameToJER.mjs";
 import { unboundedDirectoryStringToJSON, type UnboundedDirectoryString } from "./UnboundedDirectoryString.ta.mjs";
+import { parseWithSyntaxError } from "./parseWithSyntaxError.mjs";
 
 /**
  * @summary Reversible JSON for a `GeneralName`
@@ -185,12 +186,12 @@ function directoryStringToJER(value: UnboundedDirectoryString): EDIPartyNameJSON
  * returning an address with the extensions missing. A complete
  * `ORAddress.fromJSON` belongs in `@wildboar/or-address`.
  * An `_unrecognized` element with a known tag is decoded into its recognized
- * alternative; malformed known values are rejected by the ASN.1 decoder.
+ * alternative; malformed known values are rejected. Expected non-SyntaxError
+ * parsing failures are wrapped in a `SyntaxError` with the original as `cause`.
  *
  * @param json A single-key object from {@link generalNameToJSON}
  * @returns The general name
  * @throws {SyntaxError} If `json` is malformed, or an X.400 address has extension attributes
- * @throws {ASN1Error} If a recognized ASN.1 element is malformed.
  * @function
  */
 export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
@@ -198,7 +199,7 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
         throw new SyntaxError("GeneralName JSON must be an object");
     }
     if ("otherName" in json) {
-        return { otherName: otherNameFromJSON(json.otherName) };
+        return { otherName: parseWithSyntaxError("invalid otherName JSON", () => otherNameFromJSON(json.otherName)) };
     }
     if ("rfc822Name" in json) {
         return { rfc822Name: requireIA5String(requireString(json.rfc822Name, "rfc822Name"), "rfc822Name") };
@@ -207,13 +208,13 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
         return { dNSName: requireIA5String(requireString(json.dNSName, "dNSName"), "dNSName") };
     }
     if ("x400Address" in json) {
-        return { x400Address: orAddressFromJSON(json.x400Address) };
+        return { x400Address: parseWithSyntaxError("invalid x400Address JSON", () => orAddressFromJSON(json.x400Address)) };
     }
     if ("directoryName" in json) {
-        return { directoryName: nameFromJSON(json.directoryName) };
+        return { directoryName: parseWithSyntaxError("invalid directoryName JSON", () => nameFromJSON(json.directoryName)) };
     }
     if ("ediPartyName" in json) {
-        return { ediPartyName: EDIPartyName.fromJSON(json.ediPartyName) };
+        return { ediPartyName: parseWithSyntaxError("invalid ediPartyName JSON", () => EDIPartyName.fromJSON(json.ediPartyName)) };
     }
     if ("uniformResourceIdentifier" in json) {
         return {
@@ -227,11 +228,16 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
         return { iPAddress: hexToBytes(requireString(json.iPAddress, "iPAddress")) };
     }
     if ("registeredID" in json) {
-        return { registeredID: ObjectIdentifier.fromStringWithBigArcs(requireString(json.registeredID, "registeredID")) };
+        return { registeredID: parseWithSyntaxError(
+            "invalid registeredID JSON",
+            () => ObjectIdentifier.fromStringWithBigArcs(requireString(json.registeredID, "registeredID")),
+        ) };
     }
     if ("_unrecognized" in json) {
-        const el = elementFromHex(requireString(json._unrecognized, "_unrecognized"));
-        return _decode_GeneralName(el);
+        return parseWithSyntaxError("invalid encoded GeneralName JSON", () => {
+            const el = elementFromHex(requireString(json._unrecognized, "_unrecognized"));
+            return _decode_GeneralName(el);
+        });
     }
     throw new SyntaxError("GeneralName JSON must contain one alternative");
 }
