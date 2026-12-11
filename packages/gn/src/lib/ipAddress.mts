@@ -117,23 +117,37 @@ export function ipAddressFromString(text: string): Uint8Array {
     if (text.indexOf("/", slash + 1) >= 0) {
         throw new SyntaxError(`invalid IP address range: ${text}`);
     }
-    const address: Uint8Array | null = parseAddress(text.slice(0, slash));
+    // Even the longest IPv6 form with a dotted IPv4 tail is only 45 characters.
+    const address: Uint8Array | null = slash <= 45 ? parseAddress(text.slice(0, slash)) : null;
     if (!address) {
         throw new SyntaxError(`invalid IP address range: ${text}`);
     }
-    const rest: string = text.slice(slash + 1);
     const maxPrefix: number = address.length * 8;
     let mask: Uint8Array;
-    if (/^\d+$/.test(rest)) {
-        const prefix: number = Number(rest);
+    // Prefixes may have arbitrarily many leading zeroes. Scan them without
+    // allocating a substring, while keeping the numeric value bounded.
+    let prefix: number = 0;
+    let digitsOnly: boolean = slash + 1 < text.length;
+    for (let i: number = slash + 1; i < text.length; i++) {
+        const digit: number = text.charCodeAt(i) - 48;
+        if (digit < 0 || digit > 9) {
+            digitsOnly = false;
+            break;
+        }
+        prefix = Math.min((prefix * 10) + digit, maxPrefix + 1);
+    }
+    if (digitsOnly) {
         if (prefix > maxPrefix) {
             throw new SyntaxError(`invalid IP address prefix length: ${text}`);
         }
         mask = maskFromPrefix(prefix, address.length);
     } else {
-        const parsed: Uint8Array | null = address.length === 4
-            ? parseIPv4(rest)
-            : parseIPv6(rest);
+        const maxMaskLength: number = address.length === 4 ? 15 : 45;
+        const parsed: Uint8Array | null = (text.length - slash - 1) > maxMaskLength
+            ? null
+            : address.length === 4
+                ? parseIPv4(text.slice(slash + 1))
+                : parseIPv6(text.slice(slash + 1));
         if (!parsed) {
             throw new SyntaxError(`invalid IP address mask: ${text}`);
         }
@@ -154,6 +168,9 @@ function ipv4ToString(octets: Uint8Array): string {
 }
 
 function parseIPv4(text: string): Uint8Array | null {
+    if (text.length > 15) {
+        return null;
+    }
     const parts: string[] = text.split(".");
     if (parts.length !== 4) {
         return null;
@@ -238,7 +255,7 @@ function ipv6ToString(octets: Uint8Array): string {
 }
 
 function parseIPv6(text: string): Uint8Array | null {
-    if (text.length === 0 || text.includes("%")) {
+    if (text.length === 0 || text.length > 45 || text.includes("%")) {
         return null;
     }
     const pieces: string[] = text.split("::");
@@ -279,12 +296,15 @@ function parseIPv6Side(side: string): number[] | null {
     const parts: string[] = side.split(":");
     const groups: number[] = [];
     for (let i: number = 0; i < parts.length; i++) {
+        if (groups.length >= 8) {
+            return null;
+        }
         const part: string | undefined = parts[i];
         if (!part) {
             return null;
         }
         if (part.includes(".")) {
-            if (i !== parts.length - 1) {
+            if (i !== parts.length - 1 || groups.length > 6) {
                 return null;
             }
             const v4: Uint8Array | null = parseIPv4(part);

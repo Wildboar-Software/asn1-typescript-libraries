@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     ipAddressFromString,
     ipAddressRangeFromOctets,
@@ -70,6 +70,45 @@ describe("ipAddressFromString", () => {
     it("parses an explicit mask", () => {
         expect(bytesToHexLocal(ipAddressFromString("192.0.2.0/255.0.255.0")))
             .toBe("c0000200ff00ff00");
+    });
+
+    it("accepts the longest IPv6 address and mask and zero-padded prefixes", () => {
+        const longest = "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255";
+        expect(longest.length).toBe(45);
+        expect(ipAddressFromString(`${longest}/${longest}`)).toEqual(new Uint8Array(32).fill(255));
+        expect(ipAddressFromString(`192.0.2.1/${"0".repeat(10000)}24`))
+            .toEqual(hexToBytes("c0000201ffffff00"));
+    });
+
+    it("rejects oversized addresses, masks and excess IPv6 groups", () => {
+        for (const text of [
+            "1.".repeat(100_000),
+            "1:".repeat(100_000) + "1",
+            `::1/${"1:".repeat(100_000)}1`,
+            `192.0.2.1/${"1.".repeat(100_000)}1`,
+            "1:2:3:4:5:6:7:8:9",
+            "1:2:3:4:5:6:7:192.0.2.1",
+            `::1/${"0".repeat(10000)}129`,
+        ]) {
+            expect(() => ipAddressFromString(text)).toThrow(SyntaxError);
+        }
+    });
+
+    it("does not split oversized address or mask text", () => {
+        const ipv4 = "1.".repeat(100_000);
+        const ipv6 = "1:".repeat(100_000) + "1";
+        const split = vi.spyOn(String.prototype, "split");
+        try {
+            for (const text of [ipv4, ipv6, `::1/${ipv6}`, `192.0.2.1/${ipv4}`]) {
+                expect(() => ipAddressFromString(text)).toThrow(SyntaxError);
+            }
+            const splitOversized = split.mock.contexts.some((context) =>
+                String(context) === ipv4 || String(context) === ipv6,
+            );
+            expect(splitOversized).toBe(false);
+        } finally {
+            split.mockRestore();
+        }
     });
 
     it("rejects a prefix that is out of range, a mixed family, and bad syntax", () => {
