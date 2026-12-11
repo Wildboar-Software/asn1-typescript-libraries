@@ -88,11 +88,12 @@ export class EDIPartyName {
      * @public
      * @static
      * @method
-     * @param {Object} _o An object having all of the keys and values of a `EDIPartyName`.
+     * @param _o The party name and optional assigner and extensions.
      * @returns {EDIPartyName}
      */
     public static _from_object(
-        _o: { [_K in keyof EDIPartyName]: EDIPartyName[_K] },
+        _o: Pick<EDIPartyName, "partyName">
+            & Partial<Pick<EDIPartyName, "nameAssigner" | "_unrecognizedExtensionsList">>,
     ): EDIPartyName {
         return new EDIPartyName(
             _o.nameAssigner,
@@ -375,7 +376,9 @@ export function _encode_EDIPartyName(
             elGetter,
         )(value.partyName, elGetter),
     );
-    components.push(...value._unrecognizedExtensionsList);
+    for (const extension of value._unrecognizedExtensionsList) {
+        components.push(extension);
+    }
     const el: _Element = elGetter(value, elGetter);
     el.sequence = components;
     el.tagClass = _TagClass.universal;
