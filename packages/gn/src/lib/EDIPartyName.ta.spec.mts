@@ -48,6 +48,7 @@ describe("EDIPartyName", () => {
             { printableString: "Acme" },
         );
         expect(EDIPartyName.fromJSON(party.toJSON()).toJSON()).toEqual(party.toJSON());
+        // @ts-expect-error This intentionally malformed CHOICE must be rejected at runtime.
         expect(() => EDIPartyName.fromJSON({ partyName: { nope: "x" } })).toThrow(SyntaxError);
     });
 

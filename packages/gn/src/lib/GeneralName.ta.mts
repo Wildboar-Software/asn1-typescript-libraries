@@ -20,11 +20,8 @@ import {
     _decode_ORAddress,
     _encode_ORAddress,
 } from "@wildboar/or-address";
-import { decodeIA5String, requireIA5String } from "./ia5.mjs";
+import { decodeIA5String } from "./ia5.mjs";
 import { validateOtherNameElement } from "./otherNameValidation.mjs";
-
-const encodeIA5String: $.ASN1Encoder<IA5String> = (value, elGetter) =>
-    $._encodeIA5String(requireIA5String(value, "GeneralName"), elGetter);
 
 /**
  * @summary GeneralName
@@ -153,16 +150,14 @@ export function _decode_GeneralName(el: _Element): GeneralName {
  *
  * The requested element factory is used for the selected alternative and its
  * wrappers. Open values and unrecognized extensions are passed through and
- * must already conform to the requested encoding rules. The dependency's
- * EXTERNAL encoder currently encodes otherName components as DER, including
- * when CER is requested.
+ * must already conform to the requested encoding rules. The encoder does not
+ * validate GeneralName constraints; callers are responsible for supplying valid
+ * values. The dependency's EXTERNAL encoder currently encodes otherName
+ * components as DER, including when CER is requested.
  * @function
  * @param value The element being encoded.
  * @param elGetter A function that can be used to get new ASN.1 elements.
  * @returns {_Element} The GeneralName, encoded as an ASN.1 Element.
- * @throws {SyntaxError} If an IA5 alternative contains a non-IA5 character.
- * @throws {ASN1CharactersError} If a raw element with an IA5 tag contains a non-IA5 octet.
- * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
  */
 export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<GeneralName>): _Element {
     return $._encode_choice<GeneralName>(
@@ -176,13 +171,13 @@ export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<
             rfc822Name: $._encode_implicit(
                 _TagClass.context,
                 1,
-                () => encodeIA5String,
+                () => $._encodeIA5String,
                 elGetter,
             ),
             dNSName: $._encode_implicit(
                 _TagClass.context,
                 2,
-                () => encodeIA5String,
+                () => $._encodeIA5String,
                 elGetter,
             ),
             x400Address: $._encode_implicit(
@@ -206,7 +201,7 @@ export function _encode_GeneralName(value: GeneralName, elGetter: $.ASN1Encoder<
             uniformResourceIdentifier: $._encode_implicit(
                 _TagClass.context,
                 6,
-                () => encodeIA5String,
+                () => $._encodeIA5String,
                 elGetter,
             ),
             iPAddress: $._encode_implicit(

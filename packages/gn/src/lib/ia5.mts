@@ -8,7 +8,7 @@ export function isIA5String(value: string): boolean {
     return !NON_IA5.test(value);
 }
 
-/** Reject non-IA5 text before encoding or generating a comparison key. */
+/** Reject non-IA5 text during input parsing or comparison-key generation. */
 export function requireIA5String(value: string, alternative: string): string {
     if (!isIA5String(value)) {
         throw new SyntaxError(`${alternative} must be an IA5String`);

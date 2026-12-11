@@ -13,8 +13,8 @@ describe("generalNameFromString", () => {
             .toEqual({ dNSName: "example.com" });
         expect(generalNameFromString("uniformResourceIdentifier:https://example.com"))
             .toEqual({ uniformResourceIdentifier: "https://example.com" });
-        expect(generalNameFromString("registeredID:1.2.3").registeredID?.toString())
-            .toBe("1.2.3");
+        const oid = generalNameFromString("registeredID:1.2.3");
+        expect("registeredID" in oid && oid.registeredID.toString()).toBe("1.2.3");
         const ip = generalNameFromString("iPAddress:192.0.2.0/24");
         expect("iPAddress" in ip && bytesToHex(ip.iPAddress)).toBe("c0000200ffffff00");
         expect(generalNameToString(generalNameFromString("iPAddress:192.0.2.1")))
