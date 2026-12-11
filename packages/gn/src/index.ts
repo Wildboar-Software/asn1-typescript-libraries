@@ -20,6 +20,7 @@ export {
     _encode_GeneralNames,
 } from "./lib/GeneralNames.ta.mjs";
 export { GeneralNameTrie } from "./lib/GeneralNameTrie.mjs";
+export type { GeneralNameTrieLimits } from "./lib/GeneralNameTrie.mjs";
 export type {
     UnboundedDirectoryString,
     UnboundedDirectoryStringJSON,

@@ -17,6 +17,109 @@ function printable(value: string) {
 
 describe("GeneralNameTrie", () => {
 
+    it("walks deeply nested OID paths and yields missing suffix levels", () => {
+        const prefix = `2.25.${Array(1000).fill("1").join(".")}`;
+        const child = { registeredID: ObjectIdentifier.fromStringWithBigArcs(`${prefix}.2`) };
+        const sibling = { registeredID: ObjectIdentifier.fromStringWithBigArcs(`${prefix}.3.4`) };
+        const trie = new GeneralNameTrie<string>(undefined, { maxOIDBytes: 1100 });
+        expect(trie.setValue({ registeredID: ObjectIdentifier.fromStringWithBigArcs(prefix) }, "prefix")).toBe(true);
+        expect(trie.setValue(child, "child")).toBe(true);
+        expect(trie.getValue(child)).toBe("child");
+        expect(Array.from(trie.descendValues(child))).toEqual(["prefix", "child"]);
+        const path = Array.from(trie.descendOptionalValues(sibling));
+        expect(path).toHaveLength(1004);
+        expect(path.slice(-3)).toEqual(["prefix", undefined, undefined]);
+        expect(trie.z__testingInternals()[2]?.size).toBe(2);
+    });
+
+    it("walks a deep directory name without recursive traversal", () => {
+        const rdn = [new AttributeTypeAndValue(commonName, printable("x"))];
+        const prefix = { directoryName: { rdnSequence: Array(2000).fill(rdn) } };
+        const child = { directoryName: { rdnSequence: [...prefix.directoryName.rdnSequence, rdn] } };
+        const trie = new GeneralNameTrie<number>(undefined, { maxRDNs: 2001, maxATAVs: 2001 });
+        expect(trie.setValue(prefix, 1)).toBe(true);
+        expect(trie.setValue(child, 2)).toBe(true);
+        expect(trie.getValue(child)).toBe(2);
+        expect(Array.from(trie.descendValues(child))).toEqual([1, 2]);
+    });
+
+    it("applies optional input budgets before name normalization", () => {
+        const trie = new GeneralNameTrie<number>(undefined, {
+            maxDNSCodeUnits: 11, maxRDNs: 1, maxOIDBytes: 2,
+        });
+        expect(trie.setValue({ dNSName: "example.com" }, 1)).toBe(true);
+        expect(trie.setValue({ dNSName: "x.example.com" }, 2)).toBe(false);
+        expect(trie.getValue({ dNSName: "x.example.com" })).toBeUndefined();
+        expect(Array.from(trie.descendOptionalValues({ dNSName: "x.example.com" }))).toEqual([]);
+        expect(trie.setValue({ registeredID: ObjectIdentifier.fromString("1.2.3") }, 3)).toBe(true);
+        expect(trie.setValue({ registeredID: ObjectIdentifier.fromString("1.2.128") }, 4)).toBe(false);
+        const rdn = [new AttributeTypeAndValue(commonName, printable("x"))];
+        expect(trie.setValue({ directoryName: { rdnSequence: [rdn] } }, 5)).toBe(true);
+        expect(trie.setValue({ directoryName: { rdnSequence: [rdn, rdn] } }, 6)).toBe(false);
+    });
+
+    it("rejects invalid budgets", () => {
+        for (const maxRDNs of [-1, 1.5, NaN, Infinity]) {
+            expect(() => new GeneralNameTrie(undefined, { maxRDNs })).toThrow(RangeError);
+        }
+        for (const maxATAVs of [-1, 1.5, NaN, Infinity]) {
+            expect(() => new GeneralNameTrie(undefined, { maxATAVs })).toThrow(RangeError);
+        }
+    });
+
+    it("bounds total ATAVs before invoking the formatter", () => {
+        let calls = 0;
+        const trie = new GeneralNameTrie<number>(() => {
+            calls++;
+            return undefined;
+        });
+        const atav = new AttributeTypeAndValue(commonName, printable("x"));
+        const oversized = { directoryName: { rdnSequence: [Array(1_000_000).fill(atav)] } };
+        expect(trie.setValue(oversized, 1)).toBe(false);
+        expect(trie.getValue(oversized)).toBeUndefined();
+        expect(Array.from(trie.descendOptionalValues(oversized))).toEqual([]);
+        expect(calls).toBe(0);
+    });
+
+    it("enforces the ATAV limit across all RDNs and supports overrides", () => {
+        const atav = new AttributeTypeAndValue(commonName, printable("x"));
+        const make = (...counts: number[]) => ({
+            directoryName: { rdnSequence: counts.map((count) => Array(count).fill(atav)) },
+        });
+        const defaults = new GeneralNameTrie<number>();
+        expect(defaults.setValue(make(255), 1)).toBe(true);
+        expect(defaults.setValue(make(256), 2)).toBe(false);
+        expect(defaults.setValue(make(128, 127), 3)).toBe(true);
+        expect(defaults.setValue(make(128, 128), 4)).toBe(false);
+        const raised = new GeneralNameTrie<number>(undefined, { maxATAVs: 256 });
+        expect(raised.setValue(make(256), 5)).toBe(true);
+        const zero = new GeneralNameTrie<number>(undefined, { maxATAVs: 0 });
+        expect(zero.setValue(make(), 6)).toBe(true);
+        expect(zero.setValue(make(1), 7)).toBe(false);
+    });
+
+    it("checks the RDN budget before invoking a custom formatter", () => {
+        let called = false;
+        const trie = new GeneralNameTrie<number>(() => {
+            called = true;
+            return undefined;
+        }, { maxRDNs: 0 });
+        const rdn = [new AttributeTypeAndValue(commonName, printable("x"))];
+        expect(trie.setValue({ directoryName: { rdnSequence: [rdn] } }, 1)).toBe(false);
+        expect(called).toBe(false);
+    });
+
+    it("distinguishes a stored undefined root from a missing root", () => {
+        const trie = new GeneralNameTrie<number | undefined>();
+        const root = { dNSName: "." };
+        const child = { dNSName: "example" };
+        expect(Array.from(trie.descendOptionalValues(child))).toEqual([undefined]);
+        expect(trie.setValue(root, undefined)).toBe(true);
+        expect(Array.from(trie.descendOptionalValues(child))).toEqual([undefined, undefined]);
+        expect(trie.z__testingInternals()[0]?.has("")).toBe(true);
+        expect(Array.from(trie.descendValues(child))).toEqual([]);
+    });
+
     it("returns no results when empty", () => {
         const gn: GeneralName = {
             dNSName: "asdf.zxcv.com",

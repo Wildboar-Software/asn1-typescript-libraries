@@ -40,6 +40,13 @@ For a `GeneralName` the package provides:
 For DNS names, the trie strips a leading `*.`: `*.example.com` and
 `example.com` use the same node, which applies to the base and all descendants.
 A lone `*` denotes the DNS root. This is not TLS wildcard identity matching.
+The optional second constructor argument supplies input budgets, for example
+`new GeneralNameTrie(undefined, { maxDNSCodeUnits: 512, maxRDNs: 100, maxATAVs: 200, maxOIDBytes: 1024 })`.
+Each budget defaults to 255. The DNS limit counts input UTF-16 code units before
+IDN conversion, not encoded DNS octets, so some longer Unicode inputs require a
+higher limit. The ATAV budget applies to the whole DN, not each RDN. These
+budgets do not bound the size of individual ATAV values; validate
+untrusted input separately.
 
 `generalNameFromString` is a best effort, not an inverse of
 `generalNameToString`. It accepts `rfc822Name`, `dNSName`,
