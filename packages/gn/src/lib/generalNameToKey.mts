@@ -23,7 +23,10 @@ import { requireOtherName } from "./otherNameValidation.mjs";
  * distinct inputs; inputs URL cannot parse compare exactly. `directoryName`
  * uses `nameToKey`.
  * `ediPartyName` uses `EDIPartyName.toKey()`. `x400Address` is `#` and the
- * hexadecimal DER encoding.
+ * hexadecimal DER encoding. This is not an O/R-address matching key: distinct
+ * encodings can match, and an unsupported address can have a key despite not
+ * matching itself. Alternative-repertoire matching is not transitive, so no
+ * single equality key can reproduce it.
  *
  * A supplied `stringifyAtav` can override directory attribute keys. It must
  * return a complete, escaped attribute-type-and-value key consistent with the

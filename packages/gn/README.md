@@ -80,9 +80,11 @@ and host are case-insensitive and the rest is exact, so a `mailto:` URI (which
 has no host) only ignores case in the scheme. An `iPAddress` is compared as
 bytes, including the 8- and 32-octet range form. Directory-name keys use the
 `@wildboar/dn` heuristic by default; they need not agree with
-`compareGeneralName`, even without a custom equality matcher. An X.400 address is the
-documented exception to the cheap comparison: both values are DER-encoded and
-then compared, because `@wildboar/or-address` has no field-by-field equality.
+`compareGeneralName`, even without a custom equality matcher. X.400 addresses
+use O/R-address matching in both directions. Alternative-repertoire matches can
+be non-transitive, so `generalNameToKey` retains a DER-based X.400 key that does
+not reproduce this comparison. Key-based callers, including unordered X.500
+name and distribution-point comparisons, do not use semantic X.400 matching.
 
 For schema-aware directory-name keys, pass a `StringifyAttributeTypeAndValue`
 callback to `generalNameToKey` or the `GeneralNameTrie` constructor. It returns

@@ -1,15 +1,13 @@
 import {
     ASN1Error,
-    type ASN1Element,
     type External,
 } from "@wildboar/asn1";
-import { DER } from "@wildboar/asn1/functional";
 import {
     compareBytes,
     compareName,
     type GetDistinguishedValueMatcher,
 } from "@wildboar/dn";
-import { _encode_ORAddress } from "@wildboar/or-address";
+import { orAddressesMatch } from "@wildboar/or-address";
 import { compareElements } from "./compareElements.mjs";
 import type { GeneralName } from "./GeneralName.ta.mjs";
 import { validateKnownIA5Element } from "./ia5.mjs";
@@ -33,10 +31,12 @@ import { isValidOtherName } from "./otherNameValidation.mjs";
  * and may not match all equivalent URIs. Inputs URL cannot parse compare
  * exactly; this is not URI validation.
  *
- * `x400Address` is the exception. `@wildboar/or-address` has no field-by-field
- * equality and does not keep the original encoding, so both addresses are
- * DER-encoded and then compared. X.400 addresses in certificates are rare
- * enough that this is cheaper than reimplementing O/R address equality here.
+ * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.
+ * Both directions must match, so presentation-address subset matching does not
+ * make this comparison asymmetric. An empty or unsupported X.400 address is
+ * treated as not equal; malformed extension decoding errors propagate.
+ * Matching alternative repertoires can be
+ * non-transitive; {@link generalNameToKey} cannot represent this comparison.
  *
  * `getMatcher` is only used for distinguished values inside a
  * `directoryName`. The default directory-name key is heuristic and need not
@@ -73,10 +73,7 @@ export function compareGeneralName(
         if (!("x400Address" in b)) {
             return false;
         }
-        // Encodes both values. There is no allocation-free equality for ORAddress.
-        const left: ASN1Element = _encode_ORAddress(a.x400Address, DER);
-        const right: ASN1Element = _encode_ORAddress(b.x400Address, DER);
-        return compareElements(left, right);
+        return orAddressesMatch(a.x400Address, b.x400Address) ?? false;
     }
     if ("directoryName" in a) {
         return ("directoryName" in b)

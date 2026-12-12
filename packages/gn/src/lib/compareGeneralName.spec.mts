@@ -65,7 +65,7 @@ function directory(value: string): GeneralName {
 }
 
 describe("compareGeneralName", () => {
-    it("agrees with generalNameToKey for every alternative", () => {
+    it("agrees with generalNameToKey for these examples", () => {
         const emailA: GeneralName = { rfc822Name: "User@Example.COM" };
         const emailB: GeneralName = { rfc822Name: "User@example.com" };
         const emailC: GeneralName = { rfc822Name: "user@example.com" };
@@ -148,7 +148,7 @@ describe("compareGeneralName", () => {
         agree(a, b);
     });
 
-    it("encodes X.400 addresses to compare them", () => {
+    it("compares identical X.400 addresses", () => {
         const make = (): GeneralName => ({
             x400Address: new ORAddress(new BuiltInStandardAttributes(
                 { iso_3166_alpha2_code: "US" },
