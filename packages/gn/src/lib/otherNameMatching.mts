@@ -11,6 +11,7 @@ import { _decodeUTF8String } from "@wildboar/asn1/functional";
 import { domainKey } from "./domainKey.mjs";
 import { decodeIA5String } from "./ia5.mjs";
 import { SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey } from "./smtpUTF8MailboxMatching.mjs";
+import { NAI_REALM_OID, naiRealmKey } from "./naiRealmMatching.mjs";
 
 type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 
@@ -19,6 +20,7 @@ type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 const normalizers: ReadonlyMap<string, OtherNameNormalizer> = new Map([
     ["1.3.6.1.5.5.7.8.5", xmppAddrKey],
     ["1.3.6.1.5.5.7.8.7", srvNameKey],
+    [NAI_REALM_OID, naiRealmKey],
     [SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey],
 ]);
 

@@ -62,6 +62,8 @@ export type GeneralNameComparisonOptions = {
  * the values compare exactly; RFC 4043 does not specify this mixed case.
  * Issuer names use `compareName` and its matcher or heuristic fallback. Matching
  * issuer DNs alone does not establish that two issuers are the same CA.
+ * NAIRealm values compare as decoded text, treating `*` literally. Callers
+ * must validate UTF-8 and realm syntax separately.
  * Two SmtpUTF8Mailbox values compare octet for octet. The optional cross-form
  * comparison uses guarded runtime IDNA conversion for DNS domains; it applies
  * mappings and is not a complete IDNA2008 validator. Address literals are

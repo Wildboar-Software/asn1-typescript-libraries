@@ -95,8 +95,14 @@ other than context-checked join controls are rejected. This is an approximation,
 not full XMPP address preparation.
 Malformed or unpreparable XmppAddr values do not compare equal, and key
 generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
-upgrading. Other otherName types, except SRVName, SmtpUTF8Mailbox and
+upgrading. Other otherName types, except SRVName, NAIRealm, SmtpUTF8Mailbox and
 PermanentIdentifier below, still use opaque ASN.1 value comparison.
+
+`NAIRealm` values compare as decoded text without case folding or IDNA conversion;
+`compareGeneralName` and keys treat `*` literally. For valid NAI realms, this is
+byte-exact. The ASN.1 decoder can replace malformed UTF-8; callers must validate
+the encoding and realm syntax separately. Rebuild persisted NAIRealm keys after
+upgrading.
 
 Two `SmtpUTF8Mailbox` values compare octet for octet, without case folding or
 Unicode normalization. Same-form comparison checks the UTF-8 encoding and BOM,
