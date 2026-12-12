@@ -20,10 +20,16 @@ programming languages, or if you have any other questions, please contact us at
 
 ## Usage
 
-There is **no whole-address equality method**. X.400 does not define a single,
-unambiguous comparison of complete O/R addresses (printable vs teletex vs
-universal encodings, “any ADMD”, missing initials, and so on). Compare the parts
-you care about instead; see [Comparing parts](#comparing-parts).
+`orAddressesMatch(a, b)` compares complete addresses using X.413
+`oRAddressMatch` semantics. It returns `undefined` for empty addresses or
+unsupported/malformed components, and propagates ASN.1 decoder errors. This
+comparison is not constant-time. It uses presentation-address subset matching,
+so its result need not be symmetric. For other policies, compare individual
+parts; see [Comparing parts](#comparing-parts).
+
+`orAddressToInfo` and `normalizeORAddressInfo` expose the normalized
+representations. `compareORAddressInfo` compares normalized information using
+`"exact"`, `"elements"`, or `"substrings"` mode; it does not normalize inputs.
 
 ### Creating an O/R address from a string
 

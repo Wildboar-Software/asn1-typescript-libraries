@@ -7,6 +7,7 @@
  * Annex A.
  */
 export * from './lib/country.mjs';
+export * from './lib/orAddressMatching.mjs';
 export {
     term_type_to_str,
     term_type_from_str,
