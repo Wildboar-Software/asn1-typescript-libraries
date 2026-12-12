@@ -95,7 +95,33 @@ other than context-checked join controls are rejected. This is an approximation,
 not full XMPP address preparation.
 Malformed or unpreparable XmppAddr values do not compare equal, and key
 generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
-upgrading. Other otherName types still use opaque ASN.1 value comparison.
+upgrading. Other otherName types, except PermanentIdentifier below, still use
+opaque ASN.1 value comparison.
+
+`PermanentIdentifier` follows RFC 4043. If the assigner or identifier is
+absent, pass certificate names for each operand:
+
+```typescript
+compareGeneralName(left, right, {
+    permanentIdentifier: {
+        left: { issuer: leftIssuer, subject: leftSubject },
+        right: { issuer: rightIssuer, subject: rightSubject },
+    },
+});
+```
+
+Names use X.500 order (root RDN first). Missing context, an absent or ambiguous
+deepest subject `serialNumber`, and differing assigner-presence cases do not
+match. Explicit identifiers compare code points exactly; two subject serial
+numbers use case-ignore preparation. For a mixed explicit/subject-serial pair,
+this implementation compares the values exactly; RFC 4043 does not specify
+that mixed case. Issuer DNs use `compareName` and its heuristic fallback
+unless a directory-attribute matcher is supplied as the third argument and the
+options as the fourth. Matching issuer DNs alone does not prove the certificates
+have the same issuing CA; callers must perform appropriate trust/path checks.
+`generalNameToKey` only supports PermanentIdentifiers with both fields explicit;
+context-dependent cases require pairwise comparison and throw `SyntaxError`
+when keyed. Rebuild any persisted PermanentIdentifier keys after upgrading.
 
 For schema-aware directory-name keys, pass a `StringifyAttributeTypeAndValue`
 callback to `generalNameToKey` or the `GeneralNameTrie` constructor. It returns

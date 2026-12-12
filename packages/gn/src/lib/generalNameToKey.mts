@@ -8,6 +8,7 @@ import { bytesToHex } from "./hex.mjs";
 import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
 import { requireOtherName } from "./otherNameValidation.mjs";
 import { otherNameNormalizer } from "./otherNameMatching.mjs";
+import { PERMANENT_IDENTIFIER_OID, permanentIdentifierKey } from "./permanentIdentifierMatching.mjs";
 
 /**
  * @summary A key for comparing many `GeneralName`s
@@ -24,7 +25,10 @@ import { otherNameNormalizer } from "./otherNameMatching.mjs";
  * distinct inputs; inputs URL cannot parse compare exactly. `directoryName`
  * uses `nameToKey`.
  * XmppAddr `otherName` keys use the same approximate preparation as
- * {@link compareGeneralName}; other otherName types use their ASN.1 value.
+ * {@link compareGeneralName}. PermanentIdentifier keys are supported only when
+ * both its identifier and assigner are explicit; other cases require
+ * certificate context and pairwise comparison. Other otherName types use their
+ * ASN.1 value.
  * `ediPartyName` uses `EDIPartyName.toKey()`. `x400Address` is `#` and the
  * hexadecimal DER encoding. This is not an O/R-address matching key: distinct
  * encodings can match, and an unsupported address can have a key despite not
@@ -40,7 +44,8 @@ import { otherNameNormalizer } from "./otherNameMatching.mjs";
  * @param stringifyAtav Optional directory attribute key formatter
  * @returns A string that can be used as a map key
  * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
- * @throws {SyntaxError} If an XmppAddr cannot be prepared for matching.
+ * @throws {SyntaxError} If an XmppAddr cannot be prepared, or a PermanentIdentifier
+ * is malformed or requires certificate context.
  * @function
  */
 export function generalNameToKey(
@@ -83,6 +88,13 @@ export function generalNameToKey(
 function otherNameKey(otherName: External): string {
     const valid = requireOtherName(otherName);
     const typeId = valid.directReference.toString();
+    if (typeId === PERMANENT_IDENTIFIER_OID) {
+        const normalized = permanentIdentifierKey(valid.encoding);
+        if (normalized === undefined) {
+            throw new SyntaxError("PermanentIdentifier is malformed or requires certificate context");
+        }
+        return `otherName:${typeId}#${normalized}`;
+    }
     const normalize = otherNameNormalizer(typeId);
     if (!normalize) return `otherName:${typeId}#${elementKey(valid.encoding)}`;
     const normalized = normalize(valid.encoding);

@@ -14,6 +14,16 @@ import { validateKnownIA5Element } from "./ia5.mjs";
 import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
 import { isValidOtherName } from "./otherNameValidation.mjs";
 import { otherNameNormalizer } from "./otherNameMatching.mjs";
+import {
+    comparePermanentIdentifier,
+    PERMANENT_IDENTIFIER_OID,
+    type PermanentIdentifierComparisonOptions,
+} from "./permanentIdentifierMatching.mjs";
+
+/** Additional certificate context for GeneralName comparison. */
+export type GeneralNameComparisonOptions = {
+    permanentIdentifier?: PermanentIdentifierComparisonOptions | undefined;
+};
 
 /**
  * @summary Compare two `GeneralName`s, one to one
@@ -35,8 +45,14 @@ import { otherNameNormalizer } from "./otherNameMatching.mjs";
  * `XmppAddr` otherName values use X.520 string preparation with case folding
  * for the localpart, guarded IDNA conversion for the domainpart, and X.520
  * string preparation without case folding for the resourcepart. This is an
- * approximation, not full XMPP address preparation. Other otherName types
- * continue to use opaque ASN.1 element comparison.
+ * approximation, not full XMPP address preparation. PermanentIdentifier
+ * follows RFC 4043, using certificate context when either field is absent.
+ * Missing or ambiguous context and differing assigner-presence cases yield false.
+ * When one identifier is explicit and the other comes from a subject serial,
+ * the values compare exactly; RFC 4043 does not specify this mixed case.
+ * Issuer names use `compareName` and its matcher or heuristic fallback. Matching
+ * issuer DNs alone does not establish that two issuers are the same CA.
+ * Other otherName types continue to use opaque ASN.1 element comparison.
  *
  * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.
  * Both directions must match, so presentation-address subset matching does not
@@ -60,17 +76,24 @@ import { otherNameNormalizer } from "./otherNameMatching.mjs";
  *
  * @param a One general name
  * @param b The other general name
- * @param getMatcher Optional equality matcher for attribute types inside a directory name
+ * @param getMatcherOrOptions Optional directory-attribute matcher lookup, or comparison options
+ * @param options Comparison options when a matcher lookup or `undefined` is supplied third
  * @returns `true` if the names match
  * @function
  */
 export function compareGeneralName(
     a: GeneralName,
     b: GeneralName,
-    getMatcher?: GetDistinguishedValueMatcher,
+    getMatcherOrOptions?: GetDistinguishedValueMatcher | GeneralNameComparisonOptions,
+    options?: GeneralNameComparisonOptions,
 ): boolean {
+    const getMatcher = typeof getMatcherOrOptions === "function" ? getMatcherOrOptions : undefined;
+    const comparisonOptions = typeof getMatcherOrOptions === "function"
+        ? options : getMatcherOrOptions ?? options;
     if ("otherName" in a) {
-        return ("otherName" in b) && otherNameEqual(a.otherName, b.otherName);
+        return ("otherName" in b) && otherNameEqual(
+            a.otherName, b.otherName, getMatcher, comparisonOptions,
+        );
     }
     if ("rfc822Name" in a) {
         return ("rfc822Name" in b) && rfc822Equal(a.rfc822Name, b.rfc822Name);
@@ -119,10 +142,19 @@ export function compareGeneralName(
     return compareElements(a, b);
 }
 
-function otherNameEqual(a: External, b: External): boolean {
+function otherNameEqual(
+    a: External,
+    b: External,
+    getMatcher?: GetDistinguishedValueMatcher,
+    options?: GeneralNameComparisonOptions,
+): boolean {
     if (!isValidOtherName(a) || !isValidOtherName(b)
         || !a.directReference.isEqualTo(b.directReference)) return false;
-    const normalize = otherNameNormalizer(a.directReference.toString());
+    const typeId = a.directReference.toString();
+    if (typeId === PERMANENT_IDENTIFIER_OID) {
+        return comparePermanentIdentifier(a.encoding, b.encoding, options?.permanentIdentifier, getMatcher);
+    }
+    const normalize = otherNameNormalizer(typeId);
     if (!normalize) return compareElements(a.encoding, b.encoding);
     const left = normalize(a.encoding);
     return left !== undefined && left === normalize(b.encoding);

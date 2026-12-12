@@ -29,7 +29,11 @@ export {
     _decode_UnboundedDirectoryString,
     _encode_UnboundedDirectoryString,
 } from "./lib/UnboundedDirectoryString.ta.mjs";
-export { compareGeneralName } from "./lib/compareGeneralName.mjs";
+export { compareGeneralName, type GeneralNameComparisonOptions } from "./lib/compareGeneralName.mjs";
+export type {
+    PermanentIdentifierComparisonOptions,
+    PermanentIdentifierContext,
+} from "./lib/permanentIdentifierMatching.mjs";
 export { normalizeConstraintBase } from "./lib/normalizeConstraintBase.mjs";
 export { generalNameFromString } from "./lib/generalNameFromString.mjs";
 export { generalNameToASN1String } from "./lib/generalNameToASN1String.mjs";

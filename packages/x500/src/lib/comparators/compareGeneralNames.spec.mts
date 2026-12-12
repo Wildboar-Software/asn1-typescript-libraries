@@ -1,7 +1,7 @@
 import compareGeneralNames from "./compareGeneralNames.mjs";
 import type { GeneralNames } from "../modules/CertificateExtensions/GeneralNames.ta.mjs";
 import { External, ObjectIdentifier } from "@wildboar/asn1";
-import { BER, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { BER, _encodeObjectIdentifier, _encodeSequence, _encodeUTF8String } from "@wildboar/asn1/functional";
 
 /**
  * Equality is a multiset comparison, so both argument orders must agree.
@@ -80,6 +80,29 @@ describe("compareGeneralNames()", () => {
             [{ dNSName: "example.com" }, xmpp("user@xn--bcher-kva.example/Desk")],
             true,
         );
+    });
+
+    it("only uses context-free PermanentIdentifier keys for explicit fields", () => {
+        const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.3");
+        const assigner = ObjectIdentifier.fromString("1.2.3");
+        const permanent = (id: string, explicit: boolean) => ({
+            otherName: new External(type, undefined, undefined, _encodeSequence([
+                _encodeUTF8String(id, BER),
+                ...(explicit ? [_encodeObjectIdentifier(assigner, BER)] : []),
+            ], BER)),
+        });
+        expectSymmetric(
+            [permanent("Alice", true), { dNSName: "example.com" }],
+            [{ dNSName: "EXAMPLE.COM" }, permanent("Alice", true)],
+            true,
+        );
+        expectSymmetric(
+            [permanent("Alice", true), { dNSName: "example.com" }],
+            [{ dNSName: "example.com" }, permanent("alice", true)],
+            false,
+        );
+        const contextDependent = [permanent("Alice", false), { dNSName: "example.com" }];
+        expect(() => compareGeneralNames(contextDependent, contextDependent)).toThrow(SyntaxError);
     });
 
     it("does not treat a duplicate as covering a missing name", () => {
