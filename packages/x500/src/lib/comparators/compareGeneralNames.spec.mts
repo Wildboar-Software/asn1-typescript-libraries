@@ -1,6 +1,7 @@
 import compareGeneralNames from "./compareGeneralNames.mjs";
 import type { GeneralNames } from "../modules/CertificateExtensions/GeneralNames.ta.mjs";
-import { _encodeUTF8String } from "@wildboar/asn1/functional";
+import { External, ObjectIdentifier } from "@wildboar/asn1";
+import { BER, _encodeUTF8String } from "@wildboar/asn1/functional";
 
 /**
  * Equality is a multiset comparison, so both argument orders must agree.
@@ -56,6 +57,28 @@ describe("compareGeneralNames()", () => {
             [{ uniformResourceIdentifier: "https://example.com/a%2Fb" }],
             [{ uniformResourceIdentifier: "https://example.com/a/b" }],
             false,
+        );
+    });
+
+    it("uses prepared XmppAddr keys when comparing multiple names", () => {
+        const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.5");
+        const xmpp = (value: string) => ({
+            otherName: new External(type, undefined, undefined, _encodeUTF8String(value, BER)),
+        });
+        expectSymmetric(
+            [xmpp("User@EXAMPLE.COM/Desk"), { dNSName: "example.com" }],
+            [{ dNSName: "EXAMPLE.COM" }, xmpp("user@example.com/Desk")],
+            true,
+        );
+        expectSymmetric(
+            [xmpp("User@EXAMPLE.COM/Desk"), { dNSName: "example.com" }],
+            [{ dNSName: "example.com" }, xmpp("user@example.com/desk")],
+            false,
+        );
+        expectSymmetric(
+            [xmpp("User@bücher.example/Desk"), { dNSName: "example.com" }],
+            [{ dNSName: "example.com" }, xmpp("user@xn--bcher-kva.example/Desk")],
+            true,
         );
     });
 

@@ -13,6 +13,7 @@ import type { GeneralName } from "./GeneralName.ta.mjs";
 import { validateKnownIA5Element } from "./ia5.mjs";
 import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
 import { isValidOtherName } from "./otherNameValidation.mjs";
+import { otherNameNormalizer } from "./otherNameMatching.mjs";
 
 /**
  * @summary Compare two `GeneralName`s, one to one
@@ -31,6 +32,12 @@ import { isValidOtherName } from "./otherNameValidation.mjs";
  * and may not match all equivalent URIs. Inputs URL cannot parse compare
  * exactly; this is not URI validation.
  *
+ * `XmppAddr` otherName values use X.520 string preparation with case folding
+ * for the localpart, guarded IDNA conversion for the domainpart, and X.520
+ * string preparation without case folding for the resourcepart. This is an
+ * approximation, not full XMPP address preparation. Other otherName types
+ * continue to use opaque ASN.1 element comparison.
+ *
  * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.
  * Both directions must match, so presentation-address subset matching does not
  * make this comparison asymmetric. An empty or unsupported X.400 address is
@@ -48,6 +55,8 @@ import { isValidOtherName } from "./otherNameValidation.mjs";
  * including to itself.
  * An `otherName` with an invalid INSTANCE OF structure is not equal,
  * including to itself.
+ * An XmppAddr with malformed UTF-8, an incomplete structure, an unsafe or
+ * unconvertible domain or an unpreparable localpart or resourcepart does not match.
  *
  * @param a One general name
  * @param b The other general name
@@ -111,10 +120,12 @@ export function compareGeneralName(
 }
 
 function otherNameEqual(a: External, b: External): boolean {
-    return isValidOtherName(a)
-        && isValidOtherName(b)
-        && a.directReference.isEqualTo(b.directReference)
-        && compareElements(a.encoding, b.encoding);
+    if (!isValidOtherName(a) || !isValidOtherName(b)
+        || !a.directReference.isEqualTo(b.directReference)) return false;
+    const normalize = otherNameNormalizer(a.directReference.toString());
+    if (!normalize) return compareElements(a.encoding, b.encoding);
+    const left = normalize(a.encoding);
+    return left !== undefined && left === normalize(b.encoding);
 }
 
 export default compareGeneralName;

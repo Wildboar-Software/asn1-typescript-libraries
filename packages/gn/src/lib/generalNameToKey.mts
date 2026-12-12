@@ -7,6 +7,7 @@ import type { GeneralName } from "./GeneralName.ta.mjs";
 import { bytesToHex } from "./hex.mjs";
 import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
 import { requireOtherName } from "./otherNameValidation.mjs";
+import { otherNameNormalizer } from "./otherNameMatching.mjs";
 
 /**
  * @summary A key for comparing many `GeneralName`s
@@ -22,6 +23,8 @@ import { requireOtherName } from "./otherNameValidation.mjs";
  * normalization as `compareGeneralName` and are opaque. WHATWG URL can merge
  * distinct inputs; inputs URL cannot parse compare exactly. `directoryName`
  * uses `nameToKey`.
+ * XmppAddr `otherName` keys use the same approximate preparation as
+ * {@link compareGeneralName}; other otherName types use their ASN.1 value.
  * `ediPartyName` uses `EDIPartyName.toKey()`. `x400Address` is `#` and the
  * hexadecimal DER encoding. This is not an O/R-address matching key: distinct
  * encodings can match, and an unsupported address can have a key despite not
@@ -37,6 +40,7 @@ import { requireOtherName } from "./otherNameValidation.mjs";
  * @param stringifyAtav Optional directory attribute key formatter
  * @returns A string that can be used as a map key
  * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
+ * @throws {SyntaxError} If an XmppAddr cannot be prepared for matching.
  * @function
  */
 export function generalNameToKey(
@@ -78,7 +82,12 @@ export function generalNameToKey(
 
 function otherNameKey(otherName: External): string {
     const valid = requireOtherName(otherName);
-    return `otherName:${valid.directReference.toString()}#${elementKey(valid.encoding)}`;
+    const typeId = valid.directReference.toString();
+    const normalize = otherNameNormalizer(typeId);
+    if (!normalize) return `otherName:${typeId}#${elementKey(valid.encoding)}`;
+    const normalized = normalize(valid.encoding);
+    if (normalized === undefined) throw new SyntaxError("invalid otherName value for matching");
+    return `otherName:${typeId}#${normalized}`;
 }
 
 export default generalNameToKey;

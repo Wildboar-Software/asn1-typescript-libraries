@@ -86,6 +86,17 @@ be non-transitive, so `generalNameToKey` retains a DER-based X.400 key that does
 not reproduce this comparison. Key-based callers, including unordered X.500
 name and distribution-point comparisons, do not use semantic X.400 matching.
 
+For an `XmppAddr` otherName, comparison and keys use X.520 `prepString` with
+case folding for the localpart, guarded runtime IDNA conversion for the
+domainpart, and `prepString` without case folding for the resourcepart.
+The domain is normalized to lowercase A-labels without a trailing root dot.
+Unsafe URL syntax, unconvertible domains, and default-ignorable characters
+other than context-checked join controls are rejected. This is an approximation,
+not full XMPP address preparation.
+Malformed or unpreparable XmppAddr values do not compare equal, and key
+generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
+upgrading. Other otherName types still use opaque ASN.1 value comparison.
+
 For schema-aware directory-name keys, pass a `StringifyAttributeTypeAndValue`
 callback to `generalNameToKey` or the `GeneralNameTrie` constructor. It returns
 the complete, escaped attribute-type-and-value key, consistent with the
