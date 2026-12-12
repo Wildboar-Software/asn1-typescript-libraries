@@ -71,6 +71,7 @@ export type GeneralNameComparisonOptions = {
  * evaluate name constraints. Cross-form matches are not reflected by
  * `generalNameToKey` unless its corresponding option is enabled. Even then,
  * keys can merge distinct same-form mailbox values with equivalent domains.
+ * UPN, AcpNodeName and BundleEID compare as decoded strings exactly.
  * Other otherName types continue to use opaque ASN.1 element comparison.
  *
  * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.

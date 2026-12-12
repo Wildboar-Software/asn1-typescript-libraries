@@ -95,8 +95,13 @@ other than context-checked join controls are rejected. This is an approximation,
 not full XMPP address preparation.
 Malformed or unpreparable XmppAddr values do not compare equal, and key
 generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
-upgrading. Other otherName types, except SRVName, NAIRealm, SmtpUTF8Mailbox and
-PermanentIdentifier below, still use opaque ASN.1 value comparison.
+upgrading. Other otherName types, except the types described below, still use
+opaque ASN.1 value comparison.
+
+`UPN`, `AcpNodeName` and `BundleEID` compare as decoded strings exactly,
+without case folding or other normalization. Their string contents are not
+validated, and the decoder can replace malformed input. Rebuild persisted keys
+for these types after upgrading.
 
 `NAIRealm` values compare as decoded text without case folding or IDNA conversion;
 `compareGeneralName` and keys treat `*` literally. For valid NAI realms, this is

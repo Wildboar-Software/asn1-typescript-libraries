@@ -7,26 +7,38 @@ import {
     type ASN1Element,
 } from "@wildboar/asn1";
 import { prepString } from "@wildboar/dn";
-import { _decodeUTF8String } from "@wildboar/asn1/functional";
+import { _decodeIA5String, _decodeUTF8String } from "@wildboar/asn1/functional";
 import { domainKey } from "./domainKey.mjs";
 import { decodeIA5String } from "./ia5.mjs";
 import { SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey } from "./smtpUTF8MailboxMatching.mjs";
-import { NAI_REALM_OID, naiRealmKey } from "./naiRealmMatching.mjs";
 
 type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 
 // A single registry keeps type-specific comparison and key generation aligned.
 // Types without an entry continue to use opaque ASN.1 element comparison.
 const normalizers: ReadonlyMap<string, OtherNameNormalizer> = new Map([
+    ["1.3.6.1.4.1.311.20.2.3", utf8StringKey], // Microsoft UPN
     ["1.3.6.1.5.5.7.8.5", xmppAddrKey],
     ["1.3.6.1.5.5.7.8.7", srvNameKey],
-    [NAI_REALM_OID, naiRealmKey],
+    ["1.3.6.1.5.5.7.8.8", utf8StringKey], // NAIRealm
     [SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey],
+    ["1.3.6.1.5.5.7.8.10", ia5StringKey], // AcpNodeName
+    ["1.3.6.1.5.5.7.8.11", ia5StringKey], // BundleEID
 ]);
 
 /** @internal */
 export function otherNameNormalizer(typeId: string): OtherNameNormalizer | undefined {
     return normalizers.get(typeId);
+}
+
+function utf8StringKey(value: ASN1Element): string | undefined {
+    return value.tagClass === ASN1TagClass.universal && value.tagNumber === ASN1UniversalType.utf8String
+        ? _decodeUTF8String(value) : undefined;
+}
+
+function ia5StringKey(value: ASN1Element): string | undefined {
+    return value.tagClass === ASN1TagClass.universal && value.tagNumber === ASN1UniversalType.ia5String
+        ? _decodeIA5String(value) : undefined;
 }
 
 const DNS_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;

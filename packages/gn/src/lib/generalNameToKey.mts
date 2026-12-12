@@ -30,8 +30,8 @@ export type GeneralNameKeyOptions = {
  * normalization as `compareGeneralName` and are opaque. WHATWG URL can merge
  * distinct inputs; inputs URL cannot parse compare exactly. `directoryName`
  * uses `nameToKey`.
- * XmppAddr, SRVName, NAIRealm and SmtpUTF8Mailbox `otherName` keys agree with
- * {@link compareGeneralName} within each form. The optional
+ * Known string-valued `otherName` keys agree with {@link compareGeneralName}
+ * within each form. The optional
  * SmtpUTF8Mailbox/rfc822Name cross-form option produces shared mailbox keys,
  * but may also merge distinct same-form mailbox values whose domains normalize
  * alike. PermanentIdentifier keys are supported only when
@@ -54,8 +54,8 @@ export type GeneralNameKeyOptions = {
  * @param options Key options when a formatter is supplied
  * @returns A string that can be used as a map key
  * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
- * @throws {SyntaxError} If an XmppAddr, SRVName, NAIRealm or SmtpUTF8Mailbox
- * cannot be prepared, or a PermanentIdentifier is malformed or requires context.
+ * @throws {SyntaxError} If a known string-valued otherName cannot be prepared,
+ * or a PermanentIdentifier is malformed or requires context.
  * @function
  */
 export function generalNameToKey(
