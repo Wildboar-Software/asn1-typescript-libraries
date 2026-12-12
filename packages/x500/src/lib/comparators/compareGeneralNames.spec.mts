@@ -1,7 +1,7 @@
 import compareGeneralNames from "./compareGeneralNames.mjs";
 import type { GeneralNames } from "../modules/CertificateExtensions/GeneralNames.ta.mjs";
 import { External, ObjectIdentifier } from "@wildboar/asn1";
-import { BER, _encodeObjectIdentifier, _encodeSequence, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { BER, _encodeIA5String, _encodeObjectIdentifier, _encodeSequence, _encodeUTF8String } from "@wildboar/asn1/functional";
 
 /**
  * Equality is a multiset comparison, so both argument orders must agree.
@@ -79,6 +79,23 @@ describe("compareGeneralNames()", () => {
             [xmpp("User@bücher.example/Desk"), { dNSName: "example.com" }],
             [{ dNSName: "example.com" }, xmpp("user@xn--bcher-kva.example/Desk")],
             true,
+        );
+    });
+
+    it("uses case-insensitive SRVName keys when comparing multiple names", () => {
+        const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.7");
+        const srv = (value: string) => ({
+            otherName: new External(type, undefined, undefined, _encodeIA5String(value, BER)),
+        });
+        expectSymmetric(
+            [srv("_LDAP.Example.com"), { dNSName: "example.com" }],
+            [{ dNSName: "EXAMPLE.COM" }, srv("_ldap.example.COM")],
+            true,
+        );
+        expectSymmetric(
+            [srv("_LDAP.Example.com"), { dNSName: "example.com" }],
+            [{ dNSName: "example.com" }, srv("_smtp.example.com")],
+            false,
         );
     });
 

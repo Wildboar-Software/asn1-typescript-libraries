@@ -14,7 +14,6 @@ import type { GeneralName } from "./GeneralName.ta.mjs";
 import { generalNameToKey } from "./generalNameToKey.mjs";
 
 const xmpp = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.5");
-const srv = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.7");
 const unknown = ObjectIdentifier.fromString("1.2.3");
 
 function name(text: string): GeneralName {
@@ -100,12 +99,10 @@ describe("XmppAddr otherName matching", () => {
     });
 
     it("keeps other OIDs on the existing opaque element comparison", () => {
-        for (const oid of [srv, unknown]) {
-            const a: GeneralName = { otherName: new External(oid, undefined, undefined, _encodeUTF8String("USER@EXAMPLE.COM", BER)) };
-            const b: GeneralName = { otherName: new External(oid, undefined, undefined, _encodeUTF8String("user@example.com", BER)) };
-            expectMatch(a, b, false);
-            expectMatch(a, a, true);
-        }
+        const a: GeneralName = { otherName: new External(unknown, undefined, undefined, _encodeUTF8String("USER@EXAMPLE.COM", BER)) };
+        const b: GeneralName = { otherName: new External(unknown, undefined, undefined, _encodeUTF8String("user@example.com", BER)) };
+        expectMatch(a, b, false);
+        expectMatch(a, a, true);
         const otherType: GeneralName = { otherName: new External(unknown, undefined, undefined, _encodeUTF8String("user@example.com", BER)) };
         expectMatch(name("user@example.com"), otherType, false);
     });

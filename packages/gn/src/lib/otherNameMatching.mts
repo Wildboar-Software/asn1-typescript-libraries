@@ -1,5 +1,6 @@
 import {
     ASN1Construction,
+    ASN1Error,
     ASN1TagClass,
     ASN1UniversalType,
     DERElement,
@@ -7,6 +8,7 @@ import {
 } from "@wildboar/asn1";
 import { prepString } from "@wildboar/dn";
 import { _decodeUTF8String } from "@wildboar/asn1/functional";
+import { decodeIA5String } from "./ia5.mjs";
 
 type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 
@@ -14,11 +16,47 @@ type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 // Types without an entry continue to use opaque ASN.1 element comparison.
 const normalizers: ReadonlyMap<string, OtherNameNormalizer> = new Map([
     ["1.3.6.1.5.5.7.8.5", xmppAddrKey],
+    ["1.3.6.1.5.5.7.8.7", srvNameKey],
 ]);
 
 /** @internal */
 export function otherNameNormalizer(typeId: string): OtherNameNormalizer | undefined {
     return normalizers.get(typeId);
+}
+
+const DNS_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+const SERVICE_LABEL = /^_[A-Za-z0-9](?:[A-Za-z0-9-]{0,60}[A-Za-z0-9])?$/;
+
+function isDNSName(value: string): boolean {
+    const name = value.endsWith(".") ? value.slice(0, -1) : value;
+    return name.length > 0 && name.length <= 253
+        && name.split(".").every((label) => DNS_LABEL.test(label));
+}
+
+/** Normalize RFC 4985 names and its service-only or domain-only constraints. */
+function srvNameKey(value: ASN1Element): string | undefined {
+    if (value.tagClass !== ASN1TagClass.universal || value.tagNumber !== ASN1UniversalType.ia5String
+        || (DERElement.isElement(value) && value.construction === ASN1Construction.constructed)) {
+        return undefined;
+    }
+    let text: string;
+    try {
+        text = decodeIA5String(value);
+    } catch (error) {
+        if (error instanceof ASN1Error) return undefined;
+        throw error;
+    }
+    if (text.startsWith("_")) {
+        const dot = text.indexOf(".");
+        const service = dot < 0 ? text : text.slice(0, dot);
+        if (!SERVICE_LABEL.test(service) || (dot >= 0 && !isDNSName(text.slice(dot + 1)))) {
+            return undefined;
+        }
+    } else if (!isDNSName(text)) {
+        return undefined;
+    }
+    // RFC 4985 §3 calls for an exact, ASCII case-insensitive match.
+    return text.toLowerCase();
 }
 
 /**

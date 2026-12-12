@@ -45,8 +45,11 @@ export type GeneralNameComparisonOptions = {
  * `XmppAddr` otherName values use X.520 string preparation with case folding
  * for the localpart, guarded IDNA conversion for the domainpart, and X.520
  * string preparation without case folding for the resourcepart. This is an
- * approximation, not full XMPP address preparation. PermanentIdentifier
- * follows RFC 4043, using certificate context when either field is absent.
+ * approximation, not full XMPP address preparation. SRVName values use
+ * ASCII case-insensitive exact matching; service-only and domain-only
+ * constraint forms are also accepted. This is equality, not name-constraint
+ * membership or certificate-profile validation. PermanentIdentifier follows
+ * RFC 4043, using certificate context when either field is absent.
  * Missing or ambiguous context and differing assigner-presence cases yield false.
  * When one identifier is explicit and the other comes from a subject serial,
  * the values compare exactly; RFC 4043 does not specify this mixed case.
@@ -73,6 +76,7 @@ export type GeneralNameComparisonOptions = {
  * including to itself.
  * An XmppAddr with malformed UTF-8, an incomplete structure, an unsafe or
  * unconvertible domain or an unpreparable localpart or resourcepart does not match.
+ * An SRVName with malformed IA5 encoding or invalid name syntax does not match.
  *
  * @param a One general name
  * @param b The other general name

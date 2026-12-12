@@ -95,8 +95,15 @@ other than context-checked join controls are rejected. This is an approximation,
 not full XMPP address preparation.
 Malformed or unpreparable XmppAddr values do not compare equal, and key
 generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
-upgrading. Other otherName types, except PermanentIdentifier below, still use
-opaque ASN.1 value comparison.
+upgrading. Other otherName types, except SRVName and PermanentIdentifier below,
+still use opaque ASN.1 value comparison.
+
+`SRVName` comparison and keys are ASCII case-insensitive and otherwise exact.
+Names have `_service.domain` form with no `_protocol` component; service-only
+and domain-only name-constraint forms are also accepted for equality. Domain
+names must already be ASCII (IDNs as A-labels). Invalid values do not match and
+cannot be keyed. This does not evaluate name-constraint membership or verify
+that a service name is registered. Rebuild persisted SRVName keys after upgrading.
 
 `PermanentIdentifier` follows RFC 4043. If the assigner or identifier is
 absent, pass certificate names for each operand:

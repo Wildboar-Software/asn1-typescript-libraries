@@ -44,8 +44,8 @@ describe("generalNameFromString", () => {
             expect(generalNameToString(generalNameFromString(sample))).toBe(sample);
         }
         expect(generalNameToString(generalNameFromString(
-            "otherName:srvname:_ldap._tcp.example.com",
-        ))).toBe("otherName:SRVName:_ldap._tcp.example.com");
+            "otherName:srvname:_ldap.example.com",
+        ))).toBe("otherName:SRVName:_ldap.example.com");
         expect(generalNameToString(generalNameFromString(
             "otherName:HARDWAREMODULENAME:{ HWTYPE:1.2.3, HWSERIALNUM:AABB }",
         ))).toBe("otherName:HardwareModuleName:{ hwType:1.2.3, hwSerialNum:aabb }");

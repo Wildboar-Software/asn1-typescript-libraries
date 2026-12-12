@@ -1,4 +1,5 @@
-import { _encodeUTF8String } from "@wildboar/asn1/functional";
+import { BER, _encodeIA5String, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { External, ObjectIdentifier } from "@wildboar/asn1";
 import { GeneralSubtree } from "../modules/CertificateExtensions/GeneralSubtree.ta.mjs";
 import { NameConstraintsSyntax } from "../modules/CertificateExtensions/NameConstraintsSyntax.ta.mjs";
 import { compareGeneralSubtrees } from "./compareGeneralSubtrees.mjs";
@@ -20,6 +21,19 @@ describe("compareGeneralSubtrees (M18)", () => {
         expect(compareGeneralSubtrees([b, a, a], [a, a, b], undefined, false)).toBe(true);
         expect(compareGeneralSubtrees([a, a, b], [a, b, b], undefined, false)).toBe(false);
         expect(compareGeneralSubtrees([a], [a, a], undefined, false)).toBe(false);
+    });
+
+    it.each([
+        ["_MAIL", "_mail"],
+        ["EXAMPLE.COM", "example.com"],
+        ["_MAIL.EXAMPLE.COM", "_mail.example.com"],
+    ])("compares SRVName constraint bases case-insensitively", (left, right) => {
+        const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.7");
+        const base = (value: string) => new GeneralSubtree({
+            otherName: new External(type, undefined, undefined, _encodeIA5String(value, BER)),
+        });
+        expect(compareGeneralSubtrees([base(left)], [base(right)])).toBe(true);
+        expect(compareGeneralSubtrees([base(left)], [base(right)], undefined, false)).toBe(true);
     });
 
     it("includes bounds in each multiset member and accepts numeric INTEGER representations", () => {

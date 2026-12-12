@@ -24,7 +24,7 @@ import { PERMANENT_IDENTIFIER_OID, permanentIdentifierKey } from "./permanentIde
  * normalization as `compareGeneralName` and are opaque. WHATWG URL can merge
  * distinct inputs; inputs URL cannot parse compare exactly. `directoryName`
  * uses `nameToKey`.
- * XmppAddr `otherName` keys use the same approximate preparation as
+ * XmppAddr and SRVName `otherName` keys use the same preparation as
  * {@link compareGeneralName}. PermanentIdentifier keys are supported only when
  * both its identifier and assigner are explicit; other cases require
  * certificate context and pairwise comparison. Other otherName types use their
@@ -44,8 +44,8 @@ import { PERMANENT_IDENTIFIER_OID, permanentIdentifierKey } from "./permanentIde
  * @param stringifyAtav Optional directory attribute key formatter
  * @returns A string that can be used as a map key
  * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
- * @throws {SyntaxError} If an XmppAddr cannot be prepared, or a PermanentIdentifier
- * is malformed or requires certificate context.
+ * @throws {SyntaxError} If an XmppAddr or SRVName cannot be prepared, or a
+ * PermanentIdentifier is malformed or requires certificate context.
  * @function
  */
 export function generalNameToKey(
