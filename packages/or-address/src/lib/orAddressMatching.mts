@@ -785,7 +785,7 @@ function normalizeORAddressInfo (raw: ORAddressInfo): ORAddressInfo | null {
     if (raw.postalCode !== undefined) {
         out.postalCode = normalizeNumericOrPrintable(raw.postalCode);
     }
-    for (const key of MULTI_STRING_KEYS) {
+    for (const key of OR_ADDRESS_MULTI_STRING_KEYS) {
         const set = raw[key];
         if (set) {
             const normSet = new Set<string>();
@@ -843,7 +843,8 @@ function normalizeORAddressInfo (raw: ORAddressInfo): ORAddressInfo | null {
     return out;
 }
 
-const SCALAR_STRING_KEYS = [
+/** @internal Scalar fields used by O/R address matching. */
+export const OR_ADDRESS_SCALAR_STRING_KEYS = [
     "countryName",
     "administrationDomainName",
     "networkAddress",
@@ -854,8 +855,10 @@ const SCALAR_STRING_KEYS = [
     "physicalDeliveryCountryName",
     "postalCode",
 ] as const;
+Object.freeze(OR_ADDRESS_SCALAR_STRING_KEYS);
 
-const MULTI_STRING_KEYS = [
+/** @internal Repertoire-alternative fields used by O/R address matching. */
+export const OR_ADDRESS_MULTI_STRING_KEYS = [
     "commonName",
     "organizationName",
     "physicalDeliveryOfficeName",
@@ -871,6 +874,7 @@ const MULTI_STRING_KEYS = [
     "uniquePostalName",
     "localPostalAttributes",
 ] as const;
+Object.freeze(OR_ADDRESS_MULTI_STRING_KEYS);
 
 export type ORAddressCompareMode = "exact" | "elements" | "substrings";
 
@@ -939,7 +943,8 @@ function orderedOUsMatchFast (
     return true;
 }
 
-const MAX_REPERTOIRE_FORMS = 3;
+/** @internal Maximum number of repertoire alternatives examined by matching. */
+export const OR_ADDRESS_MAX_REPERTOIRE_FORMS = 3;
 
 function stringCandidateSetsMatchFast (
     aForms: ReadonlySet<string>,
@@ -949,7 +954,7 @@ function stringCandidateSetsMatchFast (
     if (mode !== "substrings") {
         let ai = 0;
         for (const af of aForms) {
-            if (++ai > MAX_REPERTOIRE_FORMS) {
+            if (++ai > OR_ADDRESS_MAX_REPERTOIRE_FORMS) {
                 break;
             }
             if (bForms.has(af)) {
@@ -960,12 +965,12 @@ function stringCandidateSetsMatchFast (
     }
     let ai = 0;
     for (const af of aForms) {
-        if (++ai > MAX_REPERTOIRE_FORMS) {
+        if (++ai > OR_ADDRESS_MAX_REPERTOIRE_FORMS) {
             break;
         }
         let bi = 0;
         for (const bf of bForms) {
-            if (++bi > MAX_REPERTOIRE_FORMS) {
+            if (++bi > OR_ADDRESS_MAX_REPERTOIRE_FORMS) {
                 break;
             }
             if (matchStringsByMode(af, bf, mode)) {
@@ -981,8 +986,8 @@ function candidateArraysMatchFast<T> (
     bForms: readonly T[],
     match: (a: T, b: T) => boolean,
 ): boolean {
-    const aLimit = Math.min(aForms.length, MAX_REPERTOIRE_FORMS);
-    const bLimit = Math.min(bForms.length, MAX_REPERTOIRE_FORMS);
+    const aLimit = Math.min(aForms.length, OR_ADDRESS_MAX_REPERTOIRE_FORMS);
+    const bLimit = Math.min(bForms.length, OR_ADDRESS_MAX_REPERTOIRE_FORMS);
     for (let ai = 0; ai < aLimit; ai++) {
         for (let bi = 0; bi < bLimit; bi++) {
             if (match(aForms[ai], bForms[bi])) {
@@ -1043,7 +1048,7 @@ export function compareORAddressInfoFast (
 ): boolean {
     const exact = mode === "exact";
 
-    for (const key of SCALAR_STRING_KEYS) {
+    for (const key of OR_ADDRESS_SCALAR_STRING_KEYS) {
         const av = aInfo[key];
         const bv = bInfo[key];
         if (exact) {
@@ -1057,7 +1062,7 @@ export function compareORAddressInfoFast (
         }
     }
 
-    for (const key of MULTI_STRING_KEYS) {
+    for (const key of OR_ADDRESS_MULTI_STRING_KEYS) {
         const aForms = aInfo[key];
         const bForms = bInfo[key];
         if (exact && (!!aForms !== !!bForms)) {
