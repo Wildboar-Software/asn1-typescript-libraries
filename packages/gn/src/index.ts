@@ -44,7 +44,7 @@ export {
     type GeneralNameJER,
     type GeneralNameJSON,
 } from "./lib/generalNameToJSON.mjs";
-export { generalNameToKey } from "./lib/generalNameToKey.mjs";
+export { generalNameToKey, type GeneralNameKeyOptions } from "./lib/generalNameToKey.mjs";
 export type { OtherNameJERDiagnostic } from "./lib/otherNameToJER.mjs";
 export type { StringifyAttributeTypeAndValue } from "@wildboar/dn";
 export { generalNameToString } from "./lib/generalNameToString.mjs";

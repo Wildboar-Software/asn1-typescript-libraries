@@ -14,6 +14,7 @@ import { validateKnownIA5Element } from "./ia5.mjs";
 import { dnsEqual, rfc822Equal, uriEqual } from "./stringMatch.mjs";
 import { isValidOtherName } from "./otherNameValidation.mjs";
 import { otherNameNormalizer } from "./otherNameMatching.mjs";
+import { smtpUTF8MailboxMatchesRfc822 } from "./smtpUTF8MailboxMatching.mjs";
 import {
     comparePermanentIdentifier,
     PERMANENT_IDENTIFIER_OID,
@@ -23,13 +24,19 @@ import {
 /** Additional certificate context for GeneralName comparison. */
 export type GeneralNameComparisonOptions = {
     permanentIdentifier?: PermanentIdentifierComparisonOptions | undefined;
+    /**
+     * Opt in to SmtpUTF8Mailbox/rfc822Name comparison. Use the corresponding
+     * key option for cross-form keys; this does not implement name constraints.
+     */
+    matchSmtpUTF8MailboxToRfc822Name?: boolean | undefined;
 };
 
 /**
  * @summary Compare two `GeneralName`s, one to one
  * @description
  *
- * Returns `false` as soon as the two values use different CHOICE alternatives.
+ * Different CHOICE alternatives do not match, except when the optional
+ * SmtpUTF8Mailbox/rfc822Name comparison is enabled.
  * `rfc822Name` and `dNSName` use case folding; URI comparison uses a shared
  * normalization form. `iPAddress` is a byte loop. `directoryName` uses
  * `compareName`.
@@ -55,6 +62,13 @@ export type GeneralNameComparisonOptions = {
  * the values compare exactly; RFC 4043 does not specify this mixed case.
  * Issuer names use `compareName` and its matcher or heuristic fallback. Matching
  * issuer DNs alone does not establish that two issuers are the same CA.
+ * Two SmtpUTF8Mailbox values compare octet for octet. The optional cross-form
+ * comparison uses guarded runtime IDNA conversion for DNS domains; it applies
+ * mappings and is not a complete IDNA2008 validator. Address literals are
+ * unsupported. It does not perform certificate-profile validation or
+ * evaluate name constraints. Cross-form matches are not reflected by
+ * `generalNameToKey` unless its corresponding option is enabled. Even then,
+ * keys can merge distinct same-form mailbox values with equivalent domains.
  * Other otherName types continue to use opaque ASN.1 element comparison.
  *
  * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.
@@ -94,6 +108,14 @@ export function compareGeneralName(
     const getMatcher = typeof getMatcherOrOptions === "function" ? getMatcherOrOptions : undefined;
     const comparisonOptions = typeof getMatcherOrOptions === "function"
         ? options : getMatcherOrOptions ?? options;
+    if (comparisonOptions?.matchSmtpUTF8MailboxToRfc822Name) {
+        if ("otherName" in a && "rfc822Name" in b) {
+            return smtpUTF8MailboxMatchesRfc822(a.otherName, b.rfc822Name);
+        }
+        if ("rfc822Name" in a && "otherName" in b) {
+            return smtpUTF8MailboxMatchesRfc822(b.otherName, a.rfc822Name);
+        }
+    }
     if ("otherName" in a) {
         return ("otherName" in b) && otherNameEqual(
             a.otherName, b.otherName, getMatcher, comparisonOptions,

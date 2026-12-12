@@ -95,8 +95,27 @@ other than context-checked join controls are rejected. This is an approximation,
 not full XMPP address preparation.
 Malformed or unpreparable XmppAddr values do not compare equal, and key
 generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
-upgrading. Other otherName types, except SRVName and PermanentIdentifier below,
-still use opaque ASN.1 value comparison.
+upgrading. Other otherName types, except SRVName, SmtpUTF8Mailbox and
+PermanentIdentifier below, still use opaque ASN.1 value comparison.
+
+Two `SmtpUTF8Mailbox` values compare octet for octet, without case folding or
+Unicode normalization. Same-form comparison checks the UTF-8 encoding and BOM,
+not the complete mailbox syntax or certificate profile. To also compare one
+against an `rfc822Name`, opt in:
+
+```typescript
+compareGeneralName(left, right, { matchSmtpUTF8MailboxToRfc822Name: true });
+```
+
+The opt-in compares the localpart exactly without validating its syntax, and
+compares DNS domains using guarded runtime IDNA conversion. It applies mappings
+and does not enforce RFC 8398's domain constraints or fully validate IDNA2008;
+callers must validate certificate profiles separately. Address literals are not
+supported, and this comparison does not evaluate name constraints. RFC 8398
+requires an SmtpUTF8Mailbox in a subjectAltName to have a non-ASCII localpart.
+For cross-form keys, pass the same option to `generalNameToKey`. Such keys can
+also merge distinct same-form mailbox values whose domains normalize alike.
+Rebuild persisted keys after changing key options or upgrading.
 
 `SRVName` comparison and keys are ASCII case-insensitive and otherwise exact.
 Names have `_service.domain` form with no `_protocol` component; service-only

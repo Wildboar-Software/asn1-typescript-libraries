@@ -9,6 +9,12 @@ import { dnsKey, rfc822Key, uriKey } from "./stringMatch.mjs";
 import { requireOtherName } from "./otherNameValidation.mjs";
 import { otherNameNormalizer } from "./otherNameMatching.mjs";
 import { PERMANENT_IDENTIFIER_OID, permanentIdentifierKey } from "./permanentIdentifierMatching.mjs";
+import { crossFormMailboxKey, SMTP_UTF8_MAILBOX_OID } from "./smtpUTF8MailboxMatching.mjs";
+
+/** Options for GeneralName key generation. */
+export type GeneralNameKeyOptions = {
+    matchSmtpUTF8MailboxToRfc822Name?: boolean | undefined;
+};
 
 /**
  * @summary A key for comparing many `GeneralName`s
@@ -24,8 +30,11 @@ import { PERMANENT_IDENTIFIER_OID, permanentIdentifierKey } from "./permanentIde
  * normalization as `compareGeneralName` and are opaque. WHATWG URL can merge
  * distinct inputs; inputs URL cannot parse compare exactly. `directoryName`
  * uses `nameToKey`.
- * XmppAddr and SRVName `otherName` keys use the same preparation as
- * {@link compareGeneralName}. PermanentIdentifier keys are supported only when
+ * XmppAddr, SRVName and SmtpUTF8Mailbox `otherName` keys agree with
+ * {@link compareGeneralName} within each form. The optional
+ * SmtpUTF8Mailbox/rfc822Name cross-form option produces shared mailbox keys,
+ * but may also merge distinct same-form mailbox values whose domains normalize
+ * alike. PermanentIdentifier keys are supported only when
  * both its identifier and assigner are explicit; other cases require
  * certificate context and pairwise comparison. Other otherName types use their
  * ASN.1 value.
@@ -41,22 +50,30 @@ import { PERMANENT_IDENTIFIER_OID, permanentIdentifierKey } from "./permanentIde
  * that attribute.
  *
  * @param gn The general name
- * @param stringifyAtav Optional directory attribute key formatter
+ * @param stringifyAtavOrOptions Optional directory attribute formatter or key options
+ * @param options Key options when a formatter is supplied
  * @returns A string that can be used as a map key
  * @throws {ASN1ConstructionError} If an `otherName` has an invalid structure.
- * @throws {SyntaxError} If an XmppAddr or SRVName cannot be prepared, or a
- * PermanentIdentifier is malformed or requires certificate context.
+ * @throws {SyntaxError} If an XmppAddr, SRVName or SmtpUTF8Mailbox cannot be
+ * prepared, or a PermanentIdentifier is malformed or requires certificate context.
  * @function
  */
 export function generalNameToKey(
     gn: GeneralName,
-    stringifyAtav?: StringifyAttributeTypeAndValue,
+    stringifyAtavOrOptions?: StringifyAttributeTypeAndValue | GeneralNameKeyOptions,
+    options?: GeneralNameKeyOptions,
 ): string {
+    const stringifyAtav = typeof stringifyAtavOrOptions === "function" ? stringifyAtavOrOptions : undefined;
+    const keyOptions = typeof stringifyAtavOrOptions === "function"
+        ? options : (typeof stringifyAtavOrOptions === "object" && stringifyAtavOrOptions !== null)
+            ? stringifyAtavOrOptions : options;
     if ("otherName" in gn) {
-        return otherNameKey(gn.otherName);
+        return otherNameKey(gn.otherName, keyOptions);
     }
     if ("rfc822Name" in gn) {
-        return `rfc822Name:${rfc822Key(gn.rfc822Name)}`;
+        const key = rfc822Key(gn.rfc822Name);
+        return (keyOptions?.matchSmtpUTF8MailboxToRfc822Name && crossFormMailboxKey(gn.rfc822Name))
+            || `rfc822Name:${key}`;
     }
     if ("dNSName" in gn) {
         return `dNSName:${dnsKey(gn.dNSName)}`;
@@ -85,7 +102,7 @@ export function generalNameToKey(
     return `_unrecognized:${elementKey(gn)}`;
 }
 
-function otherNameKey(otherName: External): string {
+function otherNameKey(otherName: External, options?: GeneralNameKeyOptions): string {
     const valid = requireOtherName(otherName);
     const typeId = valid.directReference.toString();
     if (typeId === PERMANENT_IDENTIFIER_OID) {
@@ -99,6 +116,9 @@ function otherNameKey(otherName: External): string {
     if (!normalize) return `otherName:${typeId}#${elementKey(valid.encoding)}`;
     const normalized = normalize(valid.encoding);
     if (normalized === undefined) throw new SyntaxError("invalid otherName value for matching");
+    if (options?.matchSmtpUTF8MailboxToRfc822Name && typeId === SMTP_UTF8_MAILBOX_OID) {
+        return crossFormMailboxKey(normalized) ?? `otherName:${typeId}#${normalized}`;
+    }
     return `otherName:${typeId}#${normalized}`;
 }
 
