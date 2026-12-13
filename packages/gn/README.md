@@ -129,6 +129,12 @@ certificate profiles. Rebuild persisted keys for these three forms after upgradi
 String conversion prints colon-separated octets and accepts colon-separated,
 hyphen-separated or unseparated hex for 6, 8, 12 or 16 octets.
 
+The X.402 `mta-name` otherName has schema-based JER output. JER is not reversible.
+Comparison and keys normalize the domain components using `@wildboar/or-address`
+and compare the MTA name exactly. This is a partial policy: X.402 does not define
+complete equality for the entire name, and DCC-to-country mappings are
+approximate. Rebuild persisted `mta-name` keys after upgrading.
+
 `NAIRealm` values compare as decoded text without case folding or IDNA conversion;
 `compareGeneralName` and keys treat `*` literally. For valid NAI realms, this is
 byte-exact. The ASN.1 decoder can replace malformed UTF-8; callers must validate

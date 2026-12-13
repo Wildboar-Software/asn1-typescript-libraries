@@ -79,6 +79,8 @@ export type GeneralNameComparisonOptions = {
  * HardwareModuleName, SIM and MACAddress compare their constituent values.
  * SIM equality does not verify a protected identity; MACAddress equality does
  * not implement name constraints.
+ * X.402 mta-name comparison normalizes its domain and compares the MTA name
+ * exactly; this is a partial policy, not a complete standardized matching rule.
  * Other otherName types continue to use opaque ASN.1 element comparison.
  *
  * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.

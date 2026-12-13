@@ -7,6 +7,7 @@ import {
     type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
 import { bytesToHex } from "./hex.mjs";
+import { decodeMTAName, MTA_NAME_OID } from "./mtaName.mjs";
 
 /** An explicitly non-JER representation of an open value without a schema. */
 export type OtherNameJERDiagnostic = { _diagnosticBER: string };
@@ -30,6 +31,8 @@ export function otherNameToJER(type: OBJECT_IDENTIFIER, el: ASN1Element): unknow
     const diagnostic = (): OtherNameJERDiagnostic => ({ _diagnosticBER: `#${bytesToHex(el.toBytes())}` });
     try {
         switch (type.toString()) {
+            case MTA_NAME_OID:
+                return decodeMTAName(el) ?? diagnostic();
             case "1.3.6.1.4.1.311.20.2.3": // Microsoft UPN
             case "1.3.6.1.5.5.7.8.5": // XmppAddr
             case "1.3.6.1.5.5.7.8.8": // NAIRealm

@@ -1,7 +1,8 @@
 import compareGeneralNames from "./compareGeneralNames.mjs";
 import type { GeneralNames } from "../modules/CertificateExtensions/GeneralNames.ta.mjs";
-import { External, ObjectIdentifier } from "@wildboar/asn1";
+import { ASN1TagClass, External, ObjectIdentifier } from "@wildboar/asn1";
 import { BER, _encodeIA5String, _encodeNull, _encodeObjectIdentifier, _encodeOctetString, _encodeSequence, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { _encode_AdministrationDomainName, _encode_CountryName } from "@wildboar/or-address";
 
 /**
  * Equality is a multiset comparison, so both argument orders must agree.
@@ -12,6 +13,24 @@ function expectSymmetric (a: GeneralNames, b: GeneralNames, equal: boolean): voi
 }
 
 describe("compareGeneralNames()", () => {
+    it("uses normalized mta-name keys for multiple names", () => {
+        const oid = ObjectIdentifier.fromString("2.6.5.6.0");
+        const mta = (numeric: boolean) => {
+            const domain = _encodeSequence([
+                _encode_CountryName(numeric ? { x121_dcc_code: "234" } : { iso_3166_alpha2_code: "GB" }, BER),
+                _encode_AdministrationDomainName({ printable: numeric ? "example" : "EXAMPLE" }, BER),
+            ], BER);
+            domain.tagClass = ASN1TagClass.application;
+            domain.tagNumber = 3;
+            return { otherName: new External(oid, undefined, undefined, _encodeSequence([domain, _encodeIA5String("MTA", BER)], BER)) };
+        };
+        expectSymmetric(
+            [mta(false), { dNSName: "example.com" }],
+            [{ dNSName: "EXAMPLE.COM" }, mta(true)],
+            true,
+        );
+    });
+
     it("preserves repeated names in multiset equality (M18)", () => {
         expectSymmetric(
             [{ dNSName: "a.example" }, { dNSName: "a.example" }, { dNSName: "b.example" }],

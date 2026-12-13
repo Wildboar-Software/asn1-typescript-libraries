@@ -77,6 +77,7 @@ describe("generalNameToJSON", () => {
         };
         const json = generalNameToJSON(name);
         if (!("otherName" in json)) throw new Error("Expected otherName JSON");
+        if (typeof json.otherName.value !== "string") throw new Error("Expected encoded otherName value");
         expect(json.otherName.value.startsWith("#")).toBe(true);
         const back = generalNameFromJSON(json);
         if (!("otherName" in back)) throw new Error("Expected otherName");

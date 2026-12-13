@@ -13,12 +13,14 @@ import { decodeIA5String } from "./ia5.mjs";
 import { SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey } from "./smtpUTF8MailboxMatching.mjs";
 import { bundleEIDKey } from "./bundleEIDMatching.mjs";
 import { hardwareModuleNameKey, macAddressKey, simKey } from "./structuredOtherNameMatching.mjs";
+import { MTA_NAME_OID, mtaNameKey } from "./mtaName.mjs";
 
 type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 
 // A single registry keeps type-specific comparison and key generation aligned.
 // Types without an entry continue to use opaque ASN.1 element comparison.
 const normalizers: ReadonlyMap<string, OtherNameNormalizer> = new Map([
+    [MTA_NAME_OID, mtaNameKey],
     ["1.3.6.1.4.1.311.20.2.3", utf8StringKey], // Microsoft UPN
     ["1.3.6.1.5.5.7.8.4", hardwareModuleNameKey],
     ["1.3.6.1.5.5.7.8.5", xmppAddrKey],

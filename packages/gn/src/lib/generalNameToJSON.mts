@@ -28,6 +28,7 @@ import { requireOtherName } from "./otherNameValidation.mjs";
 import { otherNameToJER } from "./otherNameToJER.mjs";
 import { unboundedDirectoryStringToJSON, type UnboundedDirectoryString } from "./UnboundedDirectoryString.ta.mjs";
 import { parseWithSyntaxError } from "./parseWithSyntaxError.mjs";
+import { decodeMTAName, encodeMTAName, MTA_NAME_OID, type MTANameJER } from "./mtaName.mjs";
 
 /**
  * @summary Reversible JSON for a `GeneralName`
@@ -37,7 +38,7 @@ import { parseWithSyntaxError } from "./parseWithSyntaxError.mjs";
  * values, with one exception noted on `x400Address`.
  */
 export type GeneralNameJSON =
-    | { otherName: { "type-id": string; value: string } }
+    | { otherName: { "type-id": string; value: string | MTANameJER } }
     | { rfc822Name: string }
     | { dNSName: string }
     | { x400Address: ORAddressJSON }
@@ -93,6 +94,12 @@ export type GeneralNameJER =
 export function generalNameToJSON(gn: GeneralName): GeneralNameJSON {
     if ("otherName" in gn) {
         const otherName = requireOtherName(gn.otherName);
+        if (otherName.directReference.toString() === MTA_NAME_OID) {
+            const decoded = decodeMTAName(otherName.encoding);
+            if (decoded) {
+                return { otherName: { "type-id": MTA_NAME_OID, value: decoded } };
+            }
+        }
         return {
             otherName: {
                 "type-id": otherName.directReference.toString(),
@@ -258,18 +265,20 @@ function elementFromHex(hex: string): ASN1Element {
     return el;
 }
 
-function otherNameFromJSON(json: { "type-id": string; value: string }): External {
+function otherNameFromJSON(json: { "type-id": string; value: string | MTANameJER }): External {
     if (
         (typeof json !== "object")
         || (json === null)
         || typeof json["type-id"] !== "string"
         || json["type-id"].length === 0
-        || typeof json.value !== "string"
         || Object.keys(json).length !== 2
     ) {
         throw new SyntaxError("otherName JSON must have a type-id and a #hex value");
     }
-    if (!json.value.startsWith("#")) {
+    if (json["type-id"] === MTA_NAME_OID && typeof json.value !== "string") {
+        return new External(ObjectIdentifier.fromStringWithBigArcs(json["type-id"]), undefined, undefined, encodeMTAName(json.value));
+    }
+    if (typeof json.value !== "string" || !json.value.startsWith("#")) {
         throw new SyntaxError("encoded element JSON must start with #");
     }
     const bytes = hexToBytes(json.value.slice(1));

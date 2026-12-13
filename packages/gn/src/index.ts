@@ -35,6 +35,7 @@ export type {
     PermanentIdentifierContext,
 } from "./lib/permanentIdentifierMatching.mjs";
 export { normalizeConstraintBase } from "./lib/normalizeConstraintBase.mjs";
+export type { MTANameJER } from "./lib/mtaName.mjs";
 export { generalNameFromString } from "./lib/generalNameFromString.mjs";
 export { generalNameToASN1String } from "./lib/generalNameToASN1String.mjs";
 export {
