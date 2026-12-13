@@ -26,7 +26,7 @@ For a `GeneralName` the package provides:
 
 - `generalNameToString` and `generalNameFromString`
 - `generalNameToASN1String` (textual ASN.1 value notation)
-- `generalNameToJSON`, `generalNameFromJSON`, and `generalNameToJER`
+- `generalNameToJSON`, `generalNameFromJSON`, `generalNameToJER`, and `generalNameFromJER`
 - `compareGeneralName` for one-to-one comparison
 - `generalNameToKey` for a efficient many-to-many comparison, deduplication,
   or usage in a `Map`
@@ -218,6 +218,55 @@ attribute. A trie's callback and its results must remain stable for its
 lifetime. Trie RDN keys are escaped so they may contain U+001F and backslashes.
 When mapping names in TypeScript, use `names.map((name) => generalNameToKey(name))`;
 the optional second parameter is not an array index.
+
+## OTHER-NAME support
+
+The columns refer to `generalNameToString` / `generalNameFromString`,
+`compareGeneralName`, `generalNameToKey`, `generalNameToJSON` /
+`generalNameFromJSON`, and `generalNameToJER` / `generalNameFromJER`.
+“Key” means a comparison key, not a cryptographic hash. Entries describe
+supported, well-formed values; **Partial** is explained below.
+
+| OTHER-NAME | OID | Specification | Print | Parse | Compare | Key | To JSON | From JSON | To JER | From JER |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UPN | `1.3.6.1.4.1.311.20.2.3` | [MS-WCCE §2.2.2.7.5](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wcce/ea9ef420-4cbf-44bc-b093-c4175139f90f) | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| PermanentIdentifier | `1.3.6.1.5.5.7.8.3` | [RFC 4043](https://www.rfc-editor.org/rfc/rfc4043#section-2) | Yes | No | Partial¹ | Partial¹ | Yes | Yes | Yes | Yes |
+| HardwareModuleName | `1.3.6.1.5.5.7.8.4` | [RFC 4108](https://www.rfc-editor.org/rfc/rfc4108#section-5) | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| XmppAddr | `1.3.6.1.5.5.7.8.5` | [RFC 6120](https://www.rfc-editor.org/rfc/rfc6120#section-13.7.1.4) | Yes | Yes | Partial² | Partial² | Yes | Yes | Yes | Yes |
+| SIM | `1.3.6.1.5.5.7.8.6` | [RFC 4683](https://www.rfc-editor.org/rfc/rfc4683#section-5.1) | Partial³ | No | Yes³ | Yes³ | Yes | Yes | Partial³ | Partial³ |
+| SRVName | `1.3.6.1.5.5.7.8.7` | [RFC 4985](https://www.rfc-editor.org/rfc/rfc4985) | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| NAIRealm | `1.3.6.1.5.5.7.8.8` | [RFC 7585](https://www.rfc-editor.org/rfc/rfc7585#section-2.2) | Yes | Yes | Yes⁴ | Yes⁴ | Yes | Yes | Yes | Yes |
+| SmtpUTF8Mailbox | `1.3.6.1.5.5.7.8.9` | [RFC 8398](https://www.rfc-editor.org/rfc/rfc8398) | Yes | Yes | Yes⁵ | Yes⁵ | Yes | Yes | Yes | Yes |
+| AcpNodeName | `1.3.6.1.5.5.7.8.10` | [RFC 8994](https://www.rfc-editor.org/rfc/rfc8994#section-6.2.2) | Yes | Yes | Partial⁶ | Partial⁶ | Yes | Yes | Yes | Yes |
+| BundleEID | `1.3.6.1.5.5.7.8.11` | [RFC 9174](https://www.rfc-editor.org/rfc/rfc9174#section-4.4.2.1), [RFC 9758](https://www.rfc-editor.org/rfc/rfc9758) | Yes | Yes | Partial⁶ | Partial⁶ | Yes | Yes | Yes | Yes |
+| MACAddress | `1.3.6.1.5.5.7.8.12` | [RFC 10031](https://www.rfc-editor.org/rfc/rfc10031#section-3) | Yes | Yes | Yes⁷ | Yes⁷ | Yes | Yes | Yes | Yes |
+| mta-name | `2.6.5.6.0` | [ITU-T X.402](https://www.itu.int/rec/T-REC-X.402-199906-I/en), Annex A.5.1 | Diagnostic | No | Partial⁶ | Partial⁶ | Yes | Yes | Yes | Yes |
+
+1. PermanentIdentifier comparison may require issuer or subject context. Keys
+   require both fields to be explicit; mixed identifier sources use a
+   conservative exact comparison.
+2. XmppAddr uses an approximation of XMPP preparation, not complete XMPP or
+   IDNA validation.
+3. SIM printing and JER support only absent or NULL algorithm parameters;
+   other parameters are diagnostic. Comparing SIM values does not verify the
+   protected identity.
+4. NAIRealm equality and keys treat `*` literally; directional wildcard
+   identity matching is not implemented.
+5. Matching `SmtpUTF8Mailbox` against `rfc822Name` is opt-in. With the
+   corresponding key option enabled, keys can merge distinct same-form values.
+6. AcpNodeName and mta-name use documented component-wise policies;
+   BundleEID uses approximate URI normalization. See the details above.
+7. MACAddress equality is octet-exact; name-constraint membership is not
+   implemented.
+
+For JSON, open values generally use reversible `#`-prefixed BER; mta-name
+also has structured JSON. JER cells mean schema-based output and parsing;
+malformed or unsupported open values may instead produce a diagnostic that
+`generalNameFromJER` cannot parse. Unknown OTHER-NAME types use opaque ASN.1
+comparison and keys, BER-based JSON, and diagnostic string/JER output.
+`generalNameToASN1String` provides generic element notation for otherNames, not
+form-specific printing or parsing. None of these operations establishes
+certificate trust.
 
 ## Showcase
 
