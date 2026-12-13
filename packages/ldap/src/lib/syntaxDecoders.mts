@@ -6,6 +6,8 @@ import {
     ASN1Construction,
     ASN1UniversalType,
     ObjectIdentifier,
+    isNumericCharacter,
+    isPrintableCharacter,
     isPrintableString,
     type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
@@ -79,6 +81,22 @@ function codeUnit(value: Uint8Array | string, index: number): number {
     return typeof value === "string" ? value.charCodeAt(index) : value[index];
 }
 
+/** Validate an LDAP restricted string without converting byte input to text. */
+function validateRestrictedString(
+    value: Uint8Array | string,
+    isValidCharacter: (character: number) => boolean,
+    syntax: string,
+): void {
+    if (value.length === 0) {
+        throw new Error(`LDAP ${syntax} must not be empty.`);
+    }
+    for (let i = 0; i < value.length; i++) {
+        if (!isValidCharacter(codeUnit(value, i))) {
+            throw new Error(`Invalid LDAP ${syntax} character.`);
+        }
+    }
+}
+
 export
 const bitString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     if (
@@ -148,6 +166,7 @@ const countryString: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Elem
     if (value.length !== 2) {
         throw new Error();
     }
+    validateRestrictedString(value, isPrintableCharacter, "Country String");
     return new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
@@ -294,13 +313,17 @@ const jpeg: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
 
 export
 const numericString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
-    const str = toText(value, "latin1");
+    validateRestrictedString(value, isNumericCharacter, "Numeric String");
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.numericString,
     );
-    el.numericString = str;
+    if (typeof value !== "string") {
+        el.value = new Uint8Array(value);
+    } else {
+        el.numericString = value;
+    }
     return el;
 };
 
@@ -439,13 +462,17 @@ const postalAddress: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Elem
 
 export
 const printableString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
-    const str = toText(value, "latin1");
+    validateRestrictedString(value, isPrintableCharacter, "Printable String");
     const el = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.printableString,
     );
-    el.printableString = str;
+    if (typeof value !== "string") {
+        el.value = new Uint8Array(value);
+    } else {
+        el.printableString = value;
+    }
     return el;
 };
 
@@ -453,14 +480,7 @@ const printableString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1El
 
 export
 const telephoneNumber: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
-    const str = toText(value, "latin1");
-    const el = new BERElement(
-        ASN1TagClass.universal,
-        ASN1Construction.primitive,
-        ASN1UniversalType.printableString,
-    );
-    el.printableString = str;
-    return el;
+    return printableString(_desc, value, _options);
 };
 
 // 3.3.32. Teletex Terminal Identifier .......................23
@@ -624,7 +644,8 @@ const null_: LDAPSyntaxDecoder = (_desc, _value, _options = {}): ASN1Element => 
 export
 const countryString3c: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const str = toText(value, "latin1");
-    if (str.length > 3 || !/[A-Z]/.test(str)) {
+    validateRestrictedString(str, isPrintableCharacter, "Country String 3c");
+    if (!/^[A-Z]{3}$/.test(str)) {
         throw new Error();
     }
     return _encodePrintableString(str, BER);
@@ -633,7 +654,8 @@ const countryString3c: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1El
 export
 const countryString3n: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const str = toText(value, "latin1");
-    if (str.length > 3 || !/\d+/.test(str)) {
+    validateRestrictedString(str, isNumericCharacter, "Country String 3n");
+    if (!/^[0-9]{3}$/.test(str)) {
         throw new Error();
     }
     return _encodeNumericString(str, BER);
