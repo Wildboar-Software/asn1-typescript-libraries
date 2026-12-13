@@ -55,6 +55,7 @@ const LOW_NIBBLE_MASK = 0x0f;
 
 // Older runtimes may not expose the native validator; retain the normal path.
 const isValidUtf8 = typeof bufferModule.isUtf8 === "function" ? bufferModule.isUtf8 : undefined;
+const isAscii = typeof bufferModule.isAscii === "function" ? bufferModule.isAscii : undefined;
 
 function utf8StringToBytes (value: ASN1Element): Buffer {
     if (
@@ -168,6 +169,16 @@ const generalizedTime: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
 
 export
 const ia5String: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    if (
+        isAscii
+        && value.construction === ASN1Construction.primitive
+        && (BERElement.isElement(value) || DERElement.isElement(value) || CERElement.isElement(value))
+    ) {
+        const contents = value.value;
+        if (isAscii(contents)) {
+            return Buffer.from(contents);
+        }
+    }
     return Buffer.from(value.ia5String);
 };
 
