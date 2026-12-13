@@ -509,7 +509,9 @@ export function _encode_TBSCertificate(value: TBSCertificate): _Element {
         )(value.extensions, $.BER);
         components.push(c);
     }
-    components.push(...value._unrecognizedExtensionsList ?? []);
+    for (const extension of value._unrecognizedExtensionsList ?? []) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.BER);
 }
 

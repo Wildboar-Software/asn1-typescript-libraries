@@ -374,7 +374,9 @@ export function _encode_Attribute(value: Attribute): _Element {
         const c = $._encodeSetOf<VWC>(() => _encode_VWC, $.BER)(value.valuesWithContext, $.BER);
         components.push(c);
     }
-    components.push(...value._unrecognizedExtensionsList);
+    for (const extension of value._unrecognizedExtensionsList) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.BER);
 }
 

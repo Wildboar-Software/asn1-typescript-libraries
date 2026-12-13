@@ -203,7 +203,9 @@ export function _encode_AlgorithmIdentifier(value: AlgorithmIdentifier,
     if (value.parameters) {
         components.push(value.parameters);
     }
-    components.push(...value._unrecognizedExtensionsList ?? []);
+    for (const extension of value._unrecognizedExtensionsList ?? []) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.DER);
 }
 

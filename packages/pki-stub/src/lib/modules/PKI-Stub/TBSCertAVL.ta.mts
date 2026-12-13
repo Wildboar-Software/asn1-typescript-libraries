@@ -378,7 +378,9 @@ export function _encode_TBSCertAVL(value: TBSCertAVL): _Element {
         () => _encode_TBSCertAVL_entries_Item,
         $.BER
     )(value.entries, $.BER));
-    components.push(...value._unrecognizedExtensionsList ?? []);
+    for (const extension of value._unrecognizedExtensionsList ?? []) {
+        components.push(extension);
+    }
     if (value.avlExtensions?.length) {
         components.push(_encode_Extensions(value.avlExtensions, $.BER));
     }

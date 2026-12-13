@@ -314,7 +314,9 @@ export function _encode_ObjectDigestInfo(value: ObjectDigestInfo,
     }
     components.push(_encode_AlgorithmIdentifier(value.digestAlgorithm, $.BER));
     components.push($._encodeBitString(value.objectDigest, $.BER));
-    components.push(...value._unrecognizedExtensionsList);
+    for (const extension of value._unrecognizedExtensionsList) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.BER);
 }
 

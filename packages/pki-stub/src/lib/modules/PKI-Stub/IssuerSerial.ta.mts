@@ -207,7 +207,9 @@ export function _encode_IssuerSerial(value: IssuerSerial,
     if (value.issuerUID) {
         components.push(_encode_UniqueIdentifier(value.issuerUID, $.BER));
     }
-    components.push(...value._unrecognizedExtensionsList);
+    for (const extension of value._unrecognizedExtensionsList) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.BER);
 }
 

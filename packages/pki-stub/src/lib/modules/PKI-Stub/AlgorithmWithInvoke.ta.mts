@@ -258,7 +258,9 @@ export function _encode_AlgorithmWithInvoke(value: AlgorithmWithInvoke,
         components.push(c);
     }
     if (value._unrecognizedExtensionsList?.length) {
-        components.push(...value._unrecognizedExtensionsList);
+        for (const extension of value._unrecognizedExtensionsList) {
+            components.push(extension);
+        }
     }
     return $._encodeSequence(components, $.BER);
 }

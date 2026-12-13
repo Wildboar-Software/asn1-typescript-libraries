@@ -314,7 +314,9 @@ export function _encode_LDAPResult(
         )(value.referral, $.BER);
         components.push(c);
     }
-    components.push(...value._unrecognizedExtensionsList ?? []);
+    for (const extension of value._unrecognizedExtensionsList ?? []) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.BER);
 }
 

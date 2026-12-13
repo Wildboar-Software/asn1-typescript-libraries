@@ -433,7 +433,9 @@ export function _encode_TBSAttributeCertificate(value: TBSAttributeCertificate):
     if (value.issuerUniqueID) {
         components.push(_encode_UniqueIdentifier(value.issuerUniqueID, $.BER));
     }
-    components.push(...value._unrecognizedExtensionsList ?? []);
+    for (const extension of value._unrecognizedExtensionsList ?? []) {
+        components.push(extension);
+    }
     if (value.extensions?.length) {
         components.push(_encode_Extensions(value.extensions, $.BER));
     }

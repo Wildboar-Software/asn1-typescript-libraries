@@ -303,7 +303,9 @@ export function _encode_Extension(value: Extension): _Element {
         components.push($._encodeBoolean(value.critical, $.BER));
     }
     components.push($._encodeOctetString(value.extnValue, $.BER));
-    components.push(...value._unrecognizedExtensionsList);
+    for (const extension of value._unrecognizedExtensionsList) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.BER);
 }
 

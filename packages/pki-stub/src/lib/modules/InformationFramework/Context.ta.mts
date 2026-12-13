@@ -253,7 +253,9 @@ export function _encode_Context(value: Context): _Element {
     if (value.fallback) {
         components.push($._encodeBoolean(value.fallback, $.BER));
     }
-    components.push(...value._unrecognizedExtensionsList);
+    for (const extension of value._unrecognizedExtensionsList) {
+        components.push(extension);
+    }
     return $._encodeSequence(components, $.BER);
 }
 
