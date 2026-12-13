@@ -1,5 +1,11 @@
 # CMAIL PDUs in TypeScript
 
+> [!CAUTION]
+> The generated codecs use BER and do not produce the XML notices specified in
+> [ITU-T X.1341](https://www.itu.int/rec/T-REC-X.1341-201509-I), Annex A.
+> Annex B also permits DER-encoded notices, but its EXTENDED-XER form is not
+> supported by these codecs.
+
 The PDUs and other data types from the ASN.1 definitions defined in the
 [International Telecommunication Union's (ITU)](https://www.itu.int/en/Pages/default.aspx)
 Recommendation X.1341, which defines the Certified Mail protocol (CMAIL).

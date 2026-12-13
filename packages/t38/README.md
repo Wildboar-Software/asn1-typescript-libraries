@@ -1,5 +1,10 @@
 # T.38 Fax-over-IP (FoIP) PDUs in TypeScript
 
+> [!CAUTION]
+> The generated codecs use BER, not the basic aligned PER recommended for the
+> IFT protocol in [ITU-T T.38](https://www.itu.int/rec/T-REC-T.38-201511-I),
+> clause 7.1. BER output is not interoperable with PER-encoded streams.
+
 The PDUs and other data types from the ASN.1 definitions defined in the
 [International Telecommunication Union's (ITU)](https://www.itu.int/en/Pages/default.aspx)
 Recommendation T.38, which defines a protocol for relaying Fax data over

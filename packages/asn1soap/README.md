@@ -1,5 +1,8 @@
 # ASN.1 SOAP Data Structures in TypeScript
 
+> [!CAUTION]
+> This package encodes as BER, but this is supposed to use PER.
+
 The PDUs and other data types from the ASN.1 definitions defined in the
 [International Telecommunication Union's (ITU)](https://www.itu.int/en/Pages/default.aspx)
 Recommendation X.892 , which defines ASN.1 SOAP.

@@ -1,5 +1,9 @@
 # Child Information Service ASN.1 Data Structures in TypeScript
 
+> [!CAUTION]
+> The generated codecs use BER, but CINF XML files require EXTENDED-XER.
+> See [ITU-T X.672](https://www.itu.int/rec/T-REC-X.672-202206-I), Annex C.2.
+
 The PDUs and other data types from the ASN.1 definitions defined in the
 [International Telecommunication Union's (ITU)](https://www.itu.int/en/Pages/default.aspx)
 Recommendation X.672, which defines the Object Identifier Resolution Service

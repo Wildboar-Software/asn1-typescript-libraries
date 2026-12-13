@@ -1,5 +1,11 @@
 # Telebiometric Security Mechanism (TSM) PDUs in TypeScript
 
+> [!CAUTION]
+> The generated BER codecs for TSM handshake and record types do not produce
+> TLS wire encodings. [ITU-T X.1084](https://www.itu.int/rec/T-REC-X.1084-200805-I),
+> Appendices IV–V, describes TLS-compatible encoding for related types. This
+> warning does not apply to the package's separate CMS types.
+
 ASN.1 data structures based on the ASN.1 definitions in ITU-T Recommendation
 X.1084, which specifies the Telebiometric Security Mechanism (TSM).
 

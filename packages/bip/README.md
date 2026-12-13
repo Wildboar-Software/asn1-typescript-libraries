@@ -1,5 +1,11 @@
 # BioAPI Interworking Protocol (BIP) PDUs in TypeScript
 
+> [!CAUTION]
+> The generated codecs use BER, not the aligned PER required for BIP messages
+> over TCP/IP and for discovery messages. The HTTP binding uses XML corresponding
+> to EXTENDED-XER. See [ITU-T X.1083](https://www.itu.int/rec/T-REC-X.1083-200711-I),
+> Annexes A–C.
+
 The PDUs and other data types from the ASN.1 definitions defined in the
 [International Telecommunication Union's (ITU)](https://www.itu.int/en/Pages/default.aspx)
 Recommendation X.1083, which defines the BioAPI Interworking Protocol (BIP).

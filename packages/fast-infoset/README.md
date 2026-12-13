@@ -1,5 +1,10 @@
 # Fast Infoset in TypeScript
 
+> [!CAUTION]
+> The generated codecs use BER and do not produce Fast Infoset documents, which
+> use the custom ECN-based encoding specified in
+> [ITU-T X.891](https://www.itu.int/rec/T-REC-X.891-200505-I), clause 12.
+
 The PDUs and other data types from the ASN.1 definitions defined in the
 [International Telecommunication Union's (ITU)](https://www.itu.int/en/Pages/default.aspx)
 Recommendation X.891, which defines Fast Infoset.
