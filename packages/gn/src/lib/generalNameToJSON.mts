@@ -24,9 +24,11 @@ import { bytesToHex, hexToBytes } from "./hex.mjs";
 import { requireIA5String } from "./ia5.mjs";
 import { requireOtherName } from "./otherNameValidation.mjs";
 import { otherNameToJER } from "./otherNameToJER.mjs";
-import { unboundedDirectoryStringToJSON, type UnboundedDirectoryString } from "./UnboundedDirectoryString.ta.mjs";
+import { unboundedDirectoryStringFromJSON, unboundedDirectoryStringToJSON, type UnboundedDirectoryString, type UnboundedDirectoryStringJSON } from "./UnboundedDirectoryString.ta.mjs";
 import { parseWithSyntaxError } from "./parseWithSyntaxError.mjs";
 import { decodeMTAName, encodeMTAName, MTA_NAME_OID, type MTANameJER } from "./mtaName.mjs";
+import { decodeJEROctets, encodeJEROctets, jerOctetEncoding, type GeneralNameJEROptions, type JEROctetEncoding } from "./jerOctets.mjs";
+import { otherNameFromJER } from "./otherNameFromJER.mjs";
 
 /**
  * @summary Reversible JSON for a `GeneralName`
@@ -48,14 +50,14 @@ export type GeneralNameJSON =
     | { _unrecognized: string };
 
 /**
- * @summary Irreversible JSON Encoding Rules form of a `GeneralName`
+ * @summary JSON Encoding Rules form of a `GeneralName`
  * @description
  *
  * Known `otherName` values use their ASN.1 schemas. Unsupported open types
  * are represented diagnostically as `{ "_diagnosticBER": "#hex" }`, not as
  * JER. Directory names delegate to `nameToJER`, whose open values may also be
  * diagnostic; X.400 values delegate to `ORAddress.toJSON()` and remain
- * diagnostic. This form is not reversible.
+ * diagnostic. Diagnostic alternatives are not reversible.
  */
 export type GeneralNameJER =
     | { otherName: { "type-id": string; value: unknown } }
@@ -134,7 +136,7 @@ export function generalNameToJSON(gn: GeneralName): GeneralNameJSON {
 }
 
 /**
- * @summary Convert a `GeneralName` to irreversible JER
+ * @summary Convert a `GeneralName` to JER
  * @description
  *
  * Recognized `otherName` types are encoded using their schemas. Unknown or
@@ -145,17 +147,20 @@ export function generalNameToJSON(gn: GeneralName): GeneralNameJSON {
  * extensions are omitted.
  *
  * @param gn The general name
+ * @param options Octet encoding, hexadecimal by default. Base64 represents
+ * a BASE64 encoding instruction; it is not default JER for these schemas.
  * @returns A single-key object
  * @throws {ASN1ConstructionError} If an `otherName` is not an INSTANCE OF value.
  * @function
  */
-export function generalNameToJER(gn: GeneralName): GeneralNameJER {
+export function generalNameToJER(gn: GeneralName, options?: GeneralNameJEROptions): GeneralNameJER {
+    const encoding = jerOctetEncoding(options);
     if ("otherName" in gn) {
         const otherName = requireOtherName(gn.otherName);
         return {
             otherName: {
                 "type-id": otherName.directReference.toString(),
-                value: otherNameToJER(otherName.directReference, otherName.encoding),
+                value: otherNameToJER(otherName.directReference, otherName.encoding, encoding),
             },
         };
     }
@@ -164,20 +169,73 @@ export function generalNameToJER(gn: GeneralName): GeneralNameJER {
     }
     if ("ediPartyName" in gn) {
         const edi: EDIPartyNameJSON = {
-            partyName: directoryStringToJER(gn.ediPartyName.partyName),
+            partyName: directoryStringToJER(gn.ediPartyName.partyName, encoding),
         };
         if (gn.ediPartyName.nameAssigner !== undefined) {
-            edi.nameAssigner = directoryStringToJER(gn.ediPartyName.nameAssigner);
+            edi.nameAssigner = directoryStringToJER(gn.ediPartyName.nameAssigner, encoding);
         }
         return { ediPartyName: edi };
+    }
+    if ("iPAddress" in gn) {
+        return { iPAddress: encodeJEROctets(gn.iPAddress, encoding) };
     }
     return generalNameToJSON(gn);
 }
 
-function directoryStringToJER(value: UnboundedDirectoryString): EDIPartyNameJSON["partyName"] {
+function directoryStringToJER(value: UnboundedDirectoryString, encoding: JEROctetEncoding): EDIPartyNameJSON["partyName"] {
     return "teletexString" in value
-        ? { teletexString: bytesToHex(value.teletexString) }
+        ? { teletexString: encodeJEROctets(value.teletexString, encoding) }
         : unboundedDirectoryStringToJSON(value);
+}
+
+/**
+ * Parse supported GeneralName JER forms. The octet encoding must match the
+ * producer's option; it cannot be detected reliably from the string. Base64
+ * must use the standard alphabet and canonical padding.
+ * Diagnostic directoryName, x400Address and unrecognized values are unsupported.
+ *
+ * @param json JER value
+ * @param options Octet encoding used by the producer
+ * @throws {SyntaxError} If the value is invalid or unsupported.
+ */
+export function generalNameFromJER(json: GeneralNameJER, options?: GeneralNameJEROptions): GeneralName {
+    const encoding = jerOctetEncoding(options);
+    if (!json || typeof json !== "object" || Array.isArray(json) || Object.keys(json).length !== 1) {
+        throw new SyntaxError("GeneralName JER must contain one alternative");
+    }
+    if ("otherName" in json && Object.hasOwn(json, "otherName")) {
+        return { otherName: parseWithSyntaxError("invalid otherName JER", () => otherNameFromJER(json.otherName, encoding)) };
+    }
+    if ("iPAddress" in json && Object.hasOwn(json, "iPAddress")) {
+        return { iPAddress: decodeJEROctets(json.iPAddress, encoding) };
+    }
+    if ("ediPartyName" in json && Object.hasOwn(json, "ediPartyName")) {
+        const edi = json.ediPartyName;
+        if (!edi || typeof edi !== "object" || Array.isArray(edi) || !Object.hasOwn(edi, "partyName")
+            || Object.keys(edi).some((key) => key !== "partyName" && key !== "nameAssigner")) {
+            throw new SyntaxError("invalid ediPartyName JER");
+        }
+        return { ediPartyName: new EDIPartyName(
+            Object.hasOwn(edi, "nameAssigner") ? directoryStringFromJER(edi.nameAssigner, encoding) : undefined,
+            directoryStringFromJER(edi.partyName, encoding),
+        ) };
+    }
+    if ("directoryName" in json || "x400Address" in json || "_unrecognized" in json) {
+        throw new SyntaxError("unsupported diagnostic GeneralName JER alternative");
+    }
+    return generalNameFromJSON(json as GeneralNameJSON);
+}
+
+function directoryStringFromJER(value: unknown, encoding: JEROctetEncoding): UnboundedDirectoryString {
+    if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).length !== 1) {
+        throw new SyntaxError("invalid directory string JER");
+    }
+    if (Object.hasOwn(value, "teletexString")) {
+        const bytes = decodeJEROctets((value as { teletexString: unknown }).teletexString, encoding);
+        if (bytes.length === 0) throw new SyntaxError("empty directory string");
+        return { teletexString: bytes };
+    }
+    return unboundedDirectoryStringFromJSON(value as UnboundedDirectoryStringJSON);
 }
 
 /**

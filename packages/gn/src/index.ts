@@ -40,11 +40,13 @@ export { generalNameFromString } from "./lib/generalNameFromString.mjs";
 export { generalNameToASN1String } from "./lib/generalNameToASN1String.mjs";
 export {
     generalNameFromJSON,
+    generalNameFromJER,
     generalNameToJER,
     generalNameToJSON,
     type GeneralNameJER,
     type GeneralNameJSON,
 } from "./lib/generalNameToJSON.mjs";
+export type { GeneralNameJEROptions, JEROctetEncoding } from "./lib/jerOctets.mjs";
 export { generalNameToKey, type GeneralNameKeyOptions } from "./lib/generalNameToKey.mjs";
 export type { OtherNameJERDiagnostic } from "./lib/otherNameToJER.mjs";
 export type { StringifyAttributeTypeAndValue } from "@wildboar/dn";

@@ -8,6 +8,7 @@ import {
 } from "@wildboar/asn1";
 import { bytesToHex } from "./hex.mjs";
 import { decodeMTAName, MTA_NAME_OID } from "./mtaName.mjs";
+import { encodeJEROctets, type JEROctetEncoding } from "./jerOctets.mjs";
 
 /** An explicitly non-JER representation of an open value without a schema. */
 export type OtherNameJERDiagnostic = { _diagnosticBER: string };
@@ -27,7 +28,7 @@ function sequence(el: ASN1Element): ASN1Element[] | undefined {
  * unrecognized shapes, and unsupported algorithm parameters remain explicitly
  * diagnostic. This is not comprehensive ASN.1 constraint validation.
  */
-export function otherNameToJER(type: OBJECT_IDENTIFIER, el: ASN1Element): unknown {
+export function otherNameToJER(type: OBJECT_IDENTIFIER, el: ASN1Element, encoding: JEROctetEncoding = "hex"): unknown {
     const diagnostic = (): OtherNameJERDiagnostic => ({ _diagnosticBER: `#${bytesToHex(el.toBytes())}` });
     try {
         switch (type.toString()) {
@@ -43,13 +44,13 @@ export function otherNameToJER(type: OBJECT_IDENTIFIER, el: ASN1Element): unknow
             case "1.3.6.1.5.5.7.8.11": // BundleEID
                 return hasTag(el, ASN1UniversalType.ia5String) ? el.ia5String : diagnostic();
             case "1.3.6.1.5.5.7.8.12": // MACAddress, RFC 10031 §6
-                return hasTag(el, ASN1UniversalType.octetString) ? bytesToHex(el.octetString) : diagnostic();
+                return hasTag(el, ASN1UniversalType.octetString) ? encodeJEROctets(el.octetString, encoding) : diagnostic();
             case "1.3.6.1.5.5.7.8.4": { // HardwareModuleName, RFC 4108 §5
                 const fields = sequence(el);
                 if (!fields || fields.length !== 2
                     || !hasTag(fields[0], ASN1UniversalType.objectIdentifier)
                     || !hasTag(fields[1], ASN1UniversalType.octetString)) return diagnostic();
-                return { hwType: fields[0].objectIdentifier.toString(), hwSerialNum: bytesToHex(fields[1].octetString) };
+                return { hwType: fields[0].objectIdentifier.toString(), hwSerialNum: encodeJEROctets(fields[1].octetString, encoding) };
             }
             case "1.3.6.1.5.5.7.8.3": { // PermanentIdentifier, RFC 4043 §2
                 const fields = sequence(el);
@@ -84,8 +85,8 @@ export function otherNameToJER(type: OBJECT_IDENTIFIER, el: ASN1Element): unknow
                 }
                 return {
                     hashAlg,
-                    authorityRandom: bytesToHex(fields[1].octetString),
-                    pEPSI: bytesToHex(fields[2].octetString),
+                    authorityRandom: encodeJEROctets(fields[1].octetString, encoding),
+                    pEPSI: encodeJEROctets(fields[2].octetString, encoding),
                 };
             }
             default:

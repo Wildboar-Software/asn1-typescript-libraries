@@ -68,11 +68,26 @@ errors are retained as the `SyntaxError`'s `cause`.
 For valid names, `generalNameFromJSON` reverses `generalNameToJSON`, except for
 an X.400 address whose JSON has a non-empty `extension-attributes`.
 `ORAddress.toJSON()` does not keep those values, so this throws `SyntaxError`
-instead of dropping them. `generalNameToJER` is not reversed: supported
-`otherName` values use their ASN.1 schemas, while unsupported open values are
+instead of dropping them. In JER, supported `otherName` values use their ASN.1
+schemas, while unsupported open values are
 marked with `_diagnosticBER`. X.400 output remains diagnostic rather than
 guaranteed JER. Expected OID and ASN.1 parsing errors for malformed JSON are
 reported as `SyntaxError`; translated errors are retained as the `cause`.
+
+`generalNameToJER` uses hexadecimal for octets by default. To use base64, pass
+`{ octetStringEncoding: "base64" }` to both it and `generalNameFromJER`:
+
+```typescript
+const options = { octetStringEncoding: "base64" } as const;
+const jer = generalNameToJER(name, options);
+const restored = generalNameFromJER(jer, options);
+```
+
+Base64 corresponds to a JER `BASE64` encoding instruction, not the default for
+these ASN.1 types. Parsing requires canonical padded base64 and cannot infer the
+encoding. The option covers IP addresses, supported otherName octets and EDI
+Teletex strings. Diagnostic BER, directory names and X.400 output are unchanged;
+`generalNameFromJER` rejects those diagnostic alternatives.
 
 Comparison follows RFC 5280. The local-part of an email address is exact and
 the domain is case-insensitive. A DNS name is case-insensitive. A URI's scheme
@@ -131,7 +146,7 @@ hyphen-separated or unseparated hex for 6, 8, 12 or 16 octets.
 
 The X.402 `mta-name` otherName has schema-based JSON and JER output. JSON can
 be read back, but its structured form does not preserve the original BER
-encoding. JER is not reversible.
+encoding. Its schema-based JER can also be read with `generalNameFromJER`.
 Comparison and keys normalize the domain components using `@wildboar/or-address`
 and compare the MTA name exactly. This is a partial policy: X.402 does not define
 complete equality for the entire name, and DCC-to-country mappings are
