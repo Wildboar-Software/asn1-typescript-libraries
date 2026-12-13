@@ -53,7 +53,7 @@ untrusted input separately.
 `uniformResourceIdentifier`, `iPAddress` (including a prefix such as
 `192.0.2.0/24`), `registeredID`, `directoryName` (an RFC 4514 name), and
 `x400Address`, and `otherName:type:value` for `UPN`, `XMPPAddr`, `SRVName`,
-`NAIRealm`, `SmtpUTF8Mailbox`, `AcpNodeName`, `BundleEID`, and
+`NAIRealm`, `SmtpUTF8Mailbox`, `AcpNodeName`, `BundleEID`, `MACAddress`, and
 `HardwareModuleName:{ hwType:oid, hwSerialNum:hex }`. The alternative name
 and the `otherName` type name are matched without regard to case.
 Other-name text containing control characters, quotes or backslashes is
@@ -126,6 +126,8 @@ Matching SIM values does not verify the protected identity.
 `MACAddress` values compare octet-for-octet. This also compares constraint
 encodings exactly; it does not perform MAC name-constraint matching or validate
 certificate profiles. Rebuild persisted keys for these three forms after upgrading.
+String conversion prints colon-separated octets and accepts colon-separated,
+hyphen-separated or unseparated hex for 6, 8, 12 or 16 octets.
 
 `NAIRealm` values compare as decoded text without case folding or IDNA conversion;
 `compareGeneralName` and keys treat `*` literally. For valid NAI realms, this is

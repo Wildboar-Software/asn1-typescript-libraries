@@ -12,7 +12,7 @@ import { otherNameToString } from "./otherNameToString.mjs";
  * The result is the CHOICE alternative, a colon, and a value. It is meant to
  * be read by a person. It is not an exact encoding of the name:
  * `generalNameFromString` accepts the text-like alternatives, the string
- * `otherName` forms, and `HardwareModuleName`. It refuses `ediPartyName`,
+ * `otherName` forms, `MACAddress`, and `HardwareModuleName`. It refuses `ediPartyName`,
  * `PermanentIdentifier`, and `SIM`.
  *
  * `directoryName` uses RFC 4514-style DN syntax without a `rdnSequence:`

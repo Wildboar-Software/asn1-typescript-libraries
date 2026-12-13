@@ -47,6 +47,7 @@ const ID_NAI_REALM: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5
 const ID_SMTP_UTF8: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.9");
 const ID_ACP_NODE_NAME: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.10");
 const ID_BUNDLE_EID: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.11");
+const ID_MAC_ADDRESS: OBJECT_IDENTIFIER = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.12");
 
 function unknownOrBad(typeId: OBJECT_IDENTIFIER, encoding: ASN1Element): string {
     try {
@@ -202,6 +203,11 @@ function formatOtherName(typeId: OBJECT_IDENTIFIER, encoding: ASN1Element): stri
         return hasTag(encoding, ASN1UniversalType.ia5String)
             ? `BundleEID:${displayText(encoding.ia5String)}` : unknownOrBad(typeId, encoding);
     }
+    if (typeId.isEqualTo(ID_MAC_ADDRESS)) {
+        return hasTag(encoding, ASN1UniversalType.octetString)
+            ? `MACAddress:${bytesToHex(encoding.octetString).match(/../g)?.join(":") ?? ""}`
+            : unknownOrBad(typeId, encoding);
+    }
     return unknownOrBad(typeId, encoding);
 }
 
@@ -256,6 +262,16 @@ export function otherNameFromString(text: string): External {
             return ia5OtherName(ID_ACP_NODE_NAME, kind, value);
         case "bundleeid":
             return ia5OtherName(ID_BUNDLE_EID, kind, value);
+        case "macaddress": {
+            const hex = value.includes(":") || value.includes("-")
+                ? (/^(?:[0-9a-f]{2})(?:(:|-)[0-9a-f]{2})(?:\1[0-9a-f]{2})*$/i.test(value)
+                    ? value.replace(/[:-]/g, "") : "")
+                : value;
+            if (!/^(?:[0-9a-f]{12}|[0-9a-f]{16}|[0-9a-f]{24}|[0-9a-f]{32})$/i.test(hex)) {
+                throw new SyntaxError("invalid MACAddress");
+            }
+            return new External(ID_MAC_ADDRESS, undefined, undefined, _encodeOctetString(hexToBytes(hex), BER));
+        }
         case "hardwaremodulename":
             return hardwareModuleNameFromString(value);
         case "permanentidentifier":

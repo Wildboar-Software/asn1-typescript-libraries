@@ -39,6 +39,8 @@ export function otherNameToJER(type: OBJECT_IDENTIFIER, el: ASN1Element): unknow
             case "1.3.6.1.5.5.7.8.10": // AcpNodeName
             case "1.3.6.1.5.5.7.8.11": // BundleEID
                 return hasTag(el, ASN1UniversalType.ia5String) ? el.ia5String : diagnostic();
+            case "1.3.6.1.5.5.7.8.12": // MACAddress, RFC 10031 §6
+                return hasTag(el, ASN1UniversalType.octetString) ? bytesToHex(el.octetString) : diagnostic();
             case "1.3.6.1.5.5.7.8.4": { // HardwareModuleName, RFC 4108 §5
                 const fields = sequence(el);
                 if (!fields || fields.length !== 2
