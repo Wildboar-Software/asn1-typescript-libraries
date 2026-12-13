@@ -2,6 +2,7 @@ import type LDAPSyntaxEncoder from "./types/LDAPSyntaxEncoder.mjs";
 import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
 import { Buffer } from "node:buffer";
+import * as bufferModule from "node:buffer";
 
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_HYPHEN = 0x2d;
@@ -52,7 +53,28 @@ const LOW_NIBBLE_MASK = 0x0f;
     }
  }
 
+// Older runtimes may not expose the native validator; retain the normal path.
+const isValidUtf8 = typeof bufferModule.isUtf8 === "function" ? bufferModule.isUtf8 : undefined;
+
+function utf8StringToBytes (value: ASN1Element): Buffer {
+    if (
+        isValidUtf8
+        && value.construction === ASN1Construction.primitive
+        && (BERElement.isElement(value) || DERElement.isElement(value) || CERElement.isElement(value))
+    ) {
+        const contents = value.value;
+        if (isValidUtf8(contents)) {
+            return Buffer.from(contents);
+        }
+    }
+    // Preserve the element's handling of constructed or malformed strings.
+    return Buffer.from(value.utf8String, "utf-8");
+}
+
 function directoryStringToBytes (ds: ASN1Element): Buffer {
+    if (ds.tagClass === ASN1TagClass.universal && ds.tagNumber === ASN1UniversalType.utf8String) {
+        return utf8StringToBytes(ds);
+    }
     return Buffer.from(directoryStringToString(ds), "utf-8");
 }
 
@@ -346,17 +368,17 @@ const countryString3n: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
 
 export
 const dnsString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    return Buffer.from(value.utf8String);
+    return utf8StringToBytes(value);
 }
 
 export
 const intEmailString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    return Buffer.from(value.utf8String);
+    return utf8StringToBytes(value);
 }
 
 export
 const jidString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    return Buffer.from(value.utf8String);
+    return utf8StringToBytes(value);
 }
 
 //   UtmCoordinates ::= SEQUENCE {
