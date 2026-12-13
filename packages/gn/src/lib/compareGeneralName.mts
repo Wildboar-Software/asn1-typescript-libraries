@@ -64,7 +64,8 @@ export type GeneralNameComparisonOptions = {
  * issuer DNs alone does not establish that two issuers are the same CA.
  * NAIRealm values compare as decoded text, treating `*` literally. Callers
  * must validate UTF-8 and realm syntax separately.
- * Two SmtpUTF8Mailbox values compare octet for octet. The optional cross-form
+ * Two valid UTF-8 SmtpUTF8Mailbox values compare octet for octet; malformed
+ * UTF-8 can be replaced by the decoder. The optional cross-form
  * comparison uses guarded runtime IDNA conversion for DNS domains; it applies
  * mappings and is not a complete IDNA2008 validator. Address literals are
  * unsupported. It does not perform certificate-profile validation or
@@ -100,8 +101,9 @@ export type GeneralNameComparisonOptions = {
  * including to itself.
  * An `otherName` with an invalid INSTANCE OF structure is not equal,
  * including to itself.
- * An XmppAddr with malformed UTF-8, an incomplete structure, an unsafe or
- * unconvertible domain or an unpreparable localpart or resourcepart does not match.
+ * An XmppAddr with an incomplete structure, an unsafe or unconvertible domain
+ * or an unpreparable localpart or resourcepart does not match. Callers must
+ * validate UTF-8 separately; the decoder may replace malformed input.
  * An SRVName with malformed IA5 encoding or invalid name syntax does not match.
  *
  * @param a One general name
@@ -109,6 +111,7 @@ export type GeneralNameComparisonOptions = {
  * @param getMatcherOrOptions Optional directory-attribute matcher lookup, or comparison options
  * @param options Comparison options when a matcher lookup or `undefined` is supplied third
  * @returns `true` if the names match
+ * @throws {ASN1Error} If an underlying ASN.1 decoder fails.
  * @function
  */
 export function compareGeneralName(
@@ -143,7 +146,8 @@ export function compareGeneralName(
         if (!("x400Address" in b)) {
             return false;
         }
-        return orAddressesMatch(a.x400Address, b.x400Address) ?? false;
+        return orAddressesMatch(a.x400Address, b.x400Address) === true
+            && orAddressesMatch(b.x400Address, a.x400Address) === true;
     }
     if ("directoryName" in a) {
         return ("directoryName" in b)

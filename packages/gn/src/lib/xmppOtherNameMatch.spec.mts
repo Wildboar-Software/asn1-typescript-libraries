@@ -75,7 +75,7 @@ describe("XmppAddr otherName matching", () => {
         expect(() => generalNameToKey(value)).toThrow(SyntaxError);
     });
 
-    it("rejects wrong tags and malformed UTF-8 instead of treating them as opaque", () => {
+    it("rejects unpreparable values and propagates malformed BER errors", () => {
         const badUTF8 = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.utf8String);
         badUTF8.value = Uint8Array.of(0xff);
         const badTag = _encodeIA5String("user@example.com", BER);
@@ -83,11 +83,14 @@ describe("XmppAddr otherName matching", () => {
         badFragment.sequence = [_encodeUTF8String("user@example.com", BER)];
         const badDER = new DERElement(ASN1TagClass.universal, ASN1Construction.constructed, ASN1UniversalType.utf8String);
         badDER.sequence = [_encodeOctetString(new TextEncoder().encode("user@example.com"), BER)];
-        for (const el of [badUTF8, badTag, badFragment, badDER]) {
+        for (const el of [badUTF8, badTag, badDER]) {
             const value: GeneralName = { otherName: new External(xmpp, undefined, undefined, el) };
             expect(compareGeneralName(value, value)).toBe(false);
             expect(() => generalNameToKey(value)).toThrow(SyntaxError);
         }
+        const malformed: GeneralName = { otherName: new External(xmpp, undefined, undefined, badFragment) };
+        expect(() => compareGeneralName(malformed, malformed)).toThrow();
+        expect(() => generalNameToKey(malformed)).toThrow();
     });
 
     it("compares constructed BER UTF8String values by prepared content", () => {

@@ -129,7 +129,9 @@ certificate profiles. Rebuild persisted keys for these three forms after upgradi
 String conversion prints colon-separated octets and accepts colon-separated,
 hyphen-separated or unseparated hex for 6, 8, 12 or 16 octets.
 
-The X.402 `mta-name` otherName has schema-based JER output. JER is not reversible.
+The X.402 `mta-name` otherName has schema-based JSON and JER output. JSON can
+be read back, but its structured form does not preserve the original BER
+encoding. JER is not reversible.
 Comparison and keys normalize the domain components using `@wildboar/or-address`
 and compare the MTA name exactly. This is a partial policy: X.402 does not define
 complete equality for the entire name, and DCC-to-country mappings are
@@ -141,10 +143,10 @@ byte-exact. The ASN.1 decoder can replace malformed UTF-8; callers must validate
 the encoding and realm syntax separately. Rebuild persisted NAIRealm keys after
 upgrading.
 
-Two `SmtpUTF8Mailbox` values compare octet for octet, without case folding or
-Unicode normalization. Same-form comparison checks the UTF-8 encoding and BOM,
-not the complete mailbox syntax or certificate profile. To also compare one
-against an `rfc822Name`, opt in:
+Two valid UTF-8 `SmtpUTF8Mailbox` values compare octet for octet, without case
+folding or Unicode normalization. The decoder can replace malformed UTF-8;
+callers must validate encoding, mailbox syntax and certificate profiles. To
+also compare one against an `rfc822Name`, opt in:
 
 ```typescript
 compareGeneralName(left, right, { matchSmtpUTF8MailboxToRfc822Name: true });
@@ -181,8 +183,9 @@ compareGeneralName(left, right, {
 
 Names use X.500 order (root RDN first). Missing context, an absent or ambiguous
 deepest subject `serialNumber`, and differing assigner-presence cases do not
-match. Explicit identifiers compare code points exactly; two subject serial
-numbers use case-ignore preparation. For a mixed explicit/subject-serial pair,
+match. Explicit identifiers compare decoded code points exactly; callers must
+validate UTF-8 because the decoder can replace malformed input. Two subject
+serial numbers use case-ignore preparation. For a mixed explicit/subject-serial pair,
 this implementation compares the values exactly; RFC 4043 does not specify
 that mixed case. Issuer DNs use `compareName` and its heuristic fallback
 unless a directory-attribute matcher is supplied as the third argument and the

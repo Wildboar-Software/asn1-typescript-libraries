@@ -610,6 +610,10 @@ function interpretAttributeValue(
     return parseTeletexAndOrPs(s, maxLength);
 }
 
+/**
+ * @param s Unformatted postal address string
+ * @returns Strings representing the lines of the postal address.
+ */
 function parseUpaString(s: string): string[] | null {
     const starIdx = s.indexOf("*");
     const printablePart = (starIdx === -1)

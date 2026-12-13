@@ -76,7 +76,8 @@ export type GeneralNameJER =
  * @description
  *
  * `otherName` keeps the type-id and `#` plus the hexadecimal BER encoding of
- * the value element. `iPAddress` is lowercase hex of the raw octets.
+ * the value element, except mta-name, which uses structured JSON and may be
+ * re-encoded differently. `iPAddress` is lowercase hex of the raw octets.
  * `x400Address` is `ORAddress.toJSON()`. `directoryName` is
  * {@link nameToJSON}. An unrecognized alternative is `{ "_unrecognized":
  * "#hex" }`; an identifier cannot start with `_`, so this cannot collide

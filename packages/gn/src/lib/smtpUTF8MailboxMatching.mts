@@ -24,7 +24,7 @@ function readMailbox(value: ASN1Element): string | undefined {
 
 /** RFC 8398 §5 requires an octet-for-octet match between two mailbox values. */
 export function smtpUTF8MailboxKey(value: ASN1Element): string | undefined {
-    // Strict UTF-8 decoding is injective, so string equality matches octet equality.
+    // For valid UTF-8, decoded string equality matches octet equality.
     return readMailbox(value);
 }
 

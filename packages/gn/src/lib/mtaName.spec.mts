@@ -123,8 +123,10 @@ describe("mta-name otherName", () => {
         expect(compareGeneralName(original, b)).toBe(true);
         expect(generalNameToKey(original)).toBe(generalNameToKey(b));
         const json = generalNameToJSON(b);
-        expect("otherName" in json && typeof json.otherName.value).toBe("string");
-        expect(generalNameToJSON(generalNameFromJSON(json))).toEqual(json);
+        expect("otherName" in json && typeof json.otherName.value).toBe("object");
+        const restored = generalNameFromJSON(json);
+        expect(compareGeneralName(b, restored)).toBe(true);
+        expect(generalNameToJSON(restored)).toEqual(json);
     });
 
     it("rejects malformed structured JSON", () => {
