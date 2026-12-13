@@ -13,7 +13,7 @@ function bind() {
     return _encode_BindRequest(new BindRequest(3, bytes("cn=alice"), { simple: bytes("pw") }), $.BER);
 }
 
-function search(size: number | bigint, time: number | bigint) {
+function search(size: number, time: number) {
     return _encode_SearchRequest(new SearchRequest(
         bytes(""), 0, 0, size, time, false, { present: bytes("cn") }, [],
     ), $.BER);

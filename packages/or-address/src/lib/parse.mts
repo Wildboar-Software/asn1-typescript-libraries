@@ -246,7 +246,7 @@ export function personalNameFromString(s: string): PersonalName | null {
 function domainDefinedAttributeParts(s: string): AddressComponent | null {
     const pairs = rfc1685LabelValuePairs(s.trimStart(), true);
     const first = pairs.next();
-    if (first.done || first.value === null || !pairs.next().done) {
+    if (first.done === true || first.value === null || !pairs.next().done) {
         return null;
     }
     const [rawLabel, value] = first.value;

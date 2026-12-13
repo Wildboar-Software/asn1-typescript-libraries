@@ -11,7 +11,7 @@ import {
 import {
     id_at_organizationName,
 } from "../../src/lib/modules/SelectedAttributeTypes/id-at-organizationName.va.mjs";
-import { asDITDescending, rdnSequenceToString } from "@wildboar/dn";
+import { asDITDescending, rdnSequenceToString, toDITAscending } from "@wildboar/dn";
 import { generalNameToString } from "@wildboar/gn";
 
 describe("Stringifiers", () => {
@@ -53,6 +53,12 @@ describe("Stringifiers", () => {
     });
 
     test("can stringify a GeneralName", () => {
-        expect(generalNameToString(gn)).toBe("directoryName:gn=Mr. Is/uer\\, Jr.+sn=Mr. Is/uer\\, Jr.,o=Mr. Is/uer\\, Jr.");
+        expect(generalNameToString(gn)).toBe("directoryName:o=Mr. Is/uer\\, Jr.,gn=Mr. Is/uer\\, Jr.+sn=Mr. Is/uer\\, Jr.");
+    });
+
+    test("can stringify a GeneralName in LDAP leaf-first order", () => {
+        const ldapName = { directoryName: { rdnSequence: toDITAscending(dn) } };
+        expect(generalNameToString(ldapName)).toBe("directoryName:gn=Mr. Is/uer\\, Jr.+sn=Mr. Is/uer\\, Jr.,o=Mr. Is/uer\\, Jr.");
+        expect(generalNameToString(gn)).toBe("directoryName:o=Mr. Is/uer\\, Jr.,gn=Mr. Is/uer\\, Jr.+sn=Mr. Is/uer\\, Jr.");
     });
 });

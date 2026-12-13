@@ -4,6 +4,9 @@ import {
     ASN1Error,
     ASN1TagClass,
     ASN1UniversalType,
+    BERElement,
+    CERElement,
+    DERElement,
     type OBJECT_IDENTIFIER,
     compareBitStrings,
 } from "@wildboar/asn1";
@@ -106,6 +109,19 @@ function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
         }
     }
     return true;
+}
+
+/** Whether the encoded BIT STRING can be compared without decoding it. */
+function canCompareEncodedBitString(value: ASN1Element): boolean {
+    if (value.construction !== ASN1Construction.primitive) return false;
+    const isBER = BERElement.isElement(value);
+    if (!isBER && !CERElement.isElement(value) && !DERElement.isElement(value)) return false;
+    const contents = value.value;
+    if (contents.length === 0) return false;
+    const unused = contents[0];
+    if (unused > 7 || (contents.length === 1 && unused !== 0)) return false;
+    // BER permits non-zero unused bits; DER and CER reject them.
+    return isBER || unused === 0 || (contents[contents.length - 1] & ((1 << unused) - 1)) === 0;
 }
 
 /**
@@ -295,7 +311,10 @@ export function compareDistinguishedValuesHeuristically(
                 return compareTimes(a, b);
 
             case ASN1UniversalType.bitString: {
-                return compareBitStrings(a, b);
+                if (canCompareEncodedBitString(a) && canCompareEncodedBitString(b)) {
+                    return compareBitStrings(a, b);
+                }
+                return compareBitStrings(a.bitString, b.bitString);
             }
 
             case ASN1UniversalType.octetString: {
