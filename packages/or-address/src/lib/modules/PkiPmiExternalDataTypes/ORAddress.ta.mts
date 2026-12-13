@@ -9,7 +9,8 @@ import {
     type BuiltInDomainDefinedAttributes,
     _decode_BuiltInDomainDefinedAttributes,
     _encode_BuiltInDomainDefinedAttributes,
-    type BuiltInStandardAttributes,
+    BuiltInDomainDefinedAttribute,
+    BuiltInStandardAttributes,
     _decode_BuiltInStandardAttributes,
     _encode_BuiltInStandardAttributes,
     type ExtensionAttributes,
@@ -205,6 +206,101 @@ export class ORAddress {
             "extension-attributes": this.extension_attributes
                 ?.map((extension_attribute) => extension_attribute.toJSON()),
         };
+    }
+
+    /**
+     * Reconstruct an O/R address from its JSON representation.
+     *
+     * Non-empty extension attributes cannot be reconstructed because their
+     * JSON values do not retain the ASN.1 encoding. Empty lists are preserved.
+     * Domain-name string choices may be re-encoded differently.
+     *
+     * @throws {SyntaxError} If the JSON shape is invalid or contains extensions.
+     * @public
+     */
+    public static fromJSON(json: ORAddressJSON): ORAddress {
+        if (
+            typeof json !== "object"
+            || json === null
+            || Array.isArray(json)
+            || Object.keys(json).some((key) => ![
+                "built-in-standard-attributes",
+                "built-in-domain-defined-attributes",
+                "extension-attributes",
+            ].includes(key))
+        ) {
+            throw new SyntaxError("ORAddress JSON must be an object");
+        }
+        const extensions = Object.hasOwn(json, "extension-attributes")
+            ? json["extension-attributes"] : undefined;
+        if (extensions !== undefined && !Array.isArray(extensions)) {
+            throw new SyntaxError("ORAddress extension-attributes must be an array");
+        }
+        if (extensions && extensions.length > 0) {
+            throw new SyntaxError("ORAddress JSON with extension-attributes cannot be reversed");
+        }
+        const builtIn = json["built-in-standard-attributes"];
+        if (
+            !Object.hasOwn(json, "built-in-standard-attributes")
+            || !builtIn
+            || typeof builtIn !== "object"
+            || Array.isArray(builtIn)
+        ) {
+            throw new SyntaxError("ORAddress JSON is missing built-in-standard-attributes");
+        }
+        const stringFields = [
+            "country-name", "administration-domain-name", "network-address", "terminal-identifier",
+            "private-domain-name", "organization-name", "numeric-user-identifier",
+        ];
+        for (const [key, value] of Object.entries(builtIn)) {
+            if (stringFields.includes(key)) {
+                if (value !== undefined && typeof value !== "string") {
+                    throw new SyntaxError(`invalid ORAddress ${key}`);
+                }
+                if ((key === "country-name" || key === "private-domain-name") && value === "") {
+                    throw new SyntaxError(`invalid ORAddress ${key}`);
+                }
+            } else if (key === "personal-name" && value !== undefined) {
+                if (
+                    !value || typeof value !== "object" || Array.isArray(value)
+                    || !Object.hasOwn(value, "surname")
+                    || Object.entries(value).some(([k, v]) =>
+                        !["surname", "given-name", "initials", "generation-qualifier"].includes(k)
+                        || (v !== undefined && typeof v !== "string"))
+                    || typeof (value as { surname?: unknown }).surname !== "string"
+                ) {
+                    throw new SyntaxError("invalid ORAddress personal-name");
+                }
+            } else if (key === "organizational-unit-names" && value !== undefined) {
+                if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
+                    throw new SyntaxError("invalid ORAddress organizational-unit-names");
+                }
+            } else if (key !== "personal-name" && key !== "organizational-unit-names") {
+                throw new SyntaxError(`unknown ORAddress field ${key}`);
+            }
+        }
+        // Drop inherited properties before delegating to the component parsers.
+        const cleanBuiltIn = { ...builtIn };
+        if (cleanBuiltIn["personal-name"]) {
+            cleanBuiltIn["personal-name"] = { ...cleanBuiltIn["personal-name"] };
+        }
+        const attributes = BuiltInStandardAttributes.fromJSON(cleanBuiltIn);
+        const domainDefined = Object.hasOwn(json, "built-in-domain-defined-attributes")
+            ? json["built-in-domain-defined-attributes"] : undefined;
+        if (
+            domainDefined !== undefined
+            && (!Array.isArray(domainDefined) || domainDefined.some((item) =>
+                !item || typeof item !== "object" || Array.isArray(item)
+                || Object.keys(item).length !== 2 || !Object.hasOwn(item, "type") || !Object.hasOwn(item, "value")
+                || typeof item.type !== "string" || typeof item.value !== "string"))
+        ) {
+            throw new SyntaxError("invalid ORAddress built-in-domain-defined-attributes");
+        }
+        return new ORAddress(
+            attributes,
+            domainDefined?.map((attribute) => BuiltInDomainDefinedAttribute.fromJSON(attribute)),
+            extensions === undefined ? undefined : [],
+        );
     }
 
     /**

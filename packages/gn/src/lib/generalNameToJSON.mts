@@ -12,8 +12,6 @@ import {
     type NameJSON,
 } from "@wildboar/dn";
 import {
-    BuiltInDomainDefinedAttribute,
-    BuiltInStandardAttributes,
     ORAddress,
     type ORAddressJSON,
 } from "@wildboar/or-address";
@@ -186,13 +184,10 @@ function directoryStringToJER(value: UnboundedDirectoryString): EDIPartyNameJSON
  * @summary Convert {@link generalNameToJSON} output back into a `GeneralName`
  * @description
  *
- * `x400Address` is rebuilt from `BuiltInStandardAttributes.fromJSON` and
- * `BuiltInDomainDefinedAttribute.fromJSON`. That works only when
+ * `x400Address` uses `ORAddress.fromJSON`. This works only when
  * `extension-attributes` is absent or empty: `ORAddress.toJSON()` writes each
- * extension value with the element's lossy `toJSON()`, and those values
- * cannot be rebuilt. This throws `SyntaxError` in that case rather than
- * returning an address with the extensions missing. A complete
- * `ORAddress.fromJSON` belongs in `@wildboar/or-address`.
+ * extension value with the element's lossy `toJSON()`, so those values cannot
+ * be rebuilt.
  * An `_unrecognized` element with a known tag is decoded into its recognized
  * alternative; malformed known values are rejected. Expected non-SyntaxError
  * parsing failures are wrapped in a `SyntaxError` with the original as `cause`.
@@ -217,7 +212,7 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
         return { dNSName: requireIA5String(requireString(json.dNSName, "dNSName"), "dNSName") };
     }
     if ("x400Address" in json && Object.hasOwn(json, "x400Address")) {
-        return { x400Address: parseWithSyntaxError("invalid x400Address JSON", () => orAddressFromJSON(json.x400Address)) };
+        return { x400Address: parseWithSyntaxError("invalid x400Address JSON", () => ORAddress.fromJSON(json.x400Address)) };
     }
     if ("directoryName" in json && Object.hasOwn(json, "directoryName")) {
         if (!json.directoryName || typeof json.directoryName !== "object"
@@ -303,76 +298,6 @@ function otherNameFromJSON(json: { "type-id": string; value: string | MTANameJER
         undefined,
         undefined,
         value,
-    );
-}
-
-function orAddressFromJSON(json: ORAddressJSON): ORAddress {
-    if ((typeof json !== "object") || (json === null) || Array.isArray(json)
-        || Object.keys(json).some((key) => ![
-            "built-in-standard-attributes", "built-in-domain-defined-attributes", "extension-attributes",
-        ].includes(key))) {
-        throw new SyntaxError("x400Address JSON must be an object");
-    }
-    const extensions = Object.hasOwn(json, "extension-attributes") ? json["extension-attributes"] : undefined;
-    if (extensions !== undefined && !Array.isArray(extensions)) {
-        throw new SyntaxError("x400Address extension-attributes must be an array");
-    }
-    if (extensions && extensions.length > 0) {
-        throw new SyntaxError(
-            "x400Address JSON with extension-attributes cannot be reversed",
-        );
-    }
-    const builtIn = json["built-in-standard-attributes"];
-    if (!Object.hasOwn(json, "built-in-standard-attributes") || !builtIn
-        || typeof builtIn !== "object" || Array.isArray(builtIn)) {
-        throw new SyntaxError("x400Address JSON is missing built-in-standard-attributes");
-    }
-    const stringFields = [
-        "country-name", "administration-domain-name", "network-address", "terminal-identifier",
-        "private-domain-name", "organization-name", "numeric-user-identifier",
-    ];
-    for (const [key, value] of Object.entries(builtIn)) {
-        if (stringFields.includes(key)) {
-            if (value !== undefined && typeof value !== "string") {
-                throw new SyntaxError(`invalid x400Address ${key}`);
-            }
-            if ((key === "country-name" || key === "private-domain-name") && value === "") {
-                throw new SyntaxError(`invalid x400Address ${key}`);
-            }
-        } else if (key === "personal-name" && value !== undefined) {
-            if (!value || typeof value !== "object" || Array.isArray(value)
-                || !Object.hasOwn(value, "surname")
-                || Object.entries(value).some(([k, v]) => !["surname", "given-name", "initials", "generation-qualifier"].includes(k)
-                    || (v !== undefined && typeof v !== "string"))
-                || typeof (value as { surname?: unknown }).surname !== "string") {
-                throw new SyntaxError("invalid x400Address personal-name");
-            }
-        } else if (key === "organizational-unit-names" && value !== undefined) {
-            if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-                throw new SyntaxError("invalid x400Address organizational-unit-names");
-            }
-        } else if (key !== "personal-name" && key !== "organizational-unit-names") {
-            throw new SyntaxError(`unknown x400Address field ${key}`);
-        }
-    }
-    // Drop inherited properties before delegating to the O/R-address parser.
-    const cleanBuiltIn = { ...builtIn };
-    if (cleanBuiltIn["personal-name"]) {
-        cleanBuiltIn["personal-name"] = { ...cleanBuiltIn["personal-name"] };
-    }
-    const attributes = BuiltInStandardAttributes.fromJSON(cleanBuiltIn);
-    const domainDefined = Object.hasOwn(json, "built-in-domain-defined-attributes")
-        ? json["built-in-domain-defined-attributes"] : undefined;
-    if (domainDefined !== undefined && (!Array.isArray(domainDefined) || domainDefined.some((item) =>
-        !item || typeof item !== "object" || Array.isArray(item)
-        || Object.keys(item).length !== 2 || !Object.hasOwn(item, "type") || !Object.hasOwn(item, "value")
-        || typeof item.type !== "string" || typeof item.value !== "string"))) {
-        throw new SyntaxError("invalid x400Address built-in-domain-defined-attributes");
-    }
-    return new ORAddress(
-        attributes,
-        domainDefined?.map((attribute) => BuiltInDomainDefinedAttribute.fromJSON(attribute)),
-        extensions === undefined ? undefined : [],
     );
 }
 

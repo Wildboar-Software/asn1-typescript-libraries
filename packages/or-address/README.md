@@ -31,6 +31,12 @@ parts; see [Comparing parts](#comparing-parts).
 representations. `compareORAddressInfo` compares normalized information using
 `"exact"`, `"elements"`, or `"substrings"` mode; it does not normalize inputs.
 
+`ORAddress.fromJSON(address.toJSON())` reconstructs built-in and domain-defined
+attributes. Non-empty extension attributes cannot be reconstructed because
+their JSON form does not retain the ASN.1 encoding; they cause `SyntaxError`.
+JSON also does not preserve NumericString versus PrintableString choices for
+domain names.
+
 ### Creating an O/R address from a string
 
 `ORAddress.fromString` parses a complete address. It defaults to
