@@ -28,7 +28,7 @@ import { maxInt } from './maxInt.va.mjs';
  * MessageID  ::=  INTEGER(0..maxInt)
  * ```
  */
-export type MessageID = INTEGER;
+export type MessageID = INTEGER & number;
 
 /**
  * @summary Decodes an ASN.1 element into a(n) MessageID
@@ -42,7 +42,7 @@ export const _decode_MessageID: $.ASN1Decoder<MessageID> = (el) => {
   if (value < 0 || value > maxInt) {
     throw new ASN1OverflowError('MessageID violates INTEGER (0..maxInt)', el);
   }
-  return value;
+  return Number(value);
 };
 
 /**
@@ -50,8 +50,9 @@ export const _decode_MessageID: $.ASN1Decoder<MessageID> = (el) => {
  * @function
  * @param value The element being encoded.
  * @param elGetter A function that can be used to get new ASN.1 elements.
- * @returns {_Element} The MessageID, encoded as an ASN.1 Element.
+ * @returns The MessageID, encoded as an ASN.1 Element.
  */
-export const _encode_MessageID: $.ASN1Encoder<MessageID> = $._encodeInteger;
+export const _encode_MessageID: $.ASN1Encoder<MessageID> = (value, elGetter) =>
+  $._encodeInteger(value, () => elGetter(value, elGetter));
 
 /* eslint-enable */

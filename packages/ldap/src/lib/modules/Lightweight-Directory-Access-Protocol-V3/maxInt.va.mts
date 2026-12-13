@@ -27,6 +27,6 @@ import {
  *
  * @constant
  */
-export const maxInt: INTEGER = 2147483647;
+export const maxInt: INTEGER & number = 2147483647;
 
 /* eslint-enable */

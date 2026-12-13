@@ -56,7 +56,7 @@ export class BindRequest {
    * @public
    * @readonly
    */
-  public readonly version: INTEGER;
+  public readonly version: INTEGER & number;
   /**
    * @summary `name`.
    * @description
@@ -86,7 +86,7 @@ export class BindRequest {
   public readonly _unrecognizedExtensionsList: _Element[];
 
   constructor(
-    version: INTEGER,
+    version: INTEGER & number,
     name: LDAPDN,
     authentication: AuthenticationChoice,
     _unrecognizedExtensionsList: _Element[] = []
@@ -203,17 +203,16 @@ export function _decode_BindRequest(el: _Element): BindRequest {
           sequence[0].name = 'version';
           sequence[1].name = 'name';
           sequence[2].name = 'authentication';
-          let version!: INTEGER;
           let name!: LDAPDN;
           let authentication!: AuthenticationChoice;
-          version = $._decodeInteger(sequence[0]);
+          const version = $._decodeInteger(sequence[0]);
           if (version < 1 || version > 127) {
             throw new ASN1OverflowError('BindRequest.version violates INTEGER (1..127).', sequence[0]);
           }
           name = _decode_LDAPDN(sequence[1]);
           authentication = _decode_AuthenticationChoice(sequence[2]);
           return new BindRequest(
-            version,
+            Number(version),
             name,
             authentication,
             sequence.slice(3)

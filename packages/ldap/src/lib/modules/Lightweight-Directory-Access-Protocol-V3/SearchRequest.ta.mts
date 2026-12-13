@@ -118,7 +118,7 @@ export class SearchRequest {
    * @public
    * @readonly
    */
-  public readonly sizeLimit: INTEGER;
+  public readonly sizeLimit: INTEGER & number;
   /**
    * @summary `timeLimit`.
    * @description
@@ -128,7 +128,7 @@ export class SearchRequest {
    * @public
    * @readonly
    */
-  public readonly timeLimit: INTEGER;
+  public readonly timeLimit: INTEGER & number;
   /**
    * @summary `typesOnly`.
    * @description
@@ -175,8 +175,8 @@ export class SearchRequest {
     baseObject: LDAPDN,
     scope: SearchRequest_scope,
     derefAliases: SearchRequest_derefAliases,
-    sizeLimit: INTEGER,
-    timeLimit: INTEGER,
+    sizeLimit: INTEGER & number,
+    timeLimit: INTEGER & number,
     typesOnly: BOOLEAN,
     filter: Filter,
     attributes: AttributeSelection,
@@ -348,16 +348,14 @@ export function _decode_SearchRequest(el: _Element): SearchRequest {
           let baseObject!: LDAPDN;
           let scope!: SearchRequest_scope;
           let derefAliases!: SearchRequest_derefAliases;
-          let sizeLimit!: INTEGER;
-          let timeLimit!: INTEGER;
           let typesOnly!: BOOLEAN;
           let filter!: Filter;
           let attributes!: AttributeSelection;
           baseObject = _decode_LDAPDN(sequence[0]);
           scope = _decode_SearchRequest_scope(sequence[1]);
           derefAliases = _decode_SearchRequest_derefAliases(sequence[2]);
-          sizeLimit = $._decodeInteger(sequence[3]);
-          timeLimit = $._decodeInteger(sequence[4]);
+          const sizeLimit = $._decodeInteger(sequence[3]);
+          const timeLimit = $._decodeInteger(sequence[4]);
           if (sizeLimit < 0 || sizeLimit > maxInt) {
             throw new ASN1OverflowError('SearchRequest.sizeLimit violates INTEGER (0..maxInt).', sequence[3]);
           }
@@ -374,8 +372,8 @@ export function _decode_SearchRequest(el: _Element): SearchRequest {
             baseObject,
             scope,
             derefAliases,
-            sizeLimit,
-            timeLimit,
+            Number(sizeLimit),
+            Number(timeLimit),
             typesOnly,
             filter,
             attributes,
