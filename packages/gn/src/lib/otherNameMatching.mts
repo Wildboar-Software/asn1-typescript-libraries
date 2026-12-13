@@ -11,6 +11,7 @@ import { _decodeIA5String, _decodeUTF8String } from "@wildboar/asn1/functional";
 import { domainKey } from "./domainKey.mjs";
 import { decodeIA5String } from "./ia5.mjs";
 import { SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey } from "./smtpUTF8MailboxMatching.mjs";
+import { bundleEIDKey } from "./bundleEIDMatching.mjs";
 
 type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 
@@ -23,7 +24,7 @@ const normalizers: ReadonlyMap<string, OtherNameNormalizer> = new Map([
     ["1.3.6.1.5.5.7.8.8", utf8StringKey], // NAIRealm
     [SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey],
     ["1.3.6.1.5.5.7.8.10", acpNodeNameKey],
-    ["1.3.6.1.5.5.7.8.11", ia5StringKey], // BundleEID
+    ["1.3.6.1.5.5.7.8.11", bundleEIDNormalizer],
 ]);
 
 /** @internal */
@@ -39,6 +40,11 @@ function utf8StringKey(value: ASN1Element): string | undefined {
 function ia5StringKey(value: ASN1Element): string | undefined {
     return value.tagClass === ASN1TagClass.universal && value.tagNumber === ASN1UniversalType.ia5String
         ? _decodeIA5String(value) : undefined;
+}
+
+function bundleEIDNormalizer(value: ASN1Element): string | undefined {
+    const text = ia5StringKey(value);
+    return text === undefined ? undefined : bundleEIDKey(text);
 }
 
 /**

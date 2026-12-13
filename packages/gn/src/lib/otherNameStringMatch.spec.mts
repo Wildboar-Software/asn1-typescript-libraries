@@ -12,7 +12,6 @@ describe("exact string otherName comparison", () => {
     it.each([
         ["UPN", "1.3.6.1.4.1.311.20.2.3", _encodeUTF8String, ASN1UniversalType.utf8String],
         ["NAIRealm", "1.3.6.1.5.5.7.8.8", _encodeUTF8String, ASN1UniversalType.utf8String],
-        ["BundleEID", "1.3.6.1.5.5.7.8.11", _encodeIA5String, ASN1UniversalType.ia5String],
     ])("%s compares decoded strings exactly", (_label, oid, encode, tag) => {
         const type = ObjectIdentifier.fromString(oid);
         const name = (value: string): GeneralName => ({

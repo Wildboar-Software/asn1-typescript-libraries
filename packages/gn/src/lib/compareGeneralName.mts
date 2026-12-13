@@ -73,7 +73,9 @@ export type GeneralNameComparisonOptions = {
  * keys can merge distinct same-form mailbox values with equivalent domains.
  * AcpNodeName compares address, routing subdomain and domain case-insensitively,
  * and extensions exactly. This is not an ACP domain-membership check.
- * UPN and BundleEID compare as decoded strings exactly.
+ * BundleEID uses approximate URI normalization and recognizes equivalent
+ * `ipn` forms; this is not node-ID validation or certificate authentication.
+ * UPN compares as decoded strings exactly.
  * Other otherName types continue to use opaque ASN.1 element comparison.
  *
  * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.

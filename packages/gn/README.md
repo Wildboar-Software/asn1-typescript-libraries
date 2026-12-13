@@ -98,10 +98,18 @@ generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
 upgrading. Other otherName types, except the types described below, still use
 opaque ASN.1 value comparison.
 
-`UPN` and `BundleEID` compare as decoded strings exactly,
+`UPN` values compare as decoded strings exactly,
 without case folding or other normalization. Their string contents are not
-validated, and the decoder can replace malformed input. Rebuild persisted keys
-for these types after upgrading.
+validated, and the decoder can replace malformed input. Rebuild persisted UPN
+keys after upgrading.
+
+`BundleEID` comparison and keys use the same approximate URI normalization as
+`uniformResourceIdentifier`, plus RFC 9758's equivalent `ipn` forms. Different
+URI schemes remain distinct, including the `dtn` and `ipn` null EIDs. WHATWG
+URL normalization can merge distinct inputs; it does not implement all possible
+scheme-specific rules. This does not validate the EID, establish that it is a
+node ID, or perform certificate authentication. Rebuild persisted BundleEID
+keys after upgrading.
 
 `AcpNodeName` comparison and keys fold ASCII case in the ACP address, routing
 subdomain and domain. Extensions compare exactly. RFC 8994 does not define

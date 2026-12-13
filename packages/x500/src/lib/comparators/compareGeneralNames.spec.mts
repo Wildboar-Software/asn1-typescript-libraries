@@ -116,6 +116,23 @@ describe("compareGeneralNames()", () => {
         );
     });
 
+    it("uses normalized BundleEID keys when comparing multiple names", () => {
+        const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.11");
+        const eid = (value: string) => ({
+            otherName: new External(type, undefined, undefined, _encodeIA5String(value, BER)),
+        });
+        expectSymmetric(
+            [eid("ipn:42.7"), { dNSName: "example.com" }],
+            [{ dNSName: "EXAMPLE.COM" }, eid("ipn:0.42.7")],
+            true,
+        );
+        expectSymmetric(
+            [eid("dtn://example/Service"), { dNSName: "example.com" }],
+            [{ dNSName: "example.com" }, eid("dtn://example/service")],
+            false,
+        );
+    });
+
     it("only uses context-free PermanentIdentifier keys for explicit fields", () => {
         const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.3");
         const assigner = ObjectIdentifier.fromString("1.2.3");
