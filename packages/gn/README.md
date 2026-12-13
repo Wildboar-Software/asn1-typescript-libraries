@@ -98,10 +98,16 @@ generation throws `SyntaxError`. Rebuild any persisted XmppAddr keys after
 upgrading. Other otherName types, except the types described below, still use
 opaque ASN.1 value comparison.
 
-`UPN`, `AcpNodeName` and `BundleEID` compare as decoded strings exactly,
+`UPN` and `BundleEID` compare as decoded strings exactly,
 without case folding or other normalization. Their string contents are not
 validated, and the decoder can replace malformed input. Rebuild persisted keys
 for these types after upgrading.
+
+`AcpNodeName` comparison and keys fold ASCII case in the ACP address, routing
+subdomain and domain. Extensions compare exactly. RFC 8994 does not define
+equality for the whole name, so this is a component-wise policy, not an ACP
+domain-membership or certificate-trust check. It does not validate the name's
+syntax. Rebuild persisted AcpNodeName keys after upgrading.
 
 `NAIRealm` values compare as decoded text without case folding or IDNA conversion;
 `compareGeneralName` and keys treat `*` literally. For valid NAI realms, this is

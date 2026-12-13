@@ -22,7 +22,7 @@ const normalizers: ReadonlyMap<string, OtherNameNormalizer> = new Map([
     ["1.3.6.1.5.5.7.8.7", srvNameKey],
     ["1.3.6.1.5.5.7.8.8", utf8StringKey], // NAIRealm
     [SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey],
-    ["1.3.6.1.5.5.7.8.10", ia5StringKey], // AcpNodeName
+    ["1.3.6.1.5.5.7.8.10", acpNodeNameKey],
     ["1.3.6.1.5.5.7.8.11", ia5StringKey], // BundleEID
 ]);
 
@@ -39,6 +39,39 @@ function utf8StringKey(value: ASN1Element): string | undefined {
 function ia5StringKey(value: ASN1Element): string | undefined {
     return value.tagClass === ASN1TagClass.universal && value.tagNumber === ASN1UniversalType.ia5String
         ? _decodeIA5String(value) : undefined;
+}
+
+/**
+ * RFC 8994 specifies case-insensitive hexadecimal addresses and domain names,
+ * but not a complete equality rule for AcpNodeName. Preserve extensions
+ * exactly; their semantics are defined by future specifications.
+ */
+function acpNodeNameKey(value: ASN1Element): string | undefined {
+    const text = ia5StringKey(value);
+    if (text === undefined) {
+        return undefined;
+    }
+    const at = text.indexOf("@");
+    if (at < 0 || at !== text.lastIndexOf("@")) {
+        // Malformed: not exactly one "@"
+        return JSON.stringify([text]);
+    }
+    const local = text.slice(0, at);
+    const plus = local.indexOf("+");
+    const address = plus < 0 ? local : local.slice(0, plus);
+    const remainder = plus < 0 ? "" : local.slice(plus + 1);
+    const nextPlus = remainder.indexOf("+");
+    const rsub = nextPlus < 0 ? remainder : remainder.slice(0, nextPlus);
+    const extensions = nextPlus < 0 ? "" : remainder.slice(nextPlus);
+    const domainpart = text.slice(at + 1);
+    return JSON.stringify([
+        /^[0-9a-f]{32}$/i.test(address)
+            ? address.toLowerCase()
+            : address,
+        rsub.toLowerCase(),
+        extensions,
+        domainpart.toLowerCase(),
+    ]);
 }
 
 const DNS_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;

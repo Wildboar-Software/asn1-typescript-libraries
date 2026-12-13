@@ -99,6 +99,23 @@ describe("compareGeneralNames()", () => {
         );
     });
 
+    it("uses component-wise AcpNodeName keys when comparing multiple names", () => {
+        const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.10");
+        const acp = (value: string) => ({
+            otherName: new External(type, undefined, undefined, _encodeIA5String(value, BER)),
+        });
+        expectSymmetric(
+            [acp("0+AREA+Ext@EXAMPLE.COM"), { dNSName: "example.com" }],
+            [{ dNSName: "EXAMPLE.COM" }, acp("0+area+Ext@example.com")],
+            true,
+        );
+        expectSymmetric(
+            [acp("0+AREA+Ext@EXAMPLE.COM"), { dNSName: "example.com" }],
+            [{ dNSName: "example.com" }, acp("0+area+ext@example.com")],
+            false,
+        );
+    });
+
     it("only uses context-free PermanentIdentifier keys for explicit fields", () => {
         const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.3");
         const assigner = ObjectIdentifier.fromString("1.2.3");
