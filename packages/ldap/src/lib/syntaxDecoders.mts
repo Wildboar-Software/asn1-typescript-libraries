@@ -24,8 +24,12 @@ const ASCII_HYPHEN = 0x2d;
 const ASCII_ZERO = 0x30;
 const ASCII_ONE = 0x31;
 const ASCII_NINE = 0x39;
+const ASCII_UPPERCASE_A = 0x41;
 const ASCII_UPPERCASE_B = 0x42;
+const ASCII_UPPERCASE_F = 0x46;
+const ASCII_LOWERCASE_A = 0x61;
 const ASCII_LOWERCASE_B = 0x62;
+const ASCII_LOWERCASE_F = 0x66;
 const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
 const POSTAL_ESCAPE_LENGTH = 3; // A backslash and two hexadecimal digits.
 const POSTAL_DOLLAR_ESCAPE = "\\24";
@@ -37,7 +41,12 @@ const DECIMAL_RADIX = 10;
 const ASCII_CASE_OFFSET = "a".charCodeAt(0) - "A".charCodeAt(0);
 const UUID_TEXT_LENGTH = 36; // 8-4-4-4-12 hexadecimal digits and four hyphens.
 const UUID_OCTET_LENGTH = 16;
-const UUID_TEXT_PATTERN = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+const UUID_FIRST_HYPHEN_INDEX = 8;
+const UUID_SECOND_HYPHEN_INDEX = 13;
+const UUID_THIRD_HYPHEN_INDEX = 18;
+const UUID_FOURTH_HYPHEN_INDEX = 23;
+const BITS_PER_NIBBLE = 4;
+const NO_HEX_DIGIT = -1;
 const FIRST_SURROGATE = 0xd800;
 const LAST_SURROGATE = 0xdfff;
 
@@ -468,6 +477,17 @@ const utcTime: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element =>
     return el;
 };
 
+/** Convert an ASCII hexadecimal digit to its value, or NO_HEX_DIGIT. */
+function hexDigitValue(char: number): number {
+    if (char >= ASCII_ZERO && char <= ASCII_NINE)
+        return char - ASCII_ZERO;
+    if (char >= ASCII_UPPERCASE_A && char <= ASCII_UPPERCASE_F)
+        return char - ASCII_UPPERCASE_A + DECIMAL_RADIX;
+    if (char >= ASCII_LOWERCASE_A && char <= ASCII_LOWERCASE_F)
+        return char - ASCII_LOWERCASE_A + DECIMAL_RADIX;
+    return NO_HEX_DIGIT;
+}
+
 /**
  * Specified in IETF RFC 4530: https://datatracker.ietf.org/doc/html/rfc4530
  *
@@ -476,24 +496,41 @@ const utcTime: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element =>
  */
 export
 const uuid: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Element => {
-    const value = toText(input, "latin1");
-    if (value.length !== UUID_TEXT_LENGTH) {
+    if (input.length !== UUID_TEXT_LENGTH) {
         throw new Error("Invalid LDAP UUID length.");
     }
-    const text = value;
-    if (!UUID_TEXT_PATTERN.test(text)) {
-        throw new Error("Invalid LDAP UUID format.");
+    const octets = new Uint8Array(UUID_OCTET_LENGTH);
+    let outputIndex = 0;
+    let highNibble = NO_HEX_DIGIT;
+    for (let i = 0; i < UUID_TEXT_LENGTH; i++) {
+        const char = codeUnit(input, i);
+        if (
+            i === UUID_FIRST_HYPHEN_INDEX
+            || i === UUID_SECOND_HYPHEN_INDEX
+            || i === UUID_THIRD_HYPHEN_INDEX
+            || i === UUID_FOURTH_HYPHEN_INDEX
+        ) {
+            if (char !== ASCII_HYPHEN)
+                throw new Error("Invalid LDAP UUID format.");
+            continue;
+        }
+        const digit = hexDigitValue(char);
+        if (digit === NO_HEX_DIGIT)
+            throw new Error("Invalid LDAP UUID format.");
+        if (highNibble === NO_HEX_DIGIT) {
+            highNibble = digit << BITS_PER_NIBBLE;
+        } else {
+            octets[outputIndex++] = highNibble | digit;
+            highNibble = NO_HEX_DIGIT;
+        }
     }
-    const octets = Buffer.from(text.replace(/-/g, ""), "hex");
-    if (octets.length !== UUID_OCTET_LENGTH) {
-        throw new Error("Invalid LDAP UUID length.");
-    }
-    return new BERElement(
+    const element = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.octetString,
-        octets,
     );
+    element.value = octets;
+    return element;
 };
 
 // These RFC 4523 syntaxes contain one BER value. Parsing is not certificate

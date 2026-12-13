@@ -4,13 +4,21 @@ import encodeLDAPOID from "./encodeLDAPOID.mjs";
 import { Buffer } from "node:buffer";
 
 const ASCII_SINGLE_QUOTE = 0x27;
+const ASCII_HYPHEN = 0x2d;
 const ASCII_ZERO = 0x30;
 const ASCII_UPPERCASE_B = 0x42;
 const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
 const POSTAL_DOLLAR_ESCAPE = "\\24";
 const POSTAL_BACKSLASH_ESCAPE = "\\5C";
 const UUID_OCTET_LENGTH = 16;
-const UUID_GROUP_OCTET_LENGTHS = [4, 2, 2, 2, 6] as const; // 8-4-4-4-12 hexadecimal digits.
+const UUID_TEXT_LENGTH = 36;
+const ASCII_LOWERCASE_HEX = "0123456789abcdef";
+const UUID_FIRST_HYPHEN_OCTET_INDEX = 4;
+const UUID_SECOND_HYPHEN_OCTET_INDEX = 6;
+const UUID_THIRD_HYPHEN_OCTET_INDEX = 8;
+const UUID_FOURTH_HYPHEN_OCTET_INDEX = 10;
+const BITS_PER_NIBBLE = 4;
+const LOW_NIBBLE_MASK = 0x0f;
 
 /**
  * @summary Convert a DirectoryString to a normal JavaScript `string`.
@@ -240,18 +248,28 @@ const utcTime: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => 
  */
 export
 const uuid: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    const octets = value.octetString;
+    const octets = value.construction === ASN1Construction.primitive
+        && (BERElement.isElement(value) || DERElement.isElement(value) || CERElement.isElement(value))
+        ? value.value
+        : value.octetString;
     if (octets.length !== UUID_OCTET_LENGTH) {
         throw new Error("LDAP UUID must contain exactly 16 octets.");
     }
-    const buf = Buffer.from(octets);
-    let offset = 0;
-    const groups = UUID_GROUP_OCTET_LENGTHS.map((length) => {
-        const group = buf.toString("hex", offset, offset + length);
-        offset += length;
-        return group;
-    });
-    return Buffer.from(groups.join("-"), "ascii");
+    const encoded = Buffer.alloc(UUID_TEXT_LENGTH);
+    let outputIndex = 0;
+    for (let i = 0; i < octets.length; i++) {
+        if (
+            i === UUID_FIRST_HYPHEN_OCTET_INDEX
+            || i === UUID_SECOND_HYPHEN_OCTET_INDEX
+            || i === UUID_THIRD_HYPHEN_OCTET_INDEX
+            || i === UUID_FOURTH_HYPHEN_OCTET_INDEX
+        ) {
+            encoded[outputIndex++] = ASCII_HYPHEN;
+        }
+        encoded[outputIndex++] = ASCII_LOWERCASE_HEX.charCodeAt(octets[i] >> BITS_PER_NIBBLE);
+        encoded[outputIndex++] = ASCII_LOWERCASE_HEX.charCodeAt(octets[i] & LOW_NIBBLE_MASK);
+    }
+    return encoded;
 };
 
 // From IETF RFC 4523: https://www.rfc-editor.org/rfc/rfc4523.html
