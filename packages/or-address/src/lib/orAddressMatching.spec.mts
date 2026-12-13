@@ -44,7 +44,7 @@ describe("O/R address matching", () => {
         const ous = [" Sales ", "West"];
         const a = new ORAddress(
             new BuiltInStandardAttributes(
-                { iso_3166_alpha2_code: "US" }, { printable: " 12 34 " },
+                { iso_3166_alpha2_code: "US" }, { printable: " 1234 " },
                 undefined, undefined, undefined, "  Example Corp ", undefined,
                 new PersonalName("Smith", "Alice"), ous,
             ),
