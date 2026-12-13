@@ -1,4 +1,5 @@
-import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, type ASN1Element } from "@wildboar/asn1";
+import { ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement, type ASN1Element } from "@wildboar/asn1";
+import { vi } from "vitest";
 import { bitString as decodeWithContext } from "../lib/syntaxDecoders.mjs";
 import { bitString as encodeWithContext } from "../lib/syntaxEncoders.mjs";
 
@@ -45,12 +46,58 @@ describe("RFC 4517 Bit String syntax", () => {
             .toEqual([0x03, 0x03, 0x06, 0x5f, 0x40]);
     });
 
+    it.each([BERElement, DERElement, CERElement])(
+        "reads primitive %s content without decoding the BIT STRING",
+        (Element) => {
+            const element = new Element();
+            element.tagClass = ASN1TagClass.context;
+            element.tagNumber = 4;
+            const backing = Uint8Array.of(0xff, 3, 0xa8, 0xff);
+            element.value = backing.subarray(1, 3);
+            Object.defineProperty(element, "bitString", {
+                get: () => { throw new Error("unexpected decode"); },
+            });
+            expect(Buffer.from(encodeBitString(element)).toString("ascii")).toBe("'10101'B");
+            expect(Array.from(backing)).toEqual([0xff, 3, 0xa8, 0xff]);
+        },
+    );
+
+    it("preserves BER and DER/CER padding validation", () => {
+        for (const Element of [BERElement, DERElement, CERElement]) {
+            for (const contents of [[], [1], [8, 0]]) {
+                const element = new Element();
+                element.value = Uint8Array.from(contents);
+                expect(() => encodeBitString(element)).toThrow();
+            }
+            const padded = new Element();
+            padded.value = Uint8Array.of(3, 0xaf);
+            if (Element === BERElement) {
+                expect(Buffer.from(encodeBitString(padded)).toString("ascii")).toBe("'10101'B");
+            } else {
+                expect(() => encodeBitString(padded)).toThrow();
+            }
+        }
+    });
+
     it("round-trips bit lengths across several octet boundaries", () => {
         for (let length = 0; length <= 40; length++) {
             const bits = Array.from({ length }, (_, i) => (i % 3 === 0 ? 1 : 0));
             const encoded = encodeBitString(bitStringElement(bits));
             expect(Array.from(decodeBitString(encoded).bitString)).toEqual(bits);
             expect(Buffer.from(encoded).toString("ascii")).toBe(`'${bits.join("")}'B`);
+        }
+    });
+
+    it("handles every octet value and every unused-bit count", () => {
+        for (let octet = 0; octet < 256; octet++) {
+            for (let unused = 0; unused < 8; unused++) {
+                const length = 8 - unused;
+                const text = `'${octet.toString(2).padStart(8, "0").slice(0, length)}'B`;
+                const element = new BERElement();
+                element.value = Uint8Array.of(unused, octet);
+                expect(Buffer.from(encodeBitString(element)).toString("ascii")).toBe(text);
+                expect(Buffer.from(encodeBitString(decodeBitString(text))).toString("ascii")).toBe(text);
+            }
         }
     });
 

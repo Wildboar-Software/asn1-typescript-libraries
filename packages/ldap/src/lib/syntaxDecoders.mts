@@ -81,21 +81,27 @@ const bitString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element 
     ) {
         throw new Error("Invalid LDAP Bit String.");
     }
-    for (let i = 1; i < value.length - 2; i++) {
-        if (codeUnit(value, i) !== ASCII_ZERO && codeUnit(value, i) !== ASCII_ONE) {
+    const bitLength = value.length - BIT_STRING_WRAPPER_LENGTH;
+    for (let i = 0; i < bitLength; i++) {
+        const digit = codeUnit(value, i + 1);
+        if (digit !== ASCII_ZERO && digit !== ASCII_ONE) {
             throw new Error("Invalid LDAP Bit String digit.");
         }
     }
-    const bits = new Uint8ClampedArray(value.length - BIT_STRING_WRAPPER_LENGTH);
-    for (let i = 0; i < bits.length; i++) {
-        bits[i] = codeUnit(value, i + 1) - ASCII_ZERO;
+    const contents = new Uint8Array(1 + Math.ceil(bitLength / 8));
+    contents[0] = (8 - (bitLength % 8)) % 8;
+    for (let i = 0; i < bitLength; i++) {
+        if (codeUnit(value, i + 1) === ASCII_ONE) {
+            contents[1 + Math.floor(i / 8)] |= 0x80 >> (i % 8);
+        }
     }
-    return new BERElement(
+    const element = new BERElement(
         ASN1TagClass.universal,
         ASN1Construction.primitive,
         ASN1UniversalType.bitString,
-        bits,
     );
+    element.value = contents;
+    return element;
 };
 
 /** Match an uppercase ASCII token using ABNF's case-insensitive rules. */

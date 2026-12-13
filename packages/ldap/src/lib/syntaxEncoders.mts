@@ -1,5 +1,5 @@
 import type LDAPSyntaxEncoder from "./types/LDAPSyntaxEncoder.mjs";
-import { ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
+import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
 import { Buffer } from "node:buffer";
 
@@ -50,6 +50,31 @@ function directoryStringToBytes (ds: ASN1Element): Buffer {
 
 export
 const bitString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    if (
+        value.construction === ASN1Construction.primitive
+        && (BERElement.isElement(value) || DERElement.isElement(value) || CERElement.isElement(value))
+    ) {
+        const contents = value.value;
+        const unused = contents[0];
+        // Fall back to the element's own decoder for invalid content and for
+        // non-canonical DER/CER padding, preserving its validation behavior.
+        const valid = contents.length > 0
+            && unused <= 7
+            && (contents.length > 1 || unused === 0)
+            && (BERElement.isElement(value) || unused === 0
+                || (contents[contents.length - 1] & ((1 << unused) - 1)) === 0);
+        if (valid) {
+            const bitLength = (contents.length - 1) * 8 - unused;
+            const encoded = new Uint8Array(bitLength + BIT_STRING_WRAPPER_LENGTH);
+            encoded[0] = ASCII_SINGLE_QUOTE;
+            for (let i = 0; i < bitLength; i++) {
+                encoded[i + 1] = ASCII_ZERO + ((contents[1 + Math.floor(i / 8)] >> (7 - (i % 8))) & 1);
+            }
+            encoded[encoded.length - 2] = ASCII_SINGLE_QUOTE;
+            encoded[encoded.length - 1] = ASCII_UPPERCASE_B;
+            return encoded;
+        }
+    }
     const bs = value.bitString;
     const encoded = new Uint8Array(bs.length + BIT_STRING_WRAPPER_LENGTH);
     encoded[0] = ASCII_SINGLE_QUOTE;
