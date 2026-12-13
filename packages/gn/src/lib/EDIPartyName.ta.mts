@@ -183,13 +183,16 @@ export class EDIPartyName {
         if (
             (typeof json !== "object")
             || (json === null)
-            || (json.partyName === undefined)
+            || Array.isArray(json)
+            || !Object.hasOwn(json, "partyName")
+            || Object.keys(json).some((key) => key !== "partyName" && key !== "nameAssigner")
+            || (Object.hasOwn(json, "nameAssigner") && json.nameAssigner === undefined)
         ) {
             throw new SyntaxError("invalid EDIPartyName json");
         }
         return new EDIPartyName(
-            json.nameAssigner !== undefined
-                ? unboundedDirectoryStringFromJSON(json.nameAssigner)
+            Object.hasOwn(json, "nameAssigner")
+                ? unboundedDirectoryStringFromJSON(json.nameAssigner!)
                 : undefined,
             unboundedDirectoryStringFromJSON(json.partyName),
         );

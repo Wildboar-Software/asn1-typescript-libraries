@@ -167,10 +167,12 @@ export function unboundedDirectoryStringFromJSON(
     if (
         (typeof json !== "object")
         || (json === null)
+        || Array.isArray(json)
+        || Object.keys(json).length !== 1
     ) {
         throw new SyntaxError("invalid UnboundedDirectoryString json");
     }
-    if ("teletexString" in json) {
+    if ("teletexString" in json && Object.hasOwn(json, "teletexString")) {
         if (typeof json.teletexString !== "string" || json.teletexString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
@@ -179,25 +181,25 @@ export function unboundedDirectoryStringFromJSON(
         }
         return { uTF8String: json.teletexString };
     }
-    if ("printableString" in json) {
+    if ("printableString" in json && Object.hasOwn(json, "printableString")) {
         if (typeof json.printableString !== "string" || json.printableString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         return { printableString: json.printableString };
     }
-    if ("bmpString" in json) {
+    if ("bmpString" in json && Object.hasOwn(json, "bmpString")) {
         if (typeof json.bmpString !== "string" || json.bmpString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         return { bmpString: json.bmpString };
     }
-    if ("universalString" in json) {
+    if ("universalString" in json && Object.hasOwn(json, "universalString")) {
         if (typeof json.universalString !== "string" || json.universalString.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }
         return { universalString: json.universalString };
     }
-    if ("uTF8String" in json) {
+    if ("uTF8String" in json && Object.hasOwn(json, "uTF8String")) {
         if (typeof json.uTF8String !== "string" || json.uTF8String.length === 0) {
             throw new SyntaxError("invalid UnboundedDirectoryString json");
         }

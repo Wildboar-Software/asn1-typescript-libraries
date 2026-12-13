@@ -203,28 +203,34 @@ function directoryStringToJER(value: UnboundedDirectoryString): EDIPartyNameJSON
  * @function
  */
 export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
-    if ((typeof json !== "object") || (json === null)) {
+    if ((typeof json !== "object") || (json === null) || Array.isArray(json)
+        || Object.keys(json).length !== 1) {
         throw new SyntaxError("GeneralName JSON must be an object");
     }
-    if ("otherName" in json) {
+    if ("otherName" in json && Object.hasOwn(json, "otherName")) {
         return { otherName: parseWithSyntaxError("invalid otherName JSON", () => otherNameFromJSON(json.otherName)) };
     }
-    if ("rfc822Name" in json) {
+    if ("rfc822Name" in json && Object.hasOwn(json, "rfc822Name")) {
         return { rfc822Name: requireIA5String(requireString(json.rfc822Name, "rfc822Name"), "rfc822Name") };
     }
-    if ("dNSName" in json) {
+    if ("dNSName" in json && Object.hasOwn(json, "dNSName")) {
         return { dNSName: requireIA5String(requireString(json.dNSName, "dNSName"), "dNSName") };
     }
-    if ("x400Address" in json) {
+    if ("x400Address" in json && Object.hasOwn(json, "x400Address")) {
         return { x400Address: parseWithSyntaxError("invalid x400Address JSON", () => orAddressFromJSON(json.x400Address)) };
     }
-    if ("directoryName" in json) {
+    if ("directoryName" in json && Object.hasOwn(json, "directoryName")) {
+        if (!json.directoryName || typeof json.directoryName !== "object"
+            || Array.isArray(json.directoryName) || Object.keys(json.directoryName).length !== 1
+            || !Object.hasOwn(json.directoryName, "rdnSequence")) {
+            throw new SyntaxError("directoryName JSON must contain one rdnSequence");
+        }
         return { directoryName: parseWithSyntaxError("invalid directoryName JSON", () => nameFromJSON(json.directoryName)) };
     }
-    if ("ediPartyName" in json) {
+    if ("ediPartyName" in json && Object.hasOwn(json, "ediPartyName")) {
         return { ediPartyName: parseWithSyntaxError("invalid ediPartyName JSON", () => EDIPartyName.fromJSON(json.ediPartyName)) };
     }
-    if ("uniformResourceIdentifier" in json) {
+    if ("uniformResourceIdentifier" in json && Object.hasOwn(json, "uniformResourceIdentifier")) {
         return {
             uniformResourceIdentifier: requireIA5String(
                 requireString(json.uniformResourceIdentifier, "uniformResourceIdentifier"),
@@ -232,16 +238,16 @@ export function generalNameFromJSON(json: GeneralNameJSON): GeneralName {
             ),
         };
     }
-    if ("iPAddress" in json) {
+    if ("iPAddress" in json && Object.hasOwn(json, "iPAddress")) {
         return { iPAddress: hexToBytes(requireString(json.iPAddress, "iPAddress")) };
     }
-    if ("registeredID" in json) {
+    if ("registeredID" in json && Object.hasOwn(json, "registeredID")) {
         return { registeredID: parseWithSyntaxError(
             "invalid registeredID JSON",
             () => ObjectIdentifier.fromStringWithBigArcs(requireString(json.registeredID, "registeredID")),
         ) };
     }
-    if ("_unrecognized" in json) {
+    if ("_unrecognized" in json && Object.hasOwn(json, "_unrecognized")) {
         return parseWithSyntaxError("invalid encoded GeneralName JSON", () => {
             const el = elementFromHex(requireString(json._unrecognized, "_unrecognized"));
             return _decode_GeneralName(el);
@@ -261,8 +267,11 @@ function elementFromHex(hex: string): ASN1Element {
     if (!hex.startsWith("#")) {
         throw new SyntaxError("encoded element JSON must start with #");
     }
+    const bytes = hexToBytes(hex.slice(1));
     const el: BERElement = new BERElement();
-    el.fromBytes(hexToBytes(hex.slice(1)));
+    if (el.fromBytes(bytes) !== bytes.length) {
+        throw new SyntaxError("encoded element JSON must contain exactly one ASN.1 element");
+    }
     return el;
 }
 
@@ -273,6 +282,8 @@ function otherNameFromJSON(json: { "type-id": string; value: string | MTANameJER
         || typeof json["type-id"] !== "string"
         || json["type-id"].length === 0
         || Object.keys(json).length !== 2
+        || !Object.hasOwn(json, "type-id")
+        || !Object.hasOwn(json, "value")
     ) {
         throw new SyntaxError("otherName JSON must have a type-id and a #hex value");
     }
@@ -296,28 +307,73 @@ function otherNameFromJSON(json: { "type-id": string; value: string | MTANameJER
 }
 
 function orAddressFromJSON(json: ORAddressJSON): ORAddress {
-    if ((typeof json !== "object") || (json === null)) {
+    if ((typeof json !== "object") || (json === null) || Array.isArray(json)
+        || Object.keys(json).some((key) => ![
+            "built-in-standard-attributes", "built-in-domain-defined-attributes", "extension-attributes",
+        ].includes(key))) {
         throw new SyntaxError("x400Address JSON must be an object");
     }
-    const extensions = json["extension-attributes"];
+    const extensions = Object.hasOwn(json, "extension-attributes") ? json["extension-attributes"] : undefined;
+    if (extensions !== undefined && !Array.isArray(extensions)) {
+        throw new SyntaxError("x400Address extension-attributes must be an array");
+    }
     if (extensions && extensions.length > 0) {
         throw new SyntaxError(
             "x400Address JSON with extension-attributes cannot be reversed",
         );
     }
     const builtIn = json["built-in-standard-attributes"];
-    if (!builtIn) {
+    if (!Object.hasOwn(json, "built-in-standard-attributes") || !builtIn
+        || typeof builtIn !== "object" || Array.isArray(builtIn)) {
         throw new SyntaxError("x400Address JSON is missing built-in-standard-attributes");
     }
-    const attributes = BuiltInStandardAttributes.fromJSON(builtIn);
-    const domainDefined = json["built-in-domain-defined-attributes"];
-    if (domainDefined && domainDefined.length > 0) {
-        return new ORAddress(
-            attributes,
-            domainDefined.map((attribute) => BuiltInDomainDefinedAttribute.fromJSON(attribute)),
-        );
+    const stringFields = [
+        "country-name", "administration-domain-name", "network-address", "terminal-identifier",
+        "private-domain-name", "organization-name", "numeric-user-identifier",
+    ];
+    for (const [key, value] of Object.entries(builtIn)) {
+        if (stringFields.includes(key)) {
+            if (value !== undefined && typeof value !== "string") {
+                throw new SyntaxError(`invalid x400Address ${key}`);
+            }
+            if ((key === "country-name" || key === "private-domain-name") && value === "") {
+                throw new SyntaxError(`invalid x400Address ${key}`);
+            }
+        } else if (key === "personal-name" && value !== undefined) {
+            if (!value || typeof value !== "object" || Array.isArray(value)
+                || !Object.hasOwn(value, "surname")
+                || Object.entries(value).some(([k, v]) => !["surname", "given-name", "initials", "generation-qualifier"].includes(k)
+                    || (v !== undefined && typeof v !== "string"))
+                || typeof (value as { surname?: unknown }).surname !== "string") {
+                throw new SyntaxError("invalid x400Address personal-name");
+            }
+        } else if (key === "organizational-unit-names" && value !== undefined) {
+            if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
+                throw new SyntaxError("invalid x400Address organizational-unit-names");
+            }
+        } else if (key !== "personal-name" && key !== "organizational-unit-names") {
+            throw new SyntaxError(`unknown x400Address field ${key}`);
+        }
     }
-    return new ORAddress(attributes);
+    // Drop inherited properties before delegating to the O/R-address parser.
+    const cleanBuiltIn = { ...builtIn };
+    if (cleanBuiltIn["personal-name"]) {
+        cleanBuiltIn["personal-name"] = { ...cleanBuiltIn["personal-name"] };
+    }
+    const attributes = BuiltInStandardAttributes.fromJSON(cleanBuiltIn);
+    const domainDefined = Object.hasOwn(json, "built-in-domain-defined-attributes")
+        ? json["built-in-domain-defined-attributes"] : undefined;
+    if (domainDefined !== undefined && (!Array.isArray(domainDefined) || domainDefined.some((item) =>
+        !item || typeof item !== "object" || Array.isArray(item)
+        || Object.keys(item).length !== 2 || !Object.hasOwn(item, "type") || !Object.hasOwn(item, "value")
+        || typeof item.type !== "string" || typeof item.value !== "string"))) {
+        throw new SyntaxError("invalid x400Address built-in-domain-defined-attributes");
+    }
+    return new ORAddress(
+        attributes,
+        domainDefined?.map((attribute) => BuiltInDomainDefinedAttribute.fromJSON(attribute)),
+        extensions === undefined ? undefined : [],
+    );
 }
 
 export default generalNameToJSON;

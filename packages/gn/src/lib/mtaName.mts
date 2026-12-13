@@ -146,8 +146,8 @@ function readChoice(value: unknown, numeric: string, printable: string): Choice 
     if (!object(value) || Object.keys(value).length !== 1) {
         throw new SyntaxError("invalid mta-name choice");
     }
-    const n = value[numeric];
-    const p = value[printable];
+    const n = Object.hasOwn(value, numeric) ? value[numeric] : undefined;
+    const p = Object.hasOwn(value, printable) ? value[printable] : undefined;
     if (typeof n === "string" && isNumericString(n)) {
         return { numeric: n };
     }
@@ -161,6 +161,8 @@ function readChoice(value: unknown, numeric: string, printable: string): Choice 
 export function encodeMTAName(value: unknown): ASN1Element {
     if (
         !object(value) || Object.keys(value).length !== 2
+        || !Object.hasOwn(value, "mta-name")
+        || !Object.hasOwn(value, "domain")
         || typeof value["mta-name"] !== "string" || !isIA5String(value["mta-name"])
         || !object(value["domain"])
     ) {
@@ -170,13 +172,14 @@ export function encodeMTAName(value: unknown): ASN1Element {
     const keys = Object.keys(domain);
     if (
         keys.some((k) => !["country-name", "administration-domain-name", "private-domain-identifier"].includes(k))
-        || !("country-name" in domain) || !("administration-domain-name" in domain)
+        || !Object.hasOwn(domain, "country-name")
+        || !Object.hasOwn(domain, "administration-domain-name")
     ) {
         throw new SyntaxError("invalid mta-name domain");
     }
     const country = readChoice(domain["country-name"], "x121-dcc-code", "iso-3166-alpha2-code");
     const admd = readChoice(domain["administration-domain-name"], "numeric", "printable");
-    const prmd = "private-domain-identifier" in domain
+    const prmd = Object.hasOwn(domain, "private-domain-identifier")
         ? readChoice(domain["private-domain-identifier"], "numeric", "printable") : undefined;
     const encodedDomain = _encodeSequence([
         _encode_CountryName("numeric" in country
