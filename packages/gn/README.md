@@ -117,6 +117,16 @@ equality for the whole name, so this is a component-wise policy, not an ACP
 domain-membership or certificate-trust check. It does not validate the name's
 syntax. Rebuild persisted AcpNodeName keys after upgrading.
 
+`HardwareModuleName` compares its hardware-type OID and serial octets. `SIM`
+compares its hash algorithm, random value and PEPSI octets; SHA-1 and SHA-2
+algorithm identifiers specified in RFC 4055 treat absent and NULL parameters
+as equivalent. Other algorithm parameters use ASN.1 element comparison.
+Matching SIM values does not verify the protected identity.
+
+`MACAddress` values compare octet-for-octet. This also compares constraint
+encodings exactly; it does not perform MAC name-constraint matching or validate
+certificate profiles. Rebuild persisted keys for these three forms after upgrading.
+
 `NAIRealm` values compare as decoded text without case folding or IDNA conversion;
 `compareGeneralName` and keys treat `*` literally. For valid NAI realms, this is
 byte-exact. The ASN.1 decoder can replace malformed UTF-8; callers must validate

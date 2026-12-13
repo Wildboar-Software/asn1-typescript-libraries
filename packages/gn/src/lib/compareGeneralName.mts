@@ -76,6 +76,9 @@ export type GeneralNameComparisonOptions = {
  * BundleEID uses approximate URI normalization and recognizes equivalent
  * `ipn` forms; this is not node-ID validation or certificate authentication.
  * UPN compares as decoded strings exactly.
+ * HardwareModuleName, SIM and MACAddress compare their constituent values.
+ * SIM equality does not verify a protected identity; MACAddress equality does
+ * not implement name constraints.
  * Other otherName types continue to use opaque ASN.1 element comparison.
  *
  * `x400Address` uses the O/R-address matching rules in `@wildboar/or-address`.

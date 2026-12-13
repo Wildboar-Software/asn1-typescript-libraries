@@ -12,6 +12,7 @@ import { domainKey } from "./domainKey.mjs";
 import { decodeIA5String } from "./ia5.mjs";
 import { SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey } from "./smtpUTF8MailboxMatching.mjs";
 import { bundleEIDKey } from "./bundleEIDMatching.mjs";
+import { hardwareModuleNameKey, macAddressKey, simKey } from "./structuredOtherNameMatching.mjs";
 
 type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 
@@ -19,12 +20,15 @@ type OtherNameNormalizer = (value: ASN1Element) => string | undefined;
 // Types without an entry continue to use opaque ASN.1 element comparison.
 const normalizers: ReadonlyMap<string, OtherNameNormalizer> = new Map([
     ["1.3.6.1.4.1.311.20.2.3", utf8StringKey], // Microsoft UPN
+    ["1.3.6.1.5.5.7.8.4", hardwareModuleNameKey],
     ["1.3.6.1.5.5.7.8.5", xmppAddrKey],
+    ["1.3.6.1.5.5.7.8.6", simKey],
     ["1.3.6.1.5.5.7.8.7", srvNameKey],
     ["1.3.6.1.5.5.7.8.8", utf8StringKey], // NAIRealm
     [SMTP_UTF8_MAILBOX_OID, smtpUTF8MailboxKey],
     ["1.3.6.1.5.5.7.8.10", acpNodeNameKey],
     ["1.3.6.1.5.5.7.8.11", bundleEIDNormalizer],
+    ["1.3.6.1.5.5.7.8.12", macAddressKey],
 ]);
 
 /** @internal */

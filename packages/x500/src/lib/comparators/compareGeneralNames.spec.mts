@@ -1,7 +1,7 @@
 import compareGeneralNames from "./compareGeneralNames.mjs";
 import type { GeneralNames } from "../modules/CertificateExtensions/GeneralNames.ta.mjs";
 import { External, ObjectIdentifier } from "@wildboar/asn1";
-import { BER, _encodeIA5String, _encodeObjectIdentifier, _encodeSequence, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { BER, _encodeIA5String, _encodeNull, _encodeObjectIdentifier, _encodeOctetString, _encodeSequence, _encodeUTF8String } from "@wildboar/asn1/functional";
 
 /**
  * Equality is a multiset comparison, so both argument orders must agree.
@@ -130,6 +130,26 @@ describe("compareGeneralNames()", () => {
             [eid("dtn://example/Service"), { dNSName: "example.com" }],
             [{ dNSName: "example.com" }, eid("dtn://example/service")],
             false,
+        );
+    });
+
+    it("uses structured otherName keys when comparing multiple names", () => {
+        const hash = ObjectIdentifier.fromString("2.16.840.1.101.3.4.2.1");
+        const type = ObjectIdentifier.fromString("1.3.6.1.5.5.7.8.6");
+        const sim = (withNull: boolean) => ({
+            otherName: new External(type, undefined, undefined, _encodeSequence([
+                _encodeSequence([
+                    _encodeObjectIdentifier(hash, BER),
+                    ...(withNull ? [_encodeNull(null, BER)] : []),
+                ], BER),
+                _encodeOctetString(Uint8Array.of(1), BER),
+                _encodeOctetString(Uint8Array.of(2), BER),
+            ], BER)),
+        });
+        expectSymmetric(
+            [sim(false), { dNSName: "example.com" }],
+            [{ dNSName: "EXAMPLE.COM" }, sim(true)],
+            true,
         );
     });
 
