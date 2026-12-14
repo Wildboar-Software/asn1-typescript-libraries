@@ -96,7 +96,7 @@ function subjectSerialNumber(subject: Name | undefined): { raw: string; prepared
         if (!isPrintableString(text)) return undefined;
         // Keep the raw value for mixed comparisons and prepare it for
         // caseIgnoreMatch when both identifiers come from subject DNs.
-        const prepared = prepString(text, { caseFold: true });
+        const prepared = prepString(text, { caseFold: true, isPrintable: true });
         return prepared === undefined ? undefined : { raw: text, prepared };
     }
     return undefined;

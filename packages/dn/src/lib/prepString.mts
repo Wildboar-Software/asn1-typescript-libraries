@@ -78,6 +78,12 @@ export interface PrepStringOptions {
      * Used by case-ignore and stored-prefix matchers.
      */
     readonly caseFold?: boolean;
+    /**
+     * The caller indicates that every character is printable ASCII
+     * (U+0020..U+007E). Currently informational only: preparation does not
+     * use this flag to skip validation or change its behavior.
+     */
+    readonly isPrintable?: boolean;
 }
 
 /**
@@ -243,7 +249,8 @@ function prepStringShortOrAscii (str: string, caseFold: boolean): string | undef
  * NumericString is only digits and SPACE, so Map and case-folding are no-ops.
  *
  * @param {string} str The string to be normalized.
- * @param {PrepStringOptions} [options] `caseFold` applies RFC 3454 B.2 during Map.
+ * @param {PrepStringOptions} [options] `caseFold` applies RFC 3454 B.2 during Map;
+ *  `isPrintable` records a printable-ASCII guarantee but currently has no effect.
  * @returns {string | undefined} The normalized string, or `undefined` if there
  *  was a prohibited character or the mapped string was empty.
  *
@@ -251,10 +258,27 @@ function prepStringShortOrAscii (str: string, caseFold: boolean): string | undef
  */
 export
 function prepString (str: string, options?: PrepStringOptions): string | undefined {
+    if (str.length === 0) return undefined;
+    const caseFold: boolean = options?.caseFold === true;
+    /*
+     * Intentionally disabled: benchmarks did not establish significant
+     * end-to-end gains for typical short directory strings on V8. The general
+     * path already skips Unicode mapping and normalization for printable ASCII;
+     * extra string scans and any caller-side validation can offset the savings.
+     * Retain the shortcut as a reference for other runtimes or languages.
+     *
+     * if (options?.isPrintable === true) {
+     *     const trimmed = str.trim();
+     *     if (trimmed.length === 0) return " ";
+     *     const compacted = trimmed.includes("  ")
+     *         ? trimmed.replace(insignificantSpaces, " ")
+     *         : trimmed;
+     *     return caseFold ? compacted.toLowerCase() : compacted;
+     * }
+     */
     if (prohibitedCharacters.test(str)) {
         return undefined;
     }
-    const caseFold: boolean = options?.caseFold === true;
     // Long strings that are not printable ASCII stay on the regexp
     // path. Short strings and ASCII strings are scanned. See
     // `packages/dn/bench/prepString.mjs`.

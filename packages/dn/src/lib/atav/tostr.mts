@@ -126,8 +126,19 @@ const looksLikeJabberID: RegExp = /^[^@/\s]+@([^@/\s]+)\/\S/;
 // rather than interpreted as part of the domain.
 const urlDomainDelimiters: RegExp = /[\u0000-\u0020\u007F#%/:?@[\\\]]/;
 
-function caseIgnore (str: string): string {
-    return prepString(str, { caseFold: true }) ?? str;
+const CASE_IGNORE_PREPARATION = { caseFold: true } as const;
+const PRINTABLE_CASE_IGNORE_PREPARATION = { caseFold: true, isPrintable: true } as const;
+const PRINTABLE_EXACT_PREPARATION = { isPrintable: true } as const;
+
+function hasPrintableRepertoire (tagNumber: number): boolean {
+    return tagNumber === ASN1UniversalType.printableString
+        || tagNumber === ASN1UniversalType.numericString
+        || tagNumber === ASN1UniversalType.visibleString
+        || tagNumber === ASN1UniversalType.objectDescriptor;
+}
+
+function caseIgnore (str: string, preferPrintable: boolean = false): string {
+    return prepString(str, preferPrintable ? PRINTABLE_CASE_IGNORE_PREPARATION : CASE_IGNORE_PREPARATION) ?? str;
 }
 
 function looksLikeDomainName (str: string): boolean {
@@ -184,29 +195,29 @@ function normalizeDomainName (str: string): string {
     return tryDomainToASCII(name) ?? str;
 }
 
-function normalizeEmailAddress (str: string): string {
+function normalizeEmailAddress (str: string, preferPrintable: boolean): string {
     const at = str.lastIndexOf("@");
     if (at <= 0) {
-        return caseIgnore(str);
+        return caseIgnore(str, preferPrintable);
     }
-    return `${caseIgnore(str.slice(0, at))}@${normalizeDomainName(str.slice(at + 1))}`;
+    return `${caseIgnore(str.slice(0, at), preferPrintable)}@${normalizeDomainName(str.slice(at + 1))}`;
 }
 
 /**
  * Roughly IETF RFC 7622: the localpart is case-folded, the domainpart is
  * normalized like a DNS name, and the resourcepart is case-sensitive.
  */
-function normalizeJabberID (str: string): string {
+function normalizeJabberID (str: string, preferPrintable: boolean): string {
     const slash = str.indexOf("/");
     const bare = (slash === -1) ? str : str.slice(0, slash);
     const resource = (slash === -1) ? "" : str.slice(slash).normalize("NFC");
     const at = bare.indexOf("@");
-    const local = (at === -1) ? "" : `${caseIgnore(bare.slice(0, at))}@`;
+    const local = (at === -1) ? "" : `${caseIgnore(bare.slice(0, at), preferPrintable)}@`;
     return local + normalizeDomainName(bare.slice(at + 1)) + resource;
 }
 
-function normalizeTelephoneNumber (str: string): string {
-    return caseIgnore(str).replace(/[ -]/g, "");
+function normalizeTelephoneNumber (str: string, preferPrintable: boolean): string {
+    return caseIgnore(str, preferPrintable).replace(/[ -]/g, "");
 }
 
 export
@@ -217,11 +228,12 @@ function comparableString (
 ): string {
     const typeName: string | null = distinguishedTypeToFriendlyString(type_);
     const trimmed: string = str.trim();
+    const preferPrintable = hasPrintableRepertoire(tagNumber);
     if (typeName === "urnC") {
-        return prepString(str) ?? str;
+        return prepString(str, preferPrintable ? PRINTABLE_EXACT_PREPARATION : undefined) ?? str;
     }
     if (telephoneTypes.has(typeName as string)) {
-        return normalizeTelephoneNumber(str);
+        return normalizeTelephoneNumber(str, true);
     }
     if (tagNumber === ASN1UniversalType.numericString) {
         return str.replaceAll(" ", "");
@@ -230,7 +242,7 @@ function comparableString (
         return normalizeDomainName(str);
     }
     if (typeName === "mail") {
-        const prepared = caseIgnore(str);
+        const prepared = caseIgnore(str, preferPrintable);
         const at = prepared.lastIndexOf("@");
         // Also ignore a DNS root dot, but do not strip dots from URL-like data.
         return (at > 0 && at < prepared.length - 2 && prepared.endsWith(".")
@@ -239,10 +251,10 @@ function comparableString (
             : prepared;
     }
     if (emailTypes.has(typeName as string)) {
-        return normalizeEmailAddress(str);
+        return normalizeEmailAddress(str, preferPrintable);
     }
     if (typeName === "jid") {
-        return normalizeJabberID(str);
+        return normalizeJabberID(str, preferPrintable);
     }
     if (typeName === null) {
         if (
@@ -250,24 +262,24 @@ function comparableString (
             && trimmed.length < 32
             && looksLikeTelephoneNumber.test(trimmed)
         ) {
-            return normalizeTelephoneNumber(trimmed);
+            return normalizeTelephoneNumber(trimmed, preferPrintable);
         }
         const jidMatch = (
             (tagNumber === ASN1UniversalType.utf8String)
             && looksLikeJabberID.exec(trimmed)
         );
         if (jidMatch && looksLikeDomainName(jidMatch[1])) {
-            return normalizeJabberID(trimmed);
+            return normalizeJabberID(trimmed, preferPrintable);
         }
         const emailMatch = looksLikeEmailAddress.exec(trimmed);
         if (emailMatch && looksLikeDomainName(emailMatch[2])) {
-            return normalizeEmailAddress(trimmed);
+            return normalizeEmailAddress(trimmed, preferPrintable);
         }
         if (looksLikeDomainName(trimmed)) {
             return normalizeDomainName(trimmed);
         }
     }
-    return caseIgnore(str);
+    return caseIgnore(str, preferPrintable);
 }
 
 /**
