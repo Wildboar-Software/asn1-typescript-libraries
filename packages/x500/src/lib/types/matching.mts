@@ -1,4 +1,4 @@
-import type { ASN1Element } from "@wildboar/asn1";
+import { ASN1TagClass, ASN1UniversalType, type ASN1Element } from "@wildboar/asn1";
 import type {
     FilterItem_substrings_strings_Item,
 } from "../modules/DirectoryAbstractService/FilterItem-substrings-strings-Item.ta.mjs";
@@ -136,6 +136,21 @@ export const MATCH_FLAG_READ_ASSERTION_CACHE: MatchFlags = 1 << 11;
  * entry for the same key.
  */
 export const MATCH_FLAG_WRITE_ASSERTION_CACHE: MatchFlags = 1 << 12;
+
+/**
+ * The assertion is known to contain only printable ASCII (U+0020..U+007E).
+ * Equality matchers also set this from universal PrintableString,
+ * VisibleString, and ObjectDescriptor tags, and retain it in the cache.
+ * A matcher that transforms the assertion must clear the flag if that
+ * transformation may produce characters outside this range.
+ */
+export const MATCH_FLAG_ASSERTION_PRINTABLE: MatchFlags = 1 << 13;
+
+/**
+ * The stored value is known to contain only printable ASCII (U+0020..U+007E).
+ * Callers passing a decoded string may set this when its syntax guarantees it.
+ */
+export const MATCH_FLAG_VALUE_PRINTABLE: MatchFlags = 1 << 14;
 
 /**
  * A substring within a substrings matching assertion.
@@ -491,7 +506,7 @@ function createEqualityMatcher<A>(
     // the assertion element or the filter substrings array.
     const assertionCache = new WeakMap<
         ASN1Element | FilterItem_substrings_strings_Item[],
-        A
+        { value: A; printable: boolean }
     >();
     return function (
         assertion: ASN1Element | FilterItem_substrings_strings_Item[],
@@ -501,11 +516,13 @@ function createEqualityMatcher<A>(
         matchedValues?: Attribute,
     ): boolean | undefined {
         let decodedAssertion: A;
+        let printableAssertion = Boolean(flags & MATCH_FLAG_ASSERTION_PRINTABLE);
         const cached = (flags & MATCH_FLAG_READ_ASSERTION_CACHE)
             ? assertionCache.get(assertion)
             : undefined;
-        if (cached !== undefined) {
-            decodedAssertion = cached;
+        if (cached !== undefined && cached.value !== undefined) {
+            decodedAssertion = cached.value;
+            printableAssertion = cached.printable;
         } else if (Array.isArray(assertion)) {
             if (!subtringsConverter) {
                 const oid = valueOrValues.type_.dotDelimitedNotation;
@@ -519,9 +536,14 @@ function createEqualityMatcher<A>(
                 decodedAssertion = assertionNormalizer(decodedAssertion, undefined);
             }
             if (flags & MATCH_FLAG_WRITE_ASSERTION_CACHE) {
-                assertionCache.set(assertion, decodedAssertion);
+                assertionCache.set(assertion, { value: decodedAssertion, printable: printableAssertion });
             }
         } else {
+            printableAssertion ||= assertion.tagClass === ASN1TagClass.universal && (
+                assertion.tagNumber === ASN1UniversalType.printableString
+                || assertion.tagNumber === ASN1UniversalType.visibleString
+                || assertion.tagNumber === ASN1UniversalType.objectDescriptor
+            );
             decodedAssertion = assertionDecoder(assertion, flags);
             // No normalizer means the decoded value is already normalized.
             // MATCH_FLAG_ASSERTION_NORMALIZED means the caller normalized it.
@@ -529,9 +551,10 @@ function createEqualityMatcher<A>(
                 decodedAssertion = assertionNormalizer(decodedAssertion, assertion);
             }
             if (flags & MATCH_FLAG_WRITE_ASSERTION_CACHE) {
-                assertionCache.set(assertion, decodedAssertion);
+                assertionCache.set(assertion, { value: decodedAssertion, printable: printableAssertion });
             }
         }
+        const valueFlags = printableAssertion ? flags | MATCH_FLAG_ASSERTION_PRINTABLE : flags;
         if (
             assertionSyntaxDiffersFromValueSyntax
             && (flags & MATCH_FLAG_USED_FOR_NAME)
@@ -556,7 +579,7 @@ function createEqualityMatcher<A>(
                     decodedAssertion,
                     value,
                     getEqualityMatcher,
-                    flags,
+                    valueFlags,
                 );
                 if (result === true && matchedValues) {
                     matchedValues.values.push(value);
@@ -577,7 +600,7 @@ function createEqualityMatcher<A>(
                     decodedAssertion,
                     value,
                     getEqualityMatcher,
-                    flags,
+                    valueFlags,
                 );
 
                 if (result !== undefined) {
@@ -618,7 +641,7 @@ function createEqualityMatcher<A>(
                     decodedAssertion,
                     value,
                     getEqualityMatcher,
-                    flags,
+                    valueFlags,
                 );
 
                 if (result !== undefined) {

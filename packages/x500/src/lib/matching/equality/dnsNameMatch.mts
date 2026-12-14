@@ -7,6 +7,8 @@ import {
     createEqualityMatcher,
     MATCH_FLAG_CONSTANT_TIME,
     MATCH_FLAG_DEBUG,
+    MATCH_FLAG_ASSERTION_PRINTABLE,
+    MATCH_FLAG_VALUE_PRINTABLE,
     type Matcher,
     type TypedEquationFunction,
 } from "../../types/matching.mjs";
@@ -51,7 +53,8 @@ function compareLabels (
     if (a === "*" || b === "*") {
         return wildcardAllowed;
     }
-    return caseIgnoreMatchTyped(a, b, undefined, flags);
+    // IDNA conversion can turn an ASCII A-label into a Unicode U-label.
+    return caseIgnoreMatchTyped(a, b, undefined, flags & ~(MATCH_FLAG_ASSERTION_PRINTABLE | MATCH_FLAG_VALUE_PRINTABLE));
 }
 
 /**

@@ -1,14 +1,12 @@
-import { ASN1CharactersError, type ASN1Element } from "@wildboar/asn1";
+import { ASN1CharactersError, ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
-import {
-    readDirectoryString,
-    readFirstDirectoryString,
-} from "../readValue.mjs";
+import { readDirectoryString } from "../readValue.mjs";
 import { prepString } from "../../utils/prepString.mjs";
 import { caseIgnoreMatchTyped } from "./caseIgnoreMatch.mjs";
 import {
     createEqualityMatcher,
     MATCH_FLAG_DEBUG,
+    MATCH_FLAG_VALUE_PRINTABLE,
     type Matcher,
     type TypedEquationFunction,
 } from "../../types/matching.mjs";
@@ -60,7 +58,11 @@ function directoryStringFirstComponentMatchTyped (
     getEqualityMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
 ): boolean | undefined {
-    const first = readFirstDirectoryString(value);
+    const first = ASN1Element.isElement(value)
+        && value.tagClass === ASN1TagClass.universal
+        && value.tagNumber === ASN1UniversalType.sequence
+        ? value.sequence[0]
+        : value;
     if (first === undefined) {
         if (flags & MATCH_FLAG_DEBUG) {
             console.error(
@@ -69,7 +71,19 @@ function directoryStringFirstComponentMatchTyped (
         }
         return false;
     }
-    return caseIgnoreMatchTyped(assertion, first, getEqualityMatcher, flags);
+    const componentFlags = ASN1Element.isElement(first)
+        ? (flags & ~MATCH_FLAG_VALUE_PRINTABLE) | (
+            first.tagClass === ASN1TagClass.universal
+                && (
+                    first.tagNumber === ASN1UniversalType.printableString
+                    || first.tagNumber === ASN1UniversalType.visibleString
+                    || first.tagNumber === ASN1UniversalType.objectDescriptor
+                )
+                ? MATCH_FLAG_VALUE_PRINTABLE
+                : 0
+        )
+        : flags;
+    return caseIgnoreMatchTyped(assertion, readDirectoryString(first), getEqualityMatcher, componentFlags);
 }
 
 directoryStringFirstComponentMatchTyped satisfies TypedEquationFunction<string>;

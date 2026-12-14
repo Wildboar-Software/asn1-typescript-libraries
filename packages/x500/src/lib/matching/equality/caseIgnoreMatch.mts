@@ -3,12 +3,15 @@ import type { AttributeType } from "../../modules/InformationFramework/index.mjs
 import { readDirectoryString, type DirectoryStringInput } from "../readValue.mjs";
 import { approximatelyEqualStrings } from "../approximate.mjs";
 import { stringsEqual } from "../constantTime.mjs";
+import { matchPreparedPrintableValue } from "./printableStringMatch.mjs";
 import {
     createEqualityMatcher,
     MATCH_FLAG_APPROXIMATE,
+    MATCH_FLAG_ASSERTION_PRINTABLE,
     MATCH_FLAG_CONSTANT_TIME,
     MATCH_FLAG_DEBUG,
     MATCH_FLAG_VALUE_NORMALIZED,
+    MATCH_FLAG_VALUE_PRINTABLE,
     type Matcher,
     type TypedEquationFunction,
 } from "../../types/matching.mjs";
@@ -49,6 +52,8 @@ function normalizeCaseIgnoreMatchAssertion (assertion: string, el?: ASN1Element)
  * @param assertion Presented string, already prepared and case-folded.
  * @param value Stored directory string, or that string already
  *  prepared. `MATCH_FLAG_VALUE_NORMALIZED` skips preparation.
+ *  Printable ASCII string inputs can use `MATCH_FLAG_VALUE_PRINTABLE`;
+ *  `MATCH_FLAG_ASSERTION_PRINTABLE` marks a printable assertion.
  */
 export
 function caseIgnoreMatchTyped (
@@ -57,6 +62,20 @@ function caseIgnoreMatchTyped (
     _getEqualityMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
 ): boolean | undefined {
+    if (
+        (flags & MATCH_FLAG_ASSERTION_PRINTABLE)
+        && !(flags & (MATCH_FLAG_CONSTANT_TIME | MATCH_FLAG_APPROXIMATE | MATCH_FLAG_VALUE_NORMALIZED))
+    ) {
+        const result = matchPreparedPrintableValue(
+            assertion,
+            value,
+            true,
+            Boolean(flags & MATCH_FLAG_VALUE_PRINTABLE),
+        );
+        if (result !== undefined) {
+            return result;
+        }
+    }
     const stored = (flags & MATCH_FLAG_VALUE_NORMALIZED)
         ? readDirectoryString(value)
         : readDirectoryString(value, { caseFold: true });
