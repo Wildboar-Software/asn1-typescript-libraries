@@ -1,6 +1,6 @@
 import type {
     AlgorithmIdentifier,
-} from "../modules/AuthenticationFramework/AlgorithmIdentifier.ta.mjs";
+} from "./modules/PKI-Stub/AlgorithmIdentifier.ta.mjs";
 import compareElements from "./compareElements.mjs";
 
 /**

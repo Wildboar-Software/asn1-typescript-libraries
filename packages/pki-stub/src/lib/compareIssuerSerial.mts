@@ -2,8 +2,8 @@ import { compareBitStrings, type OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type { Matcher } from "../types/matching.mjs";
 import type {
     IssuerSerial,
-} from "../modules/AttributeCertificateDefinitions/IssuerSerial.ta.mjs";
-import compareGeneralNames from "./compareGeneralNames.mjs";
+} from "./modules/PKI-Stub/IssuerSerial.ta.mjs";
+import { compareGeneralNames } from "@wildboar/gn";
 import { Buffer } from "node:buffer";
 
 /**

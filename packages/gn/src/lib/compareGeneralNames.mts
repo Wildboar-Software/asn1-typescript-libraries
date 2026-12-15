@@ -1,12 +1,15 @@
 import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type { Matcher } from "../types/matching.mjs";
-import {
-    compareGeneralName,
-    type GeneralNames,
-    generalNameToKey,
-} from "@wildboar/gn";
-import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
+import type { GeneralNames } from "./GeneralNames.ta.mjs";
 import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
+import {
+    type GetDistinguishedValueMatcher,
+} from "@wildboar/dn";
+import {
+    type GeneralNameComparisonOptions,
+    compareGeneralName,
+} from "./compareGeneralName.mjs";
+import { generalNameToKey } from "./generalNameToKey.mjs";
 
 /**
  * @summary Compare two `GeneralNames` values
@@ -31,7 +34,9 @@ export
 function compareGeneralNames (
     a: GeneralNames,
     b: GeneralNames,
-    getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
+    // getMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
+    getMatcherOrOptions?: GetDistinguishedValueMatcher | GeneralNameComparisonOptions,
+    options?: GeneralNameComparisonOptions,
 ): boolean {
     if (a.length !== b.length) {
         return false;
