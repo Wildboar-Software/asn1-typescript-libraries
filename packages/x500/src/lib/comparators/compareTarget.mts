@@ -7,7 +7,7 @@ import {
     type Target,
 } from "../modules/AttributeCertificateDefinitions/index.mjs";
 import { compareGeneralName } from "@wildboar/gn";
-import { compareIssuerSerial } from "./compareIssuerSerial.mjs";
+import { compareIssuerSerial } from "@wildboar/pki-stub";
 import { gnWithinGeneralSubtree } from "../utils/gnWithinGeneralSubtree.mjs";
 
 /**
@@ -26,12 +26,13 @@ export function compareTarget(
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
 ): boolean | undefined {
     if (("targetCert" in a) && ("targetCert" in b)) {
+        const namingMatcher = valueEqualityMatcher(getEqualityMatcher);
         // Names can refer to several certificates, and digests can use different
         // algorithms. The issuer-serial identifier determines certificate identity.
         return compareIssuerSerial(
             a.targetCert.targetCertificate,
             b.targetCert.targetCertificate,
-            getEqualityMatcher,
+            namingMatcher,
         );
     }
     const aname: GeneralName | false | undefined =

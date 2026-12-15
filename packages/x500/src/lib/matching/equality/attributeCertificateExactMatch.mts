@@ -16,7 +16,8 @@ import {
     type AttributeCertificate,
     _decode_AttributeCertificate,
 } from "../../modules/AttributeCertificateDefinitions/AttributeCertificate.ta.mjs";
-import compareAttCertIssuer from "../../comparators/compareAttCertIssuer.mjs";
+import { compareAttCertIssuer } from "@wildboar/pki-stub";
+import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 
 /**
  * Rec. ITU-T X.509 (10/2019), clause 19.3.1
@@ -62,10 +63,11 @@ function attributeCertificateExactMatchTyped (
     if (!serialMatches && !constantTime) {
         return false;
     }
+    const namingMatcher = valueEqualityMatcher(getMatcher);
     const issuerMatches = compareAttCertIssuer(
         assertion.issuer,
         stored.toBeSigned.issuer,
-        getMatcher,
+        namingMatcher,
     );
     return serialMatches && issuerMatches;
 }

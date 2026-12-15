@@ -18,8 +18,9 @@ import {
 import type {
     Attribute,
 } from "../../modules/InformationFramework/Attribute.ta.mjs";
-import compareIssuerSerial from "../../comparators/compareIssuerSerial.mjs";
-import compareGeneralNames from "../../comparators/compareGeneralNames.mjs";
+import { compareGeneralNames } from "@wildboar/gn";
+import { compareIssuerSerial } from "@wildboar/pki-stub";
+import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 
 /**
  * Rec. ITU-T X.509 (10/2019), clause 19.3.2
@@ -48,6 +49,7 @@ function attributeCertificateMatchTyped (
     flags: number = 0,
 ): boolean {
     const v = readDecoded(value, _decode_AttributeCertificate);
+    const namingMatcher = valueEqualityMatcher(getMatcher);
     if (a.holder) {
         if (("baseCertificateID" in a.holder)) {
             if (!v.toBeSigned.holder.baseCertificateID) {
@@ -56,7 +58,7 @@ function attributeCertificateMatchTyped (
             if (!compareIssuerSerial(
                 a.holder.baseCertificateID,
                 v.toBeSigned.holder.baseCertificateID,
-                getMatcher
+                namingMatcher
             )) {
                 return false;
             }
@@ -64,13 +66,13 @@ function attributeCertificateMatchTyped (
             if (!v.toBeSigned.holder.entityName) {
                 return false;
             }
-            if (!compareGeneralNames(a.holder.holderName, v.toBeSigned.holder.entityName, getMatcher)) {
+            if (!compareGeneralNames(a.holder.holderName, v.toBeSigned.holder.entityName, namingMatcher)) {
                 return false;
             }
         }
     }
     const issuerName = v.toBeSigned.issuer.issuerName;
-    if (a.issuer && (!issuerName || !compareGeneralNames(a.issuer, issuerName, getMatcher))) {
+    if (a.issuer && (!issuerName || !compareGeneralNames(a.issuer, issuerName, namingMatcher))) {
         return false;
     }
     if (a.attCertValidity) {

@@ -1,5 +1,5 @@
 import compareGeneralNames from "./compareGeneralNames.mjs";
-import type { GeneralNames } from "../modules/CertificateExtensions/GeneralNames.ta.mjs";
+import type { GeneralNames } from "./GeneralNames.ta.mjs";
 import { ASN1TagClass, External, ObjectIdentifier } from "@wildboar/asn1";
 import { BER, _encodeIA5String, _encodeNull, _encodeObjectIdentifier, _encodeOctetString, _encodeSequence, _encodeUTF8String } from "@wildboar/asn1/functional";
 import { _encode_AdministrationDomainName, _encode_CountryName } from "@wildboar/or-address";

@@ -20,6 +20,7 @@ export {
     _encode_GeneralNames,
 } from "./lib/GeneralNames.ta.mjs";
 export { GeneralNameTrie } from "./lib/GeneralNameTrie.mjs";
+export { compareElements } from "./lib/compareElements.mjs";
 export type { GeneralNameTrieLimits } from "./lib/GeneralNameTrie.mjs";
 export type {
     UnboundedDirectoryString,
@@ -30,6 +31,7 @@ export {
     _encode_UnboundedDirectoryString,
 } from "./lib/UnboundedDirectoryString.ta.mjs";
 export { compareGeneralName, type GeneralNameComparisonOptions } from "./lib/compareGeneralName.mjs";
+export { compareGeneralNames } from "./lib/compareGeneralNames.mjs";
 export type {
     PermanentIdentifierComparisonOptions,
     PermanentIdentifierContext,

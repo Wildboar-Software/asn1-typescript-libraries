@@ -1,5 +1,5 @@
-import type { Matcher } from "../types/matching.mjs";
-import { type OBJECT_IDENTIFIER, compareBitStrings } from "@wildboar/asn1";
+import { compareBitStrings } from "@wildboar/asn1";
+import type { GetDistinguishedValueMatcher } from "@wildboar/dn";
 import type {
     AttCertIssuer,
 } from "./modules/PKI-Stub/AttCertIssuer.ta.mjs";
@@ -20,7 +20,7 @@ export
 function compareAttCertIssuer (
     a: AttCertIssuer,
     b: AttCertIssuer,
-    getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
+    getEqualityMatcher?: GetDistinguishedValueMatcher,
 ): boolean {
     if (Boolean(a.baseCertificateID) !== Boolean(b.baseCertificateID)) {
         return false;

@@ -1,5 +1,5 @@
-import { compareBitStrings, type OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import type { Matcher } from "../types/matching.mjs";
+import { compareBitStrings } from "@wildboar/asn1";
+import type { GetDistinguishedValueMatcher } from "@wildboar/dn";
 import type {
     IssuerSerial,
 } from "./modules/PKI-Stub/IssuerSerial.ta.mjs";
@@ -19,7 +19,7 @@ export
 function compareIssuerSerial (
     a: IssuerSerial,
     b: IssuerSerial,
-    getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
+    getEqualityMatcher?: GetDistinguishedValueMatcher,
 ): boolean {
     if (Boolean(a.issuerUID) !== Boolean(b.issuerUID)) {
         return false;

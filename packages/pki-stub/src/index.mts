@@ -21,6 +21,10 @@
  * @module
  */
 export { compareContextLists } from "./compareContextLists.mjs";
+export { compareAlgorithmIdentifier } from "./lib/compareAlgorithmIdentifier.mjs";
+export { compareAttCertIssuer } from "./lib/compareAttCertIssuer.mjs";
+export { compareHolder } from "./lib/compareHolder.mjs";
+export { compareIssuerSerial } from "./lib/compareIssuerSerial.mjs";
 export { getDateFromTime } from "./getDateFromTime.mjs";
 export { getTimeFromDate } from "./getTimeFromDate.mjs";
 

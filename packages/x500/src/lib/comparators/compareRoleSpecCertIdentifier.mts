@@ -5,7 +5,7 @@ import type {
     RoleSpecCertIdentifier,
 } from "../modules/AttributeCertificateDefinitions/RoleSpecCertIdentifier.ta.mjs";
 import { compareGeneralName } from "@wildboar/gn";
-import compareGeneralNames from "./compareGeneralNames.mjs";
+import { compareGeneralNames } from "@wildboar/gn";
 import { Buffer } from "node:buffer";
 
 /**
@@ -46,7 +46,7 @@ function compareRoleSpecCertIdentifier (
     if (
         a.roleCertLocator
         && b.roleCertLocator
-        && !compareGeneralNames(a.roleCertLocator, b.roleCertLocator, getEqualityMatcher)
+        && !compareGeneralNames(a.roleCertLocator, b.roleCertLocator, namingMatcher)
     ) {
         return false;
     }

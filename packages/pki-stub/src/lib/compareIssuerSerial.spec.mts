@@ -1,5 +1,5 @@
 import { type BIT_STRING } from "@wildboar/asn1";
-import { IssuerSerial } from "../modules/AttributeCertificateDefinitions/IssuerSerial.ta.mjs";
+import { IssuerSerial } from "./modules/PKI-Stub/IssuerSerial.ta.mjs";
 import { compareIssuerSerial } from "./compareIssuerSerial.mjs";
 
 describe("compareIssuerSerial (M16)", () => {

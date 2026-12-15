@@ -21,7 +21,8 @@ import type {
     Extension,
 } from "../../modules/AuthenticationFramework/Extension.ta.mjs";
 import { DERElement } from "@wildboar/asn1";
-import compareIssuerSerial from "../../comparators/compareIssuerSerial.mjs";
+import { compareIssuerSerial } from "@wildboar/pki-stub";
+import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 
 /**
  * Rec. ITU-T X.509 (10/2019), clause 17.5.2.4.2 `authAttIdMatch`.
@@ -67,7 +68,8 @@ function authAttIdMatchTyped (
     const aSorted = ass.sort((a, b) => (
         a.serial.reduce((p, c) => (p + c), 0) - b.serial.reduce((p, c) => (p + c), 0)
     ));
-    return aSorted.every((a, i) => compareIssuerSerial(a, bSorted[i], getMatcher));
+    const namingMatcher = valueEqualityMatcher(getMatcher);
+    return aSorted.every((a, i) => compareIssuerSerial(a, bSorted[i], namingMatcher));
 }
 
 authAttIdMatchTyped satisfies TypedEquationFunction<AuthorityAttributeIdentifierSyntax>;

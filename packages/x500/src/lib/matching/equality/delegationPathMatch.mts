@@ -19,8 +19,8 @@ import {
 import type {
     AttributeCertificate,
 } from "../../modules/AttributeCertificateDefinitions/AttributeCertificate.ta.mjs";
-import compareAttCertIssuer from "../../comparators/compareAttCertIssuer.mjs";
-import compareHolder from "../../comparators/compareHolder.mjs";
+import { compareAttCertIssuer, compareHolder } from "@wildboar/pki-stub";
+import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 
 /**
  * Rec. ITU-T X.509 (10/2019), clause 19.3.4 `delegationPathMatch`.
@@ -60,11 +60,12 @@ function delegationPathMatchTyped (
     }
     const firstCert: AttributeCertificate = v[0];
     const lastCert: AttributeCertificate = v[v.length - 1];
-    const firstMatches = compareAttCertIssuer(a.firstIssuer, firstCert.toBeSigned.issuer, getMatcher);
+    const namingMatcher = valueEqualityMatcher(getMatcher);
+    const firstMatches = compareAttCertIssuer(a.firstIssuer, firstCert.toBeSigned.issuer, namingMatcher);
     if (!firstMatches && !(flags & MATCH_FLAG_CONSTANT_TIME)) {
         return false;
     }
-    const lastMatches = compareHolder(a.lastHolder, lastCert.toBeSigned.holder, getMatcher);
+    const lastMatches = compareHolder(a.lastHolder, lastCert.toBeSigned.holder, namingMatcher);
     return firstMatches && lastMatches;
 }
 

@@ -1,7 +1,7 @@
 import type {
     AlgorithmIdentifier,
 } from "./modules/PKI-Stub/AlgorithmIdentifier.ta.mjs";
-import compareElements from "./compareElements.mjs";
+import { compareElements } from "@wildboar/gn";
 
 /**
  * @summary Compare two `AlgorithmIdentifier` values

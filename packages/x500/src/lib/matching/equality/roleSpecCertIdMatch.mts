@@ -27,8 +27,7 @@ import type {
     Extension,
 } from "../../modules/AuthenticationFramework/Extension.ta.mjs";
 import { DERElement } from "@wildboar/asn1";
-import { compareGeneralName } from "@wildboar/gn";
-import { compareGeneralNames } from "../../comparators/compareGeneralNames.mjs";
+import { compareGeneralName, compareGeneralNames } from "@wildboar/gn";
 
 /**
  * @summary Assert a role spec cert identifier against a stored value.
@@ -79,11 +78,12 @@ function assertRoleSpecCertIdentifier (
         }
         matched = false;
     }
+    const namingMatcher = valueEqualityMatcher(getMatcher);
     if (
         a.roleCertLocator
         && !(
             b.roleCertLocator
-            && compareGeneralNames(a.roleCertLocator, b.roleCertLocator, getMatcher)
+            && compareGeneralNames(a.roleCertLocator, b.roleCertLocator, namingMatcher)
         )
     ) {
         if (!constantTime) {

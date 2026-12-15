@@ -14,8 +14,8 @@ import {
     type AttributeCertificate,
     _decode_AttributeCertificate,
 } from "../../modules/AttributeCertificateDefinitions/AttributeCertificate.ta.mjs";
-import compareAttCertIssuer from "../../comparators/compareAttCertIssuer.mjs";
-import compareHolder from "../../comparators/compareHolder.mjs";
+import { compareAttCertIssuer, compareHolder } from "@wildboar/pki-stub";
+import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 
 /**
  * Rec. ITU-T X.509 (10/2019), clause 19.3.3 `holderIssuerMatch`.
@@ -42,11 +42,12 @@ function holderIssuerMatchTyped (
     getMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags: number = 0,
 ): boolean {
+    const namingMatcher = valueEqualityMatcher(getMatcher);
     const v = readDecoded(value, _decode_AttributeCertificate);
-    if (a.holder && !compareHolder(a.holder, v.toBeSigned.holder, getMatcher)) {
+    if (a.holder && !compareHolder(a.holder, v.toBeSigned.holder, namingMatcher)) {
         return false;
     }
-    if (a.issuer && !compareAttCertIssuer(a.issuer, v.toBeSigned.issuer, getMatcher)) {
+    if (a.issuer && !compareAttCertIssuer(a.issuer, v.toBeSigned.issuer, namingMatcher)) {
         return false;
     }
     return true;

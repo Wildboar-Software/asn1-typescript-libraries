@@ -3,8 +3,9 @@ import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import type {
     AuthorityKeyIdentifier,
 } from "../modules/CertificateExtensions/AuthorityKeyIdentifier.ta.mjs";
-import compareGeneralNames from "./compareGeneralNames.mjs";
 import { Buffer } from "node:buffer";
+import { compareGeneralNames } from "@wildboar/gn";
+import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
 
 /**
  * @summary Compare two `AuthorityKeyIdentifier` values
@@ -21,6 +22,7 @@ function compareAttCertIssuer (
     b: AuthorityKeyIdentifier,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => Matcher | undefined,
 ): boolean {
+    const namingMatcher = valueEqualityMatcher(getEqualityMatcher);
     if (Boolean(a.keyIdentifier) !== Boolean(b.keyIdentifier)) {
         return false;
     }
@@ -40,7 +42,7 @@ function compareAttCertIssuer (
     if (
         a.authorityCertIssuer
         && b.authorityCertIssuer
-        && !compareGeneralNames(a.authorityCertIssuer, b.authorityCertIssuer, getEqualityMatcher)
+        && !compareGeneralNames(a.authorityCertIssuer, b.authorityCertIssuer, namingMatcher)
     ) {
         return false;
     }

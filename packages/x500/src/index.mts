@@ -108,15 +108,11 @@ export {
 } from "./lib/bac/grantsAndDenialsMask.mjs";
 export { userWithinACIUserClass } from "./lib/bac/userWithinACIUserClass.mjs";
 export { compareAlgorithmIdentifier } from "./lib/comparators/compareAlgorithmIdentifier.mjs";
-export { compareAttCertIssuer } from "./lib/comparators/compareAttCertIssuer.mjs";
 export { compareAuthenticationLevel } from "./lib/comparators/compareAuthenticationLevel.mjs";
 export { default as compareAuthorityKeyIdentifier } from "./lib/comparators/compareAuthorityKeyIdentifier.mjs";
 export { compareElements } from "./lib/comparators/compareElements.mjs";
-export { compareGeneralNames } from "./lib/comparators/compareGeneralNames.mjs";
 export { default as compareGeneralSubtrees } from "./lib/comparators/compareGeneralSubtrees.mjs";
 export { compareGeneralSubtree } from "./lib/comparators/compareGeneralSubtree.mjs";
-export { compareHolder } from "./lib/comparators/compareHolder.mjs";
-export { compareIssuerSerial } from "./lib/comparators/compareIssuerSerial.mjs";
 export {
     compareNameConstraintsSyntax,
     type CompareNameConstraintsSyntaxOptions,
