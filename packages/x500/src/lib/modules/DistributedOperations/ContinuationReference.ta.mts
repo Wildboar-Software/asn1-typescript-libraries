@@ -4,6 +4,7 @@ import {
     ASN1TagClass as _TagClass,
     type BOOLEAN,
     type INTEGER,
+    type OCTET_STRING,
     type OPTIONAL,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
@@ -24,6 +25,7 @@ import {
 } from "../DistributedOperations/OperationProgress.ta.mjs";
 import {
     type ReferenceType,
+    ReferenceType_cross,
     _decode_ReferenceType,
     _encode_ReferenceType,
     _enum_for_ReferenceType,
@@ -33,6 +35,36 @@ import {
     _decode_Name,
     _encode_Name,
 } from "../InformationFramework/Name.ta.mjs";
+import { OperationProgress_nameResolutionPhase_notStarted } from "./OperationProgress-nameResolutionPhase.ta.mjs";
+import { PresentationAddress } from "../SelectedAttributeTypes/PresentationAddress.ta.mjs";
+import {
+    asDITAscending,
+    atavFromStringX520,
+    rdnSequenceFromStringX520,
+    toDITDescending,
+    type ParseAttributeTypeAndValue,
+} from "@wildboar/dn";
+
+/**
+ * @summary Extract a DN (as a string) from an LDAP URL
+ * @description
+ * 
+ * This returns the DN with the URI escapes undone, but not reversed. If this is
+ * used in X.500 directory applications, the string will need to be reversed!
+ * 
+ * @param url The LDAP URL to parse
+ * @returns The DN, which will be an empty string if not a valid LDAP URL.
+ */
+function extractDistinguishedNameFromLdapUrl(url: string): string {
+    const start = url.indexOf("/", 7);
+    if (start === -1) {
+        return "";
+    }
+    const end = url.indexOf("?", start);
+    const raw = url.slice(start + 1, end === -1 ? undefined : end);
+    return decodeURIComponent(raw);
+}
+
 /**
  * @summary ContinuationReference
  * @description
@@ -278,6 +310,102 @@ export class ContinuationReference {
      */
 
     public static _enum_for_referenceType: typeof _enum_for_ReferenceType = _enum_for_ReferenceType;
+
+    /**
+     * @summary Converts LDAP referral URIs into an X.500 `ContinuationReference`
+     * @description
+     *
+     * Converts LDAP referral URIs into an X.500 `ContinuationReference`. This
+     * procedure is defined in ITU-T Recommendation X.518 (2019), Section
+     * 20.7.2.
+     *
+     * @param urls The LDAP referral URIs to be converted
+     * @param parseAtav Function for parsing attribute types and values from the
+     *  LDAP DN.
+     * @returns An X.500 `ContinuationReference`
+     * @public
+     * @static
+     * @method
+     */
+    public static fromLdapURLs (
+        urls: (string | OCTET_STRING)[],
+        parseAtav?: ParseAttributeTypeAndValue,
+    ): ContinuationReference {
+        // TODO: Report this ambiguity: it is unclear what to do if all the LDAP
+        // URLs do not have the same DN.
+        const url0 = urls[0] ?? "https://url.invalid/";
+        const url0string: string = typeof url0 === "string"
+            ? url0
+            : Buffer.from(url0).toString("utf-8")
+            ;
+        const ldapdnstr = extractDistinguishedNameFromLdapUrl(url0string);
+        const ldapdn = asDITAscending(rdnSequenceFromStringX520(ldapdnstr, parseAtav));
+        const targetObject = toDITDescending(ldapdn);
+        return new ContinuationReference(
+            /*
+            "The targetObject component shall hold the converted distinguished
+            name held in the LDAP referral. If this name is not included in the
+            referral, then this component shall be an empty sequence."
+            */
+            {
+                rdnSequence: targetObject,
+            },
+            undefined, // "The aliasedRDNs component shall be absent."
+            new OperationProgress(
+                // "nameResolutionPhase component shall be set to notStarted"
+                OperationProgress_nameResolutionPhase_notStarted,
+                // nextRDNToBeResolved component shall be absent
+                undefined,
+            ),
+            undefined, // The rdnsResolved component shall be absent.
+            // "The referenceType component shall be set to cross."
+            ReferenceType_cross,
+            /*
+            "The accessPoint component shall hold a single AccessPointInformation
+            value with a single MasterOrShadowAccessPoint value"
+            */
+            [
+                new AccessPointInformation(
+                    {
+                        // "the ae-title component shall be an empty distinguished name;"
+                        rdnSequence: [], 
+                    },
+                    /*
+                    "the address component shall have the pSelector, sSelector
+                    and the tSelector subcomponents absent"
+                    */
+                    new PresentationAddress(
+                        undefined,
+                        undefined,
+                        undefined,
+                        urls
+                            /* This NSAP format that carries a URI is defined in
+                            ITU-T Recommendation X.519 (2019), Section 11.4. */
+                            .map((uri) => new Uint8Array([
+                                0xFF, // AFI
+                                0x00, // IDI (only 0 is defined)
+                                0x01, // IDI (non-OSI URL; LDAP or IDM specifically named)
+                                ...(
+                                    (typeof uri === "string")
+                                        ? Buffer.from(uri, "utf-8")
+                                        : uri
+                                ),
+                            ])),
+                    ),
+                    undefined, // unspecified
+                    undefined, // "The category component shall take the value master or be absent"
+                    undefined, // "The chainingRequired component shall take the value FALSE or be absent."
+                    undefined, // Not explicit, but obviously no additionalPoints.
+                ),
+            ],
+            // TODO: Report error. Specification literally says: "The entryOnly
+            // components." Not clear what this means.
+            undefined,
+            undefined, // "The exclusions component shall be absent."
+            false, // "The returnToDUA component shall have the value FALSE or be absent."
+            undefined, // nameResolveOnMaster is not mentioned in the specification.
+        );
+    }
 }
 
 /**
