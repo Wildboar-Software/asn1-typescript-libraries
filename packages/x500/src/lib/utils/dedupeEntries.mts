@@ -1,5 +1,4 @@
 import type { EntryInformation } from "../modules/DirectoryAbstractService/EntryInformation.ta.mjs";
-import { _encode_DistinguishedName } from "../modules/InformationFramework/DistinguishedName.ta.mjs";
 import { chooseEntry } from "./chooseEntry.mjs";
 import { nameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
 
@@ -20,7 +19,7 @@ import { nameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
  * @returns The de-duplicated entries
  * @function
  */
-function dedupeEntries (
+export function dedupeEntries (
     entries: EntryInformation[] | IterableIterator<EntryInformation>,
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): IterableIterator<EntryInformation> {

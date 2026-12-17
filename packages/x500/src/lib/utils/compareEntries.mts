@@ -3,6 +3,7 @@ import type { EntryInformation_information_Item } from "../modules/DirectoryAbst
 import type { EntryInformation } from "../modules/DirectoryAbstractService/EntryInformation.ta.mjs";
 import type { SortKey } from "../modules/DirectoryAbstractService/SortKey.ta.mjs";
 import type { Matcher } from "../types/matching.mjs";
+import { compareOrderingValues } from "./compareOrderingValues.mjs";
 
 const MAX_SORT_KEYS: number = 3;
 const A_COMES_FIRST: number = -1;
@@ -18,7 +19,7 @@ const A_AND_B_EQUAL: number = 0;
  * they are equal. This logic was purposefully chosen so that this function
  * could be used as a predicate in the `Array.sort()` method.
  *
- * @param ctx The context object
+ * @param getMatcher Lookup of an ordering matcher by type or rule OID
  * @param a One entry
  * @param b The other entry
  * @param sortKeys The sort keys from the paging request
@@ -49,9 +50,7 @@ export function compareEntries (
             ]
             : [];
     };
-    const matcher = sortKey.orderingRule
-        ? ctx.orderingMatchingRules.get(sortKey.orderingRule.toString())?.matcher
-        : getOrderingMatcherGetter(ctx)(sortKey.type_);
+    const matcher = getMatcher(sortKey.orderingRule ?? sortKey.type_);
     if (!matcher) {
         /**
          * In X.500 directories, supporting sorting is entirely optional. There
@@ -63,7 +62,7 @@ export function compareEntries (
     }
     const sortValues = (a: ASN1Element, b: ASN1Element): number => {
         try {
-            return matcher(a, b) * (reverse ? -1 : 1);
+            return (compareOrderingValues(matcher, sortKey.type_, a, b) ?? 0) * (reverse ? -1 : 1);
         } catch {
             return A_AND_B_EQUAL;
         }
@@ -79,7 +78,7 @@ export function compareEntries (
     }
     if (aValue && bValue) {
         try {
-            const result: number = matcher(aValue, bValue) * (reverse ? -1 : 1);
+            const result: number = (compareOrderingValues(matcher, sortKey.type_, aValue, bValue) ?? 0) * (reverse ? -1 : 1);
             if (result !== 0) {
                 return result;
             }

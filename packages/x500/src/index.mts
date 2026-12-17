@@ -220,6 +220,18 @@ export {
     extensions,
 } from './lib/dap/extensions.mjs';
 export { sort as sortEntries } from './lib/dap/sort.mjs';
+export { getAttributeTypeFromEntryModification } from "./lib/dap/getAttributeTypeFromEntryModification.mjs";
+export { getListEntryCount } from "./lib/dap/getListEntryCount.mjs";
+export { getSearchEntryCount } from "./lib/dap/getSearchEntryCount.mjs";
+export { aaaIsImproperSubset, checkAttributeAssignments, checkIfAllValuesAreAllowed } from "./lib/pmi/aaaIsImproperSubset.mjs";
+export { applyMappingsToAttributes } from "./lib/pmi/applyAttributeMappings.mjs";
+export { chooseEntry } from "./lib/utils/chooseEntry.mjs";
+export { chooseSubordinate } from "./lib/utils/chooseSubordinate.mjs";
+export { compareEntries } from "./lib/utils/compareEntries.mjs";
+export { compareSubordinates } from "./lib/utils/compareSubordinates.mjs";
+export { dedupeEntries } from "./lib/utils/dedupeEntries.mjs";
+export { dedupeSubordinates } from "./lib/utils/dedupeSubordinate.mjs";
+export { getTargetObjectFromRequest } from "./lib/utils/getTargetObjectFromRequest.mjs";
 export * from './lib/errors.mjs';
 
 export {

@@ -1,27 +1,7 @@
 import {
-    ObjectIdentifier,
-    DERElement,
-    ASN1TagClass,
-    ASN1UniversalType,
-    ASN1Construction,
-} from "@wildboar/asn1";
-import {
     lexSubtreeSpec,
     type ParsedSubtreeSpecification,
 } from "./lexSubtreeSpec.mjs";
-import {
-    AttributeTypeAndValue,
-} from "@wildboar/dn";
-
-function utf8 (str: string): DERElement {
-    return new DERElement(
-        ASN1TagClass.universal,
-        ASN1Construction.primitive,
-        ASN1UniversalType.utf8String,
-        str,
-    );
-}
-
 // I made all of these "as const" so you could hover over them and see their values. You're welcome.
 const ss00 = '{  }' as const;
 const ss01 = '{ base "C=US" }' as const;
@@ -64,7 +44,7 @@ const testCases: TestCase[] = [
     ],
     [
         ss01,
-        { base: "c=US" },
+        { base: "C=US" },
     ],
     [
         ss02,
@@ -72,135 +52,113 @@ const testCases: TestCase[] = [
     ],
     [
         ss03,
-        {},
+        { base: "C=US" },
     ],
     [
         ss04,
-        { base: "c=US", minimum: 3 },
+        { base: "C=US", minimum: 3 },
     ],
     [
         ss05,
-        { base: "c=US", minimum: 3, maximum: 4 },
+        { base: "C=US", minimum: 3, maximum: 4 },
     ],
     [
         ss06,
-        { base: "c=US", maximum: 4 },
+        { base: "C=US", maximum: 4 },
     ],
     [
         ss07,
-        { base: "c=US", specificExclusions: [] },
+        { base: "C=US", specificExclusions: [] },
     ],
     [
         ss08,
-        { base: "c=US", specificExclusions: [] },
+        { base: "C=US", specificExclusions: [] },
     ],
     [
         ss09,
-        null, null, null, null, null
+        { base: "C=US", specificExclusions: [{ chopBefore: "C=US" }] },
     ],
     [
         ss10,
-        null, null, null, null, null
+        { base: "C=US", specificExclusions: [{ chopAfter: "C=US" }] },
     ],
     [
         ss11,
-        null,
-        [
-            {
-                chopBefore: [[ new AttributeTypeAndValue(
-                    ObjectIdentifier.fromParts([ 2, 4, 3, 6 ]),
-                    utf8("US"),
-                ) ]],
-            },
-            {
-                chopAfter: [[ new AttributeTypeAndValue(
-                    ObjectIdentifier.fromParts([ 2, 4, 3, 6 ]),
-                    utf8("DE"),
-                ) ]],
-            },
-            {
-                chopAfter: [[ new AttributeTypeAndValue(
-                    ObjectIdentifier.fromParts([ 2, 4, 3, 6 ]),
-                    utf8("FR"),
-                ) ]],
-            },
-        ],
-        null, null, null
+        { specificExclusions: [
+            { chopBefore: "C=US" },
+            { chopAfter: "C=DE" },
+            { chopAfter: "C=FR" },
+        ] },
     ],
     [
         ss12,
-        [], null, null, null, null
+        { base: "" },
     ],
     [
         ss13,
-        [], null, null, null, null
+        { base: "" },
     ],
     [
         ss14,
-        null, null, null, null, null
+        { base: '"CN=US' },
     ],
     [
         ss15,
-        null, null, null, null, { item: ObjectIdentifier.fromParts([ 1, 2, 3, 4 ]) }
+        { specificationFilter: { item: "1.2.3.4" } },
     ],
     [
         ss16,
-        null, null, null, null, { and: [ { item: ObjectIdentifier.fromParts([ 1, 2, 3, 4 ]) } ]}
+        { specificationFilter: { and: [{ item: "1.2.3.4" }] } },
     ],
     [
         ss17,
-        null, null, null, null, { or: [ { item: ObjectIdentifier.fromParts([ 1, 2, 3, 4 ]) } ]}
+        { specificationFilter: { or: [{ item: "1.2.3.4" }] } },
     ],
     [
         ss18,
-        null, null, null, null, { not: { item: ObjectIdentifier.fromParts([ 1, 2, 3, 4 ]) } }
+        { specificationFilter: { not: { item: "1.2.3.4" } } },
     ],
     [
         ss19,
-        null, null, null, null, null
+        { specificationFilter: { and: [
+            { item: "1.2.3.4" },
+            { or: [{ not: { item: "1.2.4.5" } }, { and: [{ not: { item: "1.2.3.3" } }] }] },
+        ] } },
     ],
     [
         ss20,
-        null, null, null, null, null
+        { specificationFilter: { and: [
+            { item: "1.2.3.4" },
+            { or: [{ not: { item: "1.2.4.5" } }, { and: [{ not: { item: "1.2.3.3" } }] }] },
+        ] } },
     ],
     [
         ss21,
-        null, null, null, null, null
+        { base: "C=minimum 3" },
     ],
     [
         ss22,
-        null, null, null, null, null
+        { base: 'C="minimum\\, maximum 3"' },
     ],
     [
         ss23,
-        null, null, null, null, null
+        { base: 'C="minimum\\, \\"maximum 3"' },
     ],
     [
         ss24,
-        null, null, null, null, null
+        { base: "C={ chopBefore" },
     ],
     [
         ss25,
-        null, null, null, null, null
+        { base: 'C={ chopAfter:"C=DE" }' },
     ],
     [
         ss26,
-        null, null, null, null, null
+        { base: 'C={ chopAfter:"C=DE" }' },
     ],
     [
         ss27,
-        null,
-        [
-            {
-                chopAfter: [[ new AttributeTypeAndValue(
-                    ObjectIdentifier.fromParts([ 2, 4, 3, 6 ]),
-                    utf8('chopBefore:"C=US"'),
-                ) ]],
-            },
-        ],
-        null,
-        null,
-        null,
+        { specificExclusions: [{ chopAfter: 'C=chopBefore:"C=US"' }] },
     ],
 ];
 

@@ -26,6 +26,12 @@
  */
 export { default as filterToString } from "./lib/filterToString.mjs";
 export { default as filterFromString } from "./lib/filterFromString.mjs";
+export {
+    lexSubtreeSpec,
+    type ParsedSubtreeSpecification,
+    type ParsedSpecificExclusion,
+    type ParsedRefinement,
+} from "./lib/lexSubtreeSpec.mjs";
 export type { DescInfo } from "./lib/types/DescInfo.mjs";
 export type { InfoObjectClassName } from "./lib/types/InfoObjectClassName.mjs";
 export type { default as LDAPSyntaxDecoder } from "./lib/types/LDAPSyntaxDecoder.mjs";

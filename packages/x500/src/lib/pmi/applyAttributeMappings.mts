@@ -6,13 +6,12 @@ import {
 import type {
     AttributeMappings,
     AttributeMappings_Item_typeValueMappings,
-} from "@wildboar/x500/AttributeCertificateDefinitions";
-import {
-    compareElements,
-    type EqualityMatcher,
-} from "@wildboar/x500";
+} from "../modules/AttributeCertificateDefinitions/index.mjs";
+import { compareElements } from "../comparators/compareElements.mjs";
+import type { EqualityMatcher } from "../types/matching.mjs";
 import { ASN1Element } from "@wildboar/asn1";
-import type { AttributeType } from "@wildboar/x500/InformationFramework";
+import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
+import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
 
 // Just for shorter lines.
 type ValueMap = AttributeMappings_Item_typeValueMappings;
@@ -151,14 +150,17 @@ function* applyMappingsToAttributes (
             const mappedValue = remoteToLocal
                 ? valueMapping.local.value
                 : valueMapping.remote.value;
-            const matcher = getEqualityMatcher(unmappedType) ?? compareElements;
+            const matcher = getEqualityMatcher(unmappedType);
+            const matches = (assertion: ASN1Element): boolean => matcher
+                ? matcher(assertion, new AttributeTypeAndValue(unmappedType, unmappedValue), getEqualityMatcher) === true
+                : compareElements(assertion, unmappedValue);
             let newValue: ASN1Element | undefined;
             const newValuesWithContext: Attribute_valuesWithContext_Item[] = [];
             for (const attr of attrs) {
                 if (!newValue) { // Idempotence.
                     for (const value of attr.values) {
                         try {
-                            if (matcher(value, unmappedValue, getEqualityMatcher)) {
+                            if (matches(value)) {
                                 newValue = mappedValue;
                                 break;
                             }
@@ -173,7 +175,7 @@ function* applyMappingsToAttributes (
                 not match the same value but with a context attached. */
                 for (const vwc of attr.valuesWithContext ?? []) {
                     try {
-                        if (matcher(vwc.value, unmappedValue, getEqualityMatcher)) {
+                        if (matches(vwc.value)) {
                             const newVWC = new Attribute_valuesWithContext_Item(
                                 mappedValue,
                                 vwc.contextList,

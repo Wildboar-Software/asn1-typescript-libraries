@@ -148,18 +148,15 @@ function lexRefinement (input: string): RefinementLexingReturn {
 }
 
 /**
- * @summary A higher-order function that returns a function that can parse LDAP subtree specifications
+ * @summary Lex an LDAP subtree specification
  * @description
  *
- * This is a higher order function that takes a context object and returns a
- * function that can be used to parse an LDAP subtree specification. The
- * returned function takes the string form of the LDAP value as an input and
- * produces an X.500 `SubtreeSpecification`.
+ * Returns names and object identifiers as strings for the caller to resolve.
  *
  * @see https://datatracker.ietf.org/doc/html/rfc3672#appendix-A
  *
  * @param text The input text to parse
- * @returns A function that can parse an LDAP subtree specification
+ * @returns The parsed components
  * @function
  */
 export
@@ -169,10 +166,11 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
     }
     const toParse = text.slice(1, -1).trim();
     let index: number = 0;
-    let base: string = "";
+    let base: string | undefined;
     const spex: string[] = [];
-    let min: number = 0;
-    let max: number = Infinity;
+    let hasSpecificExclusions = false;
+    let min: number | undefined;
+    let max: number | undefined;
     let specificationFilter: ParsedRefinement | undefined;
 
     const skipOverWhitespace = () => {
@@ -227,6 +225,7 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
 
     // specificExclusions
     if (toParse.slice(index, index + SPEX_STRING.length) === SPEX_STRING) {
+        hasSpecificExclusions = true;
         index += SPEX_STRING.length;
         skipOverWhitespace();
         if (toParse.charAt(index) !== "{") {
@@ -308,19 +307,19 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
         skipOverWhitespace();
         const remaining = toParse.slice(index).trimEnd();
         const { refinement, charsRead } = lexRefinement(remaining);
-        if (index + charsRead !== text.length) {
+        if (index + charsRead !== toParse.length) {
             throw new Error("malformed SubtreeSpecification ldap string: trailing data");
         }
         specificationFilter = refinement;
     }
 
     return {
-        base,
-        specificationFilter,
-        minimum: min,
-        maximum: max,
-        specificExclusions: spex.length
-            ? spex.map((s: string): ParsedSpecificExclusion => {
+        ...(base !== undefined && { base }),
+        ...(specificationFilter !== undefined && { specificationFilter }),
+        ...(min !== undefined && { minimum: min }),
+        ...(max !== undefined && { maximum: max }),
+        ...(hasSpecificExclusions && { specificExclusions:
+            spex.map((s: string): ParsedSpecificExclusion => {
                 const indexOfColon: number = s.indexOf(":");
                 if (indexOfColon < 0) {
                     throw new Error("35483894-7f3a-41c0-b7ca-784b5f1da870");
@@ -337,7 +336,6 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
                 } else {
                     throw new Error("a427ec8a-ef4a-4257-97ea-58a7b04ff538");
                 }
-            })
-            : undefined,
+            }) }),
     };
 }

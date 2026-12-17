@@ -1,12 +1,12 @@
 import type {
     DistinguishedName,
 } from "../modules/InformationFramework/DistinguishedName.ta.mjs";
-import type { Request } from "@wildboar/x500";
+import type { Request } from "../types/Request.mjs";
 import type {
     ChainingArguments,
 } from "../modules/DistributedOperations/ChainingArguments.ta.mjs";
-import { getOptionallyProtectedValue } from "@wildboar/x500";
-import { compareCode } from "@wildboar/x500";
+import { getOptionallyProtectedValue } from "./getOptionallyProtectedValue.mjs";
+import { compareCode } from "./compareCode.mjs";
 import { abandon } from "../modules/DirectoryAbstractService/abandon.oa.mjs";
 import { administerPassword } from "../modules/DirectoryAbstractService/administerPassword.oa.mjs";
 import { addEntry } from "../modules/DirectoryAbstractService/addEntry.oa.mjs";

@@ -3,23 +3,28 @@ import type {
     AllowedAttributeAssignments,
     AllowedAttributeAssignments_Item,
     AllowedAttributeAssignments_Item_attributes_Item as AAAAttrItem,
-} from "@wildboar/x500/AttributeCertificateDefinitions";
-import { Attribute } from "@wildboar/pki-stub";
+} from "../modules/AttributeCertificateDefinitions/index.mjs";
+import { Attribute, AttributeTypeAndValue } from "@wildboar/pki-stub";
 import { type DotDelimitedOidString } from "@wildboar/asn1";
 import { GeneralNameTrie } from "@wildboar/gn";
-import { directoryStringToString, type EqualityMatcher } from "@wildboar/x500";
-import { Context } from "@wildboar/x500/InformationFramework";
+import { directoryStringToString } from "../stringifiers/directoryStringToString.mjs";
+import type { EqualityMatcher } from "../types/matching.mjs";
+import { Context } from "../modules/InformationFramework/Context.ta.mjs";
 import {
     temporalContext,
     ldapAttributeOptionContext,
     localeContext,
     _encode_Period,
     languageContext,
-} from "@wildboar/x500/SelectedAttributeTypes";
+} from "../modules/SelectedAttributeTypes/index.mjs";
 import { subHours } from "date-fns";
 import { normalizePeriod } from "../utils/normalizePeriod.mjs";
 import { DER } from "@wildboar/asn1/functional";
-import { getDistinguishedValueKey } from "@wildboar/dn";
+import { attributeTypeAndValueToKey } from "@wildboar/dn";
+
+function getDistinguishedValueKey(type: OBJECT_IDENTIFIER, value: ASN1Element): string {
+    return attributeTypeAndValueToKey(new AttributeTypeAndValue(type, value));
+}
 
 /**
  * @summary Convert context values to strings for efficient many-to-many comparisons.
@@ -141,7 +146,6 @@ function* getContextValueKeys(
     return;
 }
 
-// TODO: Move this to @wildboar/x500?
 /**
  * @summary Checks a list of contexts against those allowed
  * @description
@@ -261,7 +265,7 @@ function useMatcherToCompareValues(
     for (const value of attr.values) {
         const matched: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(value, v, getEqualityMatcher);
+                return equalityMatcher(value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -273,7 +277,7 @@ function useMatcherToCompareValues(
     for (const vwc of attr.valuesWithContext ?? []) {
         const matchedContextless: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(vwc.value, v, getEqualityMatcher);
+                return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -285,7 +289,7 @@ function useMatcherToCompareValues(
         const allowedVWCs = (allowed.valuesWithContext ?? [])
             .filter((avwc) => {
                 try {
-                    return equalityMatcher(vwc.value, avwc.value, getEqualityMatcher);
+                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, avwc.value), getEqualityMatcher) === true;
                 } catch {
                     return false;
                 }
@@ -521,7 +525,6 @@ function indexAAAItems(
     return [allowedTypes, allowedValues];
 }
 
-// TODO: Move to @wildboar/x500
 /**
  * @summary Check if attributes comply with a list of allowed attribute types and values
  * @description
