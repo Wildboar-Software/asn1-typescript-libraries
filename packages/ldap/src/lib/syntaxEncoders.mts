@@ -545,6 +545,7 @@ const rdn: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
 export
 const dn: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const r = _decode_RDNSequence(value);
+    r.reverse(); // Remember, we have to reverse an LDAP DN to obtain an X.500 DN.
     // Using toLdapString() ensures that only IANA-registered LDAP attribute
     // types are displayed using textual names.
     const s = rdnSequenceToString(r, (atav) => atav.toLdapString());

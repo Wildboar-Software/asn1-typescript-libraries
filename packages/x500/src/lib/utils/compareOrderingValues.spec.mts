@@ -1,7 +1,5 @@
 import { ObjectIdentifier } from "@wildboar/asn1";
 import { DER, _encodeInteger } from "@wildboar/asn1/functional";
-import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
-import { MATCH_FLAG_ORDERING_GREATER, type Matcher } from "../types/matching.mjs";
 import { compareOrderingValues } from "./compareOrderingValues.mjs";
 
 const type = ObjectIdentifier.fromString("1.2.3.4");
