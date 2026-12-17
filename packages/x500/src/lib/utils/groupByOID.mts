@@ -1,6 +1,4 @@
-import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
-
-type IndexableOID = string;
+import type { OBJECT_IDENTIFIER, DotDelimitedOidString } from "@wildboar/asn1";
 
 /**
  * @summary Group items into a map by their OID
@@ -17,9 +15,9 @@ type IndexableOID = string;
 export
 function groupByOID <T>(
     items: T[],
-    oidGetter: (item: T) => OBJECT_IDENTIFIER | string,
-): Map<IndexableOID, T[]> {
-    const result: Map<IndexableOID, T[]> = new Map();
+    oidGetter: (item: T) => OBJECT_IDENTIFIER | DotDelimitedOidString,
+): Map<DotDelimitedOidString, T[]> {
+    const result: Map<DotDelimitedOidString, T[]> = new Map();
     for (const item of items) {
         const oid = oidGetter(item);
         const oidstr = (typeof oid === "object")
