@@ -39,6 +39,7 @@ type ValueMap = AttributeMappings_Item_typeValueMappings;
  * duplicate attribute values. The reason for this laziness in design is that
  * uniqueness might not be needed, so deduplicating might incur an unnecessary
  * cost.
+ * Value mappings may be many-to-many (X.509 (2019), 17.6.2.2, Note 1).
  *
  * None of the input parameters are mutated. The `attrsByType` parameter is a
  * map instead of an array because quick random lookups of attributes are needed
@@ -78,7 +79,7 @@ type ValueMap = AttributeMappings_Item_typeValueMappings;
  * @param mappings The mappings of attribute types or values to apply
  * @param attributeValueIndexer A function that generates the same string for
  *  two attribute values of the same type that match according to that type's
- *  equality matching rule
+ *  equality matching rule, and different strings for values that do not match
  * @param getEqualityMatcher A function that takes an attribute type object
  *  identifier and returns a function that matches values of that type according
  *  to that attribute type's equality matching rule
@@ -197,14 +198,19 @@ function* applyMappingsToAttributes (
                 );
             }
         } else {
-            const unmappedValuesIndex: Map<string, AttributeMappings_Item_typeValueMappings> = new Map();
+            const unmappedValuesIndex: Map<string, AttributeMappings_Item_typeValueMappings[]> = new Map();
             for (const mapping of valueMappings) {
                 const unmappedValue = remoteToLocal
                     ? mapping.remote.value
                     : mapping.local.value;
                 try {
                     const unmappedKey = attributeValueIndexer(unmappedType, unmappedValue);
-                    unmappedValuesIndex.set(unmappedKey, mapping);
+                    const existing = unmappedValuesIndex.get(unmappedKey);
+                    if (existing) {
+                        existing.push(mapping);
+                    } else {
+                        unmappedValuesIndex.set(unmappedKey, [mapping]);
+                    }
                 } catch {
                     continue;
                 }
@@ -217,44 +223,48 @@ function* applyMappingsToAttributes (
                     } catch {
                         continue;
                     }
-                    const mapping = unmappedValuesIndex.get(key);
-                    if (!mapping) {
+                    const matchingMappings = unmappedValuesIndex.get(key);
+                    if (!matchingMappings) {
                         continue;
                     }
-                    const newType = remoteToLocal
-                        ? mapping.local.type_
-                        : mapping.remote.type_;
-                    const newValue = remoteToLocal
-                        ? mapping.local.value
-                        : mapping.remote.value;
-                    yield new Attribute(
-                        newType,
-                        [ newValue ],
-                    );
+                    for (const mapping of matchingMappings) {
+                        const newType = remoteToLocal
+                            ? mapping.local.type_
+                            : mapping.remote.type_;
+                        const newValue = remoteToLocal
+                            ? mapping.local.value
+                            : mapping.remote.value;
+                        yield new Attribute(
+                            newType,
+                            [ newValue ],
+                        );
+                    }
                 }
                 for (const vwc of attr.valuesWithContext ?? []) {
                     const key = attributeValueIndexer(attr.type_, vwc.value);
-                    const mapping = unmappedValuesIndex.get(key);
-                    if (!mapping) {
+                    const matchingMappings = unmappedValuesIndex.get(key);
+                    if (!matchingMappings) {
                         continue;
                     }
-                    const newType = remoteToLocal
-                        ? mapping.local.type_
-                        : mapping.remote.type_;
-                    const newValue = remoteToLocal
-                        ? mapping.local.value
-                        : mapping.remote.value;
-                    yield new Attribute(
-                        newType,
-                        [],
-                        [
-                            new Attribute_valuesWithContext_Item(
-                                newValue,
-                                vwc.contextList,
-                                vwc._unrecognizedExtensionsList,
-                            ),
-                        ],
-                    );
+                    for (const mapping of matchingMappings) {
+                        const newType = remoteToLocal
+                            ? mapping.local.type_
+                            : mapping.remote.type_;
+                        const newValue = remoteToLocal
+                            ? mapping.local.value
+                            : mapping.remote.value;
+                        yield new Attribute(
+                            newType,
+                            [],
+                            [
+                                new Attribute_valuesWithContext_Item(
+                                    newValue,
+                                    vwc.contextList,
+                                    vwc._unrecognizedExtensionsList,
+                                ),
+                            ],
+                        );
+                    }
                 }
             }
         }
