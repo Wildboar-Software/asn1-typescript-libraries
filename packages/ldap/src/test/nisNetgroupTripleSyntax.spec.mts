@@ -4,7 +4,7 @@ import {
     BERElement,
     type ASN1Element,
 } from "@wildboar/asn1";
-import { _encodeNumericString, BER } from "@wildboar/asn1/functional";
+import { BER } from "@wildboar/asn1/functional";
 import { nisNetgroupTripleSyntax as decodeWithContext } from "../lib/syntaxDecoders.mjs";
 import { nisNetgroupTripleSyntax as encodeWithContext } from "../lib/syntaxEncoders.mjs";
 import { _encodeIA5String } from "@wildboar/asn1/functional";
@@ -46,10 +46,11 @@ describe("nisNetgroupTripleSyntax", () => {
 
     it.each([
         [ 0, 3, "(host01,jwilbur,example.com)" ],
-        [ 1, 3, "(-,jwilbur,example.com)" ],
-        [ 1, 2, "(-,jwilbur,-)" ],
-        [ 0, 1, "(host01,-,-)" ],
-        [ 2, 3, "(-,-,example.com)" ],
+        [ 1, 3, "(,jwilbur,example.com)" ],
+        [ 1, 2, "(,jwilbur,)" ],
+        [ 0, 1, "(host01,,)" ],
+        [ 2, 3, "(,,example.com)" ],
+        [ 0, 0, "(,,)" ],
     ])("encodes correctly", (start, end, expected) => {
         const input = BERElement.fromSequence(components.slice(start, end));
         const outbuf = encodeBPS(input);

@@ -480,6 +480,16 @@ const bootParameterSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Ui
  * ```text
  * (host01,jwilbur,example.com)
  * ```
+ *
+ * In traditional netgroup usage, an empty field is a wildcard, whereas `-`
+ * denotes no valid value. For host and user fields, `-` can still match a
+ * wildcarded membership query; applications may interpret triples differently.
+ * See [FreeBSD netgroup(5)](https://man.freebsd.org/cgi/man.cgi?query=netgroup&sektion=5)
+ * and [Solaris netgroup(5)](https://docs.oracle.com/cd/E88353_01/html/E37852/netgroup-5.html).
+ *
+ * RFC 2307 does not specify how these text forms map to the optional ASN.1
+ * fields. This encoder emits an absent field as empty and preserves a present
+ * IA5String containing `-`, matching the decoder's mapping.
  * 
  * And the RFC states that these get translated to X.500 directories as:
  * 
@@ -494,7 +504,7 @@ const bootParameterSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Ui
 export
 const nisNetgroupTripleSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const els = value.sequence;
-    if (els.length > 3 || els.length === 0) {
+    if (els.length > 3) {
         throw new Error("malformed NisNetgroupTripleSyntax: invalid number of components");
     }
     let h: ASN1Element | undefined;
@@ -519,9 +529,9 @@ const nisNetgroupTripleSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {})
         }
     }
     // Validation is done as part of decoding.
-    const hostname: string = h?.inner.ia5String.replaceAll(",", "") ?? "-";
-    const username: string = u?.inner.ia5String.replaceAll(",", "") ?? "-";
-    const domainname: string = d?.inner.ia5String.replaceAll(",", "") ?? "-";
+    const hostname: string = h?.inner.ia5String.replaceAll(",", "") ?? "";
+    const username: string = u?.inner.ia5String.replaceAll(",", "") ?? "";
+    const domainname: string = d?.inner.ia5String.replaceAll(",", "") ?? "";
     const str = [ hostname, username, domainname ].join(",");
     return Buffer.from(`(${str})`, "ascii");
 };

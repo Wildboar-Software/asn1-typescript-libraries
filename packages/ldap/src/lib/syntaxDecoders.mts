@@ -799,6 +799,16 @@ const bootParameterSyntax: LDAPSyntaxDecoder = (_desc, value, _options = {}): AS
  * ```text
  * (host01,jwilbur,example.com)
  * ```
+ *
+ * In traditional netgroup usage, an empty field is a wildcard, whereas `-`
+ * denotes no valid value. For host and user fields, `-` can still match a
+ * wildcarded membership query; applications may interpret triples differently.
+ * See [FreeBSD netgroup(5)](https://man.freebsd.org/cgi/man.cgi?query=netgroup&sektion=5)
+ * and [Solaris netgroup(5)](https://docs.oracle.com/cd/E88353_01/html/E37852/netgroup-5.html).
+ *
+ * RFC 2307 does not specify how these text forms map to the optional ASN.1
+ * fields. This decoder omits an empty field and encodes `-` as a present
+ * IA5String, preserving the distinction.
  * 
  * And the RFC states that these get translated to X.500 directories as:
  * 
@@ -820,7 +830,7 @@ const nisNetgroupTripleSyntax: LDAPSyntaxDecoder = (_desc, value, _options = {})
     const [ hostname, username, domainname ] = substrings;
     const components = new Array<ASN1Element>(3);
     let componentsCount = 0;
-    if (hostname?.length && hostname !== "-") {
+    if (hostname?.length) {
         if (!isIA5String(hostname)) {
             throw new Error("malformed NisNetgroupTripleSyntax: invalid hostname");
         }
@@ -831,7 +841,7 @@ const nisNetgroupTripleSyntax: LDAPSyntaxDecoder = (_desc, value, _options = {})
             _encodeIA5String(hostname, BER),
         );
     }
-    if (username?.length && username !== "-") {
+    if (username?.length) {
         if (!isIA5String(username)) {
             throw new Error("malformed NisNetgroupTripleSyntax: invalid username");
         }
@@ -842,7 +852,7 @@ const nisNetgroupTripleSyntax: LDAPSyntaxDecoder = (_desc, value, _options = {})
             _encodeIA5String(username, BER),
         );
     }
-    if (domainname?.length && domainname !== "-") {
+    if (domainname?.length) {
         if (!isIA5String(domainname)) {
             throw new Error("malformed NisNetgroupTripleSyntax: invalid domainname");
         }
