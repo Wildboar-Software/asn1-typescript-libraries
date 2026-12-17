@@ -10,16 +10,28 @@ import {
     isPrintableCharacter,
     isPrintableString,
     type OBJECT_IDENTIFIER,
+    isIA5String,
+    isDotDelimitedOID,
 } from "@wildboar/asn1";
 import {
     _encodePrintableString,
     _encodeNumericString,
     _encodeUTF8String,
     BER,
+    _encodeIA5String,
+    _encode_explicit,
+    _encodeObjectIdentifier,
 } from "@wildboar/asn1/functional";
 import { decodeLDAPOIDText } from "./decodeLDAPOID.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import { Buffer } from "node:buffer";
+import {
+    attributeTypesAndValues,
+    AttributeTypeAndValue,
+    rdnSequenceFromStringX520,
+    _encode_DistinguishedName,
+} from "@wildboar/dn";
+import type { DescInfo } from "../index.mjs";
 
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_HYPHEN = 0x2d;
@@ -349,7 +361,10 @@ const octetString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Elemen
  */
 export
 const oid: LDAPSyntaxDecoder = (_desc, value, options = {}): ASN1Element => {
-    const text = typeof value === "string" ? value : bytesToBuffer(value).toString("latin1");
+    const text = typeof value === "string"
+        ? value
+        : bytesToBuffer(value).toString("latin1")
+        ;
     let identifier: OBJECT_IDENTIFIER;
     if (/^[A-Za-z]/.test(text)) {
         if (/[^A-Za-z0-9-]/.test(text)) {
@@ -666,3 +681,207 @@ const dnsString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element 
     const str = toText(value, "utf-8");
     return _encodeUTF8String(str, BER);
 };
+
+/**
+ * This is defined in ITU-T Recommendation X.520 (2019), Section 9.1.1.
+ * 
+ * The corresponding X.500 directory syntax is:
+ * 
+ * ```asn1
+ * UtmCoordinates ::= SEQUENCE {
+ *   zone      PrintableString,
+ *   easting   NumericString,
+ *   northing  NumericString }
+ * ```
+ * 
+ * LDAP values look like this:
+ * 
+ * ```text
+ * { zone "31U", easting "45", northing "100" }
+ * ```
+ */
+export
+const utmCoords: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "utf-8");
+    const v = JSON.parse(
+        str
+            .replace("zone", '"zone":')
+            .replace("easting", '"easting":')
+            .replace("northing", '"northing":')
+    );
+    if (
+        typeof v !== "object"
+        || !v
+        || typeof v["zone"] !== "string"
+        || typeof v["easting"] !== "string"
+        || typeof v["northing"] !== "string"
+    ) {
+        throw new Error("2bb01fa9-2280-4b25-9671-f061a85a6c56: malformed utmCoords LDAP string");
+    }
+    const zone = v["zone"];
+    const easting = v["easting"];
+    const northing = v["northing"];
+    if (!zone || !easting || !northing) {
+        throw new Error("a07f0033-ba6e-404b-a664-583fb6ac20a1");
+    }
+    if (
+        (typeof zone !== "string")
+        || (typeof easting !== "string")
+        || (typeof northing !== "string")
+    ) {
+        throw new Error("1c1289c7-c8dd-4a7b-98a0-a1abeeb6482e");
+    }
+    return BERElement.fromSequence([
+        _encodePrintableString(zone, BER),
+        _encodeNumericString(easting, BER),
+        _encodeNumericString(northing, BER),
+    ]);
+};
+
+/**
+ * This is defined in
+ * [IETF RFC 2307](https://datatracker.ietf.org/doc/html/rfc2307#section-2.4)
+ * Section 2.4 as part of the NIS LDAP Schema.
+ * 
+ * LDAP values look like this:
+ * 
+ * ```text
+ * root=fileserver:/export/workstations/client1/root
+ * ```
+ * 
+ * And the RFC states that these get translated to X.500 directories as:
+ * 
+ * ```asn1
+ * BootParameterSyntax ::= SEQUENCE {
+ *     key      IA5String,
+ *     server   IA5String,
+ *     path     IA5String
+ * }
+ * ```
+ */
+export
+const bootParameterSyntax: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
+    const indexOfNextEq = str.indexOf("=");
+    if (indexOfNextEq < 0) {
+        throw new Error("2aaf79ea-5509-4380-bca1-822821123046");
+    }
+    const indexOfNextColon = str.indexOf(":", indexOfNextEq + 1);
+    if (indexOfNextColon < 0) {
+        throw new Error("fde3b2d4-d3af-4c4e-a0ba-071e25bb1f9e");
+    }
+    const key = str.slice(0, indexOfNextEq);
+    const server = str.slice(indexOfNextEq + 1, indexOfNextColon);
+    const path = str.slice(indexOfNextColon + 1);
+    if (!isIA5String(key)) {
+        throw new Error("malformed BootParameterSyntax: invalid character in key");
+    }
+    if (!isIA5String(server)) {
+        throw new Error("malformed BootParameterSyntax: invalid character in server");
+    }
+    if (!isIA5String(path)) {
+        throw new Error("malformed BootParameterSyntax: invalid character in path");
+    }
+    return BERElement.fromSequence([
+        _encodeIA5String(key, BER),
+        _encodeIA5String(server, BER),
+        _encodeIA5String(path, BER),
+    ]);
+};
+
+/**
+ * This is defined in
+ * [IETF RFC 2307](https://datatracker.ietf.org/doc/html/rfc2307#section-2.4)
+ * Section 2.4 as part of the NIS LDAP Schema.
+ * 
+ * LDAP values look like this:
+ * 
+ * ```text
+ * (host01,jwilbur,example.com)
+ * ```
+ * 
+ * And the RFC states that these get translated to X.500 directories as:
+ * 
+ * ```asn1
+ * NisNetgroupTripleSyntax ::= SEQUENCE {
+ *     hostname     [0] IA5String OPTIONAL,
+ *     username     [1] IA5String OPTIONAL,
+ *     domainname   [2] IA5String OPTIONAL
+ * }
+ * ```
+ */
+export
+const nisNetgroupTripleSyntax: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
+    const substrings = str.slice(1, -1).split(",");
+    if (substrings.length !== 3) {
+        throw new Error("malformed NisNetgroupTripleSyntax: not in three parts");
+    }
+    const [ hostname, username, domainname ] = substrings;
+    const components = new Array<ASN1Element>(3);
+    let componentsCount = 0;
+    if (hostname?.length && hostname !== "-") {
+        if (!isIA5String(hostname)) {
+            throw new Error("malformed NisNetgroupTripleSyntax: invalid hostname");
+        }
+        components[componentsCount++] = new BERElement(
+            ASN1TagClass.context,
+            ASN1Construction.constructed,
+            0,
+            _encodeIA5String(hostname, BER),
+        );
+    }
+    if (username?.length && username !== "-") {
+        if (!isIA5String(username)) {
+            throw new Error("malformed NisNetgroupTripleSyntax: invalid username");
+        }
+        components[componentsCount++] = new BERElement(
+            ASN1TagClass.context,
+            ASN1Construction.constructed,
+            1,
+            _encodeIA5String(username, BER),
+        );
+    }
+    if (domainname?.length && domainname !== "-") {
+        if (!isIA5String(domainname)) {
+            throw new Error("malformed NisNetgroupTripleSyntax: invalid domainname");
+        }
+        components[componentsCount++] = new BERElement(
+            ASN1TagClass.context,
+            ASN1Construction.constructed,
+            2,
+            _encodeIA5String(domainname, BER),
+        );
+    }
+    components.length = componentsCount;
+    return BERElement.fromSequence(components);
+};
+
+/**
+ * This is defined in 
+ * [IETF RFC 3687](https://www.rfc-editor.org/info/rfc3687/#section-3.2.2.1),
+ * Section 3.2.2.1.
+ * 
+ * It is an LDAP-formatted Relative Distinguished Name (e.g. `cn=jwilbur`).
+ */
+export
+const rdn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "utf-8");
+    return BERElement.fromSet(
+        Array.from(attributeTypesAndValues(str))
+            .map((atavstr) => AttributeTypeAndValue
+                .fromParsedX520(atavstr)
+                .toBER()),
+    );
+};
+
+export
+const dn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = toText(value, "utf-8");
+    const r = rdnSequenceFromStringX520(str);
+    r.reverse(); // Remember, we have to reverse an LDAP DN to obtain an X.500 DN.
+    return _encode_DistinguishedName(r, BER);
+};
+
+
+// TODO: subtreeSpec

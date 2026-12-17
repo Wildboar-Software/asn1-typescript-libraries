@@ -5,6 +5,7 @@ import {
     type ASN1Element as _Element,
     ASN1TagClass as _TagClass,
     ASN1UniversalType as _UniversalType,
+    BERElement,
     CERElement,
     DERElement,
     type OBJECT_IDENTIFIER,
@@ -672,6 +673,14 @@ export class AttributeTypeAndValue {
         getMatcher?: GetDistinguishedValueMatcher,
     ): boolean | undefined {
         return compareAttributeTypeAndValue(this, other, getMatcher);
+    }
+
+    /**
+     * @summary Convert this ATAV into a BER TLV
+     * @returns The BER TLV for this `AttributeTypeAndValue`
+     */
+    public toBER(): BERElement {
+        return _encode_AttributeTypeAndValue(this, $.BER) as BERElement;
     }
 }
 

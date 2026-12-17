@@ -35,6 +35,7 @@
     "module": "./src/index.mjs",
     "main": "./src/index.mjs",
     "dependencies": {
-        "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.5.3"
+        "@wildboar/asn1": "npm:@jsr/wildboar__asn1@^11.5.3",
+        "@wildboar/dn": "npm:@jsr/wildboar__dn@^2.1.0"
     }
 }

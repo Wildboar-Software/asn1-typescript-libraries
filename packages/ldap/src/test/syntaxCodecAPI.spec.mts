@@ -97,7 +97,7 @@ describe("ADR 0016 LDAP syntax codecs", () => {
         const east = syntaxDecoders.numericString(desc, "123");
         const north = syntaxDecoders.numericString(desc, "456");
         const coordinates = BERElement.fromSequence([zone, east, north]);
-        expect(Buffer.from(syntaxEncoders.utmCoordinates(desc, coordinates, encoderOptions)).toString())
+        expect(Buffer.from(syntaxEncoders.utmCoords(desc, coordinates, encoderOptions)).toString())
             .toBe('{ zone "33U", easting "123", northing "456" }');
     });
 

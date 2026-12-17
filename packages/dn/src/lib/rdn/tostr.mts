@@ -10,8 +10,8 @@ import type { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
  * 
  * This function stringifies a relative distinguished name according to
  * [IETF RFC 4514](https://www.rfc-editor.org/rfc/rfc4514). Each attribute
- * type and value is converted as {@link AttributeTypeAndValue.toString}
- * does, and they are joined with `+` in their existing order.
+ * type and value is converted as {@link AttributeTypeAndValue.toString} does,
+ * and they are joined with `+` in their existing order.
  * 
  * @param rdn The relative distinguished name to stringify.
  * @param stringifyAtav Optional function that replaces conversion of each
