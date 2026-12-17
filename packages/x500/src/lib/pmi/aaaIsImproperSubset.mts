@@ -308,23 +308,32 @@ function useMatcherToCompareValues(
  * @description
  * 
  * Convert all attribute values to strings so that they can be used as keys
- * in a `Map`. This returned `Map` has the corresponding context lists for
- * these attribute values. If duplicate attribute values are found, those
- * without contexts override those with contexts.
+ * in a `Map`. Each key has a list of alternative context lists. An empty
+ * array means that the value is allowed without any context restriction.
+ * Values without contexts override values with contexts.
  * 
  * @param allowed The attribute whose values are allowed.
  * @returns A map of attribute value keys to context lists.
  * 
  * @function
  */
-function indexAllAllowedValues(allowed: Attribute): Map<string, Context[]> {
-    const allowedAndContextLists: Map<string, Context[]> = new Map();
+function indexAllAllowedValues(allowed: Attribute): Map<string, Context[][]> {
+    const allowedAndContextLists: Map<string, Context[][]> = new Map();
     for (const value of allowed.valuesWithContext ?? []) {
         const key = getDistinguishedValueKey(allowed.type_, value.value);
         if (typeof key !== "string") {
             continue; // Malformed value: ignore it.
         }
-        allowedAndContextLists.set(key, value.contextList);
+        if (value.contextList.length === 0) {
+            allowedAndContextLists.set(key, []);
+            continue;
+        }
+        const existing = allowedAndContextLists.get(key);
+        if (!existing) {
+            allowedAndContextLists.set(key, [value.contextList]);
+        } else if (existing.length > 0) {
+            existing.push(value.contextList);
+        }
     }
     for (const value of allowed.values) {
         const key = getDistinguishedValueKey(allowed.type_, value);
@@ -361,7 +370,7 @@ function useIndexingToCompareValues(
     allowed: Attribute,
     attr: Attribute,
 ): boolean {
-    const allowedAndContextLists: Map<string, Context[]> = indexAllAllowedValues(allowed);
+    const allowedAndContextLists: Map<string, Context[][]> = indexAllAllowedValues(allowed);
     for (const value of attr.values) {
         const key = getDistinguishedValueKey(attr.type_, value);
         if (typeof key !== "string") {
@@ -386,12 +395,9 @@ function useIndexingToCompareValues(
         if (contextLists.length === 0) {
             continue; // The value is allowed with any contexts.
         }
-        const matchedWithContexts: boolean | undefined = matchContexts(
-            contextLists,
-            vwc.contextList,
-            true,
-            true,
-        );
+        const matchedWithContexts: boolean = contextLists.some((contexts) => (
+            matchContexts(contexts, vwc.contextList, true, true) === true
+        ));
         if (!matchedWithContexts) {
             return false; // Missing required context values.
         }
@@ -407,6 +413,9 @@ function useIndexingToCompareValues(
  * supposed superset of allowed attribute assignments.
  * 
  * This function does not ensure that all allowed values are present.
+ * When the number of value pairs is small and an equality matcher is
+ * available, its result is used directly. Otherwise, values are compared
+ * using their indexed keys.
  * 
  * @param allowed The attribute whose values are allowed.
  * @param attr The attribute whose values are being checked.
@@ -445,15 +454,12 @@ export function checkIfAllValuesAreAllowed(
         if (equalityMatcher) {
             // Since this will not suffer from O(n^2) complexity, we just use
             // nested loops in this case for better accuracy.
-            const matched = useMatcherToCompareValues(
+            return useMatcherToCompareValues(
                 allowed,
                 attr,
                 equalityMatcher,
                 getEqualityMatcher,
             );
-            if (!matched) {
-                return false; // Value not allowed.
-            }
         }
     }
     // ...otherwise, to avoid O(n^2) complexity, we convert the attribute
@@ -647,7 +653,12 @@ function aaaIsImproperSubset (
 ): boolean | undefined { // TODO: I think you could have more informative return types here.
     const supersetTrie = new GeneralNameTrie<AAAAttrItem[]>();
     for (const s of superset) {
-        if (!supersetTrie.setValue(s.holderDomain, s.attributes)) {
+        const existing = supersetTrie.getValue(s.holderDomain);
+        if (existing) {
+            for (const attribute of s.attributes) {
+                existing.push(attribute);
+            }
+        } else if (!supersetTrie.setValue(s.holderDomain, [...s.attributes])) {
             return undefined; // There was a malformed GeneralName.
         }
     }
