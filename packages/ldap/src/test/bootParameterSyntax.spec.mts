@@ -31,4 +31,29 @@ describe("bootParameterSyntax", () => {
         const outstr = Buffer.from(outbuf).toString("utf-8");
         expect(outstr).toBe("foo=bar:/baz/quux");
     });
+
+    it.each([
+        ["fo=o", "bar", "/baz", /key contains '='/],
+        ["foo", "ba:r", "/baz", /server contains ':'/],
+    ])("rejects ambiguous delimiters without removing them", (key, server, path, error) => {
+        const input = BERElement.fromSequence([
+            _encodeIA5String(key, BER),
+            _encodeIA5String(server, BER),
+            _encodeIA5String(path, BER),
+        ]);
+        expect(() => encodeBPS(input)).toThrow(error);
+    });
+
+    it("preserves delimiters that are unambiguous in their fields", () => {
+        const input = BERElement.fromSequence([
+            _encodeIA5String("key:part", BER),
+            _encodeIA5String("server=one", BER),
+            _encodeIA5String("/path:part=value", BER),
+        ]);
+        const output = encodeBPS(input);
+        expect(Buffer.from(output).toString("utf-8"))
+            .toBe("key:part=server=one:/path:part=value");
+        expect(decodeBPS(output).sequence.map((el) => el.ia5String))
+            .toEqual(["key:part", "server=one", "/path:part=value"]);
+    });
 });

@@ -419,10 +419,18 @@ const utmCoords: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array =
     if (components.length !== 3) {
         throw new Error("833b2654-2626-4599-b7c9-f8f073c86de3");
     }
-    const zone = components[0].printableString
-        .slice(0, 3).replace(/"/g, ""); // Just for good measure.
-    const easting = components[1].numericString;
-    const northing = components[2].numericString;
+    const zone = components[0].printableString.replaceAll('"', "");
+    const easting = components[1].numericString.replaceAll(" ", "");
+    const northing = components[2].numericString.replaceAll(" ", "");
+    if (
+        zone.length !== 3
+        || easting.length > 6
+        || northing.length > 10
+        || easting.length === 0
+        || northing.length === 0
+    ) {
+        throw new Error("invalid utm coordinates");
+    }
     const str = `{ zone "${zone}", easting "${easting}", northing "${northing}" }`;
     return Buffer.from(str);
 };
@@ -437,6 +445,9 @@ const utmCoords: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array =
  * ```text
  * root=fileserver:/export/workstations/client1/root
  * ```
+ *
+ * A key containing `=` or a server containing `:` cannot be represented
+ * unambiguously in this syntax and causes an error.
  * 
  * And the RFC states that these get translated to X.500 directories as:
  * 
@@ -467,7 +478,13 @@ const bootParameterSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Ui
     const k = key.ia5String;
     const s = server.ia5String;
     const p = path.ia5String;
-    return Buffer.from(`${k.replaceAll("=", "")}=${s.replaceAll(":", "")}:${p}`);
+    if (k.includes("=")) {
+        throw new Error("malformed BootParameterSyntax: key contains '='");
+    }
+    if (s.includes(":")) {
+        throw new Error("malformed BootParameterSyntax: server contains ':'");
+    }
+    return Buffer.from(`${k}=${s}:${p}`);
 };
 
 /**
