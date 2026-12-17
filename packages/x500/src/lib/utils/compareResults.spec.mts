@@ -1,4 +1,4 @@
-import { ObjectIdentifier } from "@wildboar/asn1";
+import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
 import { DER, _encodeInteger } from "@wildboar/asn1/functional";
 import { Attribute, AttributeTypeAndValue } from "@wildboar/pki-stub";
 import { EntryInformation } from "../modules/DirectoryAbstractService/EntryInformation.ta.mjs";
@@ -7,6 +7,7 @@ import { ListResultData_listInfo_subordinates_Item as Subordinate } from "../mod
 import { integerOrderingMatch } from "../matching/ordering/integerOrderingMatch.mjs";
 import { compareEntries } from "./compareEntries.mjs";
 import { compareSubordinates } from "./compareSubordinates.mjs";
+import { createEqualityMatcher, createOrderingMatcher, type Matcher } from "../types/matching.mjs";
 
 const type = ObjectIdentifier.fromString("1.2.3.4");
 const rule = ObjectIdentifier.fromString("1.2.3.5");
@@ -43,5 +44,40 @@ describe("ordering results with Matcher", () => {
         expect(compareEntries(lookup, entry(), entry(1), keys)).toBeGreaterThan(0);
         expect(compareEntries(lookup, entry(), entry(1), keys, true)).toBeGreaterThan(0);
         expect(compareEntries(lookup, entry(), entry(1), keys, true, true)).toBeLessThan(0);
+    });
+
+    it("uses a supplied sorter for both result types", () => {
+        const sorter = vi.fn((a: ASN1Element, b: ASN1Element) => Number(a.integer) - Number(b.integer));
+        const matcher: Matcher = Object.assign(vi.fn<Matcher>(() => false), { sorter });
+        const getMatcher = () => matcher;
+        expect(compareEntries(getMatcher, entry(1), entry(2), keys)).toBeLessThan(0);
+        expect(compareSubordinates(getMatcher, subordinate(2), subordinate(1), keys)).toBeGreaterThan(0);
+        expect(sorter).toHaveBeenCalledTimes(2);
+        expect(matcher).not.toHaveBeenCalled();
+    });
+
+    it("does not use a heterogeneous matcher to sort stored values", () => {
+        const decoder = vi.fn((el: ASN1Element) => Number(el.utf8String));
+        const comparator = vi.fn((a: number, b: number | ASN1Element) => (
+            a - Number(typeof b === "number" ? b : b.integer)
+        ));
+        const matcher = createOrderingMatcher(decoder, comparator, undefined, true);
+        const getMatcher = () => matcher;
+
+        expect(compareEntries(getMatcher, entry(1), entry(2), keys)).toBe(0);
+        expect(compareEntries(getMatcher, entry(), entry(2), keys)).toBe(0);
+        expect(compareSubordinates(getMatcher, subordinate(1), subordinate(2), keys)).toBe(0);
+        expect(decoder).not.toHaveBeenCalled();
+        expect(comparator).not.toHaveBeenCalled();
+    });
+
+    it("also skips a heterogeneous matcher built with createEqualityMatcher", () => {
+        const decoder = vi.fn((el: ASN1Element) => el.utf8String);
+        const matcher = createEqualityMatcher(decoder, () => true, undefined, true);
+        const getMatcher = () => matcher;
+        expect(matcher.assertionSyntaxDiffersFromValueSyntax).toBe(true);
+        expect(compareEntries(getMatcher, entry(1), entry(2), keys)).toBe(0);
+        expect(compareSubordinates(getMatcher, subordinate(1), subordinate(2), keys)).toBe(0);
+        expect(decoder).not.toHaveBeenCalled();
     });
 });

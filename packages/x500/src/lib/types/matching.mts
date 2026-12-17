@@ -213,15 +213,25 @@ export type AssertedSubstring<T> =
  * Malformed values are expected to be treated as `UNDEFINED` match outcomes.
  * Malformed assertions are expected to throw errors; the caller shall assume
  * that thrown errors mean that the assertion is malformed.
+ *
+ * An ordering matcher may expose `sorter` for comparing two encoded values
+ * directly without reconstructing an ordering from boolean match results.
+ * `assertionSyntaxDiffersFromValueSyntax` marks a rule whose assertions
+ * cannot generally be formed directly from stored values. An absent marker
+ * does not establish that the syntaxes are identical; custom matchers should
+ * set it when their assertion and value syntaxes differ.
  */
 export
-type Matcher = (
+type Matcher = ((
     assertion: ASN1Element | FilterItem_substrings_strings_Item[],
     valueOrValues: AttributeTypeAndValue | Attribute,
     getEqualityMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags?: number,
     matchedValues?: Attribute,
-) => boolean | undefined;
+) => boolean | undefined) & {
+    sorter?: Sorter;
+    assertionSyntaxDiffersFromValueSyntax?: boolean;
+};
 
 /** Matching rule implementation for an equality matching rule. */
 export type EqualityMatcher = Matcher;
@@ -350,6 +360,8 @@ type TypedEquationFunction<A> = (
  * this is an implementation of `integerOrderingMatch`, the `number` returned
  * would sort the integers in ascending order. This may return `undefined`,
  * which corresponds to the `UNDEFINED` outcome of the match.
+ * `MATCH_FLAG_ORDERING_GREATER` and `MATCH_FLAG_ORDERING_OR_EQUAL` select
+ * boolean matching predicates; they must not change this numeric ordering.
  * 
  * Malformed values are expected to throw errors.
  * 
@@ -362,6 +374,16 @@ type TypedOrderingFunction<A> = (
     getEqualityMatcher?: (attributeType: AttributeType) => Matcher | undefined,
     flags?: number,
 ) => number | undefined;
+
+/**
+ * An ascending comparison of an encoded assertion and encoded value.
+ * The result is negative, zero, or positive as the assertion sorts before,
+ * equal to, or after the value; `undefined` means indeterminate.
+ * Direction and inclusive-bound flags do not reverse or otherwise change the
+ * result. For descending order, negate the result at the call site.
+ * Malformed assertions or values may throw.
+ */
+export type Sorter = TypedOrderingFunction<ASN1Element>;
 
 /**
  * @internal
@@ -469,7 +491,8 @@ function useOrderingAsEquality<A>(
  * If `assertionSyntaxDiffersFromValueSyntax` is `true`, the returned function
  * uses `MATCH_FLAG_USED_FOR_NAME` to reject the comparison as UNDEFINED. X.501
  * requires equality rules used for naming to have identical assertion and value
- * syntaxes.
+ * syntaxes. The matcher is also marked with
+ * `assertionSyntaxDiffersFromValueSyntax` for consumers that compare values.
  * 
  * All parameters of the returned function are used as they are described,
  * including the `matchedValues` parameter, to which the matched values are
@@ -508,7 +531,7 @@ function createEqualityMatcher<A>(
         ASN1Element | FilterItem_substrings_strings_Item[],
         { value: A; printable: boolean }
     >();
-    return function (
+    const matcher: Matcher = function (
         assertion: ASN1Element | FilterItem_substrings_strings_Item[],
         valueOrValues: AttributeTypeAndValue | Attribute,
         getEqualityMatcher?: (attributeType: AttributeType) => Matcher | undefined,
@@ -691,6 +714,10 @@ function createEqualityMatcher<A>(
         }
         return deferredResult;
     };
+    if (assertionSyntaxDiffersFromValueSyntax) {
+        matcher.assertionSyntaxDiffersFromValueSyntax = true;
+    }
+    return matcher;
 }
 
 /**
@@ -700,6 +727,10 @@ function createEqualityMatcher<A>(
  * `MATCH_FLAG_READ_ASSERTION_CACHE` and `MATCH_FLAG_WRITE_ASSERTION_CACHE`
  * apply as they do for {@link createEqualityMatcher}: the returned matcher
  * keeps a `WeakMap` from the assertion element to its normalized value.
+ * When present, `sorter` has its own separate assertion cache and honors the
+ * same read, write, and assertion-normalization flags. It always compares in
+ * ascending order. The greater-than and or-equal flags are removed before
+ * calling its assertion decoder and value matcher.
  *
  * @param assertionDecoder function that decodes something from an ASN.1 encoding
  * @param valueMatcher function that takes a typed assertion and a value and returns a
@@ -711,8 +742,9 @@ function createEqualityMatcher<A>(
  * @param assertionNormalizer function that normalizes the output of
  *  `assertionDecoder`. It is skipped when `MATCH_FLAG_ASSERTION_NORMALIZED`
  *  is set.
- * @returns function that takes an assertion and a value and returns a
- * `boolean` that indicates whether the value matches the assertion, or `undefined`.
+ * @param assertionSyntaxDiffersFromValueSyntax Whether assertion and value
+ *  syntaxes differ. Such a matcher is marked accordingly and has no `sorter`.
+ * @returns A matcher, with a `sorter` when the syntaxes do not differ.
  * @function
  * @human
  */
@@ -721,14 +753,67 @@ function createOrderingMatcher<A>(
     assertionDecoder: AssertionDecoder<A>,
     valueMatcher: TypedOrderingFunction<A>,
     assertionNormalizer?: AssertionNormalizer<A>,
+    assertionSyntaxDiffersFromValueSyntax?: false,
+): Matcher & { sorter: Sorter };
+export
+function createOrderingMatcher<A>(
+    assertionDecoder: AssertionDecoder<A>,
+    valueMatcher: TypedOrderingFunction<A>,
+    assertionNormalizer: AssertionNormalizer<A> | undefined,
+    assertionSyntaxDiffersFromValueSyntax: boolean,
+): Matcher;
+export
+function createOrderingMatcher<A>(
+    assertionDecoder: AssertionDecoder<A>,
+    valueMatcher: TypedOrderingFunction<A>,
+    assertionNormalizer?: AssertionNormalizer<A>,
+    assertionSyntaxDiffersFromValueSyntax: boolean = false,
 ): Matcher {
-    return createEqualityMatcher(
+    const matcher = createEqualityMatcher(
         assertionDecoder,
         useOrderingAsEquality(valueMatcher),
         undefined,
-        false,
+        assertionSyntaxDiffersFromValueSyntax,
         assertionNormalizer,
     );
+    if (assertionSyntaxDiffersFromValueSyntax) {
+        return matcher;
+    }
+    const assertionCache = new WeakMap<ASN1Element, { value: A; printable: boolean }>();
+    const sorter: Sorter = (assertion, value, getEqualityMatcher, flags = 0) => {
+        flags &= ~(MATCH_FLAG_ORDERING_GREATER | MATCH_FLAG_ORDERING_OR_EQUAL);
+        let decodedAssertion: A;
+        let printableAssertion = Boolean(flags & MATCH_FLAG_ASSERTION_PRINTABLE);
+        const cached = (flags & MATCH_FLAG_READ_ASSERTION_CACHE)
+            ? assertionCache.get(assertion)
+            : undefined;
+        if (cached !== undefined && cached.value !== undefined) {
+            decodedAssertion = cached.value;
+            printableAssertion = cached.printable;
+        } else {
+            printableAssertion ||= assertion.tagClass === ASN1TagClass.universal && (
+                assertion.tagNumber === ASN1UniversalType.printableString
+                || assertion.tagNumber === ASN1UniversalType.visibleString
+                || assertion.tagNumber === ASN1UniversalType.objectDescriptor
+            );
+            decodedAssertion = assertionDecoder(assertion, flags);
+            if (assertionNormalizer && !(flags & MATCH_FLAG_ASSERTION_NORMALIZED)) {
+                decodedAssertion = assertionNormalizer(decodedAssertion, assertion);
+            }
+            if (flags & MATCH_FLAG_WRITE_ASSERTION_CACHE) {
+                assertionCache.set(assertion, {
+                    value: decodedAssertion,
+                    printable: printableAssertion
+                });
+            }
+        }
+        const valueFlags = printableAssertion
+            ? flags | MATCH_FLAG_ASSERTION_PRINTABLE
+            : flags
+            ;
+        return valueMatcher(decodedAssertion, value, getEqualityMatcher, valueFlags);
+    };
+    return Object.assign(matcher, { sorter });
 }
 
 /**

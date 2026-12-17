@@ -51,7 +51,7 @@ export function compareEntries (
             : [];
     };
     const matcher = getMatcher(sortKey.orderingRule ?? sortKey.type_);
-    if (!matcher) {
+    if (!matcher || matcher.assertionSyntaxDiffersFromValueSyntax) {
         /**
          * In X.500 directories, supporting sorting is entirely optional. There
          * is not even an error / problem defined to indicate that the ordering
