@@ -3,7 +3,6 @@ import {
     ASN1TagClass,
     ASN1UniversalType,
 } from "@wildboar/asn1";
-import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
 import {
     _decode_TelephoneNumber,
@@ -18,6 +17,7 @@ import {
     type Matcher,
     type TypedEquationFunction,
 } from "../../types/matching.mjs";
+import { readFirstComponent } from "../readValue.mjs";
 
 /** Element, decoded facsimile number, or the telephone number string. */
 type FacsimileNumberInput = ASN1Element | FacsimileTelephoneNumber | string;
@@ -38,7 +38,11 @@ function readFacsimileNumber (value: FacsimileNumberInput): string {
         value.tagClass === ASN1TagClass.universal
         && value.tagNumber === ASN1UniversalType.sequence
     ) {
-        return _decode_TelephoneNumber(_decodeSequence(value)[0]);
+        const first = readFirstComponent(value);
+        if (!first) {
+            throw new Error("malformed FacsimileTelephoneNumber");
+        }
+        return _decode_TelephoneNumber(value.sequence[0]);
     }
     return value.printableString;
 }

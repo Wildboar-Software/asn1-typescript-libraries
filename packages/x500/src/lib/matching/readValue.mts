@@ -1,4 +1,5 @@
 import {
+    ASN1Construction,
     ASN1Element,
     ASN1TagClass,
     ASN1UniversalType,
@@ -73,6 +74,18 @@ type FastPreparation =
     | ASN1UniversalType.ia5String
     | ASN1UniversalType.printableString
     | ASN1UniversalType.visibleString;
+
+export function readFirstComponent(el: ASN1Element): ASN1Element | undefined {
+    if (
+        el.construction !== ASN1Construction.constructed
+        || el.value.length === 0
+    ) {
+        return undefined;
+    }
+    const first = new BERElement();
+    first.fromBytes(el.value, true);
+    return first;
+}
 
 /**
  * Whether every character is in the seven-bit IA5 alphabet.
@@ -263,7 +276,7 @@ function readFirstDirectoryString (value: DirectoryStringInput): string | undefi
         && value.tagClass === ASN1TagClass.universal
         && value.tagNumber === ASN1UniversalType.sequence
     ) {
-        const first = _decodeSequence(value)[0];
+        const first = readFirstComponent(value);
         if (!first) {
             return undefined;
         }

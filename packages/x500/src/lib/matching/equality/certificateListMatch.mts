@@ -74,10 +74,19 @@ function certificateListMatchTyped (
 ): boolean | undefined {
     const v = readDecoded(value, _decode_CertificateList);
     const getEqualityMatcher = valueEqualityMatcher(getMatcher, flags, true);
-    const crlNumberExt: Extension | undefined = v.toBeSigned.crlExtensions
-        ?.find((ext: Extension): boolean => (ext.extnId.isEqualTo(id_ce_cRLNumber)));
-    const idpExt: Extension | undefined = v.toBeSigned.crlExtensions
-        ?.find((ext: Extension): boolean => (ext.extnId.isEqualTo(id_ce_issuingDistributionPoint)));
+    let crlNumberExt: Extension | undefined;
+    let idpExt: Extension | undefined;
+    let akiExt: Extension | undefined;
+    for (const ext of v.toBeSigned.crlExtensions ?? []) {
+        if (!crlNumberExt && ext.extnId.isEqualTo(id_ce_cRLNumber)) {
+            crlNumberExt = ext;
+        } else if (!idpExt && ext.extnId.isEqualTo(id_ce_issuingDistributionPoint)) {
+            idpExt = ext;
+        } else if (!akiExt && ext.extnId.isEqualTo(id_ce_authorityKeyIdentifier)) {
+            akiExt = ext;
+        }
+        if (crlNumberExt && idpExt && akiExt) break;
+    }
     const idp: IssuingDistPointSyntax | undefined = idpExt
         ? _decode_IssuingDistPointSyntax(readDERForMatch(idpExt.extnValue, !getMatcher))
         : undefined;
@@ -180,12 +189,10 @@ function certificateListMatchTyped (
     }
 
     if (a.authorityKeyIdentifier) {
-        const aki: Extension | undefined = v.toBeSigned.crlExtensions
-            ?.find((ext: Extension): boolean => (ext.extnId.isEqualTo(id_ce_authorityKeyIdentifier)));
-        if (!aki) {
+        if (!akiExt) {
             return false;
         }
-        const el = readDERForMatch(aki.extnValue, true);
+        const el = readDERForMatch(akiExt.extnValue, true);
         const storedAKI: AuthorityKeyIdentifier = _decode_AuthorityKeyIdentifier(el);
         if (!compareAuthorityKeyIdentifier(a.authorityKeyIdentifier, storedAKI)) {
             return false;
