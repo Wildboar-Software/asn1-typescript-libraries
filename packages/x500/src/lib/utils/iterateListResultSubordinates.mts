@@ -1,12 +1,7 @@
 import type { ListResult } from "../modules/DirectoryAbstractService/ListResult.ta.mjs";
 import type { ListResultData_listInfo_subordinates_Item } from "../modules/DirectoryAbstractService/ListResultData-listInfo-subordinates-Item.ta.mjs";
 import { getOptionallyProtectedValue } from "./getOptionallyProtectedValue.mjs";
-
-/**
- * Outermost result plus contained results on one path. The 100th result
- * is still walked; a 101st contained result is not entered.
- */
-const MAX_RECURSION: number = 100;
+import { iterateListResults } from "./iterateListResults.mjs";
 
 /**
  * @summary Yield subordinate entries from a `ListResult`
@@ -40,29 +35,11 @@ export
 function* iterateListResultSubordinates (
     result: ListResult,
 ): Generator<ListResultData_listInfo_subordinates_Item, void, undefined> {
-    yield* walk(result, new Set(), MAX_RECURSION);
-}
-
-function* walk (
-    result: ListResult,
-    stack: Set<ListResult>,
-    remaining: number,
-): Generator<ListResultData_listInfo_subordinates_Item, void, undefined> {
-    if (remaining <= 0 || stack.has(result)) {
-        return;
-    }
-    stack.add(result);
-    try {
-        const data = getOptionallyProtectedValue(result);
+    for (const current of iterateListResults(result)) {
+        const data = getOptionallyProtectedValue(current);
         if ("listInfo" in data) {
             yield* data.listInfo.subordinates;
-        } else if ("uncorrelatedListInfo" in data) {
-            for (const inner of data.uncorrelatedListInfo) {
-                yield* walk(inner, stack, remaining - 1);
-            }
         }
-    } finally {
-        stack.delete(result);
     }
 }
 

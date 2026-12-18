@@ -11,6 +11,7 @@ import {
 } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
 import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
 import { iterateListResultSubordinates } from "./iterateListResultSubordinates.mjs";
+import { iterateListResults } from "./iterateListResults.mjs";
 
 function subordinate (label: string): ListResultData_listInfo_subordinates_Item {
     return new ListResultData_listInfo_subordinates_Item(
@@ -181,5 +182,32 @@ describe("iterateListResultSubordinates", () => {
             },
         };
         expect([...iterateListResultSubordinates(result)]).toEqual([kept]);
+    });
+});
+
+describe("iterateListResults", () => {
+    it("yields containers and signed, unsigned, and unrecognized results unchanged", () => {
+        const first = listInfo([]);
+        const signed = signedListInfo([]);
+        const unknown: ListResult = { unsigned: new BERElement() };
+        const nested: ListResult = { unsigned: { uncorrelatedListInfo: [signed, unknown] } };
+        const root: ListResult = { unsigned: { uncorrelatedListInfo: [first, nested] } };
+        expect([...iterateListResults(root)]).toEqual([root, first, nested, signed, unknown]);
+    });
+
+    it("skips cycles but yields a shared result on each path", () => {
+        const leaf = listInfo([]);
+        const children: ListResult[] = [leaf, leaf];
+        const root: ListResult = { unsigned: { uncorrelatedListInfo: children } };
+        children.push(root);
+        expect([...iterateListResults(root)]).toEqual([root, leaf, leaf]);
+    });
+
+    it("caps each path at 100 results", () => {
+        const leaf = listInfo([]);
+        expect([...iterateListResults(wrap(99, leaf))]).toHaveLength(100);
+        const deeper = [...iterateListResults(wrap(100, leaf))];
+        expect(deeper).toHaveLength(100);
+        expect(deeper).not.toContain(leaf);
     });
 });

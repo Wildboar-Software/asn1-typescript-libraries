@@ -147,6 +147,8 @@ export { getMatchingRulesFromFilter } from "./lib/utils/getMatchingRulesFromFilt
 export { getOptionallyProtectedValue } from "./lib/utils/getOptionallyProtectedValue.mjs";
 export { iterateListResultSubordinates } from "./lib/utils/iterateListResultSubordinates.mjs";
 export { iterateSearchResultEntries } from "./lib/utils/iterateSearchResultEntries.mjs";
+export { iterateListResults } from "./lib/utils/iterateListResults.mjs";
+export { iterateSearchResults } from "./lib/utils/iterateSearchResults.mjs";
 export { mergePOQ } from "./lib/utils/mergePOQ.mjs";
 export {
     asDITAscending,

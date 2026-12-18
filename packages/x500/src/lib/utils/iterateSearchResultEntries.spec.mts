@@ -11,6 +11,7 @@ import {
 } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
 import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
 import { iterateSearchResultEntries } from "./iterateSearchResultEntries.mjs";
+import { iterateSearchResults } from "./iterateSearchResults.mjs";
 
 function entry (label: string): EntryInformation {
     return new EntryInformation({
@@ -177,5 +178,32 @@ describe("iterateSearchResultEntries", () => {
             },
         };
         expect([...iterateSearchResultEntries(result)]).toEqual([kept]);
+    });
+});
+
+describe("iterateSearchResults", () => {
+    it("yields containers and signed, unsigned, and unrecognized results unchanged", () => {
+        const first = searchInfo([]);
+        const signed = signedSearchInfo([]);
+        const unknown: SearchResult = { unsigned: new BERElement() };
+        const nested: SearchResult = { unsigned: { uncorrelatedSearchInfo: [signed, unknown] } };
+        const root: SearchResult = { unsigned: { uncorrelatedSearchInfo: [first, nested] } };
+        expect([...iterateSearchResults(root)]).toEqual([root, first, nested, signed, unknown]);
+    });
+
+    it("skips cycles but yields a shared result on each path", () => {
+        const leaf = searchInfo([]);
+        const children: SearchResult[] = [leaf, leaf];
+        const root: SearchResult = { unsigned: { uncorrelatedSearchInfo: children } };
+        children.push(root);
+        expect([...iterateSearchResults(root)]).toEqual([root, leaf, leaf]);
+    });
+
+    it("caps each path at 100 results", () => {
+        const leaf = searchInfo([]);
+        expect([...iterateSearchResults(wrap(99, leaf))]).toHaveLength(100);
+        const deeper = [...iterateSearchResults(wrap(100, leaf))];
+        expect(deeper).toHaveLength(100);
+        expect(deeper).not.toContain(leaf);
     });
 });

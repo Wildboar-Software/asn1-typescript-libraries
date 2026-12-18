@@ -1,12 +1,7 @@
 import type { SearchResult } from "../modules/DirectoryAbstractService/SearchResult.ta.mjs";
 import type { EntryInformation } from "../modules/DirectoryAbstractService/EntryInformation.ta.mjs";
 import { getOptionallyProtectedValue } from "./getOptionallyProtectedValue.mjs";
-
-/**
- * Outermost result plus contained results on one path. The 100th result
- * is still walked; a 101st contained result is not entered.
- */
-const MAX_RECURSION: number = 100;
+import { iterateSearchResults } from "./iterateSearchResults.mjs";
 
 /**
  * @summary Yield entries from a `SearchResult`
@@ -40,29 +35,11 @@ export
 function* iterateSearchResultEntries (
     result: SearchResult,
 ): Generator<EntryInformation, void, undefined> {
-    yield* walk(result, new Set(), MAX_RECURSION);
-}
-
-function* walk (
-    result: SearchResult,
-    stack: Set<SearchResult>,
-    remaining: number,
-): Generator<EntryInformation, void, undefined> {
-    if (remaining <= 0 || stack.has(result)) {
-        return;
-    }
-    stack.add(result);
-    try {
-        const data = getOptionallyProtectedValue(result);
+    for (const current of iterateSearchResults(result)) {
+        const data = getOptionallyProtectedValue(current);
         if ("searchInfo" in data) {
             yield* data.searchInfo.entries;
-        } else if ("uncorrelatedSearchInfo" in data) {
-            for (const inner of data.uncorrelatedSearchInfo) {
-                yield* walk(inner, stack, remaining - 1);
-            }
         }
-    } finally {
-        stack.delete(result);
     }
 }
 
