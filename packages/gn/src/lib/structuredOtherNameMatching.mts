@@ -4,7 +4,7 @@ import {
     ASN1UniversalType,
     type ASN1Element,
 } from "@wildboar/asn1";
-import { _decodeOctetString } from "@wildboar/asn1/functional";
+import { _decodeOctetString, _decodeSequence } from "@wildboar/asn1/functional";
 import { elementKey } from "./compareElements.mjs";
 import { bytesToHex } from "./hex.mjs";
 
@@ -23,7 +23,7 @@ function sequence(el: ASN1Element | undefined): ASN1Element[] | undefined {
         hasTag(el, ASN1UniversalType.sequence)
         && el.construction === ASN1Construction.constructed
     )
-        ? el.sequence
+        ? _decodeSequence(el)
         : undefined
         ;
 }

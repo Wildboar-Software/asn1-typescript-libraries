@@ -1,5 +1,6 @@
 import { readDecoded } from "../readValue.mjs";
-import { ASN1Element, DERElement } from "@wildboar/asn1";
+import { ASN1Element } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
 import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 import {
@@ -78,8 +79,7 @@ function certificateListExactMatchTyped (
         if (!ext) {
             return false;
         }
-        const el: DERElement = new DERElement();
-        el.fromBytes(ext.extnValue);
+        const el = readDERForMatch(ext.extnValue, !getMatcher);
         const ips: IssuingDistPointSyntax = _decode_IssuingDistPointSyntax(el);
         const stored = ips.distributionPoint;
         if (!stored) {

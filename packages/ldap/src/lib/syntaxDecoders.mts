@@ -573,7 +573,8 @@ const uuid: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1Element => {
 function decodeSingleBER (value: Uint8Array | string): ASN1Element {
     const bytes = toOctets(value);
     const el = new BERElement();
-    if (el.fromBytes(bytes) !== bytes.length) {
+    // String conversion owns its buffer; byte inputs belong to the caller.
+    if (el.fromBytes(bytes, typeof value === "string") !== bytes.length) {
         throw new Error("Trailing bytes after BER value.");
     }
     return el;

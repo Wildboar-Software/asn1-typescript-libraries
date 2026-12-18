@@ -46,7 +46,7 @@ export function getGeneralNameEncodedLength(gn: GeneralName): number {
         return tlvLength(1, utf8ByteLength(gn.dNSName));
     }
     if ("x400Address" in gn) {
-        return _encode_GeneralName(gn, DER).toBytes().length;
+        return _encode_GeneralName(gn, DER).tlvLength();
     }
     if ("directoryName" in gn) {
         return tlvLength(1, getNameEncodedLength(gn.directoryName));

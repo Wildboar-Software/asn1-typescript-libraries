@@ -10,6 +10,7 @@ import {
 } from "@wildboar/asn1";
 import {
     BER,
+    _decodeSequence,
     _encodeIA5String,
     _encodeObjectIdentifier,
     _encodeOctetString,
@@ -66,7 +67,7 @@ function hasTag(el: ASN1Element | undefined, tag: ASN1UniversalType): el is ASN1
 
 function readSequence(encoding: ASN1Element): ASN1Element[] | undefined {
     return hasTag(encoding, ASN1UniversalType.sequence)
-        && encoding.construction === ASN1Construction.constructed ? encoding.sequence : undefined;
+        && encoding.construction === ASN1Construction.constructed ? _decodeSequence(encoding) : undefined;
 }
 
 function quoteText(value: string): string {

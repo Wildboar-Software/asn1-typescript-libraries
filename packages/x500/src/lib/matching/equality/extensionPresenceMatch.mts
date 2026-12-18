@@ -1,4 +1,5 @@
 import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, type OBJECT_IDENTIFIER } from "@wildboar/asn1";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { Certificate } from "../../modules/AuthenticationFramework/Certificate.ta.mjs";
 import type { CertificateList } from "../../modules/AuthenticationFramework/CertificateList.ta.mjs";
 import type { AttributeCertificate } from "../../modules/AttributeCertificateDefinitions/AttributeCertificate.ta.mjs";
@@ -53,10 +54,11 @@ function extensionsOf (
     // Encoded SIGNED { T }: its first SEQUENCE component is the to-be-signed T.
     // Dispatch below uses the known layouts/tags; it does not validate the
     // certificate type or signature, nor inspect per-entry extensions.
-    const tbs: ASN1Element = value.sequence[0];
+    const tbs: ASN1Element = _decodeSequence(value)[0];
+    const fields = _decodeSequence(tbs);
     // Public-key certificate: TBSCertificate.extensions is [3] EXPLICIT
     // Extensions (X.509 7.2.1). Search by tag rather than a fixed field position.
-    const pkcExt: ASN1Element | undefined = tbs.sequence
+    const pkcExt: ASN1Element | undefined = fields
         .find((el) => (
             (el.tagClass === ASN1TagClass.context)
             && (el.construction === ASN1Construction.constructed)
@@ -66,7 +68,7 @@ function extensionsOf (
         // Remove the [3] wrapper; its inner element is SEQUENCE OF Extension.
         return _decode_Extensions(pkcExt.inner);
     }
-    const lastElement: ASN1Element = tbs.sequence[tbs.sequence.length - 1];
+    const lastElement: ASN1Element = fields[fields.length - 1];
     if (
         (lastElement.tagClass === ASN1TagClass.context)
         && (lastElement.construction === ASN1Construction.constructed)
@@ -83,7 +85,7 @@ function extensionsOf (
         // extensions (version, holder, issuer, signature, serial, validity,
         // attributes). This guard avoids mistaking its attributes, a PKC's
         // SPKI, or a CRL's revokedCertificates sequence for AC extensions.
-        && (tbs.sequence.length >= 8)
+        && (fields.length >= 8)
     ) {
         // AC: TBSAttributeCertificate.extensions is an UNTAGGED Extensions
         // sequence, not an EXPLICIT wrapper. Decode the list itself (M30).

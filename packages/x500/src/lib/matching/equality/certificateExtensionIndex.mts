@@ -63,6 +63,7 @@ function decodeCertificateExtension <T> (
     let value: T | undefined;
     if (ext) {
         const el: DERElement = new DERElement();
+        // The caller's decoder or cache can retain el or views of its value.
         el.fromBytes(ext.extnValue);
         value = decoder(el);
     }

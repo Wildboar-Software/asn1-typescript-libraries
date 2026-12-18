@@ -737,4 +737,18 @@ describe("PresentationAddress", () => {
         expect(decoded.isNaivelyExactly(paddr)).toBe(true);
     });
 
+    it("owns its decoded bytes by default and accepts an immutable input view", () => {
+        // One nAddress, followed by an open extension whose octets are retained.
+        const bytes = Buffer.from("ff300ba30531030401aa84021234ff", "hex");
+        const view = bytes.subarray(1, -1);
+        const owned = PresentationAddress.fromX690Bytes(view);
+        const borrowed = PresentationAddress.fromX690Bytes(view, true);
+        expect(borrowed._unrecognizedExtensionsList[0].value).toEqual(owned._unrecognizedExtensionsList[0].value);
+        expect(borrowed.isNaivelyExactly(owned)).toBe(true);
+        // Only use the owned result after reusing the input buffer.
+        view.fill(0);
+        expect([...owned.nAddresses[0]]).toEqual([0xaa]);
+        expect([...owned._unrecognizedExtensionsList[0].value]).toEqual([0x12, 0x34]);
+    });
+
 });

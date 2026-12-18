@@ -1,5 +1,6 @@
 import { readDecoded, readInteger } from "../readValue.mjs";
-import { ASN1Element, DERElement, FALSE_BIT, type INTEGER, TRUE_BIT, type OBJECT_IDENTIFIER } from "@wildboar/asn1";
+import { ASN1Element, FALSE_BIT, type INTEGER, TRUE_BIT, type OBJECT_IDENTIFIER } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
 import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 import {
@@ -78,19 +79,11 @@ function certificateListMatchTyped (
     const idpExt: Extension | undefined = v.toBeSigned.crlExtensions
         ?.find((ext: Extension): boolean => (ext.extnId.isEqualTo(id_ce_issuingDistributionPoint)));
     const idp: IssuingDistPointSyntax | undefined = idpExt
-        ? ((): IssuingDistPointSyntax => {
-            const el: DERElement = new DERElement();
-            el.fromBytes(idpExt.extnValue);
-            return _decode_IssuingDistPointSyntax(el);
-        })()
+        ? _decode_IssuingDistPointSyntax(readDERForMatch(idpExt.extnValue, !getMatcher))
         : undefined;
 
     const crlNumber: INTEGER | undefined = crlNumberExt
-        ? ((): INTEGER => {
-            const el: DERElement = new DERElement();
-            el.fromBytes(crlNumberExt.extnValue);
-            return el.integer;
-        })()
+        ? readDERForMatch(crlNumberExt.extnValue, true).integer
         : undefined;
 
     let unknown = false;
@@ -192,8 +185,7 @@ function certificateListMatchTyped (
         if (!aki) {
             return false;
         }
-        const el: DERElement = new DERElement();
-        el.fromBytes(aki.extnValue);
+        const el = readDERForMatch(aki.extnValue, true);
         const storedAKI: AuthorityKeyIdentifier = _decode_AuthorityKeyIdentifier(el);
         if (!compareAuthorityKeyIdentifier(a.authorityKeyIdentifier, storedAKI)) {
             return false;

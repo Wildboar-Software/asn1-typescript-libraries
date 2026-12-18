@@ -28,7 +28,8 @@ function readLeadingInteger (value: IntegerInput): INTEGER {
         return readInteger(value);
     }
     const inner = new BERElement();
-    inner.fromBytes(value.value);
+    const bytes = value.value;
+    inner.fromBytes(bytes, bytes.buffer instanceof ArrayBuffer);
     return readInteger(inner);
 }
 

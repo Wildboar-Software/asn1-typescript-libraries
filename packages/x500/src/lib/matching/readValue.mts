@@ -10,6 +10,7 @@ import {
     type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
 import teletexToString from "@wildboar/teletex";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import {
     _decode_UnboundedDirectoryString,
 } from "../modules/SelectedAttributeTypes/UnboundedDirectoryString.ta.mjs";
@@ -235,7 +236,7 @@ export type DirectoryStringListInput =
 export
 function readDirectoryStringList (value: DirectoryStringListInput): string[] {
     if (ASN1Element.isElement(value)) {
-        const elements = value.sequenceOf;
+        const elements = _decodeSequence(value);
         const out = new Array<string>(elements.length);
         for (let i = 0; i < elements.length; i++) {
             out[i] = readDirectoryString(elements[i]);
@@ -262,7 +263,7 @@ function readFirstDirectoryString (value: DirectoryStringInput): string | undefi
         && value.tagClass === ASN1TagClass.universal
         && value.tagNumber === ASN1UniversalType.sequence
     ) {
-        const first = value.sequence[0];
+        const first = _decodeSequence(value)[0];
         if (!first) {
             return undefined;
         }

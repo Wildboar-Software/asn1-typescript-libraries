@@ -129,7 +129,7 @@ export function _decode_BodyPartReference_stored_body_part(el: _Element): BodyPa
         _cached_decoder_for_BodyPartReference_stored_body_part = function (
             el: _Element
         ): BodyPartReference_stored_body_part {
-            const sequence: _Element[] = el.sequence;
+            const sequence: _Element[] = $._decodeSequence(el);
             if (sequence.length < 2) {
                 throw new _ConstructionError(
                     'BodyPartReference-stored-body-part contained only ' +

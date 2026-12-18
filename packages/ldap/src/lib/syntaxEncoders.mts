@@ -1,4 +1,5 @@
 import type LDAPSyntaxEncoder from "./types/LDAPSyntaxEncoder.mjs";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
 import { Buffer } from "node:buffer";
@@ -146,7 +147,7 @@ function pdmToString (pdm: number | bigint): string {
 
 export
 const deliveryMethod: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    return Buffer.from(value.sequence.map((el) => el.integer).map((n) => pdmToString(n)).join(" $ "));
+    return Buffer.from(_decodeSequence(value).map((el) => pdmToString(el.integer)).join(" $ "));
 };
 
 export
@@ -220,13 +221,13 @@ const oid: LDAPSyntaxEncoder = (_desc, value, options = {}): Uint8Array => {
 
 export
 const otherMailbox: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    const [ mailboxType, mailbox ] = value.sequence;
+    const [ mailboxType, mailbox ] = _decodeSequence(value);
     return Buffer.from(`${mailboxType.printableString}$${mailbox.ia5String}`);
 };
 
 export
 const postalAddress: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    const lines = value.sequenceOf;
+    const lines = _decodeSequence(value);
     if (lines.length === 0) {
         throw new Error("An LDAP Postal Address must have at least one line.");
     }
@@ -415,7 +416,7 @@ const jidString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array =
  */
 export
 const utmCoords: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    const components = value.sequence;
+    const components = _decodeSequence(value);
     if (components.length !== 3) {
         throw new Error("833b2654-2626-4599-b7c9-f8f073c86de3");
     }
@@ -461,7 +462,7 @@ const utmCoords: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array =
  */
 export
 const bootParameterSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    const els = value.sequence;
+    const els = _decodeSequence(value);
     if (els.length !== 3) {
         throw new Error("malformed BootParameterSyntax");
     }
@@ -520,7 +521,7 @@ const bootParameterSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Ui
  */
 export
 const nisNetgroupTripleSyntax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    const els = value.sequence;
+    const els = _decodeSequence(value);
     if (els.length > 3) {
         throw new Error("malformed NisNetgroupTripleSyntax: invalid number of components");
     }

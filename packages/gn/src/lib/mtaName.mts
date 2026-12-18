@@ -3,7 +3,7 @@ import {
     isNumericString, isPrintableString,
     type ASN1Element,
 } from "@wildboar/asn1";
-import { BER, _encodeIA5String, _encodeNumericString, _encodePrintableString, _encodeSequence } from "@wildboar/asn1/functional";
+import { BER, _decodeSequence, _encodeIA5String, _encodeNumericString, _encodePrintableString, _encodeSequence } from "@wildboar/asn1/functional";
 import {
     _encode_AdministrationDomainName, _encode_CountryName,
     normalizeCountryChoice, normalizeNumericOrPrintable,
@@ -92,7 +92,7 @@ export function decodeMTAName(el: ASN1Element): MTANameJER | undefined {
     ) {
         return undefined;
     }
-    const fields = el.sequence;
+    const fields = _decodeSequence(el);
     if (fields.length !== 2) {
         return undefined;
     }
@@ -107,7 +107,7 @@ export function decodeMTAName(el: ASN1Element): MTANameJER | undefined {
     ) {
         return undefined;
     }
-    const parts = domain.sequence;
+    const parts = _decodeSequence(domain);
     if (parts.length < 2 || parts.length > 3) {
         return undefined;
     }

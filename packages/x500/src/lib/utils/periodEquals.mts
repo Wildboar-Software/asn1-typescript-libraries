@@ -67,7 +67,8 @@ function periodKey (value: Period): string {
         period.years,
         canonicalExtensions(period._unrecognizedExtensionsList),
     );
-    return Buffer.from(_encode_Period(canonical, DER).toBytes()).toString("hex");
+    const bytes = _encode_Period(canonical, DER).toBytes();
+    return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("hex");
 }
 
 /** Compare two normalized Periods, preserving their extension contents. */

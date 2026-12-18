@@ -26,7 +26,7 @@ import {
 import type {
     Extension,
 } from "../../modules/AuthenticationFramework/Extension.ta.mjs";
-import { DERElement } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 import { compareGeneralName, compareGeneralNames } from "@wildboar/gn";
 
 /**
@@ -124,8 +124,7 @@ function roleSpecCertIdMatchTyped (
     if (!rsci) {
         return false;
     }
-    const el: DERElement = new DERElement();
-    el.fromBytes(rsci.extnValue);
+    const el = readDERForMatch(rsci.extnValue, !getMatcher && !(flags & MATCH_FLAG_CONSTANT_TIME));
     const storedValue: RoleSpecCertIdentifierSyntax = _decode_RoleSpecCertIdentifierSyntax(el);
     if (a.length !== storedValue.length) {
         return false;

@@ -1,4 +1,5 @@
-import { ASN1Element, DERElement } from "@wildboar/asn1";
+import { ASN1Element } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
 import {
     createEqualityMatcher,
@@ -76,8 +77,7 @@ function timeSpecificationMatchTyped (
     if (!ext) {
         return false;
     }
-    const el: DERElement = new DERElement();
-    el.fromBytes(ext.extnValue);
+    const el = readDERForMatch(ext.extnValue, true);
     return timeSpecificationsEqual(assertion, _decode_TimeSpecification(el), flags);
 }
 

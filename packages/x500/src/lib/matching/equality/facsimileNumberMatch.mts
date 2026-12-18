@@ -3,6 +3,7 @@ import {
     ASN1TagClass,
     ASN1UniversalType,
 } from "@wildboar/asn1";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
 import {
     _decode_TelephoneNumber,
@@ -37,7 +38,7 @@ function readFacsimileNumber (value: FacsimileNumberInput): string {
         value.tagClass === ASN1TagClass.universal
         && value.tagNumber === ASN1UniversalType.sequence
     ) {
-        return _decode_TelephoneNumber(value.sequence[0]);
+        return _decode_TelephoneNumber(_decodeSequence(value)[0]);
     }
     return value.printableString;
 }

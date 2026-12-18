@@ -1,5 +1,4 @@
 import { type OBJECT_IDENTIFIER, ObjectIdentifier } from "@wildboar/asn1";
-import { Buffer } from "node:buffer";
 
 const id_at = ObjectIdentifier.fromParts([2, 5, 4]);
 
@@ -80,15 +79,24 @@ export const id_at_mhs_surname: OBJECT_IDENTIFIER = ObjectIdentifier.fromParts([
 export const id_at_mhs_terminal_identifier: OBJECT_IDENTIFIER = ObjectIdentifier.fromParts([28], id_at_mhs_routing);
 export const id_at_mhs_terminal_type: OBJECT_IDENTIFIER = ObjectIdentifier.fromParts([29], id_at_mhs_routing);
 
+// The caller has checked the complete content length. Compare the short
+// prefixes in place without constructing an arc array or a subarray view.
+function startsWithOID(bytes: Uint8Array, prefix: OBJECT_IDENTIFIER): boolean {
+    const encoded = prefix.toBytesUnsafe();
+    for (let i = 0; i < encoded.length; i++) {
+        if (bytes[i] !== encoded[i]) return false;
+    }
+    return true;
+}
+
 export
 function distinguishedTypeToFriendlyString(attributeType: OBJECT_IDENTIFIER, ldapStrict: boolean = false): string | null {
     const attr_type_bytes = attributeType.toBytesUnsafe();
 
     // Every short name below ends in a single-byte arc (< 128), so a matching
     // content length means the final octet is that arc.
-    // TODO: Use ObjectIdentifier.isPrefixOf() when released
     if (attr_type_bytes.length === 3) {
-        if (Buffer.compare(attr_type_bytes.subarray(0, 2), id_at.toBytesUnsafe()) !== 0) {
+        if (!startsWithOID(attr_type_bytes, id_at)) {
             return null;
         }
         switch (attr_type_bytes[2]) {
@@ -131,11 +139,10 @@ function distinguishedTypeToFriendlyString(attributeType: OBJECT_IDENTIFIER, lda
 
     // COSINE / pilot attribute types: 0.9.2342.19200300.100.1.<arc>
     if (attr_type_bytes.length === 10) {
-        const prefix = id_pilotAttributeType.toBytesUnsafe();
-        if (Buffer.compare(attr_type_bytes.subarray(0, prefix.length), prefix) !== 0) {
+        if (!startsWithOID(attr_type_bytes, id_pilotAttributeType)) {
             return null;
         }
-        switch (attr_type_bytes[prefix.length]) {
+        switch (attr_type_bytes[id_pilotAttributeType.byteLength()]) {
             case 25: return "dc";
             case 1: return "uid";
             case 3: return "mail";
@@ -153,9 +160,8 @@ function distinguishedTypeToFriendlyString(attributeType: OBJECT_IDENTIFIER, lda
 
     // ITU-T X.412 (1999) OR-address-subtree name-form attributes: 2.6.10.3.<arc>
     if (!ldapStrict && attr_type_bytes.length === 4) {
-        const prefix = id_at_mhs_routing.toBytesUnsafe();
-        if (Buffer.compare(attr_type_bytes.subarray(0, prefix.length), prefix) === 0) {
-            switch (attr_type_bytes[prefix.length]) {
+        if (startsWithOID(attr_type_bytes, id_at_mhs_routing)) {
+            switch (attr_type_bytes[id_at_mhs_routing.byteLength()]) {
                 case 9: return "mHSADMDName";
                 case 10: return "mHSCommonNameAttribute";
                 case 11: return "mHSCountryName";
@@ -181,7 +187,7 @@ function distinguishedTypeToFriendlyString(attributeType: OBJECT_IDENTIFIER, lda
 
     if (
         (attr_type_bytes.length === 9)
-        && (Buffer.compare(attr_type_bytes, id_emailAddress.toBytesUnsafe()) === 0)
+        && attributeType.isEqualTo(id_emailAddress)
     ) {
         return "emailAddress";
     }
@@ -189,7 +195,7 @@ function distinguishedTypeToFriendlyString(attributeType: OBJECT_IDENTIFIER, lda
     if (
         !ldapStrict
         && (attr_type_bytes.length === 4)
-        && (Buffer.compare(attr_type_bytes, id_oidC.toBytesUnsafe()) === 0)
+        && attributeType.isEqualTo(id_oidC)
     ) {
         return "oidC";
     }

@@ -7,6 +7,7 @@ import {
     type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
 import { bytesToHex } from "./hex.mjs";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import { decodeMTAName, MTA_NAME_OID } from "./mtaName.mjs";
 import { encodeJEROctets, type JEROctetEncoding } from "./jerOctets.mjs";
 
@@ -20,7 +21,7 @@ function hasTag(el: ASN1Element | undefined, tag: ASN1UniversalType): el is ASN1
 
 function sequence(el: ASN1Element): ASN1Element[] | undefined {
     return hasTag(el, ASN1UniversalType.sequence) && el.construction === ASN1Construction.constructed
-        ? el.sequence : undefined;
+        ? _decodeSequence(el) : undefined;
 }
 
 /**

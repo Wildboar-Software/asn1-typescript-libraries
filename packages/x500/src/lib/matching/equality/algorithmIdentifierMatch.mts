@@ -1,4 +1,5 @@
 import { ASN1Element } from "@wildboar/asn1";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import {
     AlgorithmIdentifier,
     _decode_AlgorithmIdentifier,
@@ -29,7 +30,7 @@ function algorithmIdentifierMatchTyped (
     value: AlgorithmIdentifier | ASN1Element,
 ): boolean | undefined {
     const stored = ASN1Element.isElement(value)
-        ? _decode_AlgorithmIdentifier(value.sequence[0])
+        ? _decode_AlgorithmIdentifier(_decodeSequence(value)[0])
         : value;
     return compareAlgorithmIdentifier(stored, assertion);
 }

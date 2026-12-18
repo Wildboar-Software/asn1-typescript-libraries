@@ -178,7 +178,7 @@ export class GeneralNameTrie<V> {
             return [ needle, this.x500Root ];
         } else if ("registeredID" in gn) {
             if (gn.registeredID.byteLength() > this.limits.maxOIDBytes) return null;
-            const needle: string[] = gn.registeredID.nodesBigAndSmall.map((n) => n.toString());
+            const needle = gn.registeredID.toString().split(".");
             return [ needle, this.oidRoot ];
         } else {
             return null;

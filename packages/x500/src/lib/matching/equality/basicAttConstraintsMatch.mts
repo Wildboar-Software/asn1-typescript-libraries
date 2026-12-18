@@ -22,7 +22,7 @@ import {
 import type {
     Extension,
 } from "../../modules/AuthenticationFramework/Extension.ta.mjs";
-import { DERElement } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 
 /**
  * Rec. ITU-T X.509 (10/2019), clause 17.5.2.1.2
@@ -53,8 +53,7 @@ function basicAttConstraintsMatchTyped (
     if (!ext) {
         return false;
     }
-    const el: DERElement = new DERElement();
-    el.fromBytes(ext.extnValue);
+    const el = readDERForMatch(ext.extnValue, true);
     const storedValue: BasicAttConstraintsSyntax = _decode_BasicAttConstraintsSyntax(el);
     if (Boolean(a.authority) !== Boolean(storedValue.authority)) {
         return false;

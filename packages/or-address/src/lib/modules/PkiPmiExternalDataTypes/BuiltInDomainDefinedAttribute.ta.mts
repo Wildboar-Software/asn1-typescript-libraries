@@ -198,7 +198,7 @@ export const _extension_additions_list_spec_for_BuiltInDomainDefinedAttribute: $
  * @returns {BuiltInDomainDefinedAttribute} The decoded data structure.
  */
 export function _decode_BuiltInDomainDefinedAttribute(el: _Element): BuiltInDomainDefinedAttribute {
-    const sequence: _Element[] = el.sequence;
+    const sequence: _Element[] = $._decodeSequence(el);
     if (sequence.length < 2) {
         throw new _ConstructionError(
             "BuiltInDomainDefinedAttribute contained only " +

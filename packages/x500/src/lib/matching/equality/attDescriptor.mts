@@ -1,4 +1,5 @@
-import { DERElement, type ASN1Element } from "@wildboar/asn1";
+import type { ASN1Element } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
 import { readDecoded } from "../readValue.mjs";
 import { approximatelyEqualBytes, approximatelyEqualStrings } from "../approximate.mjs";
@@ -50,14 +51,16 @@ function attDescriptorTyped (
     if (!extension) {
         return false;
     }
-    const encodedDescriptor = new DERElement();
-    encodedDescriptor.fromBytes(extension.extnValue);
+    const encodedDescriptor = readDERForMatch(extension.extnValue, !(flags & MATCH_FLAG_CONSTANT_TIME));
     const v = _decode_AttributeDescriptorSyntax(encodedDescriptor);
     const constantTime = flags & MATCH_FLAG_CONSTANT_TIME;
     const approximate = (flags & MATCH_FLAG_APPROXIMATE) !== 0;
     let matched = true;
 
-    if (!stringsEqual(a.identifier.toString(), v.identifier.toString(), constantTime)) {
+    const sameIdentifier = constantTime
+        ? stringsEqual(a.identifier.toString(), v.identifier.toString(), constantTime)
+        : a.identifier.isEqualTo(v.identifier);
+    if (!sameIdentifier) {
         if (!constantTime) {
             return false;
         }

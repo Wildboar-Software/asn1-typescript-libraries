@@ -6,6 +6,7 @@ import {
     type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
 import { _decode_UniversalOrBMPString } from "@wildboar/or-address";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import {
     createEqualityMatcher,
     MATCH_FLAG_CONSTANT_TIME,
@@ -116,7 +117,7 @@ function atavMatchesFast (
         && el.tagNumber === ASN1UniversalType.sequence
     ) {
         try {
-            const seq = el.sequence;
+            const seq = _decodeSequence(el);
             const limit = Math.min(seq.length, MAX_DN_STRING_LIST_ITEMS);
             for (let i = 0; i < limit; i++) {
                 const itemStr = readSingleDNString(seq[i]);
@@ -148,7 +149,7 @@ function atavMatchesConstantTime (
         && el.tagNumber === ASN1UniversalType.sequence
     ) {
         try {
-            const seq = el.sequence;
+            const seq = _decodeSequence(el);
             const limit = Math.min(seq.length, MAX_DN_STRING_LIST_ITEMS);
             let matched = false;
             let nonString = false;

@@ -20,7 +20,7 @@ import {
 import type {
     Extension,
 } from "../../modules/AuthenticationFramework/Extension.ta.mjs";
-import { DERElement } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 import { compareIssuerSerial } from "@wildboar/pki-stub";
 import { valueEqualityMatcher } from "../valueEqualityMatcher.mjs";
 
@@ -53,8 +53,7 @@ function authAttIdMatchTyped (
     if (!ext) {
         return false;
     }
-    const el: DERElement = new DERElement();
-    el.fromBytes(ext.extnValue);
+    const el = readDERForMatch(ext.extnValue, !getMatcher);
     const storedValue: AuthorityAttributeIdentifierSyntax = _decode_AuthorityAttributeIdentifierSyntax(el);
     /**
      * Even though the specification seems to prescribe a comparison of a

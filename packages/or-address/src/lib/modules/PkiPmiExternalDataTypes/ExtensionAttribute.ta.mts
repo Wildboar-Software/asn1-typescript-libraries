@@ -186,7 +186,8 @@ export function _encode_ExtensionAttribute(
     if (DERElement.isElement(outer)) {
         if (DERElement.isElement(extensionValue)) {
             const copy = new DERElement();
-            copy.fromBytes(extensionValue.toBytes());
+            // toBytes() already produced an independent snapshot.
+            copy.fromBytes(extensionValue.toBytes(), true);
             extensionValue = copy;
         } else {
             const id = extensionAttributeId(value.extension_attribute_type);

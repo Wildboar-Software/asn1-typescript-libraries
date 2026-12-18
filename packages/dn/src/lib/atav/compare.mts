@@ -11,6 +11,7 @@ import {
     compareBitStrings,
 } from "@wildboar/asn1";
 import teletexToString from "@wildboar/teletex";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import {
     comparableString,
@@ -218,7 +219,7 @@ function compareStrings(
 function readSequence(value: ASN1Element): ASN1Element[] | null {
     if (value.construction !== ASN1Construction.constructed) return null;
     try {
-        return value.sequence;
+        return _decodeSequence(value);
     } catch (e) {
         if (e instanceof ASN1Error) return null;
         throw e;

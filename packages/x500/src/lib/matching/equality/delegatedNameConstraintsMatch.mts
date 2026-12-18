@@ -20,7 +20,7 @@ import {
 import type {
     Extension,
 } from "../../modules/AuthenticationFramework/Extension.ta.mjs";
-import { DERElement } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 import compareNameConstraintsSyntax from "../../comparators/compareNameConstraintsSyntax.mjs";
 
 /**
@@ -53,8 +53,7 @@ function delegatedNameConstraintsMatchTyped (
     if (!ext) {
         return false;
     }
-    const el: DERElement = new DERElement();
-    el.fromBytes(ext.extnValue);
+    const el = readDERForMatch(ext.extnValue, !getMatcher);
     const storedValue: NameConstraintsSyntax = _decode_NameConstraintsSyntax(el);
     return compareNameConstraintsSyntax(a, storedValue, getMatcher);
 }

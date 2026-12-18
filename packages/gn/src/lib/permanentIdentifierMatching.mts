@@ -8,7 +8,7 @@ import {
     type ASN1Element,
     type OBJECT_IDENTIFIER,
 } from "@wildboar/asn1";
-import { _decodeUTF8String } from "@wildboar/asn1/functional";
+import { _decodeSequence, _decodeUTF8String } from "@wildboar/asn1/functional";
 import { compareName, prepString, type GetDistinguishedValueMatcher, type Name } from "@wildboar/dn";
 
 /** Certificate names needed when a PermanentIdentifier omits a field. */
@@ -46,7 +46,7 @@ function parsePermanentIdentifier(el: ASN1Element): PermanentIdentifier | undefi
     ) {
         return undefined;
     }
-    const fields = el.sequence;
+    const fields = _decodeSequence(el);
     if (fields.length > 2) return undefined;
     const result: PermanentIdentifier = {};
     let i = 0;

@@ -1,4 +1,5 @@
 import { ASN1CharactersError, ASN1Element, ASN1TagClass, ASN1UniversalType } from "@wildboar/asn1";
+import { _decodeSequence } from "@wildboar/asn1/functional";
 import type { AttributeType } from "../../modules/InformationFramework/index.mjs";
 import { readDirectoryString } from "../readValue.mjs";
 import { prepString } from "../../utils/prepString.mjs";
@@ -61,7 +62,7 @@ function directoryStringFirstComponentMatchTyped (
     const first = ASN1Element.isElement(value)
         && value.tagClass === ASN1TagClass.universal
         && value.tagNumber === ASN1UniversalType.sequence
-        ? value.sequence[0]
+        ? _decodeSequence(value)[0]
         : value;
     if (first === undefined) {
         if (flags & MATCH_FLAG_DEBUG) {

@@ -322,7 +322,7 @@ function elementFromHex(hex: string): ASN1Element {
     }
     const bytes = hexToBytes(hex.slice(1));
     const el: BERElement = new BERElement();
-    if (el.fromBytes(bytes) !== bytes.length) {
+    if (el.fromBytes(bytes, true) !== bytes.length) {
         throw new SyntaxError("encoded element JSON must contain exactly one ASN.1 element");
     }
     return el;
@@ -348,7 +348,7 @@ function otherNameFromJSON(json: { "type-id": string; value: string | MTANameJER
     }
     const bytes = hexToBytes(json.value.slice(1));
     const value = new BERElement();
-    if (value.fromBytes(bytes) !== bytes.length) {
+    if (value.fromBytes(bytes, true) !== bytes.length) {
         throw new SyntaxError("otherName value must contain exactly one ASN.1 element");
     }
     return new External(

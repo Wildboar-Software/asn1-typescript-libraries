@@ -130,7 +130,7 @@ let _cached_decoder_for_SeqNum: $.ASN1Decoder<SeqNum> | null = null;
 export function _decode_SeqNum(el: _Element): SeqNum {
     if (!_cached_decoder_for_SeqNum) {
         _cached_decoder_for_SeqNum = function (el: _Element): SeqNum {
-            const sequence: _Element[] = el.sequence;
+            const sequence: _Element[] = $._decodeSequence(el);
             if (sequence.length < 2) {
                 throw new _ConstructionError(
                     "SeqNum contained only " +

@@ -21,7 +21,7 @@ import {
 import type {
     Extension,
 } from "../../modules/AuthenticationFramework/Extension.ta.mjs";
-import { DERElement } from "@wildboar/asn1";
+import { readDERForMatch } from "../readDERForMatch.mjs";
 
 /**
  * Rec. ITU-T X.509 (10/2019), clause 17.5.2.3.2
@@ -51,8 +51,7 @@ function acceptableCertPoliciesMatchTyped (
     if (!ext) {
         return false;
     }
-    const el: DERElement = new DERElement();
-    el.fromBytes(ext.extnValue);
+    const el = readDERForMatch(ext.extnValue, true);
     const storedValue: AcceptableCertPoliciesSyntax = _decode_AcceptableCertPoliciesSyntax(el);
     const storedPolicies: Set<string> = new Set(storedValue.map((oid) => oid.toString()));
     const constantTime = Boolean(flags & MATCH_FLAG_CONSTANT_TIME);

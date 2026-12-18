@@ -809,13 +809,16 @@ export class PresentationAddress {
     /**
      * @summary Decodes a PresentationAddress from bytes using the basic encoding rules (BER).
      * @param bytes Bytes of the encoded PresentationAddress.
+     * @param zeroCopy Borrow the input instead of taking a snapshot. Only opt
+     * in if the bytes will stay immutable for the lifetime of the result,
+     * including its unrecognized extensions.
      * @returns The decoded PresentationAddress.
      * @public
      * @method
      */
-    public static fromX690Bytes(bytes: Uint8Array): PresentationAddress {
+    public static fromX690Bytes(bytes: Uint8Array, zeroCopy: boolean = false): PresentationAddress {
         const el = new BERElement();
-        if (el.fromBytes(bytes) !== bytes.length) {
+        if (el.fromBytes(bytes, zeroCopy) !== bytes.length) {
             throw new Error("Malformed PresentationAddress");
         }
         return _decode_PresentationAddress(el);

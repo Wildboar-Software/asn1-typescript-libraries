@@ -145,7 +145,7 @@ export function _decode_UtmCoordinates(el: _Element): UtmCoordinates {
         _cached_decoder_for_UtmCoordinates = function (
             el: _Element
         ): UtmCoordinates {
-            const sequence: _Element[] = el.sequence;
+            const sequence: _Element[] = $._decodeSequence(el);
             if (sequence.length < 3) {
                 throw new _ConstructionError(
                     "UtmCoordinates contained only " +
