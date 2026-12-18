@@ -1,5 +1,5 @@
 import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
-import { DER, _encodeInteger } from "@wildboar/asn1/functional";
+import { DER, _encodeInteger, _encodeUTF8String } from "@wildboar/asn1/functional";
 import { Attribute, AttributeTypeAndValue } from "@wildboar/pki-stub";
 import { EntryInformation } from "../modules/DirectoryAbstractService/EntryInformation.ta.mjs";
 import { SortKey } from "../modules/DirectoryAbstractService/SortKey.ta.mjs";
@@ -11,6 +11,8 @@ import { createEqualityMatcher, createOrderingMatcher, type Matcher } from "../t
 
 const type = ObjectIdentifier.fromString("1.2.3.4");
 const rule = ObjectIdentifier.fromString("1.2.3.5");
+const otherType = ObjectIdentifier.fromString("1.2.3.6");
+const unavailableRule = ObjectIdentifier.fromString("1.2.3.7");
 const integer = (n: number) => _encodeInteger(n, DER);
 const entry = (...values: number[]) => new EntryInformation(
     { rdnSequence: [] },
@@ -38,6 +40,19 @@ describe("ordering results with Matcher", () => {
         expect(compareSubordinates(lookup, subordinate(2), subordinate(1), keys)).toBeGreaterThan(0);
         expect(compareSubordinates(lookup, subordinate(1), subordinate(1), keys)).toBe(0);
         expect(compareSubordinates(lookup, subordinate(1), subordinate(2), keys, true)).toBeGreaterThan(0);
+    });
+
+    it.each([false, true])("places missing list sort values last (reverse=%s)", (reverse) => {
+        const missing = new Subordinate([new AttributeTypeAndValue(otherType, integer(0))]);
+        const present = subordinate(1);
+        expect(compareSubordinates(lookup, missing, present, keys, reverse)).toBeGreaterThan(0);
+        expect(compareSubordinates(lookup, present, missing, keys, reverse)).toBeLessThan(0);
+        const sorted = [missing, subordinate(2), present].sort(
+            (a, b) => compareSubordinates(lookup, a, b, keys, reverse),
+        );
+        expect(sorted.map((item) => item.rdn[0].type_.isEqualTo(type)
+            ? Number(item.rdn[0].value.integer) : undefined))
+            .toEqual(reverse ? [2, 1, undefined] : [1, 2, undefined]);
     });
 
     it("retains existing missing-value ordering", () => {
@@ -79,5 +94,68 @@ describe("ordering results with Matcher", () => {
         expect(compareEntries(getMatcher, entry(1), entry(2), keys)).toBe(0);
         expect(compareSubordinates(getMatcher, subordinate(1), subordinate(2), keys)).toBe(0);
         expect(decoder).not.toHaveBeenCalled();
+    });
+
+    it("ignores an unavailable rule and compares the next key", () => {
+        const getMatcher = vi.fn((oid: ObjectIdentifier) => (
+            oid.isEqualTo(rule) ? integerOrderingMatch : undefined
+        ));
+        const sortKeys = [new SortKey(type, unavailableRule), ...keys];
+
+        expect(compareEntries(getMatcher, entry(1), entry(2), sortKeys)).toBeLessThan(0);
+        expect(compareSubordinates(getMatcher, subordinate(1), subordinate(2), sortKeys)).toBeLessThan(0);
+        expect(compareEntries(getMatcher, entry(1), entry(2), sortKeys, true)).toBeGreaterThan(0);
+        expect(compareSubordinates(getMatcher, subordinate(1), subordinate(2), sortKeys, true)).toBeGreaterThan(0);
+        expect(getMatcher.mock.calls.map(([oid]) => oid.toString())).not.toContain(type.toString());
+    });
+
+    it("continues to the next key when both results lack the first attribute", () => {
+        const sortKeys = [new SortKey(otherType, rule), ...keys];
+
+        expect(compareEntries(lookup, entry(1), entry(2), sortKeys)).toBeLessThan(0);
+        expect(compareSubordinates(lookup, subordinate(1), subordinate(2), sortKeys)).toBeLessThan(0);
+        expect(compareEntries(lookup, entry(1), entry(2), sortKeys, true)).toBeGreaterThan(0);
+        expect(compareSubordinates(lookup, subordinate(1), subordinate(2), sortKeys, true)).toBeGreaterThan(0);
+    });
+
+    it("ignores a heterogeneous rule and compares the next key", () => {
+        const decoder = vi.fn((el: ASN1Element) => Number(el.utf8String));
+        const heterogeneous = createOrderingMatcher(
+            decoder,
+            (a, b) => a - Number(typeof b === "number" ? b : b.integer),
+            undefined,
+            true,
+        );
+        const getMatcher = (oid: ObjectIdentifier): Matcher | undefined => (
+            oid.isEqualTo(unavailableRule) ? heterogeneous : lookup(oid)
+        );
+        const sortKeys = [new SortKey(type, unavailableRule), ...keys];
+
+        expect(compareEntries(getMatcher, entry(1), entry(2), sortKeys)).toBeLessThan(0);
+        expect(compareSubordinates(getMatcher, subordinate(1), subordinate(2), sortKeys)).toBeLessThan(0);
+        expect(decoder).not.toHaveBeenCalled();
+    });
+
+    it("does not ignore a key when only one result lacks its value", () => {
+        const sortKeys = [new SortKey(otherType, rule), ...keys];
+        const a = new EntryInformation({ rdnSequence: [] }, true, [
+            { attribute: new Attribute(otherType, [integer(1)]) },
+            { attribute: new Attribute(type, [integer(2)]) },
+        ]);
+        const b = entry(1);
+        const aSub = new Subordinate([
+            new AttributeTypeAndValue(otherType, integer(1)),
+            new AttributeTypeAndValue(type, integer(2)),
+        ]);
+        const bSub = subordinate(1);
+
+        expect(compareEntries(lookup, a, b, sortKeys)).toBeLessThan(0);
+        expect(compareSubordinates(lookup, aSub, bSub, sortKeys)).toBeLessThan(0);
+    });
+
+    it("returns equality when no usable keys remain", () => {
+        const sortKeys = [new SortKey(type, unavailableRule), new SortKey(otherType, rule)];
+        expect(compareEntries(lookup, entry(1), entry(2), sortKeys)).toBe(0);
+        expect(compareSubordinates(lookup, subordinate(1), subordinate(2), sortKeys)).toBe(0);
     });
 });

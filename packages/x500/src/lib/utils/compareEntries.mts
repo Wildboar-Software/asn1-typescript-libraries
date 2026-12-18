@@ -5,7 +5,8 @@ import type { SortKey } from "../modules/DirectoryAbstractService/SortKey.ta.mjs
 import type { Matcher } from "../types/matching.mjs";
 import { compareOrderingValues } from "./compareOrderingValues.mjs";
 
-const MAX_SORT_KEYS: number = 3;
+/** Just as denial-of-service protection. This is way more than enough sort keys. */
+const MAX_SORT_KEYS: number = 100;
 const A_COMES_FIRST: number = -1;
 const B_COMES_FIRST: number = 1;
 const A_AND_B_EQUAL: number = 0;
@@ -18,6 +19,10 @@ const A_AND_B_EQUAL: number = 0;
  * an integer that indicates which is "greater," if they are unequal, or `0` if
  * they are equal. This logic was purposefully chosen so that this function
  * could be used as a predicate in the `Array.sort()` method.
+ * An unavailable ordering rule is ignored; if both entries lack a sort
+ * value, the next key is considered. At most the first 100 keys are used.
+ * X.511 specifies a distinguished-name fallback, but its meaning is unclear.
+ * This function treats the entries as equal when no sort keys remain.
  *
  * @param getMatcher Lookup of an ordering matcher by type or rule OID
  * @param a One entry
@@ -52,13 +57,7 @@ export function compareEntries (
     };
     const matcher = getMatcher(sortKey.orderingRule ?? sortKey.type_);
     if (!matcher || matcher.assertionSyntaxDiffersFromValueSyntax) {
-        /**
-         * In X.500 directories, supporting sorting is entirely optional. There
-         * is not even an error / problem defined to indicate that the ordering
-         * did not work. So for now, we will just silently return the unsorted
-         * results.
-         */
-        return A_AND_B_EQUAL;
+        return compareEntries(getMatcher, a, b, sortKeys.slice(1, MAX_SORT_KEYS), reverse, isLDAP);
     }
     const sortValues = (a: ASN1Element, b: ASN1Element): number => {
         try {
@@ -74,7 +73,7 @@ export function compareEntries (
         ?.flatMap(getApplicableValues)
         .sort(sortValues)?.[0];
     if (!aValue && !bValue) {
-        return A_AND_B_EQUAL;
+        return compareEntries(getMatcher, a, b, sortKeys.slice(1, MAX_SORT_KEYS), reverse, isLDAP);
     }
     if (aValue && bValue) {
         try {
