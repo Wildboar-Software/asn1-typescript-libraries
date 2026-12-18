@@ -255,44 +255,43 @@ export function _get_encoder_for_ICV_Total<ToBeProtected>(
 ): $.ASN1Encoder<ICV_Total<ToBeProtected>> {
     return function (
         value: ICV_Total<ToBeProtected>    ): _Element {
-        return $._encodeSequence(
-            ([] as (_Element | undefined)[])
-                .concat(
-                    [
-                        /* REQUIRED   */ _encode_ToBeProtected(
-                            value.toBeProtected,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_AlgorithmWithInvoke(
-                            value.algorithmIdentifier,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeBitString(value.icv, $.DER),
-                        /* IF_ABSENT  */ value.altAlgorithmIdentifier ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_AlgorithmWithInvoke,
-                                  $.DER
-                              )(value.altAlgorithmIdentifier, $.DER),
-                        /* IF_ABSENT  */ value.altIcv === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => $._encodeBitString,
-                                  $.DER
-                              )(value.altIcv, $.DER),
-                    ],
-                    value._unrecognizedExtensionsList
-                        ? value._unrecognizedExtensionsList
-                        : []
-                )
-                .filter((c: _Element | undefined): c is _Element => !!c),
+        const unrecognizedExtensions = value._unrecognizedExtensionsList;
+        const components: _Element[] = new Array<_Element>(
+            5 + (unrecognizedExtensions?.length ?? 0)
+        );
+        let componentIndex: number = 0;
+        /* REQUIRED   */ components[componentIndex++] = _encode_ToBeProtected(
+            value.toBeProtected,
             $.DER
         );
+        /* REQUIRED   */ components[componentIndex++] = _encode_AlgorithmWithInvoke(
+            value.algorithmIdentifier,
+            $.DER
+        );
+        /* REQUIRED   */ components[componentIndex++] = $._encodeBitString(value.icv, $.DER);
+        /* IF_ABSENT  */ if (value.altAlgorithmIdentifier !== undefined) {
+            components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                0,
+                () => _encode_AlgorithmWithInvoke,
+                $.DER
+            )(value.altAlgorithmIdentifier, $.DER);
+        }
+        /* IF_ABSENT  */ if (value.altIcv !== undefined) {
+            components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                1,
+                () => $._encodeBitString,
+                $.DER
+            )(value.altIcv, $.DER);
+        }
+        if (unrecognizedExtensions) {
+            for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+            }
+        }
+        components.length = componentIndex;
+        return $._encodeSequence(components, $.DER);
     };
 }
 

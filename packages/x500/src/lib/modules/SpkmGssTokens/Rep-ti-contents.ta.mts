@@ -455,67 +455,64 @@ export function _encode_Rep_ti_contents(
     if (!_cached_encoder_for_Rep_ti_contents) {
         _cached_encoder_for_Rep_ti_contents = function (
             value: Rep_ti_contents        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.tok_id, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.context_id,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.pvno === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => $._encodeBitString,
-                                  $.DER
-                              )(value.pvno, $.DER),
-                        /* IF_ABSENT  */ value.timestamp === undefined
-                            ? undefined
-                            : $._encodeUTCTime(value.timestamp, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.randTarg,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.src_name === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_Name,
-                                  $.DER
-                              )(value.src_name, $.DER),
-                        /* REQUIRED   */ _encode_Name(value.targ_name, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.randSrc,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Context_Data(
-                            value.rep_data,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.validity === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => _encode_Validity,
-                                  $.DER
-                              )(value.validity, $.DER),
-                        /* IF_ABSENT  */ value.key_estb_id === undefined
-                            ? undefined
-                            : _encode_AlgorithmIdentifier(
-                                  value.key_estb_id,
-                                  $.DER
-                              ),
-                        /* IF_ABSENT  */ value.key_estb_str === undefined
-                            ? undefined
-                            : $._encodeBitString(value.key_estb_str, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(12);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(value.tok_id, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.context_id,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.pvno !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeBitString,
+                    $.DER
+                )(value.pvno, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.timestamp !== undefined) {
+                components[componentIndex++] = $._encodeUTCTime(value.timestamp, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.randTarg,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.src_name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Name,
+                    $.DER
+                )(value.src_name, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.targ_name, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.randSrc,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_Context_Data(
+                value.rep_data,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.validity !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_Validity,
+                    $.DER
+                )(value.validity, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.key_estb_id !== undefined) {
+                components[componentIndex++] = _encode_AlgorithmIdentifier(
+                    value.key_estb_id,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.key_estb_str !== undefined) {
+                components[componentIndex++] = $._encodeBitString(value.key_estb_str, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Rep_ti_contents(value, elGetter);

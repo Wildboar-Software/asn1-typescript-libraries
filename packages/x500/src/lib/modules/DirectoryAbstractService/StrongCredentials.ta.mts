@@ -258,50 +258,48 @@ export function _encode_StrongCredentials(
     if (!_cached_encoder_for_StrongCredentials) {
         _cached_encoder_for_StrongCredentials = function (
             value: StrongCredentials        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.certification_path ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_CertificationPath,
-                                      $.BER
-                                  )(value.certification_path, $.BER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => _encode_Token,
-                                $.BER
-                            )(value.bind_token, $.BER),
-                            /* IF_ABSENT  */ value.name === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.name, $.BER),
-                            /* IF_ABSENT  */ value.attributeCertificationPath ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_AttributeCertificationPath,
-                                      $.BER
-                                  )(value.attributeCertificationPath, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.certification_path !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_CertificationPath,
+                    $.BER
+                )(value.certification_path, $.BER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => _encode_Token,
+                $.BER
+            )(value.bind_token, $.BER);
+            /* IF_ABSENT  */ if (value.name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.name, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.attributeCertificationPath !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_AttributeCertificationPath,
+                    $.BER
+                )(value.attributeCertificationPath, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_StrongCredentials(value, elGetter);

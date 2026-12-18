@@ -352,97 +352,99 @@ export function _encode_RequestAttribute(
     if (!_cached_encoder_for_RequestAttribute) {
         _cached_encoder_for_RequestAttribute = function (
             value: RequestAttribute        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.attributeType,
-                                $.DER
-                            ),
-                            /* IF_DEFAULT */ value.includeSubtypes ===
-                                undefined ||
-                            $.deepEq(
-                                value.includeSubtypes,
-                                RequestAttribute._default_value_for_includeSubtypes
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.includeSubtypes, $.DER),
-                            /* IF_ABSENT  */ value.selectedValues === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSequenceOf<_Element>(
-                                              () => $._encodeAny,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.selectedValues, $.DER),
-                            /* IF_ABSENT  */ value.defaultValues === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSequenceOf<RequestAttribute_defaultValues_Item>(
-                                              () =>
-                                                  _encode_RequestAttribute_defaultValues_Item,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.defaultValues, $.DER),
-                            /* IF_ABSENT  */ value.contexts === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () =>
-                                          $._encodeSequenceOf<ContextProfile>(
-                                              () => _encode_ContextProfile,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.contexts, $.DER),
-                            /* IF_DEFAULT */ value.contextCombination ===
-                                undefined ||
-                            $.deepEq(
-                                value.contextCombination,
-                                RequestAttribute._default_value_for_contextCombination
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => _encode_ContextCombination,
-                                      $.DER
-                                  )(value.contextCombination, $.DER),
-                            /* IF_ABSENT  */ value.matchingUse === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () =>
-                                          $._encodeSequenceOf<MatchingUse>(
-                                              () => _encode_MatchingUse,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.matchingUse, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                7 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.attributeType,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.includeSubtypes !== undefined
+                && !$.deepEq(
+                    value.includeSubtypes,
+                    RequestAttribute._default_value_for_includeSubtypes
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.includeSubtypes, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.selectedValues !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSequenceOf<_Element>(
+                            () => $._encodeAny,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.selectedValues, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.defaultValues !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSequenceOf<RequestAttribute_defaultValues_Item>(
+                            () =>
+                                _encode_RequestAttribute_defaultValues_Item,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.defaultValues, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.contexts !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () =>
+                        $._encodeSequenceOf<ContextProfile>(
+                            () => _encode_ContextProfile,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.contexts, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.contextCombination !== undefined
+                && !$.deepEq(
+                    value.contextCombination,
+                    RequestAttribute._default_value_for_contextCombination
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => _encode_ContextCombination,
+                    $.DER
+                )(value.contextCombination, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.matchingUse !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () =>
+                        $._encodeSequenceOf<MatchingUse>(
+                            () => _encode_MatchingUse,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.matchingUse, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_RequestAttribute(value, elGetter);

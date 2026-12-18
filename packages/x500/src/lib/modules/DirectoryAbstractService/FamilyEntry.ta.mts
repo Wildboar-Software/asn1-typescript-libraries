@@ -232,32 +232,32 @@ export function _encode_FamilyEntry(
     if (!_cached_encoder_for_FamilyEntry) {
         _cached_encoder_for_FamilyEntry = function (
             value: FamilyEntry        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_RelativeDistinguishedName(
-                                value.rdn,
-                                $.BER
-                            ),
-                            /* REQUIRED   */ $._encodeSequenceOf<FamilyEntry_information_Item>(
-                                () => _encode_FamilyEntry_information_Item,
-                                $.BER
-                            )(value.information, $.BER),
-                            /* IF_ABSENT  */ value.family_info === undefined
-                                ? undefined
-                                : $._encodeSequenceOf<FamilyEntries>(
-                                      () => _encode_FamilyEntries,
-                                      $.BER
-                                  )(value.family_info, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_RelativeDistinguishedName(
+                value.rdn,
                 $.BER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encodeSequenceOf<FamilyEntry_information_Item>(
+                () => _encode_FamilyEntry_information_Item,
+                $.BER
+            )(value.information, $.BER);
+            /* IF_ABSENT  */ if (value.family_info !== undefined) {
+                components[componentIndex++] = $._encodeSequenceOf<FamilyEntries>(
+                    () => _encode_FamilyEntries,
+                    $.BER
+                )(value.family_info, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_FamilyEntry(value, elGetter);

@@ -198,29 +198,28 @@ export function _encode_ReasonInfo(
     if (!_cached_encoder_for_ReasonInfo) {
         _cached_encoder_for_ReasonInfo = function (
             value: ReasonInfo        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_CRLReason(
-                                value.reasonCode,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.holdInstructionCode ===
-                            undefined
-                                ? undefined
-                                : _encode_HoldInstruction(
-                                      value.holdInstructionCode,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_CRLReason(
+                value.reasonCode,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.holdInstructionCode !== undefined) {
+                components[componentIndex++] = _encode_HoldInstruction(
+                    value.holdInstructionCode,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ReasonInfo(value, elGetter);

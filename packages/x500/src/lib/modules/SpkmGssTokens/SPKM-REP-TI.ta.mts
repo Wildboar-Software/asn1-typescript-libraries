@@ -180,23 +180,20 @@ export function _encode_SPKM_REP_TI(
     if (!_cached_encoder_for_SPKM_REP_TI) {
         _cached_encoder_for_SPKM_REP_TI = function (
             value: SPKM_REP_TI        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_REP_TI_TOKEN(
-                            value.responseToken,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.certif_data === undefined
-                            ? undefined
-                            : _encode_CertificationData(
-                                  value.certif_data,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_REP_TI_TOKEN(
+                value.responseToken,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.certif_data !== undefined) {
+                components[componentIndex++] = _encode_CertificationData(
+                    value.certif_data,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SPKM_REP_TI(value, elGetter);

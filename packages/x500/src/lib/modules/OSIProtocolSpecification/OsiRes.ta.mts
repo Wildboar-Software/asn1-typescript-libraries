@@ -160,20 +160,16 @@ export function _encode_OsiRes(value: OsiRes, elGetter: $.ASN1Encoder<OsiRes>): 
                 function (
                     value: OsiRes                ): _Element {
                     return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat([
-                                /* REQUIRED   */ _encode_InvokeId(
-                                    value.invokeId,
-                                    $.DER
-                                ),
-                                /* REQUIRED   */ _encode_OsiRes_result(
-                                    value.result,
-                                    $.DER
-                                ),
-                            ])
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
+                        [
+                            /* REQUIRED   */ _encode_InvokeId(
+                                value.invokeId,
+                                $.DER
                             ),
+                            /* REQUIRED   */ _encode_OsiRes_result(
+                                value.result,
+                                $.DER
+                            ),
+                        ],
                         $.DER
                     );
                 },

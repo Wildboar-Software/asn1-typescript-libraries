@@ -183,20 +183,16 @@ export function _encode_InitialContextToken(
                 function (
                     value: InitialContextToken                ): _Element {
                     return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat([
-                                /* REQUIRED   */ _encode_MechType(
-                                    value.thisMech,
-                                    $.DER
-                                ),
-                                /* REQUIRED   */ _encode_SPKMInnerContextToken(
-                                    value.innerContextToken,
-                                    $.DER
-                                ),
-                            ])
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
+                        [
+                            /* REQUIRED   */ _encode_MechType(
+                                value.thisMech,
+                                $.DER
                             ),
+                            /* REQUIRED   */ _encode_SPKMInnerContextToken(
+                                value.innerContextToken,
+                                $.DER
+                            ),
+                        ],
                         $.DER
                     );
                 },

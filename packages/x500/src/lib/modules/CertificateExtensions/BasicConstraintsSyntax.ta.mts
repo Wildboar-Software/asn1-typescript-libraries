@@ -255,32 +255,33 @@ export function _encode_BasicConstraintsSyntax(
     if (!_cached_encoder_for_BasicConstraintsSyntax) {
         _cached_encoder_for_BasicConstraintsSyntax = function (
             value: BasicConstraintsSyntax        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.cA === undefined ||
-                            $.deepEq(
-                                value.cA,
-                                BasicConstraintsSyntax._default_value_for_cA
-                            )
-                                ? undefined
-                                : $._encodeBoolean(value.cA, $.DER),
-                            /* IF_ABSENT  */ value.pathLenConstraint ===
-                            undefined
-                                ? undefined
-                                : $._encodeInteger(
-                                      value.pathLenConstraint,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.cA !== undefined
+                && !$.deepEq(
+                    value.cA,
+                    BasicConstraintsSyntax._default_value_for_cA
+                )
+            ) {
+                components[componentIndex++] = $._encodeBoolean(value.cA, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.pathLenConstraint !== undefined) {
+                components[componentIndex++] = $._encodeInteger(
+                    value.pathLenConstraint,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_BasicConstraintsSyntax(value, elGetter);

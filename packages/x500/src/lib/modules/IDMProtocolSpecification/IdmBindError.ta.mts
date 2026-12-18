@@ -265,43 +265,42 @@ export function _encode_IdmBindError(
     if (!_cached_encoder_for_IdmBindError) {
         _cached_encoder_for_IdmBindError = function (
             value: IdmBindError        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.protocolID,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.respondingAETitle ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_GeneralName,
-                                      $.DER
-                                  )(value.respondingAETitle, $.DER),
-                            /* IF_ABSENT  */ value.aETitleError === undefined
-                                ? undefined
-                                : _encode_IdmBindError_aETitleError(
-                                      value.aETitleError,
-                                      $.DER
-                                  ),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => $._encodeAny,
-                                $.DER
-                            )(value.error, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.protocolID,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.respondingAETitle !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_GeneralName,
+                    $.DER
+                )(value.respondingAETitle, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.aETitleError !== undefined) {
+                components[componentIndex++] = _encode_IdmBindError_aETitleError(
+                    value.aETitleError,
+                    $.DER
+                );
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => $._encodeAny,
+                $.DER
+            )(value.error, $.DER);
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_IdmBindError(value, elGetter);

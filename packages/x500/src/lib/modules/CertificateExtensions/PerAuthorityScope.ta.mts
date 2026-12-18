@@ -362,86 +362,82 @@ export function _encode_PerAuthorityScope(
     if (!_cached_encoder_for_PerAuthorityScope) {
         _cached_encoder_for_PerAuthorityScope = function (
             value: PerAuthorityScope        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.authorityName === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_GeneralName,
-                                      $.DER
-                                  )(value.authorityName, $.DER),
-                            /* IF_ABSENT  */ value.distributionPoint ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_DistributionPointName,
-                                      $.DER
-                                  )(value.distributionPoint, $.DER),
-                            /* IF_ABSENT  */ value.onlyContains === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_OnlyCertificateTypes,
-                                      $.DER
-                                  )(value.onlyContains, $.DER),
-                            /* IF_ABSENT  */ value.onlySomeReasons === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => _encode_ReasonFlags,
-                                      $.DER
-                                  )(value.onlySomeReasons, $.DER),
-                            /* IF_ABSENT  */ value.serialNumberRange ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => _encode_NumberRange,
-                                      $.DER
-                                  )(value.serialNumberRange, $.DER),
-                            /* IF_ABSENT  */ value.subjectKeyIdRange ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      6,
-                                      () => _encode_NumberRange,
-                                      $.DER
-                                  )(value.subjectKeyIdRange, $.DER),
-                            /* IF_ABSENT  */ value.nameSubtrees === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => _encode_GeneralNames,
-                                      $.DER
-                                  )(value.nameSubtrees, $.DER),
-                            /* IF_ABSENT  */ value.baseRevocationInfo ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      9,
-                                      () => _encode_BaseRevocationInfo,
-                                      $.DER
-                                  )(value.baseRevocationInfo, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                8 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.authorityName !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_GeneralName,
+                    $.DER
+                )(value.authorityName, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.distributionPoint !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_DistributionPointName,
+                    $.DER
+                )(value.distributionPoint, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.onlyContains !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_OnlyCertificateTypes,
+                    $.DER
+                )(value.onlyContains, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.onlySomeReasons !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    4,
+                    () => _encode_ReasonFlags,
+                    $.DER
+                )(value.onlySomeReasons, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.serialNumberRange !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    5,
+                    () => _encode_NumberRange,
+                    $.DER
+                )(value.serialNumberRange, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subjectKeyIdRange !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    6,
+                    () => _encode_NumberRange,
+                    $.DER
+                )(value.subjectKeyIdRange, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.nameSubtrees !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    7,
+                    () => _encode_GeneralNames,
+                    $.DER
+                )(value.nameSubtrees, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.baseRevocationInfo !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    9,
+                    () => _encode_BaseRevocationInfo,
+                    $.DER
+                )(value.baseRevocationInfo, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_PerAuthorityScope(value, elGetter);

@@ -190,26 +190,25 @@ export function _encode_ClassAttributeSelection(
     if (!_cached_encoder_for_ClassAttributeSelection) {
         _cached_encoder_for_ClassAttributeSelection = function (
             value: ClassAttributeSelection        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.class_ === undefined
-                            ? undefined
-                            : $._encodeObjectIdentifier(value.class_, $.DER),
-                        /* IF_DEFAULT */ value.classAttributes === undefined ||
-                        $.deepEq(
-                            value.classAttributes,
-                            ClassAttributeSelection._default_value_for_classAttributes
-                        )
-                            ? undefined
-                            : _encode_ClassAttributes(
-                                  value.classAttributes,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.class_ !== undefined) {
+                components[componentIndex++] = $._encodeObjectIdentifier(value.class_, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.classAttributes !== undefined
+                && !$.deepEq(
+                    value.classAttributes,
+                    ClassAttributeSelection._default_value_for_classAttributes
+                )
+            ) {
+                components[componentIndex++] = _encode_ClassAttributes(
+                    value.classAttributes,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ClassAttributeSelection(value, elGetter);

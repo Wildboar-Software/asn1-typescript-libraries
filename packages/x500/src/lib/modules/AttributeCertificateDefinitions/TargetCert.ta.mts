@@ -191,26 +191,23 @@ export function _encode_TargetCert(
     if (!_cached_encoder_for_TargetCert) {
         _cached_encoder_for_TargetCert = function (
             value: TargetCert        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_IssuerSerial(
-                            value.targetCertificate,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.targetName === undefined
-                            ? undefined
-                            : _encode_GeneralName(value.targetName, $.DER),
-                        /* IF_ABSENT  */ value.certDigestInfo === undefined
-                            ? undefined
-                            : _encode_ObjectDigestInfo(
-                                  value.certDigestInfo,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_IssuerSerial(
+                value.targetCertificate,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.targetName !== undefined) {
+                components[componentIndex++] = _encode_GeneralName(value.targetName, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.certDigestInfo !== undefined) {
+                components[componentIndex++] = _encode_ObjectDigestInfo(
+                    value.certDigestInfo,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_TargetCert(value, _elGetter);

@@ -205,28 +205,24 @@ export function _encode_OsiBindError_normal_mode_parameters_user_data_fully_enco
     ) {
         _cached_encoder_for_OsiBindError_normal_mode_parameters_user_data_fully_encoded_data_Item = function (
             value: OsiBindError_normal_mode_parameters_user_data_fully_encoded_data_Item        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.transfer_syntax_name ===
-                        undefined
-                            ? undefined
-                            : _encode_Transfer_syntax_name(
-                                  value.transfer_syntax_name,
-                                  $.DER
-                              ),
-                        /* REQUIRED   */ _encode_Presentation_context_identifier(
-                            value.presentation_context_identifier,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_OsiBindError_normal_mode_parameters_user_data_fully_encoded_data_Item_pdv(
-                            value.presentation_data_values,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.transfer_syntax_name !== undefined) {
+                components[componentIndex++] = _encode_Transfer_syntax_name(
+                    value.transfer_syntax_name,
+                    $.DER
+                );
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_Presentation_context_identifier(
+                value.presentation_context_identifier,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_OsiBindError_normal_mode_parameters_user_data_fully_encoded_data_Item_pdv(
+                value.presentation_data_values,
+                $.DER
+            );
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_OsiBindError_normal_mode_parameters_user_data_fully_encoded_data_Item(

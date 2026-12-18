@@ -168,29 +168,26 @@ export function _encode_ARP_PPDU(
     if (!_cached_encoder_for_ARP_PPDU) {
         _cached_encoder_for_ARP_PPDU = function (
             value: ARP_PPDU        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.provider_reason === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_Abort_reason,
-                                  $.DER
-                              )(value.provider_reason, $.DER),
-                        /* IF_ABSENT  */ value.event_identifier === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_Event_identifier,
-                                  $.DER
-                              )(value.event_identifier, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.provider_reason !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_Abort_reason,
+                    $.DER
+                )(value.provider_reason, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.event_identifier !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Event_identifier,
+                    $.DER
+                )(value.event_identifier, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ARP_PPDU(value, elGetter);

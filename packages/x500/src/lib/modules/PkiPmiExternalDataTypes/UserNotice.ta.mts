@@ -168,19 +168,16 @@ export function _encode_UserNotice(
     if (!_cached_encoder_for_UserNotice) {
         _cached_encoder_for_UserNotice = function (
             value: UserNotice        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.noticeRef === undefined
-                            ? undefined
-                            : _encode_NoticeReference(value.noticeRef, $.DER),
-                        /* IF_ABSENT  */ value.explicitText === undefined
-                            ? undefined
-                            : _encode_DisplayText(value.explicitText, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.noticeRef !== undefined) {
+                components[componentIndex++] = _encode_NoticeReference(value.noticeRef, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.explicitText !== undefined) {
+                components[componentIndex++] = _encode_DisplayText(value.explicitText, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_UserNotice(value, elGetter);

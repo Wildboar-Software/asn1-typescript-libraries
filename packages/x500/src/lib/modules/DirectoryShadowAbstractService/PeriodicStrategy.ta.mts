@@ -216,29 +216,29 @@ export function _encode_PeriodicStrategy(
     if (!_cached_encoder_for_PeriodicStrategy) {
         _cached_encoder_for_PeriodicStrategy = function (
             value: PeriodicStrategy        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.beginTime === undefined
-                                ? undefined
-                                : _encode_Time(value.beginTime, $.DER),
-                            /* REQUIRED   */ $._encodeInteger(
-                                value.windowSize,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ $._encodeInteger(
-                                value.updateInterval,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.beginTime !== undefined) {
+                components[componentIndex++] = _encode_Time(value.beginTime, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(
+                value.windowSize,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(
+                value.updateInterval,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_PeriodicStrategy(value, elGetter);

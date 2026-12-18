@@ -186,30 +186,26 @@ export function _encode_CertificationData(
     if (!_cached_encoder_for_CertificationData) {
         _cached_encoder_for_CertificationData = function (
             value: CertificationData        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.certificationPath === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_CertificationPath,
-                                  $.DER
-                              )(value.certificationPath, $.DER),
-                        /* IF_ABSENT  */ value.certificateRevocationList ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_CertificateList,
-                                  $.DER
-                              )(value.certificateRevocationList, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.certificationPath !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_CertificationPath,
+                    $.DER
+                )(value.certificationPath, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.certificateRevocationList !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_CertificateList,
+                    $.DER
+                )(value.certificateRevocationList, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertificationData(value, elGetter);

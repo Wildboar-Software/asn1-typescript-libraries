@@ -308,71 +308,70 @@ export function _encode_SupplierInformation(
     if (!_cached_encoder_for_SupplierInformation) {
         _cached_encoder_for_SupplierInformation = function (
             value: SupplierInformation        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_Name,
-                                $.DER
-                            )(value.ae_title, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => _encode_PresentationAddress,
-                                $.DER
-                            )(value.address, $.DER),
-                            /* IF_ABSENT  */ value.protocolInformation ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSetOf<ProtocolInformation>(
-                                              () => _encode_ProtocolInformation,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.protocolInformation, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                3,
-                                () => _encode_OperationalBindingID,
-                                $.DER
-                            )(value.agreementID, $.DER),
-                            /* IF_DEFAULT */ value.supplier_is_master ===
-                                undefined ||
-                            $.deepEq(
-                                value.supplier_is_master,
-                                SupplierInformation._default_value_for_supplier_is_master
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.supplier_is_master, $.DER),
-                            /* IF_ABSENT  */ value.non_supplying_master ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => _encode_AccessPoint,
-                                      $.DER
-                                  )(value.non_supplying_master, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                6 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_Name,
+                $.DER
+            )(value.ae_title, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => _encode_PresentationAddress,
+                $.DER
+            )(value.address, $.DER);
+            /* IF_ABSENT  */ if (value.protocolInformation !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSetOf<ProtocolInformation>(
+                            () => _encode_ProtocolInformation,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.protocolInformation, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                3,
+                () => _encode_OperationalBindingID,
+                $.DER
+            )(value.agreementID, $.DER);
+            /* IF_DEFAULT */ if (
+                value.supplier_is_master !== undefined
+                && !$.deepEq(
+                    value.supplier_is_master,
+                    SupplierInformation._default_value_for_supplier_is_master
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.supplier_is_master, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.non_supplying_master !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () => _encode_AccessPoint,
+                    $.DER
+                )(value.non_supplying_master, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_SupplierInformation(value, elGetter);

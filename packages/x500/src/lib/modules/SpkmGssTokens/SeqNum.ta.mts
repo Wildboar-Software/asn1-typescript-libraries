@@ -164,12 +164,10 @@ export function _encode_SeqNum(value: SeqNum, elGetter: $.ASN1Encoder<SeqNum>): 
         _cached_encoder_for_SeqNum = function (
             value: SeqNum        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.num, $.DER),
-                        /* REQUIRED   */ $._encodeBoolean(value.dir_ind, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodeInteger(value.num, $.DER),
+                    /* REQUIRED   */ $._encodeBoolean(value.dir_ind, $.DER),
+                ],
                 $.DER
             );
         };

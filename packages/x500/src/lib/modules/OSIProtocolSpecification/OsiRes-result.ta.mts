@@ -144,12 +144,10 @@ export function _encode_OsiRes_result(
         _cached_encoder_for_OsiRes_result = function (
             value: OsiRes_result        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Code(value.opcode, $.DER),
-                        /* REQUIRED   */ $._encodeAny(value.result, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Code(value.opcode, $.DER),
+                    /* REQUIRED   */ $._encodeAny(value.result, $.DER),
+                ],
                 $.DER
             );
         };

@@ -575,175 +575,178 @@ export function _encode_ModifyDNArgumentData(
     if (!_cached_encoder_for_ModifyDNArgumentData) {
         _cached_encoder_for_ModifyDNArgumentData = function (
             value: ModifyDNArgumentData        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_DistinguishedName,
-                                $.BER
-                            )(value.object, $.BER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => _encode_RelativeDistinguishedName,
-                                $.BER
-                            )(value.newRDN, $.BER),
-                            /* IF_DEFAULT */ value.deleteOldRDN === undefined ||
-                            $.deepEq(
-                                value.deleteOldRDN,
-                                ModifyDNArgumentData._default_value_for_deleteOldRDN
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.deleteOldRDN, $.BER),
-                            /* IF_ABSENT  */ value.newSuperior === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.newSuperior, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_DEFAULT */ value.serviceControls ===
-                                undefined ||
-                            $.deepEq(
-                                value.serviceControls,
-                                ModifyDNArgumentData._default_value_for_serviceControls
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      30,
-                                      () => _encode_ServiceControls,
-                                      $.BER
-                                  )(value.serviceControls, $.BER),
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_SecurityParameters,
-                                      $.BER
-                                  )(value.securityParameters, $.BER),
-                            /* IF_ABSENT  */ value.requestor === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.requestor, $.BER),
-                            /* IF_DEFAULT */ value.operationProgress ===
-                                undefined ||
-                            $.deepEq(
-                                value.operationProgress,
-                                ModifyDNArgumentData._default_value_for_operationProgress
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      27,
-                                      () => _encode_OperationProgress,
-                                      $.BER
-                                  )(value.operationProgress, $.BER),
-                            /* IF_ABSENT  */ value.aliasedRDNs === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      26,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.aliasedRDNs, $.BER),
-                            /* IF_ABSENT  */ value.criticalExtensions ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      25,
-                                      () => $._encodeBitString,
-                                      $.BER
-                                  )(value.criticalExtensions, $.BER),
-                            /* IF_ABSENT  */ value.referenceType === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      24,
-                                      () => _encode_ReferenceType,
-                                      $.BER
-                                  )(value.referenceType, $.BER),
-                            /* IF_DEFAULT */ value.entryOnly === undefined ||
-                            $.deepEq(
-                                value.entryOnly,
-                                ModifyDNArgumentData._default_value_for_entryOnly
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      23,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.entryOnly, $.BER),
-                            /* IF_ABSENT  */ value.exclusions === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      22,
-                                      () => _encode_Exclusions,
-                                      $.BER
-                                  )(value.exclusions, $.BER),
-                            /* IF_DEFAULT */ value.nameResolveOnMaster ===
-                                undefined ||
-                            $.deepEq(
-                                value.nameResolveOnMaster,
-                                ModifyDNArgumentData._default_value_for_nameResolveOnMaster
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      21,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.nameResolveOnMaster, $.BER),
-                            /* IF_ABSENT  */ value.operationContexts ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      20,
-                                      () => _encode_ContextSelection,
-                                      $.BER
-                                  )(value.operationContexts, $.BER),
-                            /* IF_DEFAULT */ value.familyGrouping ===
-                                undefined ||
-                            $.deepEq(
-                                value.familyGrouping,
-                                ModifyDNArgumentData._default_value_for_familyGrouping
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      19,
-                                      () => _encode_FamilyGrouping,
-                                      $.BER
-                                  )(value.familyGrouping, $.BER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                16 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_DistinguishedName,
+                $.BER
+            )(value.object, $.BER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => _encode_RelativeDistinguishedName,
+                $.BER
+            )(value.newRDN, $.BER);
+            /* IF_DEFAULT */ if (
+                value.deleteOldRDN !== undefined
+                && !$.deepEq(
+                    value.deleteOldRDN,
+                    ModifyDNArgumentData._default_value_for_deleteOldRDN
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.deleteOldRDN, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.newSuperior !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.newSuperior, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_DEFAULT */ if (
+                value.serviceControls !== undefined
+                && !$.deepEq(
+                    value.serviceControls,
+                    ModifyDNArgumentData._default_value_for_serviceControls
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_ServiceControls,
+                    $.BER
+                )(value.serviceControls, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_SecurityParameters,
+                    $.BER
+                )(value.securityParameters, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.requestor !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.requestor, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.operationProgress !== undefined
+                && !$.deepEq(
+                    value.operationProgress,
+                    ModifyDNArgumentData._default_value_for_operationProgress
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    27,
+                    () => _encode_OperationProgress,
+                    $.BER
+                )(value.operationProgress, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.aliasedRDNs !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    26,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.aliasedRDNs, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.criticalExtensions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    25,
+                    () => $._encodeBitString,
+                    $.BER
+                )(value.criticalExtensions, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.referenceType !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    24,
+                    () => _encode_ReferenceType,
+                    $.BER
+                )(value.referenceType, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.entryOnly !== undefined
+                && !$.deepEq(
+                    value.entryOnly,
+                    ModifyDNArgumentData._default_value_for_entryOnly
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    23,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.entryOnly, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.exclusions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    22,
+                    () => _encode_Exclusions,
+                    $.BER
+                )(value.exclusions, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.nameResolveOnMaster !== undefined
+                && !$.deepEq(
+                    value.nameResolveOnMaster,
+                    ModifyDNArgumentData._default_value_for_nameResolveOnMaster
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    21,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.nameResolveOnMaster, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.operationContexts !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    20,
+                    () => _encode_ContextSelection,
+                    $.BER
+                )(value.operationContexts, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.familyGrouping !== undefined
+                && !$.deepEq(
+                    value.familyGrouping,
+                    ModifyDNArgumentData._default_value_for_familyGrouping
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    19,
+                    () => _encode_FamilyGrouping,
+                    $.BER
+                )(value.familyGrouping, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_ModifyDNArgumentData(value, elGetter);

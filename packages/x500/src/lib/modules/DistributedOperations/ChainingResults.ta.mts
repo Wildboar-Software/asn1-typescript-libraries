@@ -355,59 +355,60 @@ export function _encode_ChainingResults(
     if (!_cached_encoder_for_ChainingResults) {
         _cached_encoder_for_ChainingResults = function (
             value: ChainingResults        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.info === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_DomainInfo,
-                                      $.DER
-                                  )(value.info, $.DER),
-                            /* IF_ABSENT  */ value.crossReferences === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSequenceOf<CrossReference>(
-                                              () => _encode_CrossReference,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.crossReferences, $.DER),
-                            /* IF_DEFAULT */ value.securityParameters ===
-                                undefined ||
-                            $.deepEq(
-                                value.securityParameters,
-                                ChainingResults._default_value_for_securityParameters
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_SecurityParameters,
-                                      $.DER
-                                  )(value.securityParameters, $.DER),
-                            /* IF_ABSENT  */ value.alreadySearched === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_Exclusions,
-                                      $.DER
-                                  )(value.alreadySearched, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.info !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_DomainInfo,
+                    $.DER
+                )(value.info, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.crossReferences !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSequenceOf<CrossReference>(
+                            () => _encode_CrossReference,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.crossReferences, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.securityParameters !== undefined
+                && !$.deepEq(
+                    value.securityParameters,
+                    ChainingResults._default_value_for_securityParameters
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_SecurityParameters,
+                    $.DER
+                )(value.securityParameters, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.alreadySearched !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_Exclusions,
+                    $.DER
+                )(value.alreadySearched, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_ChainingResults(value, elGetter);

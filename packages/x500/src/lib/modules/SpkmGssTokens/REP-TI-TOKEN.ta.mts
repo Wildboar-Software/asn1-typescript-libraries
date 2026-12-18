@@ -199,22 +199,20 @@ export function _encode_REP_TI_TOKEN(
         _cached_encoder_for_REP_TI_TOKEN = function (
             value: REP_TI_TOKEN        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Rep_ti_contents(
-                            value.rep_ti_contents,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                            value.algId,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Integrity(
-                            value.rep_ti_integ,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Rep_ti_contents(
+                        value.rep_ti_contents,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_AlgorithmIdentifier(
+                        value.algId,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_Integrity(
+                        value.rep_ti_integ,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

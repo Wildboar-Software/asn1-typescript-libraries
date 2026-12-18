@@ -189,29 +189,31 @@ export function _encode_Mapping(
     if (!_cached_encoder_for_Mapping) {
         _cached_encoder_for_Mapping = function (
             value: Mapping        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.mappingFunction,
-                                $.DER
-                            ),
-                            /* IF_DEFAULT */ value.level === undefined ||
-                            $.deepEq(
-                                value.level,
-                                Mapping._default_value_for_level
-                            )
-                                ? undefined
-                                : $._encodeInteger(value.level, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.mappingFunction,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.level !== undefined
+                && !$.deepEq(
+                    value.level,
+                    Mapping._default_value_for_level
+                )
+            ) {
+                components[componentIndex++] = $._encodeInteger(value.level, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Mapping(value, elGetter);

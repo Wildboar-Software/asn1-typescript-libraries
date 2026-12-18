@@ -222,48 +222,52 @@ export function _encode_ExtensionAttribute_value_Item(
     if (!_cached_encoder_for_ExtensionAttribute_value_Item) {
         _cached_encoder_for_ExtensionAttribute_value_Item = function (
             value: ExtensionAttribute_value_Item        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.mandatory === undefined ||
-                            $.deepEq(
-                                value.mandatory,
-                                ExtensionAttribute_value_Item._default_value_for_mandatory
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.mandatory, $.DER),
-                            /* IF_DEFAULT */ value.critical === undefined ||
-                            $.deepEq(
-                                value.critical,
-                                ExtensionAttribute_value_Item._default_value_for_critical
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.critical, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                2,
-                                () => $._encodeAny,
-                                $.DER
-                            )(value.ext, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.mandatory !== undefined
+                && !$.deepEq(
+                    value.mandatory,
+                    ExtensionAttribute_value_Item._default_value_for_mandatory
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.mandatory, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.critical !== undefined
+                && !$.deepEq(
+                    value.critical,
+                    ExtensionAttribute_value_Item._default_value_for_critical
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.critical, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                2,
+                () => $._encodeAny,
+                $.DER
+            )(value.ext, $.DER);
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ExtensionAttribute_value_Item(value, elGetter);

@@ -272,36 +272,34 @@ export function _encode_PolicyConstraintsSyntax(
     if (!_cached_encoder_for_PolicyConstraintsSyntax) {
         _cached_encoder_for_PolicyConstraintsSyntax = function (
             value: PolicyConstraintsSyntax        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.requireExplicitPolicy ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_SkipCerts,
-                                      $.DER
-                                  )(value.requireExplicitPolicy, $.DER),
-                            /* IF_ABSENT  */ value.inhibitPolicyMapping ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_SkipCerts,
-                                      $.DER
-                                  )(value.inhibitPolicyMapping, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.requireExplicitPolicy !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_SkipCerts,
+                    $.DER
+                )(value.requireExplicitPolicy, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.inhibitPolicyMapping !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_SkipCerts,
+                    $.DER
+                )(value.inhibitPolicyMapping, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_PolicyConstraintsSyntax(value, elGetter);

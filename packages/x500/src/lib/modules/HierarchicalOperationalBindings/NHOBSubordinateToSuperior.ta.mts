@@ -202,38 +202,38 @@ export function _encode_NHOBSubordinateToSuperior(
     if (!_cached_encoder_for_NHOBSubordinateToSuperior) {
         _cached_encoder_for_NHOBSubordinateToSuperior = function (
             value: NHOBSubordinateToSuperior        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.accessPoints === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_MasterAndShadowAccessPoints,
-                                      $.DER
-                                  )(value.accessPoints, $.DER),
-                            /* IF_ABSENT  */ value.subentries === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () =>
-                                          $._encodeSetOf<SubentryInfo>(
-                                              () => _encode_SubentryInfo,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.subentries, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.accessPoints !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_MasterAndShadowAccessPoints,
+                    $.DER
+                )(value.accessPoints, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subentries !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () =>
+                        $._encodeSetOf<SubentryInfo>(
+                            () => _encode_SubentryInfo,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.subentries, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_NHOBSubordinateToSuperior(value, elGetter);

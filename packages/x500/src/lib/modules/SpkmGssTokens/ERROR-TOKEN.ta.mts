@@ -167,15 +167,13 @@ export function _encode_ERROR_TOKEN(
         _cached_encoder_for_ERROR_TOKEN = function (
             value: ERROR_TOKEN        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.tok_id, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.context_id,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodeInteger(value.tok_id, $.DER),
+                    /* REQUIRED   */ _encode_Random_Integer(
+                        value.context_id,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

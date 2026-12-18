@@ -185,22 +185,20 @@ export function _encode_UtmCoordinates(
         _cached_encoder_for_UtmCoordinates = function (
             value: UtmCoordinates        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodePrintableString(
-                            value.zone,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeNumericString(
-                            value.easting,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeNumericString(
-                            value.northing,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodePrintableString(
+                        value.zone,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeNumericString(
+                        value.easting,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeNumericString(
+                        value.northing,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

@@ -236,29 +236,29 @@ export function _encode_CertSubscribeOK_Item_ok(
     if (!_cached_encoder_for_CertSubscribeOK_Item_ok) {
         _cached_encoder_for_CertSubscribeOK_Item_ok = function (
             value: CertSubscribeOK_Item_ok        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_Certificate(
-                                value.cert,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_CertStatus(
-                                value.status,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.revokeReason === undefined
-                                ? undefined
-                                : _encode_CRLReason(value.revokeReason, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_Certificate(
+                value.cert,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_CertStatus(
+                value.status,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.revokeReason !== undefined) {
+                components[componentIndex++] = _encode_CRLReason(value.revokeReason, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertSubscribeOK_Item_ok(value, elGetter);

@@ -215,29 +215,29 @@ export function _encode_UserPermission(
     if (!_cached_encoder_for_UserPermission) {
         _cached_encoder_for_UserPermission = function (
             value: UserPermission        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.precedence === undefined
-                                ? undefined
-                                : _encode_Precedence(value.precedence, $.DER),
-                            /* REQUIRED   */ _encode_ProtectedItems(
-                                value.protectedItems,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_GrantsAndDenials(
-                                value.grantsAndDenials,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.precedence !== undefined) {
+                components[componentIndex++] = _encode_Precedence(value.precedence, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_ProtectedItems(
+                value.protectedItems,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_GrantsAndDenials(
+                value.grantsAndDenials,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_UserPermission(value, elGetter);

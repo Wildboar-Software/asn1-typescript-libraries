@@ -231,36 +231,37 @@ export function _encode_Clearance(
     if (!_cached_encoder_for_Clearance) {
         _cached_encoder_for_Clearance = function (
             value: Clearance        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.policyId,
-                                $.DER
-                            ),
-                            /* IF_DEFAULT */ value.classList === undefined ||
-                            $.deepEq(
-                                value.classList,
-                                Clearance._default_value_for_classList
-                            )
-                                ? undefined
-                                : _encode_ClassList(value.classList, $.DER),
-                            /* IF_ABSENT  */ value.securityCategories ===
-                            undefined
-                                ? undefined
-                                : $._encodeSetOf<SecurityCategory>(
-                                      () => _encode_SecurityCategory,
-                                      $.DER
-                                  )(value.securityCategories, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.policyId,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.classList !== undefined
+                && !$.deepEq(
+                    value.classList,
+                    Clearance._default_value_for_classList
+                )
+            ) {
+                components[componentIndex++] = _encode_ClassList(value.classList, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.securityCategories !== undefined) {
+                components[componentIndex++] = $._encodeSetOf<SecurityCategory>(
+                    () => _encode_SecurityCategory,
+                    $.DER
+                )(value.securityCategories, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Clearance(value, elGetter);

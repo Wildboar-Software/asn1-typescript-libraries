@@ -264,70 +264,68 @@ export function _encode_ModifyEntryResultData(
     if (!_cached_encoder_for_ModifyEntryResultData) {
         _cached_encoder_for_ModifyEntryResultData = function (
             value: ModifyEntryResultData        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.entry === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_EntryInformation,
-                                      $.BER
-                                  )(value.entry, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      30,
-                                      () => _encode_SecurityParameters,
-                                      $.BER
-                                  )(value.securityParameters, $.BER),
-                            /* IF_ABSENT  */ value.performer === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.performer, $.BER),
-                            /* IF_DEFAULT */ value.aliasDereferenced ===
-                                undefined ||
-                            $.deepEq(
-                                value.aliasDereferenced,
-                                ModifyEntryResultData._default_value_for_aliasDereferenced
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.aliasDereferenced, $.BER),
-                            /* IF_ABSENT  */ value.notification === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      27,
-                                      () =>
-                                          $._encodeSequenceOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.notification, $.BER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.entry !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_EntryInformation,
+                    $.BER
+                )(value.entry, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_SecurityParameters,
+                    $.BER
+                )(value.securityParameters, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.performer !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.performer, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.aliasDereferenced !== undefined
+                && !$.deepEq(
+                    value.aliasDereferenced,
+                    ModifyEntryResultData._default_value_for_aliasDereferenced
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.aliasDereferenced, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.notification !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    27,
+                    () =>
+                        $._encodeSequenceOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.notification, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_ModifyEntryResultData(value, elGetter);

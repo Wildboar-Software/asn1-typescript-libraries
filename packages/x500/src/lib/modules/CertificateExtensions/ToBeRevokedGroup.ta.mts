@@ -247,43 +247,42 @@ export function _encode_ToBeRevokedGroup(
     if (!_cached_encoder_for_ToBeRevokedGroup) {
         _cached_encoder_for_ToBeRevokedGroup = function (
             value: ToBeRevokedGroup        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.certificateIssuer ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_GeneralName,
-                                      $.DER
-                                  )(value.certificateIssuer, $.DER),
-                            /* IF_ABSENT  */ value.reasonInfo === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_ReasonInfo,
-                                      $.DER
-                                  )(value.reasonInfo, $.DER),
-                            /* REQUIRED   */ $._encodeGeneralizedTime(
-                                value.revocationTime,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_CertificateGroup(
-                                value.certificateGroup,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.certificateIssuer !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_GeneralName,
+                    $.DER
+                )(value.certificateIssuer, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.reasonInfo !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_ReasonInfo,
+                    $.DER
+                )(value.reasonInfo, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encodeGeneralizedTime(
+                value.revocationTime,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_CertificateGroup(
+                value.certificateGroup,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ToBeRevokedGroup(value, elGetter);

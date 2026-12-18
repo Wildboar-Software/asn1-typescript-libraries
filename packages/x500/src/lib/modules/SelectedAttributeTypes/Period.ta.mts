@@ -450,66 +450,66 @@ export function _encode_Period(value: Period, elGetter: $.ASN1Encoder<Period>): 
     if (!_cached_encoder_for_Period) {
         _cached_encoder_for_Period = function (
             value: Period        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.timesOfDay === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () =>
-                                          $._encodeSetOf<DayTimeBand>(
-                                              () => _encode_DayTimeBand,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.timesOfDay, $.DER),
-                            /* IF_ABSENT  */ value.days === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_Period_days,
-                                      $.DER
-                                  )(value.days, $.DER),
-                            /* IF_ABSENT  */ value.weeks === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_Period_weeks,
-                                      $.DER
-                                  )(value.weeks, $.DER),
-                            /* IF_ABSENT  */ value.months === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_Period_months,
-                                      $.DER
-                                  )(value.months, $.DER),
-                            /* IF_ABSENT  */ value.years === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () =>
-                                          $._encodeSetOf<INTEGER>(
-                                              () => $._encodeInteger,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.years, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.timesOfDay !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        $._encodeSetOf<DayTimeBand>(
+                            () => _encode_DayTimeBand,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.timesOfDay, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.days !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Period_days,
+                    $.DER
+                )(value.days, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.weeks !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_Period_weeks,
+                    $.DER
+                )(value.weeks, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.months !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_Period_months,
+                    $.DER
+                )(value.months, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.years !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () =>
+                        $._encodeSetOf<INTEGER>(
+                            () => $._encodeInteger,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.years, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Period(value, elGetter);

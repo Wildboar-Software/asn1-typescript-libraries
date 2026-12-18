@@ -368,101 +368,98 @@ export function _encode_SubSchemaSyntax_Item_subSchema(
     if (!_cached_encoder_for_SubSchemaSyntax_Item_subSchema) {
         _cached_encoder_for_SubSchemaSyntax_Item_subSchema = function (
             value: SubSchemaSyntax_Item_subSchema        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.structureRules === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () =>
-                                      $._encodeSequenceOf<DITStructureRuleDescription>(
-                                          () =>
-                                              _encode_DITStructureRuleDescription,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.structureRules, $.DER),
-                        /* IF_ABSENT  */ value.contentRules === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  2,
-                                  () =>
-                                      $._encodeSequenceOf<DITContentRuleDescription>(
-                                          () =>
-                                              _encode_DITContentRuleDescription,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.contentRules, $.DER),
-                        /* IF_ABSENT  */ value.matchingRules === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  3,
-                                  () =>
-                                      $._encodeSequenceOf<MatchingRuleDescription>(
-                                          () => _encode_MatchingRuleDescription,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.matchingRules, $.DER),
-                        /* IF_ABSENT  */ value.attributeTypes === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  4,
-                                  () =>
-                                      $._encodeSequenceOf<AttributeTypeDescription>(
-                                          () =>
-                                              _encode_AttributeTypeDescription,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.attributeTypes, $.DER),
-                        /* IF_ABSENT  */ value.objectClasses === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  5,
-                                  () =>
-                                      $._encodeSequenceOf<ObjectClassDescription>(
-                                          () => _encode_ObjectClassDescription,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.objectClasses, $.DER),
-                        /* IF_ABSENT  */ value.nameForms === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  6,
-                                  () =>
-                                      $._encodeSequenceOf<NameFormDescription>(
-                                          () => _encode_NameFormDescription,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.nameForms, $.DER),
-                        /* IF_ABSENT  */ value.matchRuleUses === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  7,
-                                  () =>
-                                      $._encodeSequenceOf<MatchingRuleUseDescription>(
-                                          () =>
-                                              _encode_MatchingRuleUseDescription,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.matchRuleUses, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(7);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.structureRules !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSequenceOf<DITStructureRuleDescription>(
+                            () =>
+                                _encode_DITStructureRuleDescription,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.structureRules, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.contentRules !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSequenceOf<DITContentRuleDescription>(
+                            () =>
+                                _encode_DITContentRuleDescription,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.contentRules, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.matchingRules !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () =>
+                        $._encodeSequenceOf<MatchingRuleDescription>(
+                            () => _encode_MatchingRuleDescription,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.matchingRules, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.attributeTypes !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () =>
+                        $._encodeSequenceOf<AttributeTypeDescription>(
+                            () =>
+                                _encode_AttributeTypeDescription,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.attributeTypes, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.objectClasses !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () =>
+                        $._encodeSequenceOf<ObjectClassDescription>(
+                            () => _encode_ObjectClassDescription,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.objectClasses, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.nameForms !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () =>
+                        $._encodeSequenceOf<NameFormDescription>(
+                            () => _encode_NameFormDescription,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.nameForms, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.matchRuleUses !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    7,
+                    () =>
+                        $._encodeSequenceOf<MatchingRuleUseDescription>(
+                            () =>
+                                _encode_MatchingRuleUseDescription,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.matchRuleUses, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SubSchemaSyntax_Item_subSchema(value, elGetter);

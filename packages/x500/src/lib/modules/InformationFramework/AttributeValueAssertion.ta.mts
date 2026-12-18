@@ -207,33 +207,32 @@ export function _encode_AttributeValueAssertion(
     if (!_cached_encoder_for_AttributeValueAssertion) {
         _cached_encoder_for_AttributeValueAssertion = function (
             value: AttributeValueAssertion        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.type_,
-                                $.BER
-                            ),
-                            /* REQUIRED   */ $._encodeAny(
-                                value.assertion,
-                                $.BER
-                            ),
-                            /* IF_ABSENT  */ value.assertedContexts ===
-                            undefined
-                                ? undefined
-                                : _encode_AttributeValueAssertion_assertedContexts(
-                                      value.assertedContexts,
-                                      $.BER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.type_,
                 $.BER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encodeAny(
+                value.assertion,
+                $.BER
+            );
+            /* IF_ABSENT  */ if (value.assertedContexts !== undefined) {
+                components[componentIndex++] = _encode_AttributeValueAssertion_assertedContexts(
+                    value.assertedContexts,
+                    $.BER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_AttributeValueAssertion(value, elGetter);

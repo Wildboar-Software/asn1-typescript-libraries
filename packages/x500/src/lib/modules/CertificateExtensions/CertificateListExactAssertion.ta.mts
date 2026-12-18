@@ -189,21 +189,18 @@ export function _encode_CertificateListExactAssertion(
     if (!_cached_encoder_for_CertificateListExactAssertion) {
         _cached_encoder_for_CertificateListExactAssertion = function (
             value: CertificateListExactAssertion        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Name(value.issuer, $.DER),
-                        /* REQUIRED   */ _encode_Time(value.thisUpdate, $.DER),
-                        /* IF_ABSENT  */ value.distributionPoint === undefined
-                            ? undefined
-                            : _encode_DistributionPointName(
-                                  value.distributionPoint,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.issuer, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Time(value.thisUpdate, $.DER);
+            /* IF_ABSENT  */ if (value.distributionPoint !== undefined) {
+                components[componentIndex++] = _encode_DistributionPointName(
+                    value.distributionPoint,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertificateListExactAssertion(value, elGetter);

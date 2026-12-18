@@ -171,28 +171,26 @@ export function _encode_OsiRej(value: OsiRej, elGetter: $.ASN1Encoder<OsiRej>): 
             () =>
                 function (
                     value: OsiRej                ): _Element {
-                    return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat(
-                                [
-                                    /* REQUIRED   */ _encode_InvokeId(
-                                        value.invokeId,
-                                        $.DER
-                                    ),
-                                    /* REQUIRED   */ _encode_OsiRej_problem(
-                                        value.problem,
-                                        $.DER
-                                    ),
-                                ],
-                                value._unrecognizedExtensionsList
-                                    ? value._unrecognizedExtensionsList
-                                    : []
-                            )
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
-                            ),
+                    const unrecognizedExtensions = value._unrecognizedExtensionsList;
+                    const components: _Element[] = new Array<_Element>(
+                        2 + (unrecognizedExtensions?.length ?? 0)
+                    );
+                    let componentIndex: number = 0;
+                    /* REQUIRED   */ components[componentIndex++] = _encode_InvokeId(
+                        value.invokeId,
                         $.DER
                     );
+                    /* REQUIRED   */ components[componentIndex++] = _encode_OsiRej_problem(
+                        value.problem,
+                        $.DER
+                    );
+                    if (unrecognizedExtensions) {
+                        for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                            components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                        }
+                    }
+                    components.length = componentIndex;
+                    return $._encodeSequence(components, $.DER);
                 },
             $.DER
         );

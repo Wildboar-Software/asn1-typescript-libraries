@@ -252,53 +252,51 @@ export function _encode_OsiBindResult_normal_mode_parameters(
     if (!_cached_encoder_for_OsiBindResult_normal_mode_parameters) {
         _cached_encoder_for_OsiBindResult_normal_mode_parameters = function (
             value: OsiBindResult_normal_mode_parameters        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_DEFAULT */ value.protocol_version === undefined ||
-                        $.deepEq(
-                            value.protocol_version,
-                            OsiBindResult_normal_mode_parameters._default_value_for_protocol_version
-                        )
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () =>
-                                      _encode_OsiBindResult_normal_mode_parameters_protocol_version,
-                                  $.DER
-                              )(value.protocol_version, $.DER),
-                        /* IF_ABSENT  */ value.responding_presentation_selector ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  3,
-                                  () => _encode_Presentation_selector,
-                                  $.DER
-                              )(value.responding_presentation_selector, $.DER),
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            5,
-                            () =>
-                                $._encodeSequenceOf<OsiBindResult_normal_mode_parameters_pres_context_result_list_Item>(
-                                    () =>
-                                        _encode_OsiBindResult_normal_mode_parameters_pres_context_result_list_Item,
-                                    $.DER
-                                ),
-                            $.DER
-                        )(
-                            value.pres_context_result_list,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_OsiBindResult_normal_mode_parameters_user_data(
-                            value.user_data,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(4);
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.protocol_version !== undefined
+                && !$.deepEq(
+                    value.protocol_version,
+                    OsiBindResult_normal_mode_parameters._default_value_for_protocol_version
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        _encode_OsiBindResult_normal_mode_parameters_protocol_version,
+                    $.DER
+                )(value.protocol_version, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.responding_presentation_selector !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_Presentation_selector,
+                    $.DER
+                )(value.responding_presentation_selector, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                5,
+                () =>
+                    $._encodeSequenceOf<OsiBindResult_normal_mode_parameters_pres_context_result_list_Item>(
+                        () =>
+                            _encode_OsiBindResult_normal_mode_parameters_pres_context_result_list_Item,
+                        $.DER
+                    ),
+                $.DER
+            )(
+                value.pres_context_result_list,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_OsiBindResult_normal_mode_parameters_user_data(
+                value.user_data,
+                $.DER
+            );
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_OsiBindResult_normal_mode_parameters(

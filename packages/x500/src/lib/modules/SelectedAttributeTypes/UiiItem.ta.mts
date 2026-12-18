@@ -164,20 +164,17 @@ export function _encode_UiiItem(
     if (!_cached_encoder_for_UiiItem) {
         _cached_encoder_for_UiiItem = function (
             value: UiiItem        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeObjectIdentifier(
-                            value.type_,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.length === undefined
-                            ? undefined
-                            : $._encodeInteger(value.length, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.type_,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.length !== undefined) {
+                components[componentIndex++] = $._encodeInteger(value.length, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_UiiItem(value, elGetter);

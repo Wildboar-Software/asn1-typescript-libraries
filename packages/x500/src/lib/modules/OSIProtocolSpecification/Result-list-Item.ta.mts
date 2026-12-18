@@ -197,37 +197,33 @@ export function _encode_Result_list_Item(
     if (!_cached_encoder_for_Result_list_Item) {
         _cached_encoder_for_Result_list_Item = function (
             value: Result_list_Item        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_Result,
-                            $.DER
-                        )(value.result, $.DER),
-                        /* IF_ABSENT  */ value.transfer_syntax_name ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_Transfer_syntax_name,
-                                  $.DER
-                              )(value.transfer_syntax_name, $.DER),
-                        /* IF_ABSENT  */ value.provider_reason === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  2,
-                                  () =>
-                                      _encode_Result_list_Item_provider_reason,
-                                  $.DER
-                              )(value.provider_reason, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                0,
+                () => _encode_Result,
                 $.DER
-            );
+            )(value.result, $.DER);
+            /* IF_ABSENT  */ if (value.transfer_syntax_name !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Transfer_syntax_name,
+                    $.DER
+                )(value.transfer_syntax_name, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.provider_reason !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        _encode_Result_list_Item_provider_reason,
+                    $.DER
+                )(value.provider_reason, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Result_list_Item(value, elGetter);

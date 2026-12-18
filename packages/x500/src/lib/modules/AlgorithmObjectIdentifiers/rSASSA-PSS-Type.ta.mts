@@ -215,43 +215,44 @@ export function _encode_rSASSA_PSS_Type(
     if (!_cached_encoder_for_rSASSA_PSS_Type) {
         _cached_encoder_for_rSASSA_PSS_Type = function (
             value: rSASSA_PSS_Type        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_AlgorithmIdentifier,
-                            $.DER
-                        )(value.hashAlgorithm, $.DER),
-                        /* IF_DEFAULT */ value.saltLength === undefined ||
-                        $.deepEq(
-                            value.saltLength,
-                            rSASSA_PSS_Type._default_value_for_saltLength
-                        )
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => $._encodeInteger,
-                                  $.DER
-                              )(value.saltLength, $.DER),
-                        /* IF_DEFAULT */ value.trailerField === undefined ||
-                        $.deepEq(
-                            value.trailerField,
-                            rSASSA_PSS_Type._default_value_for_trailerField
-                        )
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  3,
-                                  () => $._encodeInteger,
-                                  $.DER
-                              )(value.trailerField, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_AlgorithmIdentifier,
                 $.DER
-            );
+            )(value.hashAlgorithm, $.DER);
+            /* IF_DEFAULT */ if (
+                value.saltLength !== undefined
+                && !$.deepEq(
+                    value.saltLength,
+                    rSASSA_PSS_Type._default_value_for_saltLength
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.saltLength, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.trailerField !== undefined
+                && !$.deepEq(
+                    value.trailerField,
+                    rSASSA_PSS_Type._default_value_for_trailerField
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.trailerField, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_rSASSA_PSS_Type(value, elGetter);

@@ -310,57 +310,60 @@ export function _encode_SDSEContent(
     if (!_cached_encoder_for_SDSEContent) {
         _cached_encoder_for_SDSEContent = function (
             value: SDSEContent        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_SDSEType(
-                                value.sDSEType,
-                                $.DER
-                            ),
-                            /* IF_DEFAULT */ value.subComplete === undefined ||
-                            $.deepEq(
-                                value.subComplete,
-                                SDSEContent._default_value_for_subComplete
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.subComplete, $.DER),
-                            /* IF_ABSENT  */ value.attComplete === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.attComplete, $.DER),
-                            /* REQUIRED   */ $._encodeSetOf<Attribute>(
-                                () => _encode_Attribute,
-                                $.DER
-                            )(value.attributes, $.DER),
-                            /* IF_DEFAULT */ value.attValIncomplete ===
-                                undefined ||
-                            $.deepEq(
-                                value.attValIncomplete,
-                                SDSEContent._default_value_for_attValIncomplete
-                            )
-                                ? undefined
-                                : $._encodeSetOf<AttributeType>(
-                                      () => _encode_AttributeType,
-                                      $.DER
-                                  )(value.attValIncomplete, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_SDSEType(
+                value.sDSEType,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.subComplete !== undefined
+                && !$.deepEq(
+                    value.subComplete,
+                    SDSEContent._default_value_for_subComplete
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.subComplete, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.attComplete !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.attComplete, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encodeSetOf<Attribute>(
+                () => _encode_Attribute,
+                $.DER
+            )(value.attributes, $.DER);
+            /* IF_DEFAULT */ if (
+                value.attValIncomplete !== undefined
+                && !$.deepEq(
+                    value.attValIncomplete,
+                    SDSEContent._default_value_for_attValIncomplete
+                )
+            ) {
+                components[componentIndex++] = $._encodeSetOf<AttributeType>(
+                    () => _encode_AttributeType,
+                    $.DER
+                )(value.attValIncomplete, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SDSEContent(value, elGetter);

@@ -337,85 +337,82 @@ export function _encode_ListResultData_listInfo(
     if (!_cached_encoder_for_ListResultData_listInfo) {
         _cached_encoder_for_ListResultData_listInfo = function (
             value: ListResultData_listInfo        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.name === undefined
-                                ? undefined
-                                : _encode_Name(value.name, $.BER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () =>
-                                    $._encodeSetOf<ListResultData_listInfo_subordinates_Item>(
-                                        () =>
-                                            _encode_ListResultData_listInfo_subordinates_Item,
-                                        $.BER
-                                    ),
-                                $.BER
-                            )(value.subordinates, $.BER),
-                            /* IF_ABSENT  */ value.partialOutcomeQualifier ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_PartialOutcomeQualifier,
-                                      $.BER
-                                  )(value.partialOutcomeQualifier, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      30,
-                                      () => _encode_SecurityParameters,
-                                      $.BER
-                                  )(value.securityParameters, $.BER),
-                            /* IF_ABSENT  */ value.performer === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.performer, $.BER),
-                            /* IF_DEFAULT */ value.aliasDereferenced ===
-                                undefined ||
-                            $.deepEq(
-                                value.aliasDereferenced,
-                                ListResultData_listInfo._default_value_for_aliasDereferenced
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.aliasDereferenced, $.BER),
-                            /* IF_ABSENT  */ value.notification === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      27,
-                                      () =>
-                                          $._encodeSequenceOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.notification, $.BER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                7 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.name !== undefined) {
+                components[componentIndex++] = _encode_Name(value.name, $.BER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () =>
+                    $._encodeSetOf<ListResultData_listInfo_subordinates_Item>(
+                        () =>
+                            _encode_ListResultData_listInfo_subordinates_Item,
+                        $.BER
+                    ),
+                $.BER
+            )(value.subordinates, $.BER);
+            /* IF_ABSENT  */ if (value.partialOutcomeQualifier !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_PartialOutcomeQualifier,
+                    $.BER
+                )(value.partialOutcomeQualifier, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_SecurityParameters,
+                    $.BER
+                )(value.securityParameters, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.performer !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.performer, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.aliasDereferenced !== undefined
+                && !$.deepEq(
+                    value.aliasDereferenced,
+                    ListResultData_listInfo._default_value_for_aliasDereferenced
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.aliasDereferenced, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.notification !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    27,
+                    () =>
+                        $._encodeSequenceOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.notification, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_ListResultData_listInfo(value, elGetter);

@@ -258,66 +258,64 @@ export function _encode_ModifyDNResultData(
     if (!_cached_encoder_for_ModifyDNResultData) {
         _cached_encoder_for_ModifyDNResultData = function (
             value: ModifyDNResultData        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_RelativeDistinguishedName(
-                                value.newRDN,
-                                $.BER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      30,
-                                      () => _encode_SecurityParameters,
-                                      $.BER
-                                  )(value.securityParameters, $.BER),
-                            /* IF_ABSENT  */ value.performer === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.performer, $.BER),
-                            /* IF_DEFAULT */ value.aliasDereferenced ===
-                                undefined ||
-                            $.deepEq(
-                                value.aliasDereferenced,
-                                ModifyDNResultData._default_value_for_aliasDereferenced
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.aliasDereferenced, $.BER),
-                            /* IF_ABSENT  */ value.notification === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      27,
-                                      () =>
-                                          $._encodeSequenceOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.notification, $.BER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_RelativeDistinguishedName(
+                value.newRDN,
                 $.BER
             );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_SecurityParameters,
+                    $.BER
+                )(value.securityParameters, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.performer !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.performer, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.aliasDereferenced !== undefined
+                && !$.deepEq(
+                    value.aliasDereferenced,
+                    ModifyDNResultData._default_value_for_aliasDereferenced
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.aliasDereferenced, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.notification !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    27,
+                    () =>
+                        $._encodeSequenceOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.notification, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_ModifyDNResultData(value, elGetter);

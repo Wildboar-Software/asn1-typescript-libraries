@@ -232,34 +232,31 @@ export function _encode_Del_Header(
     if (!_cached_encoder_for_Del_Header) {
         _cached_encoder_for_Del_Header = function (
             value: Del_Header        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.tok_id, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.context_id,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.int_alg === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_AlgorithmIdentifier,
-                                  $.DER
-                              )(value.int_alg, $.DER),
-                        /* IF_ABSENT  */ value.snd_seq === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_SeqNum,
-                                  $.DER
-                              )(value.snd_seq, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(4);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(value.tok_id, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.context_id,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.int_alg !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_AlgorithmIdentifier,
+                    $.DER
+                )(value.int_alg, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.snd_seq !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_SeqNum,
+                    $.DER
+                )(value.snd_seq, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Del_Header(value, elGetter);

@@ -386,83 +386,82 @@ export function _encode_SecurityParameters(
     if (!_cached_encoder_for_SecurityParameters) {
         _cached_encoder_for_SecurityParameters = function (
             value: SecurityParameters        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.certification_path ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_CertificationPath,
-                                      $.BER
-                                  )(value.certification_path, $.BER),
-                            /* IF_ABSENT  */ value.name === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.name, $.BER),
-                            /* IF_ABSENT  */ value.time === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_Time,
-                                      $.BER
-                                  )(value.time, $.BER),
-                            /* IF_ABSENT  */ value.random === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeBitString,
-                                      $.BER
-                                  )(value.random, $.BER),
-                            /* IF_ABSENT  */ value.target === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => _encode_ProtectionRequest,
-                                      $.BER
-                                  )(value.target, $.BER),
-                            /* IF_ABSENT  */ value.operationCode === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      6,
-                                      () => _encode_Code,
-                                      $.BER
-                                  )(value.operationCode, $.BER),
-                            /* IF_ABSENT  */ value.errorProtection === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () => _encode_ErrorProtectionRequest,
-                                      $.BER
-                                  )(value.errorProtection, $.BER),
-                            /* IF_ABSENT  */ value.errorCode === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      9,
-                                      () => _encode_Code,
-                                      $.BER
-                                  )(value.errorCode, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                8 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.certification_path !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_CertificationPath,
+                    $.BER
+                )(value.certification_path, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.name, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.time !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_Time,
+                    $.BER
+                )(value.time, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.random !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeBitString,
+                    $.BER
+                )(value.random, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.target !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => _encode_ProtectionRequest,
+                    $.BER
+                )(value.target, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.operationCode !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () => _encode_Code,
+                    $.BER
+                )(value.operationCode, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.errorProtection !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () => _encode_ErrorProtectionRequest,
+                    $.BER
+                )(value.errorProtection, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.errorCode !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    9,
+                    () => _encode_Code,
+                    $.BER
+                )(value.errorCode, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_SecurityParameters(value, elGetter);

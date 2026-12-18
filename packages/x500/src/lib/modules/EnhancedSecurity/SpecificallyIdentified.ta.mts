@@ -184,23 +184,20 @@ export function _encode_SpecificallyIdentified(
     if (!_cached_encoder_for_SpecificallyIdentified) {
         _cached_encoder_for_SpecificallyIdentified = function (
             value: SpecificallyIdentified        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_GeneralName(value.name, $.DER),
-                        /* IF_ABSENT  */ value.issuer === undefined
-                            ? undefined
-                            : _encode_GeneralName(value.issuer, $.DER),
-                        /* IF_ABSENT  */ value.serial === undefined
-                            ? undefined
-                            : _encode_CertificateSerialNumber(
-                                  value.serial,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_GeneralName(value.name, $.DER);
+            /* IF_ABSENT  */ if (value.issuer !== undefined) {
+                components[componentIndex++] = _encode_GeneralName(value.issuer, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.serial !== undefined) {
+                components[componentIndex++] = _encode_CertificateSerialNumber(
+                    value.serial,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SpecificallyIdentified(value, elGetter);

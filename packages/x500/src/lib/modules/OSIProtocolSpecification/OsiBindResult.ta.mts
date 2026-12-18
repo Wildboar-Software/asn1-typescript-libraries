@@ -183,22 +183,20 @@ export function _encode_OsiBindResult(
         _cached_encoder_for_OsiBindResult = function (
             value: OsiBindResult        ): _Element {
             return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_OsiBindResult_mode_selector,
-                            $.DER
-                        )(value.mode_selector, $.DER),
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            2,
-                            () => _encode_OsiBindResult_normal_mode_parameters,
-                            $.DER
-                        )(value.normal_mode_parameters, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encode_implicit(
+                        _TagClass.context,
+                        0,
+                        () => _encode_OsiBindResult_mode_selector,
+                        $.DER
+                    )(value.mode_selector, $.DER),
+                    /* REQUIRED   */ $._encode_implicit(
+                        _TagClass.context,
+                        2,
+                        () => _encode_OsiBindResult_normal_mode_parameters,
+                        $.DER
+                    )(value.normal_mode_parameters, $.DER),
+                ],
                 $.DER
             );
         };

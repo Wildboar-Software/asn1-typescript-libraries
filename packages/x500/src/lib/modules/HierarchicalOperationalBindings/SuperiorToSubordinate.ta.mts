@@ -230,49 +230,48 @@ export function _encode_SuperiorToSubordinate(
     if (!_cached_encoder_for_SuperiorToSubordinate) {
         _cached_encoder_for_SuperiorToSubordinate = function (
             value: SuperiorToSubordinate        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_DITcontext,
-                                $.DER
-                            )(value.contextPrefixInfo, $.DER),
-                            /* IF_ABSENT  */ value.entryInfo === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSetOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.entryInfo, $.DER),
-                            /* IF_ABSENT  */ value.immediateSuperiorInfo ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSetOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.immediateSuperiorInfo, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_DITcontext,
+                $.DER
+            )(value.contextPrefixInfo, $.DER);
+            /* IF_ABSENT  */ if (value.entryInfo !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSetOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.entryInfo, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.immediateSuperiorInfo !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSetOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.immediateSuperiorInfo, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SuperiorToSubordinate(value, elGetter);

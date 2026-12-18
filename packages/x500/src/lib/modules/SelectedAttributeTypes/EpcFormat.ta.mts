@@ -239,36 +239,33 @@ export function _encode_EpcFormat(
     if (!_cached_encoder_for_EpcFormat) {
         _cached_encoder_for_EpcFormat = function (
             value: EpcFormat        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeSequenceOf<EpcFormat_fields_Item>(
-                            () => _encode_EpcFormat_fields_Item,
-                            $.DER
-                        )(value.fields, $.DER),
-                        /* IF_ABSENT  */ value.digitShift === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => $._encodeInteger,
-                                  $.DER
-                              )(value.digitShift, $.DER),
-                        /* IF_ABSENT  */ value.checkCalc === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => $._encodeInteger,
-                                  $.DER
-                              )(value.checkCalc, $.DER),
-                        /* IF_ABSENT  */ value.urnPrefix === undefined
-                            ? undefined
-                            : $._encodeUTF8String(value.urnPrefix, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(4);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeSequenceOf<EpcFormat_fields_Item>(
+                () => _encode_EpcFormat_fields_Item,
                 $.DER
-            );
+            )(value.fields, $.DER);
+            /* IF_ABSENT  */ if (value.digitShift !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.digitShift, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.checkCalc !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.checkCalc, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.urnPrefix !== undefined) {
+                components[componentIndex++] = $._encodeUTF8String(value.urnPrefix, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_EpcFormat(value, elGetter);

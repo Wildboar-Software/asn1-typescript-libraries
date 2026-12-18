@@ -180,26 +180,26 @@ export function _encode_ExtensionAttribute(
     if (!_cached_encoder_for_ExtensionAttribute) {
         _cached_encoder_for_ExtensionAttribute = function (
             value: ExtensionAttribute        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.type_,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ $._encodeSetOf<ExtensionAttribute_value_Item>(
-                                () => _encode_ExtensionAttribute_value_Item,
-                                $.DER
-                            )(value.value, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.type_,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encodeSetOf<ExtensionAttribute_value_Item>(
+                () => _encode_ExtensionAttribute_value_Item,
+                $.DER
+            )(value.value, $.DER);
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ExtensionAttribute(value, elGetter);

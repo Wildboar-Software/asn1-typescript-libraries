@@ -149,23 +149,18 @@ export function _encode_TheOsiUnbindRes(
             () =>
                 function (
                     value: TheOsiUnbindRes                ): _Element {
-                    return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat([
-                                /* IF_ABSENT  */ value.reason === undefined
-                                    ? undefined
-                                    : $._encode_implicit(
-                                          _TagClass.context,
-                                          0,
-                                          () => _encode_Release_response_reason,
-                                          $.DER
-                                      )(value.reason, $.DER),
-                            ])
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
-                            ),
-                        $.DER
-                    );
+                    const components: _Element[] = new Array<_Element>(1);
+                    let componentIndex: number = 0;
+                    /* IF_ABSENT  */ if (value.reason !== undefined) {
+                        components[componentIndex++] = $._encode_implicit(
+                            _TagClass.context,
+                            0,
+                            () => _encode_Release_response_reason,
+                            $.DER
+                        )(value.reason, $.DER);
+                    }
+                    components.length = componentIndex;
+                    return $._encodeSequence(components, $.DER);
                 },
             $.DER
         );

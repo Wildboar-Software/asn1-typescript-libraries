@@ -180,22 +180,20 @@ export function _encode_supplierOrConsumerInformationMatch_AssertionType(
         _cached_encoder_for_supplierOrConsumerInformationMatch_AssertionType = function (
             value: supplierOrConsumerInformationMatch_AssertionType        ): _Element {
             return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_Name,
-                            $.DER
-                        )(value.ae_title, $.DER),
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            2,
-                            () => $._encodeInteger,
-                            $.DER
-                        )(value.agreement_identifier, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encode_explicit(
+                        _TagClass.context,
+                        0,
+                        () => _encode_Name,
+                        $.DER
+                    )(value.ae_title, $.DER),
+                    /* REQUIRED   */ $._encode_explicit(
+                        _TagClass.context,
+                        2,
+                        () => $._encodeInteger,
+                        $.DER
+                    )(value.agreement_identifier, $.DER),
+                ],
                 $.DER
             );
         };

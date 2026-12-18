@@ -227,35 +227,32 @@ export function _encode_SimpleCredentials(
     if (!_cached_encoder_for_SimpleCredentials) {
         _cached_encoder_for_SimpleCredentials = function (
             value: SimpleCredentials        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_DistinguishedName,
-                            $.BER
-                        )(value.name, $.BER),
-                        /* IF_ABSENT  */ value.validity === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_SimpleCredentials_validity,
-                                  $.BER
-                              )(value.validity, $.BER),
-                        /* IF_ABSENT  */ value.password === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => _encode_SimpleCredentials_password,
-                                  $.BER
-                              )(value.password, $.BER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_DistinguishedName,
                 $.BER
-            );
+            )(value.name, $.BER);
+            /* IF_ABSENT  */ if (value.validity !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_SimpleCredentials_validity,
+                    $.BER
+                )(value.validity, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.password !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_SimpleCredentials_password,
+                    $.BER
+                )(value.password, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_SimpleCredentials(value, elGetter);

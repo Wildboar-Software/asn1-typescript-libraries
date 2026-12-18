@@ -198,22 +198,20 @@ export function _encode_SPKM_REP_IT(
         _cached_encoder_for_SPKM_REP_IT = function (
             value: SPKM_REP_IT        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_REP_IT_TOKEN(
-                            value.responseToken,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                            value.algId,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Integrity(
-                            value.rep_it_integ,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_REP_IT_TOKEN(
+                        value.responseToken,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_AlgorithmIdentifier(
+                        value.algId,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_Integrity(
+                        value.rep_it_integ,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

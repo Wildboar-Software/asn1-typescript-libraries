@@ -193,25 +193,22 @@ export function _encode_PwdResponseValue(
     if (!_cached_encoder_for_PwdResponseValue) {
         _cached_encoder_for_PwdResponseValue = function (
             value: PwdResponseValue        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.warning === undefined
-                            ? undefined
-                            : _encode_PwdResponseValue_warning(
-                                  value.warning,
-                                  $.BER
-                              ),
-                        /* IF_ABSENT  */ value.error === undefined
-                            ? undefined
-                            : _encode_PwdResponseValue_error(
-                                  value.error,
-                                  $.BER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.warning !== undefined) {
+                components[componentIndex++] = _encode_PwdResponseValue_warning(
+                    value.warning,
+                    $.BER
+                );
+            }
+            /* IF_ABSENT  */ if (value.error !== undefined) {
+                components[componentIndex++] = _encode_PwdResponseValue_error(
+                    value.error,
+                    $.BER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_PwdResponseValue(value, elGetter);

@@ -176,35 +176,32 @@ export function _encode_TbsHandshakeReq_encr_mode_non_aead(
     if (!_cached_encoder_for_TbsHandshakeReq_encr_mode_non_aead) {
         _cached_encoder_for_TbsHandshakeReq_encr_mode_non_aead = function (
             value: TbsHandshakeReq_encr_mode_non_aead        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.encr === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () =>
-                                      $._encodeSequenceOf<AlgorithmIdentifier>(
-                                          () => _encode_AlgorithmIdentifier,
-                                          $.DER
-                                      ),
-                                  $.DER
-                              )(value.encr, $.DER),
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            1,
-                            () =>
-                                $._encodeSequenceOf<AlgorithmIdentifier>(
-                                    () => _encode_AlgorithmIdentifier,
-                                    $.DER
-                                ),
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.encr !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        $._encodeSequenceOf<AlgorithmIdentifier>(
+                            () => _encode_AlgorithmIdentifier,
                             $.DER
-                        )(value.icvAlgID, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                        ),
+                    $.DER
+                )(value.encr, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                1,
+                () =>
+                    $._encodeSequenceOf<AlgorithmIdentifier>(
+                        () => _encode_AlgorithmIdentifier,
+                        $.DER
+                    ),
                 $.DER
-            );
+            )(value.icvAlgID, $.DER);
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_TbsHandshakeReq_encr_mode_non_aead(

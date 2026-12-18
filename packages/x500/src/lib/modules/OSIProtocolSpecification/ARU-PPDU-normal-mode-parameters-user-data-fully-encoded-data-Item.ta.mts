@@ -178,18 +178,16 @@ export function _encode_ARU_PPDU_normal_mode_parameters_user_data_fully_encoded_
         _cached_encoder_for_ARU_PPDU_normal_mode_parameters_user_data_fully_encoded_data_Item = function (
             value: ARU_PPDU_normal_mode_parameters_user_data_fully_encoded_data_Item        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Presentation_context_identifier(
-                            value.presentation_context_identifier,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_ARU_PPDU_normal_mode_parameters_user_data_fully_encoded_data_Item_pdv(
-                            value.presentation_data_values,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Presentation_context_identifier(
+                        value.presentation_context_identifier,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_ARU_PPDU_normal_mode_parameters_user_data_fully_encoded_data_Item_pdv(
+                        value.presentation_data_values,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

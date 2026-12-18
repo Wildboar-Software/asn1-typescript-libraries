@@ -262,39 +262,40 @@ export function _encode_ShadowingAgreementInfo(
     if (!_cached_encoder_for_ShadowingAgreementInfo) {
         _cached_encoder_for_ShadowingAgreementInfo = function (
             value: ShadowingAgreementInfo        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_UnitOfReplication(
-                            value.shadowSubject,
-                            $.DER
-                        ),
-                        /* IF_DEFAULT */ value.updateMode === undefined ||
-                        $.deepEq(
-                            value.updateMode,
-                            ShadowingAgreementInfo._default_value_for_updateMode
-                        )
-                            ? undefined
-                            : _encode_UpdateMode(value.updateMode, $.DER),
-                        /* IF_ABSENT  */ value.master === undefined
-                            ? undefined
-                            : _encode_AccessPoint(value.master, $.DER),
-                        /* IF_DEFAULT */ value.secondaryShadows === undefined ||
-                        $.deepEq(
-                            value.secondaryShadows,
-                            ShadowingAgreementInfo._default_value_for_secondaryShadows
-                        )
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => $._encodeBoolean,
-                                  $.DER
-                              )(value.secondaryShadows, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(4);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_UnitOfReplication(
+                value.shadowSubject,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.updateMode !== undefined
+                && !$.deepEq(
+                    value.updateMode,
+                    ShadowingAgreementInfo._default_value_for_updateMode
+                )
+            ) {
+                components[componentIndex++] = _encode_UpdateMode(value.updateMode, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.master !== undefined) {
+                components[componentIndex++] = _encode_AccessPoint(value.master, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.secondaryShadows !== undefined
+                && !$.deepEq(
+                    value.secondaryShadows,
+                    ShadowingAgreementInfo._default_value_for_secondaryShadows
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.secondaryShadows, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ShadowingAgreementInfo(value, elGetter);

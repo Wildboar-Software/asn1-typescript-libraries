@@ -302,60 +302,64 @@ export function _encode_PagedResultsRequest_newRequest(
     if (!_cached_encoder_for_PagedResultsRequest_newRequest) {
         _cached_encoder_for_PagedResultsRequest_newRequest = function (
             value: PagedResultsRequest_newRequest        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeInteger(
-                                value.pageSize,
-                                $.BER
-                            ),
-                            /* IF_ABSENT  */ value.sortKeys === undefined
-                                ? undefined
-                                : $._encodeSequenceOf<SortKey>(
-                                      () => _encode_SortKey,
-                                      $.BER
-                                  )(value.sortKeys, $.BER),
-                            /* IF_DEFAULT */ value.reverse === undefined ||
-                            $.deepEq(
-                                value.reverse,
-                                PagedResultsRequest_newRequest._default_value_for_reverse
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.reverse, $.BER),
-                            /* IF_DEFAULT */ value.unmerged === undefined ||
-                            $.deepEq(
-                                value.unmerged,
-                                PagedResultsRequest_newRequest._default_value_for_unmerged
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.unmerged, $.BER),
-                            /* IF_ABSENT  */ value.pageNumber === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.pageNumber, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(
+                value.pageSize,
                 $.BER
             );
+            /* IF_ABSENT  */ if (value.sortKeys !== undefined) {
+                components[componentIndex++] = $._encodeSequenceOf<SortKey>(
+                    () => _encode_SortKey,
+                    $.BER
+                )(value.sortKeys, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.reverse !== undefined
+                && !$.deepEq(
+                    value.reverse,
+                    PagedResultsRequest_newRequest._default_value_for_reverse
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.reverse, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.unmerged !== undefined
+                && !$.deepEq(
+                    value.unmerged,
+                    PagedResultsRequest_newRequest._default_value_for_unmerged
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.unmerged, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.pageNumber !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.pageNumber, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_PagedResultsRequest_newRequest(value, elGetter);

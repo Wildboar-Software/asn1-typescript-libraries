@@ -483,39 +483,41 @@ export function _encode_TimeAssertion_between(
     if (!_cached_encoder_for_TimeAssertion_between) {
         _cached_encoder_for_TimeAssertion_between = function (
             value: TimeAssertion_between        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => $._encodeGeneralizedTime,
-                                $.DER
-                            )(value.startTime, $.DER),
-                            /* IF_ABSENT  */ value.endTime === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeGeneralizedTime,
-                                      $.DER
-                                  )(value.endTime, $.DER),
-                            /* IF_DEFAULT */ value.entirely === undefined ||
-                            $.deepEq(
-                                value.entirely,
-                                TimeAssertion_between._default_value_for_entirely
-                            )
-                                ? undefined
-                                : $._encodeBoolean(value.entirely, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => $._encodeGeneralizedTime,
+                $.DER
+            )(value.startTime, $.DER);
+            /* IF_ABSENT  */ if (value.endTime !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeGeneralizedTime,
+                    $.DER
+                )(value.endTime, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.entirely !== undefined
+                && !$.deepEq(
+                    value.entirely,
+                    TimeAssertion_between._default_value_for_entirely
+                )
+            ) {
+                components[componentIndex++] = $._encodeBoolean(value.entirely, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_TimeAssertion_between(value, elGetter);

@@ -358,61 +358,59 @@ export function _encode_CertificateListAssertion(
     if (!_cached_encoder_for_CertificateListAssertion) {
         _cached_encoder_for_CertificateListAssertion = function (
             value: CertificateListAssertion        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.issuer === undefined
-                                ? undefined
-                                : _encode_Name(value.issuer, $.DER),
-                            /* IF_ABSENT  */ value.minCRLNumber === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_CRLNumber,
-                                      $.DER
-                                  )(value.minCRLNumber, $.DER),
-                            /* IF_ABSENT  */ value.maxCRLNumber === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_CRLNumber,
-                                      $.DER
-                                  )(value.maxCRLNumber, $.DER),
-                            /* IF_ABSENT  */ value.reasonFlags === undefined
-                                ? undefined
-                                : _encode_ReasonFlags(value.reasonFlags, $.DER),
-                            /* IF_ABSENT  */ value.dateAndTime === undefined
-                                ? undefined
-                                : _encode_Time(value.dateAndTime, $.DER),
-                            /* IF_ABSENT  */ value.distributionPoint ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_DistributionPointName,
-                                      $.DER
-                                  )(value.distributionPoint, $.DER),
-                            /* IF_ABSENT  */ value.authorityKeyIdentifier ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_AuthorityKeyIdentifier,
-                                      $.DER
-                                  )(value.authorityKeyIdentifier, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                7 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.issuer !== undefined) {
+                components[componentIndex++] = _encode_Name(value.issuer, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.minCRLNumber !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_CRLNumber,
+                    $.DER
+                )(value.minCRLNumber, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.maxCRLNumber !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_CRLNumber,
+                    $.DER
+                )(value.maxCRLNumber, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.reasonFlags !== undefined) {
+                components[componentIndex++] = _encode_ReasonFlags(value.reasonFlags, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.dateAndTime !== undefined) {
+                components[componentIndex++] = _encode_Time(value.dateAndTime, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.distributionPoint !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_DistributionPointName,
+                    $.DER
+                )(value.distributionPoint, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.authorityKeyIdentifier !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_AuthorityKeyIdentifier,
+                    $.DER
+                )(value.authorityKeyIdentifier, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertificateListAssertion(value, elGetter);

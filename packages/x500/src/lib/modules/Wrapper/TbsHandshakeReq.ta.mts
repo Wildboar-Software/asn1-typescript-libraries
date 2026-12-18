@@ -463,83 +463,85 @@ export function _encode_TbsHandshakeReq(
     if (!_cached_encoder_for_TbsHandshakeReq) {
         _cached_encoder_for_TbsHandshakeReq = function (
             value: TbsHandshakeReq        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.version === undefined ||
-                            $.deepEq(
-                                value.version,
-                                TbsHandshakeReq._default_value_for_version
-                            )
-                                ? undefined
-                                : _encode_Version(value.version, $.DER),
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.prProt,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                                value.sigAlg,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.altSigAlg === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_AlgorithmIdentifier,
-                                      $.DER
-                                  )(value.altSigAlg, $.DER),
-                            /* REQUIRED   */ _encode_DER_PkiPath(
-                                value.pkiPath,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_AssoID(
-                                value.assoID,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_TimeStamp(
-                                value.time,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_AlgorithmWithInvoke(
-                                value.keyEst,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.altKeyEst === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_AlgorithmWithInvoke,
-                                      $.DER
-                                  )(value.altKeyEst, $.DER),
-                            /* REQUIRED   */ _encode_TbsHandshakeReq_encr_mode(
-                                value.encr_mode,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.attCert === undefined
-                                ? undefined
-                                : _encode_DER_AttributeCertificate(
-                                      value.attCert,
-                                      $.DER
-                                  ),
-                            /* IF_ABSENT  */ value.applData === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => _encode_WrappedProt,
-                                      $.DER
-                                  )(value.applData, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                12 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.version !== undefined
+                && !$.deepEq(
+                    value.version,
+                    TbsHandshakeReq._default_value_for_version
+                )
+            ) {
+                components[componentIndex++] = _encode_Version(value.version, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.prProt,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_AlgorithmIdentifier(
+                value.sigAlg,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.altSigAlg !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_AlgorithmIdentifier,
+                    $.DER
+                )(value.altSigAlg, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_DER_PkiPath(
+                value.pkiPath,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_AssoID(
+                value.assoID,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_TimeStamp(
+                value.time,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_AlgorithmWithInvoke(
+                value.keyEst,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.altKeyEst !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_AlgorithmWithInvoke,
+                    $.DER
+                )(value.altKeyEst, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_TbsHandshakeReq_encr_mode(
+                value.encr_mode,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.attCert !== undefined) {
+                components[componentIndex++] = _encode_DER_AttributeCertificate(
+                    value.attCert,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.applData !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    4,
+                    () => _encode_WrappedProt,
+                    $.DER
+                )(value.applData, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_TbsHandshakeReq(value, elGetter);

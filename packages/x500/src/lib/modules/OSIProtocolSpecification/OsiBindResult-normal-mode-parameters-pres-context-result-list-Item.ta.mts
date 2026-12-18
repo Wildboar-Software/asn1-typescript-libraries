@@ -179,22 +179,20 @@ export function _encode_OsiBindResult_normal_mode_parameters_pres_context_result
             value: OsiBindResult_normal_mode_parameters_pres_context_result_list_Item
         ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_Result,
-                            $.BER
-                        )(value.result, $.BER),
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            1,
-                            () => _encode_Transfer_syntax_name,
-                            $.BER
-                        )(value.transfer_syntax_name, $.BER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encode_implicit(
+                        _TagClass.context,
+                        0,
+                        () => _encode_Result,
+                        $.BER
+                    )(value.result, $.BER),
+                    /* REQUIRED   */ $._encode_implicit(
+                        _TagClass.context,
+                        1,
+                        () => _encode_Transfer_syntax_name,
+                        $.BER
+                    )(value.transfer_syntax_name, $.BER),
+                ],
                 $.BER
             );
         };

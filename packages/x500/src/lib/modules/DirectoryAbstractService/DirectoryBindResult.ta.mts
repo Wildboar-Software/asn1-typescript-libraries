@@ -260,49 +260,48 @@ export function _encode_DirectoryBindResult(
     if (!_cached_encoder_for_DirectoryBindResult) {
         _cached_encoder_for_DirectoryBindResult = function (
             value: DirectoryBindResult        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.credentials === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_Credentials,
-                                      $.BER
-                                  )(value.credentials, $.BER),
-                            /* IF_DEFAULT */ value.versions === undefined ||
-                            $.deepEq(
-                                value.versions,
-                                DirectoryBindResult._default_value_for_versions
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_Versions,
-                                      $.BER
-                                  )(value.versions, $.BER),
-                        ],
-                        [
-                            /* IF_ABSENT  */ value.pwdResponseValue ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_PwdResponseValue,
-                                      $.BER
-                                  )(value.pwdResponseValue, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.credentials !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_Credentials,
+                    $.BER
+                )(value.credentials, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.versions !== undefined
+                && !$.deepEq(
+                    value.versions,
+                    DirectoryBindResult._default_value_for_versions
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Versions,
+                    $.BER
+                )(value.versions, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.pwdResponseValue !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_PwdResponseValue,
+                    $.BER
+                )(value.pwdResponseValue, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_DirectoryBindResult(value, elGetter);

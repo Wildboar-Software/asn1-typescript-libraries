@@ -375,62 +375,67 @@ export function _encode_EntryInformationSelection(
     if (!_cached_encoder_for_EntryInformationSelection) {
         _cached_encoder_for_EntryInformationSelection = function (
             value: EntryInformationSelection        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_DEFAULT */ value.attributes === undefined ||
-                        $.deepEq(
-                            value.attributes,
-                            EntryInformationSelection._default_value_for_attributes
-                        )
-                            ? undefined
-                            : _encode_EntryInformationSelection_attributes(
-                                  value.attributes,
-                                  $.BER
-                              ),
-                        /* IF_DEFAULT */ value.infoTypes === undefined ||
-                        $.deepEq(
-                            value.infoTypes,
-                            EntryInformationSelection._default_value_for_infoTypes
-                        )
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  2,
-                                  () =>
-                                      _encode_EntryInformationSelection_infoTypes,
-                                  $.BER
-                              )(value.infoTypes, $.BER),
-                        /* IF_ABSENT  */ value.extraAttributes === undefined
-                            ? undefined
-                            : _encode_EntryInformationSelection_extraAttributes(
-                                  value.extraAttributes,
-                                  $.BER
-                              ),
-                        /* IF_ABSENT  */ value.contextSelection === undefined
-                            ? undefined
-                            : _encode_ContextSelection(
-                                  value.contextSelection,
-                                  $.BER
-                              ),
-                        /* IF_DEFAULT */ value.returnContexts === undefined ||
-                        $.deepEq(
-                            value.returnContexts,
-                            EntryInformationSelection._default_value_for_returnContexts
-                        )
-                            ? undefined
-                            : $._encodeBoolean(value.returnContexts, $.BER),
-                        /* IF_DEFAULT */ value.familyReturn === undefined ||
-                        $.deepEq(
-                            value.familyReturn,
-                            EntryInformationSelection._default_value_for_familyReturn
-                        )
-                            ? undefined
-                            : _encode_FamilyReturn(value.familyReturn, $.BER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
-            );
+            const components: _Element[] = new Array<_Element>(6);
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.attributes !== undefined
+                && !$.deepEq(
+                    value.attributes,
+                    EntryInformationSelection._default_value_for_attributes
+                )
+            ) {
+                components[componentIndex++] = _encode_EntryInformationSelection_attributes(
+                    value.attributes,
+                    $.BER
+                );
+            }
+            /* IF_DEFAULT */ if (
+                value.infoTypes !== undefined
+                && !$.deepEq(
+                    value.infoTypes,
+                    EntryInformationSelection._default_value_for_infoTypes
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        _encode_EntryInformationSelection_infoTypes,
+                    $.BER
+                )(value.infoTypes, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.extraAttributes !== undefined) {
+                components[componentIndex++] = _encode_EntryInformationSelection_extraAttributes(
+                    value.extraAttributes,
+                    $.BER
+                );
+            }
+            /* IF_ABSENT  */ if (value.contextSelection !== undefined) {
+                components[componentIndex++] = _encode_ContextSelection(
+                    value.contextSelection,
+                    $.BER
+                );
+            }
+            /* IF_DEFAULT */ if (
+                value.returnContexts !== undefined
+                && !$.deepEq(
+                    value.returnContexts,
+                    EntryInformationSelection._default_value_for_returnContexts
+                )
+            ) {
+                components[componentIndex++] = $._encodeBoolean(value.returnContexts, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.familyReturn !== undefined
+                && !$.deepEq(
+                    value.familyReturn,
+                    EntryInformationSelection._default_value_for_familyReturn
+                )
+            ) {
+                components[componentIndex++] = _encode_FamilyReturn(value.familyReturn, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_EntryInformationSelection(value, elGetter);

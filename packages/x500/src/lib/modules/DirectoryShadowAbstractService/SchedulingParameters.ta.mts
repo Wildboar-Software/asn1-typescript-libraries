@@ -208,31 +208,33 @@ export function _encode_SchedulingParameters(
     if (!_cached_encoder_for_SchedulingParameters) {
         _cached_encoder_for_SchedulingParameters = function (
             value: SchedulingParameters        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.periodic === undefined
-                                ? undefined
-                                : _encode_PeriodicStrategy(
-                                      value.periodic,
-                                      $.DER
-                                  ),
-                            /* IF_DEFAULT */ value.othertimes === undefined ||
-                            $.deepEq(
-                                value.othertimes,
-                                SchedulingParameters._default_value_for_othertimes
-                            )
-                                ? undefined
-                                : $._encodeBoolean(value.othertimes, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.periodic !== undefined) {
+                components[componentIndex++] = _encode_PeriodicStrategy(
+                    value.periodic,
+                    $.DER
+                );
+            }
+            /* IF_DEFAULT */ if (
+                value.othertimes !== undefined
+                && !$.deepEq(
+                    value.othertimes,
+                    SchedulingParameters._default_value_for_othertimes
+                )
+            ) {
+                components[componentIndex++] = $._encodeBoolean(value.othertimes, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SchedulingParameters(value, elGetter);

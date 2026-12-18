@@ -216,39 +216,38 @@ export function _encode_SupportedAlgorithm(
     if (!_cached_encoder_for_SupportedAlgorithm) {
         _cached_encoder_for_SupportedAlgorithm = function (
             value: SupportedAlgorithm        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                                value.algorithmIdentifier,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.intendedUsage === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_KeyUsage,
-                                      $.DER
-                                  )(value.intendedUsage, $.DER),
-                            /* IF_ABSENT  */ value.intendedCertificatePolicies ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_CertificatePoliciesSyntax,
-                                      $.DER
-                                  )(value.intendedCertificatePolicies, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_AlgorithmIdentifier(
+                value.algorithmIdentifier,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.intendedUsage !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_KeyUsage,
+                    $.DER
+                )(value.intendedUsage, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.intendedCertificatePolicies !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_CertificatePoliciesSyntax,
+                    $.DER
+                )(value.intendedCertificatePolicies, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SupportedAlgorithm(value, elGetter);

@@ -182,44 +182,42 @@ export function _encode_DITContextUseInformation(
     if (!_cached_encoder_for_DITContextUseInformation) {
         _cached_encoder_for_DITContextUseInformation = function (
             value: DITContextUseInformation        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.mandatoryContexts ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSetOf<OBJECT_IDENTIFIER>(
-                                              () => $._encodeObjectIdentifier,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.mandatoryContexts, $.DER),
-                            /* IF_ABSENT  */ value.optionalContexts ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSetOf<OBJECT_IDENTIFIER>(
-                                              () => $._encodeObjectIdentifier,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.optionalContexts, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.mandatoryContexts !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSetOf<OBJECT_IDENTIFIER>(
+                            () => $._encodeObjectIdentifier,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.mandatoryContexts, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.optionalContexts !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSetOf<OBJECT_IDENTIFIER>(
+                            () => $._encodeObjectIdentifier,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.optionalContexts, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_DITContextUseInformation(value, elGetter);

@@ -176,25 +176,25 @@ export function _encode_AvlId(value: AvlId, elGetter: $.ASN1Encoder<AvlId>): _El
     if (!_cached_encoder_for_AvlId) {
         _cached_encoder_for_AvlId = function (
             value: AvlId        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_Name(value.issuer, $.DER),
-                            /* IF_ABSENT  */ value.serialNumber === undefined
-                                ? undefined
-                                : _encode_AvlSerialNumber(
-                                      value.serialNumber,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.issuer, $.DER);
+            /* IF_ABSENT  */ if (value.serialNumber !== undefined) {
+                components[componentIndex++] = _encode_AvlSerialNumber(
+                    value.serialNumber,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AvlId(value, elGetter);

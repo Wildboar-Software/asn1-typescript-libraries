@@ -177,32 +177,32 @@ export function _get_encoder_for_AUTHEN_ENCRYPT<ToBeAuth, ToBeEnciphered>(
 ): $.ASN1Encoder<AUTHEN_ENCRYPT<ToBeAuth, ToBeEnciphered>> {
     return function (
         value: AUTHEN_ENCRYPT<ToBeAuth, ToBeEnciphered>    ): _Element {
-        return $._encodeSequence(
-            ([] as (_Element | undefined)[])
-                .concat(
-                    [
-                        /* IF_ABSENT  */ value.aad === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_ToBeAuth,
-                                  $.DER
-                              )(value.aad, $.DER),
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            1,
-                            () => _encode_ToBeEnciphered,
-                            $.DER
-                        )(value.encr, $.DER),
-                    ],
-                    value._unrecognizedExtensionsList
-                        ? value._unrecognizedExtensionsList
-                        : []
-                )
-                .filter((c: _Element | undefined): c is _Element => !!c),
-            $.DER
+        const unrecognizedExtensions = value._unrecognizedExtensionsList;
+        const components: _Element[] = new Array<_Element>(
+            2 + (unrecognizedExtensions?.length ?? 0)
         );
+        let componentIndex: number = 0;
+        /* IF_ABSENT  */ if (value.aad !== undefined) {
+            components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                0,
+                () => _encode_ToBeAuth,
+                $.DER
+            )(value.aad, $.DER);
+        }
+        /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+            _TagClass.context,
+            1,
+            () => _encode_ToBeEnciphered,
+            $.DER
+        )(value.encr, $.DER);
+        if (unrecognizedExtensions) {
+            for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+            }
+        }
+        components.length = componentIndex;
+        return $._encodeSequence(components, $.DER);
     };
 }
 

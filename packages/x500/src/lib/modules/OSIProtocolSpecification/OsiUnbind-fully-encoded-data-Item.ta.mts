@@ -170,18 +170,16 @@ export function _encode_OsiUnbind_fully_encoded_data_Item(
         _cached_encoder_for_OsiUnbind_fully_encoded_data_Item = function (
             value: OsiUnbind_fully_encoded_data_Item        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Presentation_context_identifier(
-                            value.presentation_context_identifier,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_OsiUnbind_fully_encoded_data_Item_presentation_data_values(
-                            value.presentation_data_values,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Presentation_context_identifier(
+                        value.presentation_context_identifier,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_OsiUnbind_fully_encoded_data_Item_presentation_data_values(
+                        value.presentation_data_values,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

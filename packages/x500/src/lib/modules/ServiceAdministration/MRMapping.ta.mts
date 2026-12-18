@@ -192,42 +192,42 @@ export function _encode_MRMapping(
     if (!_cached_encoder_for_MRMapping) {
         _cached_encoder_for_MRMapping = function (
             value: MRMapping        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.mapping === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () =>
-                                          $._encodeSequenceOf<Mapping>(
-                                              () => _encode_Mapping,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.mapping, $.DER),
-                            /* IF_ABSENT  */ value.substitution === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSequenceOf<MRSubstitution>(
-                                              () => _encode_MRSubstitution,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.substitution, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.mapping !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        $._encodeSequenceOf<Mapping>(
+                            () => _encode_Mapping,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.mapping, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.substitution !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSequenceOf<MRSubstitution>(
+                            () => _encode_MRSubstitution,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.substitution, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_MRMapping(value, elGetter);

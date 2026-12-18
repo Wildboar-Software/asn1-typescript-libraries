@@ -173,22 +173,20 @@ export function _encode_SubSchemaSyntax_Item(
         _cached_encoder_for_SubSchemaSyntax_Item = function (
             value: SubSchemaSyntax_Item        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            1,
-                            () => _encode_Name,
-                            $.DER
-                        )(value.name, $.DER),
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            2,
-                            () => _encode_SubSchemaSyntax_Item_subSchema,
-                            $.DER
-                        )(value.subSchema, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encode_explicit(
+                        _TagClass.context,
+                        1,
+                        () => _encode_Name,
+                        $.DER
+                    )(value.name, $.DER),
+                    /* REQUIRED   */ $._encode_explicit(
+                        _TagClass.context,
+                        2,
+                        () => _encode_SubSchemaSyntax_Item_subSchema,
+                        $.DER
+                    )(value.subSchema, $.DER),
+                ],
                 $.DER
             );
         };

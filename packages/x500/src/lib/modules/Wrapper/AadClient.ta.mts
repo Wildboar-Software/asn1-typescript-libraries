@@ -275,35 +275,32 @@ export function _encode_AadClient(
     if (!_cached_encoder_for_AadClient) {
         _cached_encoder_for_AadClient = function (
             value: AadClient        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.invokeID === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_InvokeID,
-                                  $.DER
-                              )(value.invokeID, $.DER),
-                        /* REQUIRED   */ _encode_AssoID(value.assoID, $.DER),
-                        /* REQUIRED   */ _encode_TimeStamp(value.time, $.DER),
-                        /* REQUIRED   */ _encode_SequenceNumber(
-                            value.seq,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.keyEst === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => _encode_AlgoInvoke,
-                                  $.DER
-                              )(value.keyEst, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(5);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.invokeID !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_InvokeID,
+                    $.DER
+                )(value.invokeID, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_AssoID(value.assoID, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_TimeStamp(value.time, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_SequenceNumber(
+                value.seq,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.keyEst !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_AlgoInvoke,
+                    $.DER
+                )(value.keyEst, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AadClient(value, elGetter);

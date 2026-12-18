@@ -223,30 +223,27 @@ export function _encode_DirectoryInformationServiceElement(
     if (!_cached_encoder_for_DirectoryInformationServiceElement) {
         _cached_encoder_for_DirectoryInformationServiceElement = function (
             value: DirectoryInformationServiceElement        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.operationType === undefined
-                            ? undefined
-                            : _encode_DirectoryInformationServiceElement_operationType(
-                                  value.operationType,
-                                  $.DER
-                              ),
-                        /* IF_ABSENT  */ value.attributeType === undefined
-                            ? undefined
-                            : _encode_AttributeType(value.attributeType, $.DER),
-                        /* IF_ABSENT  */ value.attributeValue === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_AttributeValue,
-                                  $.DER
-                              )(value.attributeValue, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.operationType !== undefined) {
+                components[componentIndex++] = _encode_DirectoryInformationServiceElement_operationType(
+                    value.operationType,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.attributeType !== undefined) {
+                components[componentIndex++] = _encode_AttributeType(value.attributeType, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.attributeValue !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_AttributeValue,
+                    $.DER
+                )(value.attributeValue, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_DirectoryInformationServiceElement(

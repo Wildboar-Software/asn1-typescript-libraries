@@ -211,27 +211,27 @@ export function _encode_SenderStaticInfo(
     if (!_cached_encoder_for_SenderStaticInfo) {
         _cached_encoder_for_SenderStaticInfo = function (
             value: SenderStaticInfo        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_Name(value.issuer, $.DER),
-                            /* REQUIRED   */ _encode_CertificateSerialNumber(
-                                value.serialNumber,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_UserKeyingMaterial(
-                                value.partyAinfo,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.issuer, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_CertificateSerialNumber(
+                value.serialNumber,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_UserKeyingMaterial(
+                value.partyAinfo,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SenderStaticInfo(value, elGetter);

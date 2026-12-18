@@ -195,29 +195,28 @@ export function _encode_MultipleMatchingLocalities(
     if (!_cached_encoder_for_MultipleMatchingLocalities) {
         _cached_encoder_for_MultipleMatchingLocalities = function (
             value: MultipleMatchingLocalities        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.matchingRuleUsed ===
-                            undefined
-                                ? undefined
-                                : $._encodeObjectIdentifier(
-                                      value.matchingRuleUsed,
-                                      $.DER
-                                  ),
-                            /* REQUIRED   */ $._encodeSequenceOf<AttributeValueAssertion>(
-                                () => _encode_AttributeValueAssertion,
-                                $.DER
-                            )(value.attributeList, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.matchingRuleUsed !== undefined) {
+                components[componentIndex++] = $._encodeObjectIdentifier(
+                    value.matchingRuleUsed,
+                    $.DER
+                );
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encodeSequenceOf<AttributeValueAssertion>(
+                () => _encode_AttributeValueAssertion,
+                $.DER
+            )(value.attributeList, $.DER);
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_MultipleMatchingLocalities(value, elGetter);

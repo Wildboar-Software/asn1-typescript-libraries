@@ -217,18 +217,16 @@ export function _encode_ProtocolInformation(
         _cached_encoder_for_ProtocolInformation = function (
             value: ProtocolInformation        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeOctetString(
-                            value.nAddress,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeSetOf<OBJECT_IDENTIFIER>(
-                            () => $._encodeObjectIdentifier,
-                            $.DER
-                        )(value.profiles, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodeOctetString(
+                        value.nAddress,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeSetOf<OBJECT_IDENTIFIER>(
+                        () => $._encodeObjectIdentifier,
+                        $.DER
+                    )(value.profiles, $.DER),
+                ],
                 $.DER
             );
         };

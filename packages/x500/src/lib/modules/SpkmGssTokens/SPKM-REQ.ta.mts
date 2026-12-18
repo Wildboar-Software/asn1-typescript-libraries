@@ -212,33 +212,30 @@ export function _encode_SPKM_REQ(
     if (!_cached_encoder_for_SPKM_REQ) {
         _cached_encoder_for_SPKM_REQ = function (
             value: SPKM_REQ        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_REQ_TOKEN(
-                            value.requestToken,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.certif_data === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_CertificationData,
-                                  $.DER
-                              )(value.certif_data, $.DER),
-                        /* IF_ABSENT  */ value.auth_data === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_AuthorizationData,
-                                  $.DER
-                              )(value.auth_data, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_REQ_TOKEN(
+                value.requestToken,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.certif_data !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_CertificationData,
+                    $.DER
+                )(value.certif_data, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.auth_data !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_AuthorizationData,
+                    $.DER
+                )(value.auth_data, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_SPKM_REQ(value, elGetter);
