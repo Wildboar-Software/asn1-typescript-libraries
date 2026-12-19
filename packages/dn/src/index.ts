@@ -112,7 +112,6 @@ export {
     default as validateATAVString,
     isAttributeTypeAndValueString,
     validateAttributeValueSemantics,
-    validateNumericOID,
 } from "./lib/atav/validate.mjs";
 export {
     default as validateRDNString,

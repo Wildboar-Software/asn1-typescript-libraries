@@ -2,13 +2,13 @@ import {
     ASN1Construction, ASN1TagClass, ASN1UniversalType,
     isNumericString, isPrintableString,
     type ASN1Element,
+    isIA5String,
 } from "@wildboar/asn1";
 import { BER, _decodeSequence, _encodeIA5String, _encodeNumericString, _encodePrintableString, _encodeSequence } from "@wildboar/asn1/functional";
 import {
     _encode_AdministrationDomainName, _encode_CountryName,
     normalizeCountryChoice, normalizeNumericOrPrintable,
 } from "@wildboar/or-address";
-import { isIA5String } from "./ia5.mjs";
 
 /** @internal X.402 Annex B: { joint-iso-itu-t mhs(6) arch(5) 6 0 }. */
 export const MTA_NAME_OID = "2.6.5.6.0";

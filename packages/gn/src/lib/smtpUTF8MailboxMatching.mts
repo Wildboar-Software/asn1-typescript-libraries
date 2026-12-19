@@ -3,9 +3,9 @@ import {
     ASN1UniversalType,
     type ASN1Element,
     type External,
+    isIA5String,
 } from "@wildboar/asn1";
 import { domainKey } from "./domainKey.mjs";
-import { isIA5String } from "./ia5.mjs";
 import { isValidOtherName } from "./otherNameValidation.mjs";
 import { _decodeUTF8String } from "@wildboar/asn1/functional";
 

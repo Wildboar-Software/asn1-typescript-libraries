@@ -1,4 +1,5 @@
-import { isIA5String, requireIA5String } from "./ia5.mjs";
+import { isIA5String } from "@wildboar/asn1";
+import { requireIA5String } from "./ia5.mjs";
 import { normalizedURIKey } from "./uriNormalization.mjs";
 
 /**

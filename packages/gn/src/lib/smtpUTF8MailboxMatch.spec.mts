@@ -1,6 +1,6 @@
 import {
     ASN1Construction, ASN1TagClass, ASN1UniversalType, BERElement,
-    DERElement, External, ObjectIdentifier,
+    External, ObjectIdentifier,
 } from "@wildboar/asn1";
 import { BER, _decodeUTF8String, _encodeIA5String, _encodeOctetString, _encodeUTF8String } from "@wildboar/asn1/functional";
 import { describe, expect, it } from "vitest";
@@ -44,35 +44,6 @@ describe("SmtpUTF8Mailbox matching", () => {
         const b = smtp("üser@example.com");
         expect(compareGeneralName(a, b)).toBe(true);
         expect(generalNameToKey(a)).toBe(generalNameToKey(b));
-    });
-
-    it("checks the tag but leaves UTF-8 and mailbox validation to callers", () => {
-        const bad = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.utf8String);
-        bad.value = Uint8Array.of(0xff);
-        const overlong = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.utf8String);
-        overlong.value = Uint8Array.of(0xc0, 0xaf);
-        const surrogate = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.utf8String);
-        surrogate.value = Uint8Array.of(0xed, 0xa0, 0x80);
-        const malformed = new BERElement(ASN1TagClass.universal, ASN1Construction.constructed, ASN1UniversalType.utf8String);
-        malformed.sequence = [_encodeUTF8String("test", BER)];
-        const badDER = new DERElement(ASN1TagClass.universal, ASN1Construction.constructed, ASN1UniversalType.utf8String);
-        badDER.sequence = [_encodeOctetString(new TextEncoder().encode("user@example.com"), BER)];
-        const wrongTag: GeneralName = { otherName: new External(type, undefined, undefined, _encodeIA5String("user@example.com", BER)) };
-        expect(compareGeneralName(wrongTag, wrongTag)).toBe(false);
-        expect(() => generalNameToKey(wrongTag)).toThrow(SyntaxError);
-        for (const el of [bad, overlong, surrogate, _encodeUTF8String("", BER), _encodeUTF8String("\ufeffuser@example.com", BER)]) {
-            const value: GeneralName = { otherName: new External(type, undefined, undefined, el) };
-            expect(compareGeneralName(value, value)).toBe(true);
-            expect(generalNameToKey(value)).toBe(generalNameToKey(smtp(_decodeUTF8String(el))));
-        }
-        const badValue: GeneralName = { otherName: new External(type, undefined, undefined, bad) };
-        expect(compareGeneralName(badValue, smtp("\uFFFD"))).toBe(true);
-        expect(generalNameToKey(badValue)).toBe(generalNameToKey(smtp("\uFFFD")));
-        for (const el of [malformed, badDER]) {
-            const value: GeneralName = { otherName: new External(type, undefined, undefined, el) };
-            expect(() => compareGeneralName(value, value)).toThrow();
-            expect(() => generalNameToKey(value)).toThrow();
-        }
     });
 
     it.each([

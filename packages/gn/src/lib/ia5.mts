@@ -1,12 +1,4 @@
-import { ASN1CharactersError, ASN1TagClass, type ASN1Element } from "@wildboar/asn1";
-
-const NON_IA5: RegExp = /[^\x00-\x7F]/;
-
-// TODO: Import from @wildboar/asn1 when new version is published
-/** Whether every character belongs to the IA5 repertoire. */
-export function isIA5String(value: string): boolean {
-    return !NON_IA5.test(value);
-}
+import { ASN1CharactersError, ASN1TagClass, type ASN1Element, isIA5String } from "@wildboar/asn1";
 
 /** Reject non-IA5 text during input parsing or comparison-key generation. */
 export function requireIA5String(value: string, alternative: string): string {

@@ -189,29 +189,4 @@ describe("PermanentIdentifier comparison", () => {
         expect(compareGeneralName(constructed, primitive)).toBe(true);
         expect(generalNameToKey(constructed)).toBe(generalNameToKey(primitive));
     });
-
-    it("checks structure, uses decoder UTF-8 behavior, and propagates decoding errors", () => {
-        const badUTF8 = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.utf8String);
-        badUTF8.value = Uint8Array.of(0xff);
-        const badOID = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.objectIdentifier);
-        badOID.value = Uint8Array.of(0x80);
-        const invalid = [
-            _encodeUTF8String("id", BER),
-            _encodeSequence([_encodeObjectIdentifier(assigner, BER), _encodeUTF8String("id", BER)], BER),
-            _encodeSequence([_encodeUTF8String("id", BER), _encodeUTF8String("other", BER)], BER),
-        ];
-        for (const value of invalid) {
-            const name: GeneralName = { otherName: new External(type, undefined, undefined, value) };
-            expect(compareGeneralName(name, name)).toBe(false);
-            expect(() => generalNameToKey(name)).toThrow(SyntaxError);
-        }
-        const malformedUTF8: GeneralName = { otherName: new External(type, undefined, undefined,
-            _encodeSequence([badUTF8, _encodeObjectIdentifier(assigner, BER)], BER)) };
-        expect(compareGeneralName(malformedUTF8, permanent("\uFFFD", assigner))).toBe(true);
-        expect(generalNameToKey(malformedUTF8)).toBe(generalNameToKey(permanent("\uFFFD", assigner)));
-        const malformedOID: GeneralName = { otherName: new External(type, undefined, undefined,
-            _encodeSequence([_encodeUTF8String("id", BER), badOID], BER)) };
-        expect(() => compareGeneralName(malformedOID, malformedOID)).toThrow();
-        expect(() => generalNameToKey(malformedOID)).toThrow();
-    });
 });

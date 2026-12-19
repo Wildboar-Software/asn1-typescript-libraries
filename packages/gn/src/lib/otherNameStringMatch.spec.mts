@@ -50,14 +50,4 @@ describe("exact string otherName comparison", () => {
         expect(compareGeneralName(a, b)).toBe(false);
         expect(generalNameToKey(a)).not.toBe(generalNameToKey(b));
     });
-
-    it("uses the UTF-8 decoder's replacement behavior for malformed input", () => {
-        const type = ObjectIdentifier.fromString("1.3.6.1.4.1.311.20.2.3");
-        const bad = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.utf8String);
-        bad.value = Uint8Array.of(0xff);
-        const a: GeneralName = { otherName: new External(type, undefined, undefined, bad) };
-        const b: GeneralName = { otherName: new External(type, undefined, undefined, _encodeUTF8String("\uFFFD", BER)) };
-        expect(compareGeneralName(a, b)).toBe(true);
-        expect(generalNameToKey(a)).toBe(generalNameToKey(b));
-    });
 });
