@@ -5,7 +5,6 @@ import {
     ObjectClassKind_structural,
     ObjectClassKind_abstract,
 } from "../modules/InformationFramework/ObjectClassKind.ta.mjs";
-import type { DotDelimitedOidBrand } from "packages/dn/src/lib/brands.mjs";
 
 /**
  * @summary Determine the structural object class among a set of object classes
