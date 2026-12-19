@@ -245,18 +245,16 @@ export function _encode_UniversalDomainDefinedAttribute(
         _cached_encoder_for_UniversalDomainDefinedAttribute = function (
             value: UniversalDomainDefinedAttribute        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_UniversalOrBMPString(
-                            value.type_,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_UniversalOrBMPString(
-                            value.value,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_UniversalOrBMPString(
+                        value.type_,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_UniversalOrBMPString(
+                        value.value,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

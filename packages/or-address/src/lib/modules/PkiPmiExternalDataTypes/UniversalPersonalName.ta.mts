@@ -453,44 +453,40 @@ export function _encode_UniversalPersonalName(
     if (!_cached_encoder_for_UniversalPersonalName) {
         _cached_encoder_for_UniversalPersonalName = function (
             value: UniversalPersonalName        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_UniversalOrBMPString,
-                            $.DER
-                        )(value.surname, $.DER),
-                        /* IF_ABSENT  */ value.given_name === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_UniversalOrBMPString,
-                                  $.DER
-                              )(value.given_name, $.DER),
-                        /* IF_ABSENT  */ value.initials === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => _encode_UniversalOrBMPString,
-                                  $.DER
-                              )(value.initials, $.DER),
-                        /* IF_ABSENT  */ value.generation_qualifier ===
-                        undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  3,
-                                  () => _encode_UniversalOrBMPString,
-                                  $.DER
-                              )(value.generation_qualifier, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(4);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_UniversalOrBMPString,
                 $.DER
-            );
+            )(value.surname, $.DER);
+            /* IF_ABSENT  */ if (value.given_name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_UniversalOrBMPString,
+                    $.DER
+                )(value.given_name, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.initials !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_UniversalOrBMPString,
+                    $.DER
+                )(value.initials, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.generation_qualifier !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_UniversalOrBMPString,
+                    $.DER
+                )(value.generation_qualifier, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_UniversalPersonalName(value, elGetter);

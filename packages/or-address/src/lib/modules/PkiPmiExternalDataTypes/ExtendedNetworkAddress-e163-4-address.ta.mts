@@ -239,27 +239,24 @@ export function _encode_ExtendedNetworkAddress_e163_4_address(
         _cached_encoder_for_ExtendedNetworkAddress_e163_4_address = function (
             value: ExtendedNetworkAddress_e163_4_address, elGetter: $.ASN1Encoder<any>
         ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            0,
-                            () => $._encodeNumericString,
-                            elGetter
-                        )(value.number_, elGetter),
-                        /* IF_ABSENT  */ value.sub_address === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => $._encodeNumericString,
-                                  elGetter
-                              )(value.sub_address, elGetter),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => $._encodeNumericString,
                 elGetter
-            );
+            )(value.number_, elGetter);
+            /* IF_ABSENT  */ if (value.sub_address !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeNumericString,
+                    elGetter
+                )(value.sub_address, elGetter);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, elGetter);
         };
     }
     return _cached_encoder_for_ExtendedNetworkAddress_e163_4_address(
