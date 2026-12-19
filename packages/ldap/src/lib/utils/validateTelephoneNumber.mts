@@ -3,6 +3,7 @@ const ASCII_SPACE = 0x20;
 const ASCII_HYPHEN = 0x2d;
 const ASCII_ZERO = 0x30;
 const ASCII_NINE = 0x39;
+const MAX_TELEPHONE_NUMBER_BYTES = 32;
 
 /** Read an ASCII syntax character without allocating a converted string. */
 function codeUnit(value: Uint8Array | string, index: number): number {
@@ -18,9 +19,18 @@ function codeUnit(value: Uint8Array | string, index: number): number {
  * sign), trail the number, or occur adjacent to another separator:
  * every separator must be surrounded by digits. This also requires
  * at least one digit.
+ *
+ * The number must not exceed 32 bytes, which is enough for the
+ * maximum of 15 digits, a leading PLUS sign, and a separator between
+ * every pair of digits. Every character permitted above is ASCII, so
+ * the length of a valid string in characters equals its length in
+ * bytes; octet input is already measured in bytes.
  */
 export
 function validateTelephoneNumber(value: Uint8Array | string): void {
+    if (value.length > MAX_TELEPHONE_NUMBER_BYTES) {
+        throw new Error("Invalid LDAP Telephone Number length.");
+    }
     let index = 0;
     if (codeUnit(value, 0) === ASCII_PLUS) {
         index = 1;

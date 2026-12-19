@@ -128,6 +128,8 @@ describe("ADR 0016 LDAP syntax codecs", () => {
         "1",
         "+1",
         "1-2 3",
+        "12345678901234567890123456789012",
+        "+1-2-3-4-5-6-7-8-9-0-1-2-3-4-5-6",
     ])("accepts valid Telephone Number %j", (input) => {
         const decoded = syntaxDecoders.telephoneNumber(desc, input);
         expect(decoded.printableString).toBe(input);
@@ -164,6 +166,8 @@ describe("ADR 0016 LDAP syntax codecs", () => {
         "+1 (512) 315-0280",
         "1.2",
         "１２",
+        "123456789012345678901234567890123",
+        "+1-2-3-4-5-6-7-8-9-0-1-2-3-4-5-67",
     ])("rejects invalid Telephone Number %j", (input) => {
         expect(() => syntaxDecoders.telephoneNumber(desc, input)).toThrow();
         expect(() => syntaxDecoders.telephoneNumber(desc, Buffer.from(input, "utf-8"))).toThrow();
@@ -181,6 +185,7 @@ describe("ADR 0016 LDAP syntax codecs", () => {
         "++1",
         "abc",
         "+1 (512) 315-0280",
+        "123456789012345678901234567890123",
     ])("rejects encoding invalid Telephone Number %j", (input) => {
         const printable = syntaxDecoders.printableString(desc, input);
         expect(() => syntaxEncoders.telephoneNumber(desc, printable)).toThrow();
