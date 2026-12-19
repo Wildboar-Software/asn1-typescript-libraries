@@ -1,13 +1,14 @@
 import { SearchRule } from "@wildboar/x500/ServiceAdministration";
-import { SearchArgumentData, ServiceControls } from "@wildboar/x500/DirectoryAbstractService";
 import { TRUE_BIT, type BIT_STRING, ObjectIdentifier, FALSE_BIT } from "@wildboar/asn1";
 import {
     HierarchySelections_children,
+    HierarchySelections_self,
     HierarchySelections_top,
     SearchControlOptions_checkOverspecified, // 2
     SearchControlOptions_dnAttribute, // 6
     ServiceControlOptions_allowWriteableCopy, // 14
     ServiceControlOptions_manageDSAIT, // 8
+    ServiceControlOptions_dontDereferenceAliases, // 4
 } from "@wildboar/x500/DirectoryAbstractService";
 import { ControlOptions } from "@wildboar/x500/ServiceAdministration";
 import { checkOfControlsAndHierarchySelections } from "./checkOfControlsAndHierarchySelections.mjs";
@@ -24,33 +25,22 @@ function intToBits(int: number): BIT_STRING {
     return ret;
 }
 
-function createSearchArg(
-    hs: BIT_STRING,
-    search_co: BIT_STRING,
-    service_co: BIT_STRING,
-): SearchArgumentData {
-    return new SearchArgumentData(
-        {
-            rdnSequence: [],
-        },
-        undefined,
-        undefined,
-        undefined, // TODO: Test the BOOLEANs that later become control bits?
+function createRule(
+    default_controls?: ControlOptions,
+    mandatory_controls?: ControlOptions,
+    search_rule_controls?: ControlOptions,
+): SearchRule {
+    return new SearchRule(
+        1,
+        rule_oid,
         undefined,
         undefined,
         undefined,
         undefined,
         undefined,
-        undefined,
-        undefined,
-        hs,
-        search_co,
-        undefined,
-        undefined,
-        undefined,
-        new ServiceControls(
-            service_co,
-        ),
+        default_controls,
+        mandatory_controls,
+        search_rule_controls,
     );
 }
 
@@ -73,38 +63,19 @@ describe("checkOfControlsAndHierarchySelections", () => {
             undefined, // service_co,
             hs,
         );
-        // const search_rule_controls = new ControlOptions(
-        //     undefined, // search_co,
-        //     undefined, // service_co,
-        //     hs,
-        // );
-        const rule = new SearchRule(
-            1,
-            rule_oid,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            default_controls, // default_controls,
-            mandatory_controls,
-            undefined, // search_rule_controls,
-        );
+        const rule = createRule(default_controls, mandatory_controls);
 
         const hs1 = new Uint8ClampedArray(HierarchySelections_children + 1);
-        // hs2[HierarchySelections_children] = TRUE_BIT;
         const hs2 = new Uint8ClampedArray(HierarchySelections_children + 1);
         hs2[HierarchySelections_children] = TRUE_BIT;
 
-        const search1 = createSearchArg(hs1, search_co, service_co);
-        const result1 = checkOfControlsAndHierarchySelections(search1, rule);
+        const result1 = checkOfControlsAndHierarchySelections(rule, hs1, search_co, service_co);
         expect(result1).toEqual({
             step_failed: 2,
             hierarchySelectList: intToBits(2), // Second bit is children.
         });
 
-        const search2 = createSearchArg(hs2, search_co, service_co);
-        const result2 = checkOfControlsAndHierarchySelections(search2, rule);
+        const result2 = checkOfControlsAndHierarchySelections(rule, hs2, search_co, service_co);
         expect(result2).toEqual({
             hierarchySelectList: intToBits(2),
             searchControlOptionsList: intToBits(1),
@@ -130,29 +101,12 @@ describe("checkOfControlsAndHierarchySelections", () => {
             undefined, // service_co,
             hs,
         );
-        // const search_rule_controls = new ControlOptions(
-        //     undefined, // search_co,
-        //     undefined, // service_co,
-        //     hs,
-        // );
-        const rule = new SearchRule(
-            1,
-            rule_oid,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            default_controls, // default_controls,
-            mandatory_controls,
-            undefined, // search_rule_controls,
-        );
+        const rule = createRule(default_controls, mandatory_controls);
 
         // This should pass because the default bits are appended to the user
-        // bits, and those default bits satisfy the mandatory bits.       
+        // bits, and those default bits satisfy the mandatory bits.
         const hs1 = new Uint8ClampedArray(0);
-        const search1 = createSearchArg(hs1, search_co, service_co);
-        const result1 = checkOfControlsAndHierarchySelections(search1, rule);
+        const result1 = checkOfControlsAndHierarchySelections(rule, hs1, search_co, service_co);
         expect(result1).toEqual({
             hierarchySelectList: intToBits(2),
             searchControlOptionsList: intToBits(1),
@@ -163,8 +117,7 @@ describe("checkOfControlsAndHierarchySelections", () => {
         const hs2 = new Uint8ClampedArray(HierarchySelections_top + 1);
         hs2[HierarchySelections_top] = TRUE_BIT;
         hs2[HierarchySelections_children] = TRUE_BIT;
-        const search2 = createSearchArg(hs2, search_co, service_co);
-        const result2 = checkOfControlsAndHierarchySelections(search2, rule);
+        const result2 = checkOfControlsAndHierarchySelections(rule, hs2, search_co, service_co);
         expect(result2).toEqual({
             hierarchySelectList: intToBits(2 | (1 << HierarchySelections_top)),
             searchControlOptionsList: intToBits(1),
@@ -175,8 +128,7 @@ describe("checkOfControlsAndHierarchySelections", () => {
         const hs3 = new Uint8ClampedArray(HierarchySelections_top + 1);
         hs3[HierarchySelections_top] = TRUE_BIT;
         // hs3[HierarchySelections_children] = TRUE_BIT; (Specifically NOT set for this sub-test.)
-        const search3 = createSearchArg(hs3, search_co, service_co);
-        const result3 = checkOfControlsAndHierarchySelections(search3, rule);
+        const result3 = checkOfControlsAndHierarchySelections(rule, hs3, search_co, service_co);
         expect(result3).toEqual({
             step_failed: 2,
             hierarchySelectList: intToBits(2), // Second bit is children.
@@ -200,26 +152,19 @@ describe("checkOfControlsAndHierarchySelections", () => {
             search_co, // search_co,
             hs,
         );
-        const rule = new SearchRule(
-            1,
-            rule_oid,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            default_controls, // default_controls
-            undefined, // mandatory_controls
-            search_rule_controls, // search_rule_controls
-        );
+        const rule = createRule(default_controls, undefined, search_rule_controls);
 
         const user_search_co = new Uint8ClampedArray(SearchControlOptions_checkOverspecified + 1);
         user_search_co[SearchControlOptions_checkOverspecified] = TRUE_BIT;
         const user_service_co = new Uint8ClampedArray(ServiceControlOptions_manageDSAIT + 1);
         user_service_co[ServiceControlOptions_manageDSAIT] = TRUE_BIT;
 
-        const search1 = createSearchArg(new Uint8ClampedArray(0), user_search_co, user_service_co);
-        const result1 = checkOfControlsAndHierarchySelections(search1, rule);
+        const result1 = checkOfControlsAndHierarchySelections(
+            rule,
+            new Uint8ClampedArray(0),
+            user_search_co,
+            user_service_co,
+        );
         expect(result1).toEqual({
             hierarchySelectList: intToBits(2),
             searchControlOptionsList: intToBits((1 << SearchControlOptions_dnAttribute)
@@ -229,4 +174,117 @@ describe("checkOfControlsAndHierarchySelections", () => {
         });
     });
 
+    it("fails step 1 when hierarchyOptions is absent and the request selects more than self", () => {
+        const rule = createRule();
+        const children = new Uint8ClampedArray(HierarchySelections_children + 1);
+        children[HierarchySelections_children] = TRUE_BIT;
+        expect(checkOfControlsAndHierarchySelections(rule, children)).toEqual({
+            step_failed: 1,
+        });
+
+        const only_self = new Uint8ClampedArray(HierarchySelections_self + 1);
+        only_self[HierarchySelections_self] = TRUE_BIT;
+        const ok_self = checkOfControlsAndHierarchySelections(rule, only_self);
+        expect(ok_self.step_failed).toBeUndefined();
+        expect(ok_self.hierarchySelectList).toEqual(intToBits(1 << HierarchySelections_self));
+
+        const omitted = checkOfControlsAndHierarchySelections(rule);
+        expect(omitted.step_failed).toBeUndefined();
+        expect(omitted.hierarchySelectList).toEqual(intToBits(1 << HierarchySelections_self));
+    });
+
+    it("fails step 1 for unrecognized hierarchy-selection bits other than self", () => {
+        const rule = createRule();
+        const future_bit = new Uint8ClampedArray(12);
+        future_bit[11] = TRUE_BIT;
+        expect(checkOfControlsAndHierarchySelections(rule, future_bit)).toEqual({
+            step_failed: 1,
+        });
+    });
+
+    it("does not consider search or hierarchy controls for read and modifyEntry", () => {
+        const mandatory_search = new Uint8ClampedArray(SearchControlOptions_dnAttribute + 1);
+        mandatory_search[SearchControlOptions_dnAttribute] = TRUE_BIT;
+        const default_search = new Uint8ClampedArray(SearchControlOptions_dnAttribute + 1);
+        default_search[SearchControlOptions_dnAttribute] = TRUE_BIT;
+        const default_service = new Uint8ClampedArray(ServiceControlOptions_dontDereferenceAliases + 1);
+        default_service[ServiceControlOptions_dontDereferenceAliases] = TRUE_BIT;
+        const mandatory_service = new Uint8ClampedArray(ServiceControlOptions_dontDereferenceAliases + 1);
+        mandatory_service[ServiceControlOptions_dontDereferenceAliases] = TRUE_BIT;
+        const default_hs = new Uint8ClampedArray(HierarchySelections_children + 1);
+        default_hs[HierarchySelections_children] = TRUE_BIT;
+        const mandatory_hs = new Uint8ClampedArray(HierarchySelections_children + 1);
+        mandatory_hs[HierarchySelections_children] = TRUE_BIT;
+
+        const rule = createRule(
+            new ControlOptions(default_service, default_search, default_hs),
+            new ControlOptions(mandatory_service, mandatory_search, mandatory_hs),
+        );
+
+        const empty_search = new Uint8ClampedArray(SearchControlOptions_dnAttribute + 1);
+        const empty_hs = new Uint8ClampedArray(HierarchySelections_top + 1);
+        empty_hs[HierarchySelections_top] = TRUE_BIT;
+        const empty_service = new Uint8ClampedArray(0);
+
+        const search_result = checkOfControlsAndHierarchySelections(
+            rule,
+            empty_hs,
+            empty_search,
+            empty_service,
+            "search",
+        );
+        expect(search_result.step_failed).toBe(2);
+
+        for (const operation of ["read", "modifyEntry"] as const) {
+            const result = checkOfControlsAndHierarchySelections(
+                rule,
+                empty_hs,
+                empty_search,
+                empty_service,
+                operation,
+            );
+            expect(result).toEqual({
+                serviceControlOptionsList: intToBits(1 << ServiceControlOptions_dontDereferenceAliases),
+            });
+        }
+    });
+
+    it("still validates service controls for read and modifyEntry", () => {
+        const default_service = new Uint8ClampedArray(ServiceControlOptions_dontDereferenceAliases + 1);
+        default_service[ServiceControlOptions_dontDereferenceAliases] = TRUE_BIT;
+        const mandatory_service = new Uint8ClampedArray(ServiceControlOptions_dontDereferenceAliases + 1);
+        mandatory_service[ServiceControlOptions_dontDereferenceAliases] = TRUE_BIT;
+        const rule = createRule(
+            new ControlOptions(default_service),
+            new ControlOptions(mandatory_service),
+        );
+
+        const user_cleared = new Uint8ClampedArray(ServiceControlOptions_dontDereferenceAliases + 1);
+        user_cleared[ServiceControlOptions_dontDereferenceAliases] = FALSE_BIT;
+
+        for (const operation of ["read", "modifyEntry"] as const) {
+            const failed = checkOfControlsAndHierarchySelections(
+                rule,
+                undefined,
+                undefined,
+                user_cleared,
+                operation,
+            );
+            expect(failed).toEqual({
+                step_failed: 5,
+                serviceControlOptionsList: intToBits(1 << ServiceControlOptions_dontDereferenceAliases),
+            });
+
+            const passed = checkOfControlsAndHierarchySelections(
+                rule,
+                undefined,
+                undefined,
+                undefined,
+                operation,
+            );
+            expect(passed).toEqual({
+                serviceControlOptionsList: intToBits(1 << ServiceControlOptions_dontDereferenceAliases),
+            });
+        }
+    });
 });
