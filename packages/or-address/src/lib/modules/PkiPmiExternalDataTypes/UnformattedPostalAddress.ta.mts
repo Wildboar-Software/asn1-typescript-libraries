@@ -249,25 +249,22 @@ export function _encode_UnformattedPostalAddress(
     if (!_cached_encoder_for_UnformattedPostalAddress) {
         _cached_encoder_for_UnformattedPostalAddress = function (
             value: UnformattedPostalAddress        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.printable_address === undefined
-                            ? undefined
-                            : $._encodeSequenceOf<PrintableString>(
-                                  () => $._encodePrintableString,
-                                  $.DER
-                              )(value.printable_address, $.DER),
-                        /* IF_ABSENT  */ value.teletex_string === undefined
-                            ? undefined
-                            : $._encodeTeletexString(
-                                  value.teletex_string,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.printable_address !== undefined) {
+                components[componentIndex++] = $._encodeSequenceOf<PrintableString>(
+                    () => $._encodePrintableString,
+                    $.DER
+                )(value.printable_address, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.teletex_string !== undefined) {
+                components[componentIndex++] = $._encodeTeletexString(
+                    value.teletex_string,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_UnformattedPostalAddress(value, elGetter);

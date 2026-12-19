@@ -491,44 +491,40 @@ export function _encode_PersonalName(value: PersonalName, elGetter: $.ASN1Encode
         _cached_encoder_for_PersonalName = function (
             value: PersonalName, elGetter: $.ASN1Encoder<any>
         ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            0,
-                            () => $._encodePrintableString,
-                            elGetter
-                        )(value.surname, elGetter),
-                        /* IF_ABSENT  */ value.given_name === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => $._encodePrintableString,
-                                  elGetter
-                              )(value.given_name, elGetter),
-                        /* IF_ABSENT  */ value.initials === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => $._encodePrintableString,
-                                  elGetter
-                              )(value.initials, elGetter),
-                        /* IF_ABSENT  */ value.generation_qualifier ===
-                        undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  3,
-                                  () => $._encodePrintableString,
-                                  elGetter
-                              )(value.generation_qualifier, elGetter),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(4);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => $._encodePrintableString,
                 elGetter
-            );
+            )(value.surname, elGetter);
+            /* IF_ABSENT  */ if (value.given_name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodePrintableString,
+                    elGetter
+                )(value.given_name, elGetter);
+            }
+            /* IF_ABSENT  */ if (value.initials !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodePrintableString,
+                    elGetter
+                )(value.initials, elGetter);
+            }
+            /* IF_ABSENT  */ if (value.generation_qualifier !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodePrintableString,
+                    elGetter
+                )(value.generation_qualifier, elGetter);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, elGetter);
         };
     }
     return _cached_encoder_for_PersonalName(value, elGetter);

@@ -203,24 +203,20 @@ export function _encode_UniversalOrBMPString(
     if (!_cached_encoder_for_UniversalOrBMPString) {
         _cached_encoder_for_UniversalOrBMPString = function (
             value: UniversalOrBMPString        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_UniversalOrBMPString_character_encoding(
-                            value.character_encoding,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.iso_639_language_code ===
-                        undefined
-                            ? undefined
-                            : $._encodePrintableString(
-                                  value.iso_639_language_code,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_UniversalOrBMPString_character_encoding(
+                value.character_encoding,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.iso_639_language_code !== undefined) {
+                components[componentIndex++] = $._encodePrintableString(
+                    value.iso_639_language_code,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_UniversalOrBMPString(value, elGetter);

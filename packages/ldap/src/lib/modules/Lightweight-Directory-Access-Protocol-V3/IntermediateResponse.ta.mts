@@ -240,34 +240,34 @@ export function _encode_IntermediateResponse(
       () =>
         function (
           value: IntermediateResponse        ): _Element {
-          return $._encodeSequence(
-            ([] as (_Element | undefined)[])
-              .concat(
-                [
-                  /* IF_ABSENT  */ value.responseName === undefined
-                    ? undefined
-                    : $._encode_implicit(
-                        _TagClass.context,
-                        0,
-                        () => _encode_LDAPOID,
-                        $.BER
-                      )(value.responseName, $.BER),
-                  /* IF_ABSENT  */ value.responseValue === undefined
-                    ? undefined
-                    : $._encode_implicit(
-                        _TagClass.context,
-                        1,
-                        () => $._encodeOctetString,
-                        $.BER
-                      )(value.responseValue, $.BER),
-                ],
-                value._unrecognizedExtensionsList
-                  ? value._unrecognizedExtensionsList
-                  : []
-              )
-              .filter((c: _Element | undefined): c is _Element => !!c),
-            $.BER
+          const unrecognizedExtensions = value._unrecognizedExtensionsList;
+          const components: _Element[] = new Array<_Element>(
+              2 + (unrecognizedExtensions?.length ?? 0)
           );
+          let componentIndex: number = 0;
+          /* IF_ABSENT  */ if (value.responseName !== undefined) {
+              components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                0,
+                () => _encode_LDAPOID,
+                $.BER
+              )(value.responseName, $.BER);
+          }
+          /* IF_ABSENT  */ if (value.responseValue !== undefined) {
+              components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                1,
+                () => $._encodeOctetString,
+                $.BER
+              )(value.responseValue, $.BER);
+          }
+          if (unrecognizedExtensions) {
+              for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                  components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+              }
+          }
+          components.length = componentIndex;
+          return $._encodeSequence(components, $.BER);
         },
       $.BER
     );
