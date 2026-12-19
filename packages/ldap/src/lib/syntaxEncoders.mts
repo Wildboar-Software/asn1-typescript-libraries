@@ -1,4 +1,5 @@
 import type LDAPSyntaxEncoder from "./types/LDAPSyntaxEncoder.mjs";
+import type { LDAPSyntaxEncoderOptions } from "./types/LDAPSyntaxEncoderOptions.mjs";
 import { _decodeSequence } from "@wildboar/asn1/functional";
 import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
@@ -581,4 +582,95 @@ const dn: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     // types are displayed using textual names.
     const s = rdnSequenceToString(r, (atav) => atav.toLdapString());
     return Buffer.from(s, "utf-8");
+};
+
+function subtreeUniversal(value: ASN1Element, tag: number, constructed: boolean): void {
+    if (value.tagClass !== ASN1TagClass.universal || value.tagNumber !== tag
+        || value.construction !== (constructed ? ASN1Construction.constructed : ASN1Construction.primitive)) {
+        throw new Error("Invalid subtree specification ASN.1 value.");
+    }
+}
+
+function subtreeInner(value: ASN1Element, tag: number): ASN1Element {
+    if (
+        value.tagClass !== ASN1TagClass.context
+        || value.tagNumber !== tag
+        || value.construction !== ASN1Construction.constructed
+    ) {
+        throw new Error("Invalid subtree specification explicit tag.");
+    }
+    return value.inner;
+}
+
+function subtreeRefinementToString(value: ASN1Element, options: LDAPSyntaxEncoderOptions): string {
+    const tag = value.tagNumber;
+    if (tag < 0 || tag > 3) throw new Error("Unsupported refinement alternative.");
+    const inner = subtreeInner(value, tag);
+    if (tag === 0) {
+        subtreeUniversal(inner, ASN1UniversalType.objectIdentifier, false);
+        const identifier = inner.objectIdentifier;
+        const numeric = identifier.toString();
+        const name = options.nameOID?.(identifier) ?? numeric;
+        return `item:${name}`;
+    }
+    if (tag === 3)
+        return `not:${subtreeRefinementToString(inner, options)}`;
+    subtreeUniversal(inner, ASN1UniversalType.set, true);
+    const children = inner
+        .set
+        .map((child) => subtreeRefinementToString(child, options));
+    return `${tag === 1 ? "and" : "or"}:{${children.join(", ")}}`;
+}
+
+/** Encode an ASN.1 SubtreeSpecification as LDAP text defined by RFC 3672. */
+export
+const subtreeSpec: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    subtreeUniversal(value, ASN1UniversalType.sequence, true);
+    const fields: string[] = [];
+    const localName = (element: ASN1Element): string => {
+        subtreeUniversal(element, ASN1UniversalType.sequence, true);
+        const name = Buffer.from(dn(desc, element, options)).toString("utf-8");
+        return `"${name.replaceAll('"', '""')}"`;
+    };
+    let previous = -1;
+    for (const component of value.sequence) {
+        const tag = component.tagNumber;
+        if (component.tagClass !== ASN1TagClass.context || tag <= previous || tag > 4) {
+            throw new Error("Unsupported or invalid subtree specification component.");
+        }
+        previous = tag;
+        const inner = subtreeInner(component, tag);
+        switch (tag) {
+            case 0:
+                fields.push(`base ${localName(inner)}`);
+                break;
+            case 1:
+                subtreeUniversal(inner, ASN1UniversalType.set, true);
+                fields.push(`specificExclusions {${inner.set.map((exclusion) => {
+                    const choice = exclusion.tagNumber;
+                    if (choice !== 0 && choice !== 1)
+                        throw new Error("Unsupported specific exclusion.");
+                    return (
+                        (choice === 0
+                            ? "chopBefore:"
+                            : "chopAfter:")
+                        + localName(subtreeInner(exclusion, choice))
+                    );
+                }).join(", ")}}`);
+                break;
+            case 2:
+            case 3: {
+                subtreeUniversal(inner, ASN1UniversalType.integer, false);
+                const distance = inner.integer;
+                if (distance < 0)
+                    throw new Error("Negative subtree distance.");
+                fields.push(`${tag === 2 ? "minimum" : "maximum"} ${distance}`);
+                break;
+            }
+            case 4:
+                fields.push(`specificationFilter ${subtreeRefinementToString(inner, options)}`);
+                break;
+        }
+    }
+    return Buffer.from(fields.length ? `{ ${fields.join(", ")} }` : "{}", "utf-8");
 };
