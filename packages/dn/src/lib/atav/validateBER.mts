@@ -28,7 +28,7 @@ import type { AttributeTypeAndValueBER } from "../brands.mjs";
  * @function
  */
 export
-function validateAttributeTypeAndValueElement (el: ASN1Element): void {
+function validateATAVElement (el: ASN1Element): void {
     if (
         el.tagClass !== ASN1TagClass.universal
         || el.construction !== ASN1Construction.constructed
@@ -45,7 +45,7 @@ function validateAttributeTypeAndValueElement (el: ASN1Element): void {
  * @description
  *
  * Checks that `bytes` is exactly one BER element, validated with
- * {@link validateAttributeTypeAndValueElement}. This accepts any
+ * {@link validateATAVElement}. This accepts any
  * valid BER, so it does not check that `bytes` is also valid DER.
  *
  * The attribute value is not verified. It may be an element of any
@@ -66,10 +66,10 @@ function validateAttributeTypeAndValueElement (el: ASN1Element): void {
  * @function
  */
 export
-function validateAttributeTypeAndValueBER (
+function validateAtavBER (
     bytes: Uint8Array,
 ): asserts bytes is AttributeTypeAndValueBER {
-    validateAttributeTypeAndValueElement(
+    validateATAVElement(
         decodeBERElement(bytes, "attribute type and value"),
     );
 }
@@ -79,7 +79,7 @@ function validateAttributeTypeAndValueBER (
  * encoding of an `AttributeTypeAndValue`.
  * @description
  *
- * Returns whether {@link validateAttributeTypeAndValueBER} accepts
+ * Returns whether {@link validateAtavBER} accepts
  * `bytes`. Like that function, this does not verify the attribute
  * value.
  *
@@ -92,7 +92,7 @@ function isAttributeTypeAndValueBER (
     bytes: Uint8Array,
 ): bytes is AttributeTypeAndValueBER {
     try {
-        validateAttributeTypeAndValueBER(bytes);
+        validateAtavBER(bytes);
         return true;
     } catch (e) {
         if (e instanceof ASN1Error) {
@@ -102,4 +102,4 @@ function isAttributeTypeAndValueBER (
     }
 }
 
-export default validateAttributeTypeAndValueBER;
+export default validateAtavBER;

@@ -45,9 +45,9 @@ import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import { rdnSequenceToKey } from "../RDNSequence.ta.mjs";
 import { rdnSequenceFromStringX520 } from "../rdnseq/fromstr.mjs";
 import { rdnSequenceToString } from "../rdnseq/tostr.mjs";
-import attributeTypeAndValueToString, {
-    attributeTypeAndValueToLdapString,
-    attributeTypeAndValueToUnescapedString,
+import atavToString, {
+    atavToLdapString,
+    atavToUnescapedString,
     defaultValueEncoder,
     distinguishedValueToString,
     looksLikeStringList,
@@ -700,20 +700,20 @@ describe("attributeTypeAndValueToString() and variants", () => {
 
     it("escapes the value in attributeTypeAndValueToString()", () => {
         const atav = new AttributeTypeAndValue(commonName, _encodeUTF8String("Smith, Jr", BER));
-        expect(attributeTypeAndValueToString(atav)).toBe("cn=Smith\\, Jr");
+        expect(atavToString(atav)).toBe("cn=Smith\\, Jr");
     });
 
     it("does not escape the value in attributeTypeAndValueToUnescapedString()", () => {
         const atav = new AttributeTypeAndValue(commonName, _encodeUTF8String("Smith, Jr", BER));
-        expect(attributeTypeAndValueToUnescapedString(atav)).toBe("cn=Smith, Jr");
+        expect(atavToUnescapedString(atav)).toBe("cn=Smith, Jr");
     });
 
     it("uses strict LDAP descriptors and escapes values in attributeTypeAndValueToLdapString()", () => {
         const cn = new AttributeTypeAndValue(commonName, _encodeUTF8String("Smith, Jr", BER));
-        expect(attributeTypeAndValueToLdapString(cn)).toBe("cn=Smith\\, Jr");
+        expect(atavToLdapString(cn)).toBe("cn=Smith\\, Jr");
 
         const orgId = new AttributeTypeAndValue(organizationIdentifier, _encodeUTF8String("NTRUS-123", BER));
-        expect(attributeTypeAndValueToString(orgId)).toBe("organizationIdentifier=NTRUS-123");
-        expect(attributeTypeAndValueToLdapString(orgId)).toBe("2.5.4.97=#0c094e545255532d313233");
+        expect(atavToString(orgId)).toBe("organizationIdentifier=NTRUS-123");
+        expect(atavToLdapString(orgId)).toBe("2.5.4.97=#0c094e545255532d313233");
     });
 });

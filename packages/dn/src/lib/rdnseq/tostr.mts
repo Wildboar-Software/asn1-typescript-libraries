@@ -1,4 +1,4 @@
-import relativeDistinguishedNameToString from "../rdn/tostr.mjs";
+import rdnToString from "../rdn/tostr.mjs";
 import type { StringifyAttributeTypeAndValue } from "../atav/tostr.mjs";
 import type { RDNSequence } from "../RDNSequence.ta.mjs";
 
@@ -6,7 +6,7 @@ import type { RDNSequence } from "../RDNSequence.ta.mjs";
  * @summary Stringify an RDN sequence in the order supplied.
  * @description
  * 
- * Each RDN is converted with {@link relativeDistinguishedNameToString},
+ * Each RDN is converted with {@link rdnToString},
  * using RFC 4514-style value escaping, and the results are joined with `,`.
  * The first element of `rdns` is the first RDN in the string; the function
  * does not determine or change DIT order.
@@ -31,10 +31,10 @@ function rdnSequenceToString (
         return "";
     }
     if (rdns.length === 1) {
-        return relativeDistinguishedNameToString(rdns[0], stringifyAtav);
+        return rdnToString(rdns[0], stringifyAtav);
     }
     return rdns
-        .map((rdn) => relativeDistinguishedNameToString(rdn, stringifyAtav))
+        .map((rdn) => rdnToString(rdn, stringifyAtav))
         .join(",");
 }
 

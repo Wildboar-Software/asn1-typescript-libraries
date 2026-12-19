@@ -7,7 +7,7 @@ import {
     BERElement,
     type ASN1Element,
 } from "@wildboar/asn1";
-import { validateRelativeDistinguishedNameElement } from "../rdn/validateBER.mjs";
+import { validateRDNElement } from "../rdn/validateBER.mjs";
 import decodeBERElement from "../decodeBERElement.mjs";
 import type { RDNSequenceBER } from "../brands.mjs";
 
@@ -17,7 +17,7 @@ import type { RDNSequenceBER } from "../brands.mjs";
  *
  * Checks that `el` is a `SEQUENCE` whose components are each
  * BER-encoded and validated with
- * {@link validateRelativeDistinguishedNameElement}. An empty
+ * {@link validateRDNElement}. An empty
  * `SEQUENCE`, which is the root DN, is valid.
  *
  * Attribute values are not verified: they are not decoded or checked
@@ -40,7 +40,7 @@ function validateRDNSequenceElement (el: ASN1Element): void {
     const rdn = new BERElement();
     for (let i = 0; i < content.length;) {
         i += rdn.fromBytes(content.subarray(i), true);
-        validateRelativeDistinguishedNameElement(rdn);
+        validateRDNElement(rdn);
     }
 }
 

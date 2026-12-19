@@ -11,14 +11,14 @@ import { prepString } from "../prepString.mjs";
  * @description
  *
  * Replaces the built-in conversion of a single {@link AttributeTypeAndValue}
- * used by {@link attributeTypeAndValueToString},
- * {@link attributeTypeAndValueToUnescapedString},
- * {@link attributeTypeAndValueToLdapString}, {@link attributeTypeAndValueToKey},
+ * used by {@link atavToString},
+ * {@link atavToUnescapedString},
+ * {@link atavToLdapString}, {@link atavToKey},
  * and the RDN, RDN sequence, and `Name` stringifiers that call them. Return
  * `undefined` to use the built-in conversion for that pair.
  *
  * `escape` is `true` when the value should be escaped as in IETF RFC 4514
- * (all callers except {@link attributeTypeAndValueToUnescapedString}).
+ * (all callers except {@link atavToUnescapedString}).
  *
  * @param atav The attribute type and value
  * @param escape Whether to escape the value as in IETF RFC 4514
@@ -447,7 +447,7 @@ function unrecognizedToString(type_: OBJECT_IDENTIFIER, value: ASN1Element): str
     return `${type_.toString()}=${defaultValueEncoder(value)}`;
 }
 
-function formatAttributeTypeAndValue(
+function formatATAV(
     atav: AttributeTypeAndValue,
     escape: boolean,
     ldapStrict: boolean,
@@ -488,18 +488,18 @@ function formatAttributeTypeAndValue(
  * @returns A string of the form `type=escapedvalue` or `numericoid=#hex`
  * @function
  */
-export function attributeTypeAndValueToString(
+export function atavToString(
     atav: AttributeTypeAndValue,
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): string {
-    return formatAttributeTypeAndValue(atav, true, false, stringifyAtav);
+    return formatATAV(atav, true, false, stringifyAtav);
 }
 
 /**
  * @summary Convert an attribute type and value to an unescaped display string
  * @description
  *
- * Like {@link attributeTypeAndValueToString}, except the value is not escaped
+ * Like {@link atavToString}, except the value is not escaped
  * per IETF RFC 4514. Suitable for standalone display, but not safe to embed
  * directly in an RDN or DN string. Syntax-specific escaping, such as postal
  * address line escaping, is still applied.
@@ -511,18 +511,18 @@ export function attributeTypeAndValueToString(
  * @returns A string of the form `type=value` or `numericoid=#hex`
  * @function
  */
-export function attributeTypeAndValueToUnescapedString(
+export function atavToUnescapedString(
     atav: AttributeTypeAndValue,
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): string {
-    return formatAttributeTypeAndValue(atav, false, false, stringifyAtav);
+    return formatATAV(atav, false, false, stringifyAtav);
 }
 
 /**
  * @summary Convert an attribute type and value to a strict RFC 4514 LDAP string
  * @description
  *
- * Like {@link attributeTypeAndValueToString}, except an attribute type that is
+ * Like {@link atavToString}, except an attribute type that is
  * not a registered LDAP descriptor is treated as unrecognized: the type is a
  * numeric object identifier and the value is its hexadecimal BER encoding.
  * String values are always escaped per IETF RFC 4514.
@@ -534,11 +534,11 @@ export function attributeTypeAndValueToUnescapedString(
  * @returns A string of the form `descr=escapedvalue` or `numericoid=#hex`
  * @function
  */
-export function attributeTypeAndValueToLdapString(
+export function atavToLdapString(
     atav: AttributeTypeAndValue,
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): string {
-    return formatAttributeTypeAndValue(atav, true, true, stringifyAtav);
+    return formatATAV(atav, true, true, stringifyAtav);
 }
 
 /**
@@ -560,7 +560,7 @@ export function attributeTypeAndValueToLdapString(
  * @returns A string of the form `numericoid=escapednormalizedvalue`
  * @function
  */
-export function attributeTypeAndValueToKey(
+export function atavToKey(
     atav: AttributeTypeAndValue,
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): string {
@@ -575,4 +575,4 @@ export function attributeTypeAndValueToKey(
     return `${atav.type_.toString()}=${escapeDistinguishedValue(value)}`;
 }
 
-export default attributeTypeAndValueToString;
+export default atavToString;

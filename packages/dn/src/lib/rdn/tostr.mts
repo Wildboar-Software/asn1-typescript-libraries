@@ -1,5 +1,5 @@
 import {
-    attributeTypeAndValueToString,
+    atavToString,
     type StringifyAttributeTypeAndValue,
 } from "../atav/tostr.mjs";
 import type { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
@@ -21,7 +21,7 @@ import type { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
  * @function
  */
 export
-function relativeDistinguishedNameToString (
+function rdnToString (
     rdn: AttributeTypeAndValue[],
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): string {
@@ -29,11 +29,11 @@ function relativeDistinguishedNameToString (
         return "";
     }
     if (rdn.length === 1) {
-        return attributeTypeAndValueToString(rdn[0], stringifyAtav);
+        return atavToString(rdn[0], stringifyAtav);
     }
     return rdn
-        .map((atav) => attributeTypeAndValueToString(atav, stringifyAtav))
+        .map((atav) => atavToString(atav, stringifyAtav))
         .join("+");
 }
 
-export default relativeDistinguishedNameToString;
+export default rdnToString;

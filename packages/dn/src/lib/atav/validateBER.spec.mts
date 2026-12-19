@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASN1Error, ObjectIdentifier } from "@wildboar/asn1";
 import { BER, _encodeUTF8String } from "@wildboar/asn1/functional";
-import validateAttributeTypeAndValueBER, {
+import validateAtavBER, {
     isAttributeTypeAndValueBER,
 } from "./validateBER.mjs";
 import {
@@ -17,14 +17,14 @@ function hex (s: string): Uint8Array {
 const CN_A: string = "30 08 06 03 55 04 03 0C 01 61";
 
 function expectValid (bytes: string): void {
-    expect(() => validateAttributeTypeAndValueBER(hex(bytes)))
+    expect(() => validateAtavBER(hex(bytes)))
         .not.toThrow();
 }
 
 function expectInvalid (bytes: string): void {
     let caught: unknown;
     try {
-        validateAttributeTypeAndValueBER(hex(bytes));
+        validateAtavBER(hex(bytes));
     } catch (error) {
         caught = error;
     }

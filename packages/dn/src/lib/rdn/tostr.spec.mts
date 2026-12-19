@@ -2,7 +2,7 @@ import { ObjectIdentifier } from "@wildboar/asn1";
 import { BER, _encodeUTF8String } from "@wildboar/asn1/functional";
 import { describe, expect, it } from "vitest";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
-import relativeDistinguishedNameToString from "./tostr.mjs";
+import rdnToString from "./tostr.mjs";
 
 const GIVEN_NAME = ObjectIdentifier.fromParts([2, 5, 4, 42]);
 const SURNAME = ObjectIdentifier.fromParts([2, 5, 4, 4]);
@@ -10,14 +10,14 @@ const COMMON_NAME = ObjectIdentifier.fromParts([2, 5, 4, 3]);
 
 describe("relativeDistinguishedNameToString()", () => {
     it("returns an empty string for an empty RDN", () => {
-        expect(relativeDistinguishedNameToString([])).toBe("");
+        expect(rdnToString([])).toBe("");
     });
 
     it("stringifies a single attribute type and value", () => {
         const rdn = [
             new AttributeTypeAndValue(COMMON_NAME, _encodeUTF8String("Smith, Jr", BER)),
         ];
-        expect(relativeDistinguishedNameToString(rdn)).toBe("cn=Smith\\, Jr");
+        expect(rdnToString(rdn)).toBe("cn=Smith\\, Jr");
     });
 
     it("joins multiple attributes with plus signs", () => {
@@ -25,6 +25,6 @@ describe("relativeDistinguishedNameToString()", () => {
             new AttributeTypeAndValue(SURNAME, _encodeUTF8String("Wilbur", BER)),
             new AttributeTypeAndValue(GIVEN_NAME, _encodeUTF8String("Jonathan", BER)),
         ];
-        expect(relativeDistinguishedNameToString(rdn)).toBe("sn=Wilbur+gn=Jonathan");
+        expect(rdnToString(rdn)).toBe("sn=Wilbur+gn=Jonathan");
     });
 });

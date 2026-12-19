@@ -9,7 +9,7 @@ import {
 } from "@wildboar/asn1";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import { relativeDistinguishedNameToKey, type RelativeDistinguishedName } from "../RelativeDistinguishedName.ta.mjs";
-import { compareRelativeDistinguishedName } from "./compare.mjs";
+import { compareRDN } from "./compare.mjs";
 import type { GetDistinguishedValueMatcher } from "../atav/compare.mjs";
 
 const id_at_countryName = ObjectIdentifier.fromParts([2, 5, 4, 6]);
@@ -36,17 +36,17 @@ function atav(type_: OBJECT_IDENTIFIER, str: string, isPrintable = false): Attri
 describe("compareRelativeDistinguishedName", () => {
     describe("empty RDNs", () => {
         it("returns false if both RDNs are empty", () => {
-            expect(compareRelativeDistinguishedName([], [])).toBe(false);
+            expect(compareRDN([], [])).toBe(false);
         });
 
         it("returns false if the first RDN is empty", () => {
             const b: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
-            expect(compareRelativeDistinguishedName([], b)).toBe(false);
+            expect(compareRDN([], b)).toBe(false);
         });
 
         it("returns false if the second RDN is empty", () => {
             const a: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
-            expect(compareRelativeDistinguishedName(a, [])).toBe(false);
+            expect(compareRDN(a, [])).toBe(false);
         });
     });
 
@@ -54,8 +54,8 @@ describe("compareRelativeDistinguishedName", () => {
         it("returns false if RDNs have different lengths", () => {
             const a: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
             const b: RelativeDistinguishedName = [atav(id_at_commonName, "Smith"), atav(id_at_surname, "Smith")];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(false);
-            expect(compareRelativeDistinguishedName(b, a)).toBe(false);
+            expect(compareRDN(a, b)).toBe(false);
+            expect(compareRDN(b, a)).toBe(false);
         });
     });
 
@@ -63,25 +63,25 @@ describe("compareRelativeDistinguishedName", () => {
         it("matches identical single-valued RDNs", () => {
             const a: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
             const b: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(true);
+            expect(compareRDN(a, b)).toBe(true);
         });
 
         it("matches case-insensitively via heuristic normalization", () => {
             const a: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
             const b: RelativeDistinguishedName = [atav(id_at_commonName, "smith")];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(true);
+            expect(compareRDN(a, b)).toBe(true);
         });
 
         it("returns false for different values", () => {
             const a: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
             const b: RelativeDistinguishedName = [atav(id_at_commonName, "Jones")];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(false);
+            expect(compareRDN(a, b)).toBe(false);
         });
 
         it("returns false for different attribute types", () => {
             const a: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
             const b: RelativeDistinguishedName = [atav(id_at_surname, "Smith")];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(false);
+            expect(compareRDN(a, b)).toBe(false);
         });
 
         it("consults custom matcher callback", () => {
@@ -89,7 +89,7 @@ describe("compareRelativeDistinguishedName", () => {
             const getMatcher: GetDistinguishedValueMatcher = () => matcher;
             const a: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
             const b: RelativeDistinguishedName = [atav(id_at_commonName, "Smith")];
-            expect(compareRelativeDistinguishedName(a, b, getMatcher)).toBe(false);
+            expect(compareRDN(a, b, getMatcher)).toBe(false);
             expect(matcher).toHaveBeenCalledTimes(1);
         });
     });
@@ -104,7 +104,7 @@ describe("compareRelativeDistinguishedName", () => {
                 atav(id_at_commonName, "John"),
                 atav(id_at_surname, "Smith"),
             ];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(true);
+            expect(compareRDN(a, b)).toBe(true);
         });
 
         it("matches multi-valued RDNs in reverse order", () => {
@@ -116,7 +116,7 @@ describe("compareRelativeDistinguishedName", () => {
                 atav(id_at_commonName, "john"),
                 atav(id_at_surname, "smith"),
             ];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(true);
+            expect(compareRDN(a, b)).toBe(true);
         });
 
         it("matches multi-valued RDNs with 3+ attributes regardless of permutation", () => {
@@ -130,7 +130,7 @@ describe("compareRelativeDistinguishedName", () => {
                 atav(id_at_countryName, "us", true),
                 atav(id_at_organizationName, "ACME"),
             ];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(true);
+            expect(compareRDN(a, b)).toBe(true);
         });
 
         it("returns false if any attribute value differs in multi-valued RDN", () => {
@@ -142,7 +142,7 @@ describe("compareRelativeDistinguishedName", () => {
                 atav(id_at_commonName, "John"),
                 atav(id_at_surname, "Jones"),
             ];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(false);
+            expect(compareRDN(a, b)).toBe(false);
         });
 
         it("returns false if an attribute type is replaced in multi-valued RDN", () => {
@@ -154,7 +154,7 @@ describe("compareRelativeDistinguishedName", () => {
                 atav(id_at_commonName, "John"),
                 atav(id_at_organizationName, "Smith"),
             ];
-            expect(compareRelativeDistinguishedName(a, b)).toBe(false);
+            expect(compareRDN(a, b)).toBe(false);
         });
 
         it("does not mutate the input RDN arrays when sorting", () => {
@@ -166,7 +166,7 @@ describe("compareRelativeDistinguishedName", () => {
                 atav(id_at_commonName, "John"),
                 atav(id_at_surname, "Smith"),
             ];
-            compareRelativeDistinguishedName(a, b);
+            compareRDN(a, b);
             expect(a[0].type_.isEqualTo(id_at_surname)).toBe(true);
             expect(b[0].type_.isEqualTo(id_at_commonName)).toBe(true);
         });
@@ -183,7 +183,7 @@ describe("compareRelativeDistinguishedName", () => {
                 ],
             ];
             for (const [a, b] of pairs) {
-                const direct = compareRelativeDistinguishedName(a, b);
+                const direct = compareRDN(a, b);
                 const key = relativeDistinguishedNameToKey(a) === relativeDistinguishedNameToKey(b);
                 expect(direct).toBe(key);
             }

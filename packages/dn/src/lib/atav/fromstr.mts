@@ -25,7 +25,7 @@ import { validateNumericOID } from "./validate.mjs";
  * @description
  *
  * Replaces the built-in X.520 conversion of a single
- * {@link ParsedAttributeTypeAndValue} used by {@link atavFromStringX520} and
+ * {@link ParsedAttributeTypeAndValue} used by {@link atavFromString} and
  * the RDN sequence and `Name` parsers that call it. Return `undefined` to use
  * the built-in conversion for that pair.
  *
@@ -483,7 +483,7 @@ function decodeHexstringValue(value: string, attributeType: string): ASN1Element
  *  conversion.
  * @returns The attribute type OID and BER-encoded value.
  */
-export function atavFromStringX520(
+export function atavFromString(
     strings: ParsedAttributeTypeAndValue,
     parseAtav?: ParseAttributeTypeAndValue,
 ): AttributeTypeAndValue {
@@ -526,7 +526,7 @@ export function atavFromStringX520(
     );
 }
 
-export function atavFromString(str: string): ParsedAttributeTypeAndValue {
+export function decomposeAtav(str: string): ParsedAttributeTypeAndValue {
     const equalsIndex = str.indexOf("=");
     if (equalsIndex === -1) {
         throw new SyntaxError("malformed attribute type and value");
@@ -543,4 +543,4 @@ export function atavFromString(str: string): ParsedAttributeTypeAndValue {
     );
 }
 
-export default atavFromString;
+export default decomposeAtav;

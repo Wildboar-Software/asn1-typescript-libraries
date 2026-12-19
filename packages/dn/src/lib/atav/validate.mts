@@ -291,7 +291,7 @@ function validateStringValue (raw: string): void {
  *
  * Do not call this with a hexstring (`#...`) value: it is a BER
  * encoding, not a string. This function is called by
- * {@link validateAttributeTypeAndValueString}. It is kept separate
+ * {@link validateATAVString}. It is kept separate
  * so it can be removed easily if these checks are undesired.
  *
  * @param type The attribute type name, as written in the DN.
@@ -352,22 +352,22 @@ function validateAttributeValueSemantics (
  * @function
  */
 export
-function validateAttributeTypeAndValueString (
+function validateATAVString (
     atav: string,
     escaped: true,
 ): asserts atav is EscapedAttributeTypeAndValueString;
 export
-function validateAttributeTypeAndValueString (
+function validateATAVString (
     atav: string,
     escaped?: false,
 ): asserts atav is AttributeTypeAndValueString;
 export
-function validateAttributeTypeAndValueString (
+function validateATAVString (
     atav: string,
     escaped?: boolean,
 ): asserts atav is AttributeTypeAndValueString | EscapedAttributeTypeAndValueString;
 export
-function validateAttributeTypeAndValueString (
+function validateATAVString (
     atav: string,
     escaped: boolean = false,
 ): asserts atav is AttributeTypeAndValueString | EscapedAttributeTypeAndValueString {
@@ -417,7 +417,7 @@ function validateAttributeTypeAndValueString (
  * @summary Check whether a string is a valid `attributeTypeAndValue`.
  * @description
  *
- * Returns whether {@link validateAttributeTypeAndValueString} accepts
+ * Returns whether {@link validateATAVString} accepts
  * `atav`, which has the same meaning here.
  *
  * @param atav The attribute type and value, e.g. `cn=Smith`.
@@ -446,7 +446,7 @@ function isAttributeTypeAndValueString (
     escaped: boolean = false,
 ): atav is AttributeTypeAndValueString | EscapedAttributeTypeAndValueString {
     try {
-        validateAttributeTypeAndValueString(atav, escaped);
+        validateATAVString(atav, escaped);
         return true;
     } catch (e) {
         if (e instanceof SyntaxError) {
@@ -456,4 +456,4 @@ function isAttributeTypeAndValueString (
     }
 }
 
-export default validateAttributeTypeAndValueString;
+export default validateATAVString;

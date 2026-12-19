@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
-import validateRelativeDistinguishedNameString, {
-    isRelativeDistinguishedNameString,
+import validateRDNString, {
+    isRDNString,
 } from "./validate.mjs";
 
 describe("isRelativeDistinguishedNameString()", () => {
     it("returns whether the string is valid", () => {
-        expect(isRelativeDistinguishedNameString("cn=a+sn=b")).toBe(true);
-        expect(isRelativeDistinguishedNameString("")).toBe(false);
-        expect(isRelativeDistinguishedNameString("cn=a,dc=b")).toBe(false);
-        expect(isRelativeDistinguishedNameString("cn=a++sn=b")).toBe(false);
+        expect(isRDNString("cn=a+sn=b")).toBe(true);
+        expect(isRDNString("")).toBe(false);
+        expect(isRDNString("cn=a,dc=b")).toBe(false);
+        expect(isRDNString("cn=a++sn=b")).toBe(false);
     });
 });
 
 function expectInvalid (rdn: string): void {
     let caught: unknown;
     try {
-        validateRelativeDistinguishedNameString(rdn);
+        validateRDNString(rdn);
     } catch (error) {
         caught = error;
     }
@@ -24,11 +24,11 @@ function expectInvalid (rdn: string): void {
 
 describe("validateRelativeDistinguishedNameString()", () => {
     it("accepts single- and multi-valued RDNs", () => {
-        expect(() => validateRelativeDistinguishedNameString("cn=Smith")).not.toThrow();
-        expect(() => validateRelativeDistinguishedNameString(
+        expect(() => validateRDNString("cn=Smith")).not.toThrow();
+        expect(() => validateRDNString(
             "OU=Sales+CN=J.  Smith",
         )).not.toThrow();
-        expect(() => validateRelativeDistinguishedNameString(
+        expect(() => validateRDNString(
             "cn=Smith\\, Jr+gn=Jonathan",
         )).not.toThrow();
     });
@@ -47,17 +47,17 @@ describe("validateRelativeDistinguishedNameString()", () => {
     });
 
     it("accepts hexstring values in multi-valued RDNs", () => {
-        expect(() => validateRelativeDistinguishedNameString(
+        expect(() => validateRDNString(
             "cn=Smith+1.2.3=#0402",
         )).not.toThrow();
-        expect(() => validateRelativeDistinguishedNameString(
+        expect(() => validateRDNString(
             "2.5.4.3=#0402+cn=#0C03416263",
         )).not.toThrow();
     });
 
     it("accepts numeric types with string values in multi-valued RDNs", () => {
-        expect(isRelativeDistinguishedNameString("cn=Smith+1.2.3=a0402")).toBe(true);
-        expect(() => validateRelativeDistinguishedNameString("2.5.4.3=Bob+sn=Smith")).not.toThrow();
+        expect(isRDNString("cn=Smith+1.2.3=a0402")).toBe(true);
+        expect(() => validateRDNString("2.5.4.3=Bob+sn=Smith")).not.toThrow();
         expectInvalid("cn=Smith+1.2.3= bad");
     });
 
@@ -65,21 +65,21 @@ describe("validateRelativeDistinguishedNameString()", () => {
         expectInvalid("cn=a,b");
         expectInvalid("cn= a+sn=b");
         expectInvalid("cn=a+sn=b\\q");
-        expect(() => validateRelativeDistinguishedNameString(
+        expect(() => validateRDNString(
             "cn=a\\,b+sn=\\ b",
         )).not.toThrow();
     });
 
     it("accepts escaped NUL but rejects literal NUL in an RDN", () => {
         const escaped = "cn=a\\00b+sn=Smith";
-        expect(isRelativeDistinguishedNameString(escaped)).toBe(true);
-        expect(() => validateRelativeDistinguishedNameString(escaped)).not.toThrow();
-        expect(isRelativeDistinguishedNameString("cn=a\0b+sn=Smith")).toBe(false);
+        expect(isRDNString(escaped)).toBe(true);
+        expect(() => validateRDNString(escaped)).not.toThrow();
+        expect(isRDNString("cn=a\0b+sn=Smith")).toBe(false);
         expectInvalid("cn=a\0b+sn=Smith");
     });
 
     it("does not split on escaped plus signs", () => {
-        expect(() => validateRelativeDistinguishedNameString(
+        expect(() => validateRDNString(
             "cn=a\\+b",
         )).not.toThrow();
     });

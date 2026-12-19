@@ -4,7 +4,7 @@ import { BER, _encodeUTF8String } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import type { RelativeDistinguishedName } from "../RelativeDistinguishedName.ta.mjs";
 import { commonNameOID, countryNameOID, domainComponentOID } from "../attributeTypes.mjs";
-import relativeDistinguishedNameToInteropString from "../rdn/tointerop.mjs";
+import rdnToInteropString from "../rdn/tointerop.mjs";
 import rdnSequenceToInteropString from "./tointerop.mjs";
 
 function atav (oid: string, value: string): AttributeTypeAndValue {
@@ -16,7 +16,7 @@ function atav (oid: string, value: string): AttributeTypeAndValue {
 
 describe("relativeDistinguishedNameToInteropString()", () => {
     it("writes numeric OIDs and hex values", () => {
-        expect(relativeDistinguishedNameToInteropString([ atav(commonNameOID, "CN") ]))
+        expect(rdnToInteropString([ atav(commonNameOID, "CN") ]))
             .toBe("2.5.4.3=#0c02434e");
     });
 
@@ -25,16 +25,16 @@ describe("relativeDistinguishedNameToInteropString()", () => {
             atav(countryNameOID, "US"),
             atav(commonNameOID, "CN"),
         ];
-        expect(relativeDistinguishedNameToInteropString(rdn))
+        expect(rdnToInteropString(rdn))
             .toBe("2.5.4.6=#0c025553+2.5.4.3=#0c02434e");
     });
 
     it("returns an empty string for an empty RDN", () => {
-        expect(relativeDistinguishedNameToInteropString([])).toBe("");
+        expect(rdnToInteropString([])).toBe("");
     });
 
     it("does not need to escape special characters", () => {
-        expect(relativeDistinguishedNameToInteropString([ atav(commonNameOID, "a,b+c") ]))
+        expect(rdnToInteropString([ atav(commonNameOID, "a,b+c") ]))
             .toBe("2.5.4.3=#0c05612c622b63");
     });
 });

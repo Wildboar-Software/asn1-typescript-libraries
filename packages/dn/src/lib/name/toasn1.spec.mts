@@ -3,8 +3,8 @@ import { ObjectIdentifier } from "@wildboar/asn1";
 import { BER, _encodeUTF8String } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import { commonNameOID, countryNameOID, domainComponentOID } from "../attributeTypes.mjs";
-import attributeTypeAndValueToASN1String from "../atav/toasn1.mjs";
-import relativeDistinguishedNameToASN1String from "../rdn/toasn1.mjs";
+import atavToASN1String from "../atav/toasn1.mjs";
+import rdnToASN1String from "../rdn/toasn1.mjs";
 import rdnSequenceToASN1String from "../rdnseq/toasn1.mjs";
 import nameToASN1String from "./toasn1.mjs";
 
@@ -18,23 +18,23 @@ function atav (oid: string, value: string): AttributeTypeAndValue {
 describe("attributeTypeAndValueToASN1String()", () => {
     it("writes the numeric OID and the value's toString()", () => {
         const a = atav(commonNameOID, "Jonathan");
-        expect(attributeTypeAndValueToASN1String(a))
+        expect(atavToASN1String(a))
             .toBe(`{ type { 2 5 4 3 }, value ${a.value.toString()} }`);
-        expect(a.toASN1String()).toBe(attributeTypeAndValueToASN1String(a));
-        expect(attributeTypeAndValueToASN1String(a)).toContain("Jonathan");
+        expect(a.toASN1String()).toBe(atavToASN1String(a));
+        expect(atavToASN1String(a)).toContain("Jonathan");
     });
 });
 
 describe("relativeDistinguishedNameToASN1String()", () => {
     it("writes an empty RDN as { }", () => {
-        expect(relativeDistinguishedNameToASN1String([])).toBe("{ }");
+        expect(rdnToASN1String([])).toBe("{ }");
     });
 
     it("joins ATAVs with a comma in their existing order", () => {
         const a = atav(countryNameOID, "US");
         const b = atav(commonNameOID, "CN");
-        expect(relativeDistinguishedNameToASN1String([ a, b ])).toBe(
-            `{ ${attributeTypeAndValueToASN1String(a)}, ${attributeTypeAndValueToASN1String(b)} }`,
+        expect(rdnToASN1String([ a, b ])).toBe(
+            `{ ${atavToASN1String(a)}, ${atavToASN1String(b)} }`,
         );
     });
 });
@@ -50,9 +50,9 @@ describe("rdnSequenceToASN1String()", () => {
         const c = atav(domainComponentOID, "a");
         expect(rdnSequenceToASN1String([ [ a ], [ b, c ] ])).toBe(
             "{ "
-            + relativeDistinguishedNameToASN1String([ a ])
+            + rdnToASN1String([ a ])
             + ", "
-            + relativeDistinguishedNameToASN1String([ b, c ])
+            + rdnToASN1String([ b, c ])
             + " }",
         );
     });

@@ -1,5 +1,5 @@
 import type { RDNSequence } from "../RDNSequence.ta.mjs";
-import { compareRelativeDistinguishedName } from "../rdn/compare.mjs";
+import { compareRDN } from "../rdn/compare.mjs";
 import type { GetDistinguishedValueMatcher } from "../atav/compare.mjs";
 
 /**
@@ -35,13 +35,13 @@ export function compareRDNSequence(
     let unknown = false;
     if (reverse) {
         for (let i = a.length - 1; i >= 0; i--) {
-            const result = compareRelativeDistinguishedName(a[i], b[i], getMatcher);
+            const result = compareRDN(a[i], b[i], getMatcher);
             if (result === false) return false;
             if (result === undefined) unknown = true;
         }
     } else {
         for (let i = 0; i < a.length; i++) {
-            const result = compareRelativeDistinguishedName(a[i], b[i], getMatcher);
+            const result = compareRDN(a[i], b[i], getMatcher);
             if (result === false) return false;
             if (result === undefined) unknown = true;
         }

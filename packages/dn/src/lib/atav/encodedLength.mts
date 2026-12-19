@@ -25,7 +25,7 @@ import { definiteElementLength, tlvLength } from "../encodedLength.mjs";
  * @function
  */
 export
-function getAttributeTypeAndValueEncodedLength (atav: AttributeTypeAndValue): number {
+function getATAVEncodedLength (atav: AttributeTypeAndValue): number {
     // The OID is a one-octet tag, a length, and its (cached) content octets.
     let content: number = tlvLength(1, atav.type_.byteLength())
         + definiteElementLength(atav.value);
@@ -38,4 +38,4 @@ function getAttributeTypeAndValueEncodedLength (atav: AttributeTypeAndValue): nu
     return tlvLength(1, content);
 }
 
-export default getAttributeTypeAndValueEncodedLength;
+export default getATAVEncodedLength;

@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
     isAttributeTypeAndValueString,
-    validateAttributeTypeAndValueString,
+    validateATAVString,
     validateAttributeValueSemantics,
 } from "./validate.mjs";
 
 function expectValid (atav: string, escaped: boolean): void {
-    expect(() => validateAttributeTypeAndValueString(atav, escaped)).not.toThrow();
+    expect(() => validateATAVString(atav, escaped)).not.toThrow();
 }
 
 function expectInvalid (atav: string, escaped: boolean): void {
-    expect(() => validateAttributeTypeAndValueString(atav, escaped)).toThrow(SyntaxError);
+    expect(() => validateATAVString(atav, escaped)).toThrow(SyntaxError);
 }
 
 describe.each([false, true])("validateAttributeTypeAndValueString(atav, %s)", (escaped) => {
@@ -212,7 +212,7 @@ describe("validateAttributeTypeAndValueString() with escaped values", () => {
 
 describe("validateAttributeTypeAndValueString() with unescaped values", () => {
     it("is the default", () => {
-        expect(() => validateAttributeTypeAndValueString("cn=a+b")).not.toThrow();
+        expect(() => validateATAVString("cn=a+b")).not.toThrow();
     });
 
     it("accepts characters that a distinguished name must escape", () => {

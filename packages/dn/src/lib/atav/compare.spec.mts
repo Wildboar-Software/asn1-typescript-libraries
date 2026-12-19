@@ -11,7 +11,7 @@ import {
 } from "@wildboar/asn1";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import {
-    compareAttributeTypeAndValue,
+    compareATAV,
     compareDistinguishedValuesHeuristically,
     type DistinguishedValueMatcher,
     type GetDistinguishedValueMatcher,
@@ -153,20 +153,20 @@ describe("compareAttributeTypeAndValue", () => {
         it("does not match values of different types, even if the values are identical", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_surname, utf8("Smith"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(false);
+            expect(compareATAV(a, b)).toBe(false);
         });
 
         it("compares types by value, not by identity", () => {
             const a = atav(ObjectIdentifier.fromString("2.5.4.3"), utf8("Smith"));
             const b = atav(ObjectIdentifier.fromParts([ 2, 5, 4, 3 ]), utf8("Smith"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
         });
 
         it("ignores unrecognized extensions", () => {
             const a = atav(id_at_commonName, utf8("Smith"), [ contextSpecific(0, 1, 2, 3) ]);
             const b = atav(id_at_commonName, utf8("Smith"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(b, a)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(b, a)).toBe(true);
         });
     });
 
@@ -178,7 +178,7 @@ describe("compareAttributeTypeAndValue", () => {
             const bvalue = utf8("b");
             const a = atav(id_at_commonName, avalue);
             const b = atav(id_at_commonName, bvalue);
-            expect(compareAttributeTypeAndValue(a, b, getMatcher)).toBe(true);
+            expect(compareATAV(a, b, getMatcher)).toBe(true);
             expect(getMatcher).toHaveBeenCalledTimes(1);
             expect(getMatcher.mock.calls[0][0].isEqualTo(id_at_commonName)).toBe(true);
             expect(matcher).toHaveBeenCalledTimes(1);
@@ -190,10 +190,10 @@ describe("compareAttributeTypeAndValue", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_commonName, utf8("smith"));
             // The heuristic would say these match; the matcher overrides it.
-            expect(compareAttributeTypeAndValue(a, b, () => always(false))).toBe(false);
+            expect(compareATAV(a, b, () => always(false))).toBe(false);
             const c = atav(id_at_commonName, utf8("Jones"));
             // The heuristic would say these differ; the matcher overrides it.
-            expect(compareAttributeTypeAndValue(a, c, () => always(true))).toBe(true);
+            expect(compareATAV(a, c, () => always(true))).toBe(true);
         });
 
         it("falls back to the heuristic when the matcher does not recognize the type", () => {
@@ -202,10 +202,10 @@ describe("compareAttributeTypeAndValue", () => {
             );
             const a = atav(id_at_commonName, utf8("  Smith,  JOHN "));
             const b = atav(id_at_commonName, utf8("smith, john"));
-            expect(compareAttributeTypeAndValue(a, b, getMatcher)).toBe(true);
+            expect(compareATAV(a, b, getMatcher)).toBe(true);
             const c = atav(id_at_serialNumber, printable("123"));
             const d = atav(id_at_serialNumber, printable("123"));
-            expect(compareAttributeTypeAndValue(c, d, getMatcher)).toBe(false);
+            expect(compareATAV(c, d, getMatcher)).toBe(false);
         });
 
         it("accepts a matcher with extra optional parameters, like x500's EqualityMatcher", () => {
@@ -220,8 +220,8 @@ describe("compareAttributeTypeAndValue", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_commonName, utf8("Smith"));
             const c = atav(id_at_commonName, utf8("smith"));
-            expect(compareAttributeTypeAndValue(a, b, getEqualityMatcher)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c, getEqualityMatcher)).toBe(false);
+            expect(compareATAV(a, b, getEqualityMatcher)).toBe(true);
+            expect(compareATAV(a, c, getEqualityMatcher)).toBe(false);
         });
     });
 
@@ -229,13 +229,13 @@ describe("compareAttributeTypeAndValue", () => {
         it("matches strings that differ only in case and insignificant whitespace", () => {
             const a = atav(id_at_commonName, utf8("  Smith,  JOHN "));
             const b = atav(id_at_commonName, utf8("smith, john"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
         });
 
         it.each([0, 70])("matches and keys supplementary case pairs at prefix length %s", (length) => {
             const a = atav(id_at_commonName, utf8(`${"A".repeat(length)}\u{10400}`));
             const b = atav(id_at_commonName, utf8(`${"a".repeat(length)}\u{10428}`));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
             expect(a.toKey()).toBe(b.toKey());
         });
 
@@ -243,7 +243,7 @@ describe("compareAttributeTypeAndValue", () => {
             for (const [left, right] of [["σ", "ς"], ["\u1F80", "\u1F00\u03B9"]]) {
                 const a = atav(id_at_commonName, utf8(left));
                 const b = atav(id_at_commonName, utf8(right));
-                expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+                expect(compareATAV(a, b)).toBe(true);
                 expect(a.toKey()).toBe(b.toKey());
             }
         });
@@ -251,13 +251,13 @@ describe("compareAttributeTypeAndValue", () => {
         it("matches equal strings in different string types", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_commonName, printable("smith"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
         });
 
         it("does not match different strings", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_commonName, utf8("Smyth"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(false);
+            expect(compareATAV(a, b)).toBe(false);
         });
 
         it("matches serialNumber without regard to case or insignificant spaces", () => {
@@ -265,9 +265,9 @@ describe("compareAttributeTypeAndValue", () => {
             const b = atav(id_at_serialNumber, printable("abc123"));
             const c = atav(id_at_serialNumber, printable(" ABC123 "));
             const d = atav(id_at_serialNumber, printable("ABC124"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, d)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(true);
+            expect(compareATAV(a, d)).toBe(false);
             expect(a.toKey()).toBe(b.toKey());
             expect(a.toKey()).toBe(c.toKey());
             expect(a.toKey()).not.toBe(d.toKey());
@@ -277,8 +277,8 @@ describe("compareAttributeTypeAndValue", () => {
             const a = atav(id_at_urnC, printable("ABC 123"));
             const same = atav(id_at_urnC, printable(" ABC  123 "));
             const differentCase = atav(id_at_urnC, printable("abc 123"));
-            expect(compareAttributeTypeAndValue(a, same)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, differentCase)).toBe(false);
+            expect(compareATAV(a, same)).toBe(true);
+            expect(compareATAV(a, differentCase)).toBe(false);
             expect(a.toKey()).toBe(same.toKey());
             expect(a.toKey()).not.toBe(differentCase.toKey());
         });
@@ -287,22 +287,22 @@ describe("compareAttributeTypeAndValue", () => {
             const a = atav(id_at_telephoneNumber, printable("+1 555-123-4567"));
             const b = atav(id_at_telephoneNumber, printable("+15551234567"));
             const c = atav(id_at_telephoneNumber, printable("+15551234568"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it("ignores spaces in NumericStrings", () => {
             const a = atav(id_unknown, numeric("12 34 56"));
             const b = atav(id_unknown, numeric("123456"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
         });
 
         it("compares DNS names as lowercase punycode without a trailing dot", () => {
             const a = atav(id_at_dnsName, utf8("Bücher.Example.COM."));
             const b = atav(id_at_dnsName, utf8("xn--bcher-kva.example.com"));
             const c = atav(id_at_dnsName, utf8("bucher.example.com"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it("compares mail values case-insensitively, ignoring the domain's trailing dot", () => {
@@ -310,17 +310,17 @@ describe("compareAttributeTypeAndValue", () => {
             const b = atav(id_mail, utf8("john.smith@example.com"));
             const c = atav(id_mail, utf8("johnsmith@example.com"));
             const d = atav(id_mail, utf8("john.smith@example.com."));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
-            expect(compareAttributeTypeAndValue(a, d)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
+            expect(compareATAV(a, d)).toBe(true);
         });
 
         it("compares BOOLEANs by value", () => {
-            expect(compareAttributeTypeAndValue(
+            expect(compareATAV(
                 atav(id_unknown, boolean(true)),
                 atav(id_unknown, boolean(true)),
             )).toBe(true);
-            expect(compareAttributeTypeAndValue(
+            expect(compareATAV(
                 atav(id_unknown, boolean(true)),
                 atav(id_unknown, boolean(false)),
             )).toBe(false);
@@ -330,16 +330,16 @@ describe("compareAttributeTypeAndValue", () => {
             const a = atav(id_unknown, generalizedTime(new Date("2026-09-27T12:34:56.000Z")));
             const b = atav(id_unknown, generalizedTime(new Date("2026-09-27T12:34:56.789Z")));
             const c = atav(id_unknown, generalizedTime(new Date("2026-09-27T12:34:57.000Z")));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it("compares postal addresses line by line, case-insensitively", () => {
             const a = atav(id_at_postalAddress, sequence(utf8("123 Main St"), utf8("Springfield")));
             const b = atav(id_at_postalAddress, sequence(printable("123 MAIN ST"), utf8("springfield")));
             const c = atav(id_at_postalAddress, sequence(utf8("123 Main St")));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it.each([id_at_postalAddress, id_at_registeredAddress])(
@@ -347,7 +347,7 @@ describe("compareAttributeTypeAndValue", () => {
             (type_) => {
                 const a = atav(type_, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0xff])));
                 const b = atav(type_, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0x01])));
-                expect(compareAttributeTypeAndValue(a, b)).toBe(false);
+                expect(compareATAV(a, b)).toBe(false);
                 expect(a.toKey()).not.toBe(b.toKey());
             },
         );
@@ -362,14 +362,14 @@ describe("compareAttributeTypeAndValue", () => {
                 sequence(integer(42), printable("hello")),
             ));
             const different = atav(id_unknown, sequence(boolean(false), sequence(integer(42), utf8("hello"))));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(b, a)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, different)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(b, a)).toBe(true);
+            expect(compareATAV(a, different)).toBe(false);
             // Without a schema, nested sequence keys still fall back to BER.
             expect(a.toKey()).not.toBe(b.toKey());
             const flatA = atav(id_unknown, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0xff])));
             const flatB = atav(id_unknown, sequence(rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [0x01])));
-            expect(compareAttributeTypeAndValue(flatA, flatB)).toBe(true);
+            expect(compareATAV(flatA, flatB)).toBe(true);
             expect(flatA.toKey()).not.toBe(flatB.toKey());
         });
 
@@ -421,16 +421,16 @@ describe("compareAttributeTypeAndValue", () => {
             const b = atav(id_unknown, contextSpecific(0, 1, 2, 3));
             const differentBytes = atav(id_unknown, contextSpecific(0, 1, 2, 4));
             const differentTag = atav(id_unknown, contextSpecific(1, 1, 2, 3));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, differentBytes)).toBe(false);
-            expect(compareAttributeTypeAndValue(a, differentTag)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, differentBytes)).toBe(false);
+            expect(compareATAV(a, differentTag)).toBe(false);
         });
 
         it("does not match a value with a string form against one without", () => {
             const a = atav(id_unknown, utf8("abc"));
             const b = atav(id_unknown, contextSpecific(0, 0x61, 0x62, 0x63));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(false);
-            expect(compareAttributeTypeAndValue(b, a)).toBe(false);
+            expect(compareATAV(a, b)).toBe(false);
+            expect(compareATAV(b, a)).toBe(false);
         });
 
         it("agrees with toKey()", () => {
@@ -442,7 +442,7 @@ describe("compareAttributeTypeAndValue", () => {
                 [ atav(id_unknown, contextSpecific(0, 1)), atav(id_unknown, contextSpecific(0, 2)) ],
             ];
             for (const [ a, b ] of pairs) {
-                expect(compareAttributeTypeAndValue(a, b)).toBe(a.toKey() === b.toKey());
+                expect(compareATAV(a, b)).toBe(a.toKey() === b.toKey());
             }
         });
     });
@@ -451,66 +451,66 @@ describe("compareAttributeTypeAndValue", () => {
         it("matches byte-for-byte identical values via fast path", () => {
             const a = atav(id_at_commonName, utf8("Smith"));
             const b = atav(id_at_commonName, utf8("Smith"));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
         });
 
         it("compares INTEGERs directly by value", () => {
             const a = atav(id_unknown, integer(1433));
             const b = atav(id_unknown, integer(1433));
             const c = atav(id_unknown, integer(1434));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it("compares OBJECT IDENTIFIERs directly", () => {
             const a = atav(id_unknown, objectIdentifier(id_at_commonName));
             const b = atav(id_unknown, objectIdentifier(id_at_commonName));
             const c = atav(id_unknown, objectIdentifier(id_at_surname));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it("compares RELATIVE-OIDs directly", () => {
             const a = atav(id_unknown, relativeOID([ 1, 2, 3 ]));
             const b = atav(id_unknown, relativeOID([ 1, 2, 3 ]));
             const c = atav(id_unknown, relativeOID([ 1, 2, 4 ]));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it("compares ENUMERATED directly", () => {
             const a = atav(id_unknown, enumerated(1));
             const b = atav(id_unknown, enumerated(1));
             const c = atav(id_unknown, enumerated(2));
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, c)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, c)).toBe(false);
         });
 
         it("compares NULL directly", () => {
             const a = atav(id_unknown, nill());
             const b = atav(id_unknown, nill());
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
+            expect(compareATAV(a, b)).toBe(true);
         });
 
         it("compares BOOLEAN without decoding, across 0xFF and non-zero BER values", () => {
             const derTrue = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [ 0xFF ]));
             const berTrue = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [ 0x01 ]));
             const derFalse = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.boolean, [ 0x00 ]));
-            expect(compareAttributeTypeAndValue(derTrue, berTrue)).toBe(true);
-            expect(compareAttributeTypeAndValue(derTrue, derFalse)).toBe(false);
-            expect(compareAttributeTypeAndValue(derFalse, derFalse)).toBe(true);
+            expect(compareATAV(derTrue, berTrue)).toBe(true);
+            expect(compareATAV(derTrue, derFalse)).toBe(false);
+            expect(compareATAV(derFalse, derFalse)).toBe(true);
         });
 
         it("compares DATE and TIME-OF-DAY directly", () => {
             const d1 = new Date("2026-09-27T00:00:00.000Z");
             const d2 = new Date("2026-09-28T00:00:00.000Z");
-            expect(compareAttributeTypeAndValue(atav(id_unknown, date(d1)), atav(id_unknown, date(d1)))).toBe(true);
-            expect(compareAttributeTypeAndValue(atav(id_unknown, date(d1)), atav(id_unknown, date(d2)))).toBe(false);
+            expect(compareATAV(atav(id_unknown, date(d1)), atav(id_unknown, date(d1)))).toBe(true);
+            expect(compareATAV(atav(id_unknown, date(d1)), atav(id_unknown, date(d2)))).toBe(false);
 
             const t1 = new Date("1970-01-01T12:30:45.000Z");
             const t2 = new Date("1970-01-01T12:30:46.000Z");
-            expect(compareAttributeTypeAndValue(atav(id_unknown, timeOfDay(t1)), atav(id_unknown, timeOfDay(t1)))).toBe(true);
-            expect(compareAttributeTypeAndValue(atav(id_unknown, timeOfDay(t1)), atav(id_unknown, timeOfDay(t2)))).toBe(false);
+            expect(compareATAV(atav(id_unknown, timeOfDay(t1)), atav(id_unknown, timeOfDay(t1)))).toBe(true);
+            expect(compareATAV(atav(id_unknown, timeOfDay(t1)), atav(id_unknown, timeOfDay(t2)))).toBe(false);
         });
 
         it("optimizes GeneralizedTime primitive comparisons to avoid decoding", () => {
@@ -520,9 +520,9 @@ describe("compareAttributeTypeAndValue", () => {
             const diffSec = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.generalizedTime, Array.from(Buffer.from("20260927123457Z"))));
             const diffYear = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.generalizedTime, Array.from(Buffer.from("20250927123456Z"))));
 
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, diffSec)).toBe(false);
-            expect(compareAttributeTypeAndValue(a, diffYear)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, diffSec)).toBe(false);
+            expect(compareATAV(a, diffYear)).toBe(false);
         });
 
         it("optimizes UTCTime primitive comparisons to avoid decoding", () => {
@@ -530,29 +530,29 @@ describe("compareAttributeTypeAndValue", () => {
             const b = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.utcTime, Array.from(Buffer.from("260927123456Z"))));
             const diff = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.utcTime, Array.from(Buffer.from("260927123457Z"))));
 
-            expect(compareAttributeTypeAndValue(a, b)).toBe(true);
-            expect(compareAttributeTypeAndValue(a, diff)).toBe(false);
+            expect(compareATAV(a, b)).toBe(true);
+            expect(compareATAV(a, diff)).toBe(false);
         });
 
         it("does not match mixed UTCTime and GeneralizedTime across differing tags", () => {
             const u26 = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.utcTime, Array.from(Buffer.from("260927123456Z"))));
             const g2026 = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.generalizedTime, Array.from(Buffer.from("20260927123456Z"))));
-            expect(compareAttributeTypeAndValue(u26, g2026)).toBe(false);
-            expect(compareAttributeTypeAndValue(g2026, u26)).toBe(false);
+            expect(compareATAV(u26, g2026)).toBe(false);
+            expect(compareATAV(g2026, u26)).toBe(false);
         });
 
         it("compares BIT STRING and OCTET STRING", () => {
             const b1 = atav(id_unknown, bitString(1, 0, 1));
             const b2 = atav(id_unknown, bitString(1, 0, 1));
             const b3 = atav(id_unknown, bitString(1, 0, 0));
-            expect(compareAttributeTypeAndValue(b1, b2)).toBe(true);
-            expect(compareAttributeTypeAndValue(b1, b3)).toBe(false);
+            expect(compareATAV(b1, b2)).toBe(true);
+            expect(compareATAV(b1, b3)).toBe(false);
 
             const o1 = atav(id_unknown, octetString(1, 2, 3));
             const o2 = atav(id_unknown, octetString(1, 2, 3));
             const o3 = atav(id_unknown, octetString(1, 2, 4));
-            expect(compareAttributeTypeAndValue(o1, o2)).toBe(true);
-            expect(compareAttributeTypeAndValue(o1, o3)).toBe(false);
+            expect(compareATAV(o1, o2)).toBe(true);
+            expect(compareATAV(o1, o3)).toBe(false);
         });
 
         it("can be invoked via AttributeTypeAndValue.prototype.compare", () => {
@@ -566,7 +566,7 @@ describe("compareAttributeTypeAndValue", () => {
         it("throws when a distinguished value fails to decode correctly", () => {
             const malformed = atav(id_unknown, rawElement(ASN1TagClass.universal, ASN1UniversalType.bitString, []));
             const valid = atav(id_unknown, bitString(1));
-            expect(() => compareAttributeTypeAndValue(malformed, valid)).toThrow();
+            expect(() => compareATAV(malformed, valid)).toThrow();
         });
     });
 });

@@ -1,8 +1,8 @@
 import type { RDNSequence } from "../RDNSequence.ta.mjs";
 import {
-    relativeDistinguishedNameFromJSON,
-    relativeDistinguishedNameToJER,
-    relativeDistinguishedNameToJSON,
+    rdnFromJSON,
+    rdnToJER,
+    rdnToJSON,
     type RelativeDistinguishedNameJER,
     type RelativeDistinguishedNameJSON,
 } from "../rdn/tojson.mjs";
@@ -23,7 +23,7 @@ export type RDNSequenceJER = RelativeDistinguishedNameJER[];
  * @summary Convert an `RDNSequence` to reversible JSON
  * @description
  *
- * Each RDN is converted with {@link relativeDistinguishedNameToJSON}, and the
+ * Each RDN is converted with {@link rdnToJSON}, and the
  * order of the RDNs is preserved. This can be reversed with
  * {@link rdnSequenceFromJSON}.
  *
@@ -32,7 +32,7 @@ export type RDNSequenceJER = RelativeDistinguishedNameJER[];
  * @function
  */
 export function rdnSequenceToJSON (rdns: RDNSequence): RDNSequenceJSON {
-    return rdns.map(relativeDistinguishedNameToJSON);
+    return rdns.map(rdnToJSON);
 }
 
 /**
@@ -40,14 +40,14 @@ export function rdnSequenceToJSON (rdns: RDNSequence): RDNSequenceJSON {
  * @description
  *
  * Like {@link rdnSequenceToJSON}, except each RDN is converted with
- * {@link relativeDistinguishedNameToJER}.
+ * {@link rdnToJER}.
  *
  * @param rdns The RDN sequence
  * @returns An array of RDN JER arrays
  * @function
  */
 export function rdnSequenceToJER (rdns: RDNSequence): RDNSequenceJER {
-    return rdns.map(relativeDistinguishedNameToJER);
+    return rdns.map(rdnToJER);
 }
 
 /**
@@ -62,7 +62,7 @@ export function rdnSequenceFromJSON (json: RDNSequenceJSON): RDNSequence {
     if (!Array.isArray(json)) {
         throw new SyntaxError("RDNSequence JSON must be an array");
     }
-    return json.map(relativeDistinguishedNameFromJSON);
+    return json.map(rdnFromJSON);
 }
 
 export default rdnSequenceToJSON;

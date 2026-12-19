@@ -5,12 +5,12 @@ import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import { ParsedAttributeTypeAndValue } from "../ParsedAttributeTypeAndValue.mjs";
 import { isAttributeTypeAndValueOf } from "./brand.mjs";
 import {
-    attributeTypeAndValueToKey,
-    attributeTypeAndValueToLdapString,
-    attributeTypeAndValueToUnescapedString,
-    default as attributeTypeAndValueToString,
+    atavToKey,
+    atavToLdapString,
+    atavToUnescapedString,
+    default as atavToString,
 } from "./tostr.mjs";
-import { atavFromStringX520 } from "./fromstr.mjs";
+import { atavFromString } from "./fromstr.mjs";
 import { uidOID } from "../attributeTypes.mjs";
 import { rdnSequenceFromStringX520 } from "../rdnseq/fromstr.mjs";
 import rdnSequenceToString from "../rdnseq/tostr.mjs";
@@ -20,18 +20,18 @@ const uid = ObjectIdentifier.fromParts([0, 9, 2342, 19200300, 100, 1, 1]);
 describe("uid / userId (0.9.2342.19200300.100.1.1)", () => {
     it("is printed as uid, including in strict LDAP mode", () => {
         const atav = new AttributeTypeAndValue(uid, _encodeUTF8String("jsmith", BER));
-        expect(attributeTypeAndValueToString(atav)).toBe("uid=jsmith");
-        expect(attributeTypeAndValueToLdapString(atav)).toBe("uid=jsmith");
+        expect(atavToString(atav)).toBe("uid=jsmith");
+        expect(atavToLdapString(atav)).toBe("uid=jsmith");
     });
 
     it("escapes special characters in toString() and keeps them raw in toUnescapedString()", () => {
         const atav = new AttributeTypeAndValue(uid, _encodeUTF8String("a,b+c", BER));
-        expect(attributeTypeAndValueToString(atav)).toBe("uid=a\\,b\\+c");
-        expect(attributeTypeAndValueToUnescapedString(atav)).toBe("uid=a,b+c");
+        expect(atavToString(atav)).toBe("uid=a\\,b\\+c");
+        expect(atavToUnescapedString(atav)).toBe("uid=a,b+c");
     });
 
     it.each(["uid", "UID", "userId", "USERID"])("parses %s", (name) => {
-        const atav = atavFromStringX520(new ParsedAttributeTypeAndValue(name, "jsmith"));
+        const atav = atavFromString(new ParsedAttributeTypeAndValue(name, "jsmith"));
         expect(atav.type_.isEqualTo(uid)).toBe(true);
         expect(atav.value.printableString).toBe("jsmith");
         expect(isAttributeTypeAndValueOf(atav, uidOID)).toBe(true);
@@ -53,7 +53,7 @@ describe("uid / userId (0.9.2342.19200300.100.1.1)", () => {
     it("does not treat an email-like uid as an email address when comparing", () => {
         const a = new AttributeTypeAndValue(uid, _encodeUTF8String("Bob@Example.COM", BER));
         const b = new AttributeTypeAndValue(uid, _encodeUTF8String("bob@example.com", BER));
-        expect(attributeTypeAndValueToKey(a)).toBe(attributeTypeAndValueToKey(b));
-        expect(attributeTypeAndValueToKey(a)).toBe("0.9.2342.19200300.100.1.1=bob@example.com");
+        expect(atavToKey(a)).toBe(atavToKey(b));
+        expect(atavToKey(a)).toBe("0.9.2342.19200300.100.1.1=bob@example.com");
     });
 });

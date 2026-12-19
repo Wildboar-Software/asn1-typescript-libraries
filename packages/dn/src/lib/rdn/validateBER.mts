@@ -8,7 +8,7 @@ import {
     BERElement,
     type ASN1Element,
 } from "@wildboar/asn1";
-import { validateAttributeTypeAndValueElement } from "../atav/validateBER.mjs";
+import { validateATAVElement } from "../atav/validateBER.mjs";
 import decodeBERElement from "../decodeBERElement.mjs";
 import type { RelativeDistinguishedNameBER } from "../brands.mjs";
 
@@ -19,7 +19,7 @@ import type { RelativeDistinguishedNameBER } from "../brands.mjs";
  *
  * Checks that `el` is a non-empty `SET` whose components are each
  * BER-encoded and validated with
- * {@link validateAttributeTypeAndValueElement}.
+ * {@link validateATAVElement}.
  *
  * Attribute values are not verified: they are not decoded or checked
  * against the syntaxes of their attribute types. Nor is it checked
@@ -30,7 +30,7 @@ import type { RelativeDistinguishedNameBER } from "../brands.mjs";
  * @function
  */
 export
-function validateRelativeDistinguishedNameElement (el: ASN1Element): void {
+function validateRDNElement (el: ASN1Element): void {
     if (
         el.tagClass !== ASN1TagClass.universal
         || el.construction !== ASN1Construction.constructed
@@ -45,7 +45,7 @@ function validateRelativeDistinguishedNameElement (el: ASN1Element): void {
     const atav = new BERElement();
     for (let i = 0; i < content.length;) {
         i += atav.fromBytes(content.subarray(i), true);
-        validateAttributeTypeAndValueElement(atav);
+        validateATAVElement(atav);
     }
 }
 
@@ -55,7 +55,7 @@ function validateRelativeDistinguishedNameElement (el: ASN1Element): void {
  * @description
  *
  * Checks that `bytes` is exactly one BER element, validated with
- * {@link validateRelativeDistinguishedNameElement}. This accepts any
+ * {@link validateRDNElement}. This accepts any
  * valid BER, so it does not check that `bytes` is also valid DER,
  * which would require the components to be sorted.
  *
@@ -73,10 +73,10 @@ function validateRelativeDistinguishedNameElement (el: ASN1Element): void {
  * @function
  */
 export
-function validateRelativeDistinguishedNameBER (
+function validateRdnBER (
     bytes: Uint8Array,
 ): asserts bytes is RelativeDistinguishedNameBER {
-    validateRelativeDistinguishedNameElement(
+    validateRDNElement(
         decodeBERElement(bytes, "relative distinguished name"),
     );
 }
@@ -86,7 +86,7 @@ function validateRelativeDistinguishedNameBER (
  * encoding of a `RelativeDistinguishedName`.
  * @description
  *
- * Returns whether {@link validateRelativeDistinguishedNameBER}
+ * Returns whether {@link validateRdnBER}
  * accepts `bytes`. Like that function, this does not verify attribute
  * values.
  *
@@ -99,7 +99,7 @@ function isRelativeDistinguishedNameBER (
     bytes: Uint8Array,
 ): bytes is RelativeDistinguishedNameBER {
     try {
-        validateRelativeDistinguishedNameBER(bytes);
+        validateRdnBER(bytes);
         return true;
     } catch (e) {
         if (e instanceof ASN1Error) {
@@ -109,4 +109,4 @@ function isRelativeDistinguishedNameBER (
     }
 }
 
-export default validateRelativeDistinguishedNameBER;
+export default validateRdnBER;

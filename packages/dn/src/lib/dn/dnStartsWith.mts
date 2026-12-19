@@ -1,4 +1,4 @@
-import { compareRelativeDistinguishedName } from "../rdn/compare.mjs";
+import { compareRDN } from "../rdn/compare.mjs";
 import type { GetDistinguishedValueMatcher } from "../atav/compare.mjs";
 import type { RDNSequenceDescending } from "../brands.mjs";
 
@@ -38,7 +38,7 @@ export function dnStartsWith(
         : undefined;
     let unknown = false;
     for (let i = 0; i < prefix.length; i++) {
-        const result = compareRelativeDistinguishedName(dn[i], prefix[i], getter);
+        const result = compareRDN(dn[i], prefix[i], getter);
         if (result === false) return false;
         if (result === undefined) unknown = true;
     }

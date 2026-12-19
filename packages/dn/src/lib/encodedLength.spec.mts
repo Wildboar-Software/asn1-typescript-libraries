@@ -5,8 +5,8 @@ import { AttributeTypeAndValue, _encode_AttributeTypeAndValue } from "./Attribut
 import { _encode_RelativeDistinguishedName } from "./RelativeDistinguishedName.ta.mjs";
 import { _encode_RDNSequence } from "./RDNSequence.ta.mjs";
 import { _encode_Name } from "./Name.ta.mjs";
-import getAttributeTypeAndValueEncodedLength from "./atav/encodedLength.mjs";
-import getRelativeDistinguishedNameEncodedLength from "./rdn/encodedLength.mjs";
+import getATAVEncodedLength from "./atav/encodedLength.mjs";
+import getRDNEncodedLength from "./rdn/encodedLength.mjs";
 import getRDNSequenceEncodedLength from "./rdnseq/encodedLength.mjs";
 import getNameEncodedLength from "./name/encodedLength.mjs";
 import { definiteLengthLength } from "./encodedLength.mjs";
@@ -41,7 +41,7 @@ describe("getAttributeTypeAndValueEncodedLength()", () => {
         for (const size of sizes) {
             const a = atav([2, 5, 4, 3], "a".repeat(size));
             const actual = _encode_AttributeTypeAndValue(a).toBytes().length;
-            expect(getAttributeTypeAndValueEncodedLength(a)).toBe(actual);
+            expect(getATAVEncodedLength(a)).toBe(actual);
             expect(a.getEncodedLength()).toBe(actual);
         }
     });
@@ -51,7 +51,7 @@ describe("getAttributeTypeAndValueEncodedLength()", () => {
             ObjectIdentifier.fromParts([2, 999, 1, 200, 70000, 300000000]),
             _encodeUTF8String("x", BER),
         );
-        expect(getAttributeTypeAndValueEncodedLength(a))
+        expect(getATAVEncodedLength(a))
             .toBe(_encode_AttributeTypeAndValue(a).toBytes().length);
     });
 
@@ -60,7 +60,7 @@ describe("getAttributeTypeAndValueEncodedLength()", () => {
         const value = _encodeUTF8String("", BER);
         value.construct([inner, inner]);
         const a = new AttributeTypeAndValue(ObjectIdentifier.fromParts([2, 5, 4, 3]), value);
-        expect(getAttributeTypeAndValueEncodedLength(a))
+        expect(getATAVEncodedLength(a))
             .toBe(_encode_AttributeTypeAndValue(a).toBytes().length);
     });
 
@@ -70,7 +70,7 @@ describe("getAttributeTypeAndValueEncodedLength()", () => {
             _encodeUTF8String("abc", BER),
             [_encodeUTF8String("x".repeat(200), BER), _encodeUTF8String("y", BER)],
         );
-        expect(getAttributeTypeAndValueEncodedLength(a))
+        expect(getATAVEncodedLength(a))
             .toBe(_encode_AttributeTypeAndValue(a).toBytes().length);
     });
 });
@@ -82,13 +82,13 @@ describe("getRelativeDistinguishedNameEncodedLength()", () => {
             [atav([2, 5, 4, 3], "Bob"), atav([2, 5, 4, 4], "S".repeat(300))],
         ];
         for (const rdn of rdns) {
-            expect(getRelativeDistinguishedNameEncodedLength(rdn))
+            expect(getRDNEncodedLength(rdn))
                 .toBe(_encode_RelativeDistinguishedName(rdn, BER).toBytes().length);
         }
     });
 
     it("is two bytes for an empty set", () => {
-        expect(getRelativeDistinguishedNameEncodedLength([])).toBe(2);
+        expect(getRDNEncodedLength([])).toBe(2);
     });
 });
 
@@ -128,13 +128,13 @@ describe("BER length at 127 content octets", () => {
             "attribute",
             120,
             (a: AttributeTypeAndValue) => _encode_AttributeTypeAndValue(a, BER),
-            (a: AttributeTypeAndValue) => getAttributeTypeAndValueEncodedLength(a),
+            (a: AttributeTypeAndValue) => getATAVEncodedLength(a),
         ],
         [
             "RDN",
             118,
             (a: AttributeTypeAndValue) => _encode_RelativeDistinguishedName([a], BER),
-            (a: AttributeTypeAndValue) => getRelativeDistinguishedNameEncodedLength([a]),
+            (a: AttributeTypeAndValue) => getRDNEncodedLength([a]),
         ],
         [
             "RDN sequence",

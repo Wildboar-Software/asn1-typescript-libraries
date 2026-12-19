@@ -24,13 +24,13 @@ export type RelativeDistinguishedNameJER = AttributeTypeAndValueJER[];
  * Each attribute type and value is converted with
  * {@link AttributeTypeAndValue.toJSON}: a numeric OID type and a `#hex` BER
  * value. The order of the pairs is preserved. This can be reversed with
- * {@link relativeDistinguishedNameFromJSON}.
+ * {@link rdnFromJSON}.
  *
  * @param rdn The relative distinguished name
  * @returns An array of attribute type and value JSON objects
  * @function
  */
-export function relativeDistinguishedNameToJSON (rdn: RDN): RelativeDistinguishedNameJSON {
+export function rdnToJSON (rdn: RDN): RelativeDistinguishedNameJSON {
     return rdn.map((atav) => atav.toJSON());
 }
 
@@ -38,30 +38,30 @@ export function relativeDistinguishedNameToJSON (rdn: RDN): RelativeDistinguishe
  * @summary Convert a `RelativeDistinguishedName` to irreversible JER
  * @description
  *
- * Like {@link relativeDistinguishedNameToJSON}, except each attribute type
+ * Like {@link rdnToJSON}, except each attribute type
  * and value is converted with {@link AttributeTypeAndValue.toJER}.
  *
  * @param rdn The relative distinguished name
  * @returns An array of attribute type and value JER objects
  * @function
  */
-export function relativeDistinguishedNameToJER (rdn: RDN): RelativeDistinguishedNameJER {
+export function rdnToJER (rdn: RDN): RelativeDistinguishedNameJER {
     return rdn.map((atav) => atav.toJER());
 }
 
 /**
- * @summary Convert the output of {@link relativeDistinguishedNameToJSON} back to a `RelativeDistinguishedName`
+ * @summary Convert the output of {@link rdnToJSON} back to a `RelativeDistinguishedName`
  *
  * @param json An array of attribute type and value JSON objects
  * @returns The relative distinguished name
  * @throws {SyntaxError} If `json` is not an array or an element is malformed
  * @function
  */
-export function relativeDistinguishedNameFromJSON (json: RelativeDistinguishedNameJSON): RDN {
+export function rdnFromJSON (json: RelativeDistinguishedNameJSON): RDN {
     if (!Array.isArray(json)) {
         throw new SyntaxError("RelativeDistinguishedName JSON must be an array");
     }
     return json.map((atav) => AttributeTypeAndValue.fromJSON(atav));
 }
 
-export default relativeDistinguishedNameToJSON;
+export default rdnToJSON;

@@ -3,14 +3,14 @@ import { BER, _encodeInteger, _encodeUTF8String } from "@wildboar/asn1/functiona
 import { describe, expect, it } from "vitest";
 import { AttributeTypeAndValue } from "./AttributeTypeAndValue.ta.mjs";
 import type { StringifyAttributeTypeAndValue } from "./atav/tostr.mjs";
-import attributeTypeAndValueToString, {
-    attributeTypeAndValueToKey,
-    attributeTypeAndValueToLdapString,
-    attributeTypeAndValueToUnescapedString,
+import atavToString, {
+    atavToKey,
+    atavToLdapString,
+    atavToUnescapedString,
 } from "./atav/tostr.mjs";
-import { atavFromStringX520, type ParseAttributeTypeAndValue } from "./atav/fromstr.mjs";
+import { atavFromString, type ParseAttributeTypeAndValue } from "./atav/fromstr.mjs";
 import { ParsedAttributeTypeAndValue } from "./ParsedAttributeTypeAndValue.mjs";
-import relativeDistinguishedNameToString from "./rdn/tostr.mjs";
+import rdnToString from "./rdn/tostr.mjs";
 import { relativeDistinguishedNameToKey } from "./RelativeDistinguishedName.ta.mjs";
 import rdnSequenceToString from "./rdnseq/tostr.mjs";
 import { rdnSequenceFromStringX520 } from "./rdnseq/fromstr.mjs";
@@ -55,17 +55,17 @@ const keyFoo: StringifyAttributeTypeAndValue = (atav, escape) => {
 
 describe("custom attribute type and value conversion", () => {
     it("uses a replacement when parsing and falls back to X.520 otherwise", () => {
-        const foo = atavFromStringX520(new ParsedAttributeTypeAndValue("FOO", "42"), parseFoo);
+        const foo = atavFromString(new ParsedAttributeTypeAndValue("FOO", "42"), parseFoo);
         expect(foo.type_.isEqualTo(id_foo)).toBe(true);
         expect(foo.value.integer).toBe(42);
 
-        const cn = atavFromStringX520(new ParsedAttributeTypeAndValue("cn", "Smith"), parseFoo);
+        const cn = atavFromString(new ParsedAttributeTypeAndValue("cn", "Smith"), parseFoo);
         expect(cn.type_.isEqualTo(commonName)).toBe(true);
         expect(cn.value.printableString).toBe("Smith");
 
-        expect(() => atavFromStringX520(new ParsedAttributeTypeAndValue("foo", "x"), parseFoo))
+        expect(() => atavFromString(new ParsedAttributeTypeAndValue("foo", "x"), parseFoo))
             .toThrow(new SyntaxError('attribute type "foo": value is not an integer'));
-        expect(() => atavFromStringX520(new ParsedAttributeTypeAndValue("bar", "1"), parseFoo))
+        expect(() => atavFromString(new ParsedAttributeTypeAndValue("bar", "1"), parseFoo))
             .toThrow(new SyntaxError('unrecognized attribute type "bar"'));
     });
 
@@ -90,17 +90,17 @@ describe("custom attribute type and value conversion", () => {
 
     it("uses a replacement when stringifying and falls back otherwise", () => {
         const foo = new AttributeTypeAndValue(id_foo, _encodeInteger(7n, BER));
-        expect(attributeTypeAndValueToString(foo, stringifyFoo)).toBe("foo=7");
-        expect(attributeTypeAndValueToUnescapedString(foo, stringifyFoo)).toBe("foo=7");
-        expect(attributeTypeAndValueToLdapString(foo, stringifyFoo)).toBe("foo=7");
-        expect(attributeTypeAndValueToString(foo)).toBe(`${id_foo.toString()}=#020107`);
+        expect(atavToString(foo, stringifyFoo)).toBe("foo=7");
+        expect(atavToUnescapedString(foo, stringifyFoo)).toBe("foo=7");
+        expect(atavToLdapString(foo, stringifyFoo)).toBe("foo=7");
+        expect(atavToString(foo)).toBe(`${id_foo.toString()}=#020107`);
         expect(utf8(commonName, "Smith, J").toString(stringifyFoo)).toBe("cn=Smith\\, J");
         expect(utf8(commonName, "Smith, J").toUnescapedString(stringifyFoo)).toBe("cn=Smith, J");
         expect(foo.toString(stringifyFoo)).toBe("foo=7");
         expect(foo.toUnescapedString(stringifyFoo)).toBe("foo=7");
         expect(foo.toLdapString(stringifyFoo)).toBe("foo=7");
         expect(foo.toKey(keyFoo)).toBe(`${id_foo.toString()}=7`);
-        expect(attributeTypeAndValueToKey(foo, keyFoo)).toBe(`${id_foo.toString()}=7`);
+        expect(atavToKey(foo, keyFoo)).toBe(`${id_foo.toString()}=7`);
     });
 
     it("threads replacements through RDN, RDN sequence, and Name", () => {
@@ -110,7 +110,7 @@ describe("custom attribute type and value conversion", () => {
         expect(dn[0][1].value.printableString).toBe("Smith, J");
         expect(dn[1][0].value.integer).toBe(10);
 
-        expect(relativeDistinguishedNameToString(dn[0], stringifyFoo))
+        expect(rdnToString(dn[0], stringifyFoo))
             .toBe("foo=9+cn=Smith\\, J");
         expect(rdnSequenceToString(dn, stringifyFoo)).toBe("foo=9+cn=Smith\\, J,foo=10");
 

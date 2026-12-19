@@ -1,5 +1,5 @@
 import type { RelativeDistinguishedName } from "../RelativeDistinguishedName.ta.mjs";
-import { getAttributeTypeAndValueEncodedLength } from "../atav/encodedLength.mjs";
+import { getATAVEncodedLength as getATAVEncodedLength } from "../atav/encodedLength.mjs";
 import { tlvLength } from "../encodedLength.mjs";
 
 /**
@@ -22,12 +22,12 @@ import { tlvLength } from "../encodedLength.mjs";
  * @function
  */
 export
-function getRelativeDistinguishedNameEncodedLength (rdn: RelativeDistinguishedName): number {
+function getRDNEncodedLength (rdn: RelativeDistinguishedName): number {
     let content: number = 0;
     for (let i = 0; i < rdn.length; i++) {
-        content += getAttributeTypeAndValueEncodedLength(rdn[i]);
+        content += getATAVEncodedLength(rdn[i]);
     }
     return tlvLength(1, content);
 }
 
-export default getRelativeDistinguishedNameEncodedLength;
+export default getRDNEncodedLength;

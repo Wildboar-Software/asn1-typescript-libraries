@@ -1,10 +1,10 @@
 import { ParsedAttributeTypeAndValue } from "../ParsedAttributeTypeAndValue.mjs";
 import isEscaped from "../isEscaped.mjs";
-import atavFromString from "../atav/fromstr.mjs";
+import decomposeAtav from "../atav/fromstr.mjs";
 
 const plus = "+".charCodeAt(0);
 
-export function* attributeTypesAndValues (
+export function* decomposeRDN (
     rdn: string,
 ): Generator<ParsedAttributeTypeAndValue, void, undefined> {
     let start = 0;
@@ -20,9 +20,9 @@ export function* attributeTypesAndValues (
             continue;
         }
         const atav = rdn.slice(start, i);
-        yield atavFromString(atav);
+        yield decomposeAtav(atav);
         start = i + 1;
     }
 }
 
-export default attributeTypesAndValues;
+export default decomposeRDN;

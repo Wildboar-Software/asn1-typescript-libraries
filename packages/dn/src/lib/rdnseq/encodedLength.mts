@@ -1,5 +1,5 @@
 import type { RDNSequence } from "../RDNSequence.ta.mjs";
-import { getRelativeDistinguishedNameEncodedLength } from "../rdn/encodedLength.mjs";
+import { getRDNEncodedLength } from "../rdn/encodedLength.mjs";
 import { tlvLength } from "../encodedLength.mjs";
 
 /**
@@ -26,7 +26,7 @@ export
 function getRDNSequenceEncodedLength (rdns: RDNSequence): number {
     let content: number = 0;
     for (let i = 0; i < rdns.length; i++) {
-        content += getRelativeDistinguishedNameEncodedLength(rdns[i]);
+        content += getRDNEncodedLength(rdns[i]);
     }
     return tlvLength(1, content);
 }

@@ -1,6 +1,6 @@
 import isEscaped from "../isEscaped.mjs";
 import {
-    validateRelativeDistinguishedNameString,
+    validateRDNString,
 } from "../rdn/validate.mjs";
 import type { RDNSequenceString } from "../brands.mjs";
 
@@ -14,7 +14,7 @@ const COMMA: number = 0x2C; // ,
  * string is empty (which names the root DSE) or holds one or
  * more relative distinguished names joined by unescaped commas,
  * each validated with
- * {@link validateRelativeDistinguishedNameString}. Empty RDNs
+ * {@link validateRDNString}. Empty RDNs
  * (from leading, trailing, or doubled commas) are rejected, as
  * are RDNs without an unescaped `=`, invalid numeric OIDs, and
  * malformed escapes. Numeric attribute types may have string or
@@ -47,7 +47,7 @@ function validateRDNSequenceString (
         if (rdn.length === 0) {
             throw new SyntaxError("empty relative distinguished name");
         }
-        validateRelativeDistinguishedNameString(rdn);
+        validateRDNString(rdn);
         start = i + 1;
     }
 }

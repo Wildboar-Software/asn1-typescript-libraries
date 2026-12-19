@@ -18,7 +18,7 @@ import type { RelativeDistinguishedName } from "../RelativeDistinguishedName.ta.
  * @function
  */
 export
-function relativeDistinguishedNameToInteropString (
+function rdnToInteropString (
     rdn: RelativeDistinguishedName,
 ): string {
     return rdn
@@ -26,4 +26,4 @@ function relativeDistinguishedNameToInteropString (
         .join("+");
 }
 
-export default relativeDistinguishedNameToInteropString;
+export default rdnToInteropString;

@@ -1,5 +1,5 @@
 import isEscaped from "../isEscaped.mjs";
-import { validateAttributeTypeAndValueString } from "../atav/validate.mjs";
+import { validateATAVString as validateATAVString } from "../atav/validate.mjs";
 import type { RelativeDistinguishedNameString } from "../brands.mjs";
 
 const PLUS: number = 0x2B; // +
@@ -12,7 +12,7 @@ const PLUS: number = 0x2B; // +
  * `relativeDistinguishedName`: the RDN is non-empty and holds
  * one or more `attributeTypeAndValue` strings joined by
  * unescaped `+` signs, each validated as escaped with
- * {@link validateAttributeTypeAndValueString}. Empty RDNs and
+ * {@link validateATAVString}. Empty RDNs and
  * empty attribute types and values (from leading, trailing, or
  * doubled `+` signs) are rejected.
  *
@@ -21,7 +21,7 @@ const PLUS: number = 0x2B; // +
  * @function
  */
 export
-function validateRelativeDistinguishedNameString (
+function validateRDNString (
     rdn: string,
 ): asserts rdn is RelativeDistinguishedNameString {
     if (rdn.length === 0) {
@@ -43,7 +43,7 @@ function validateRelativeDistinguishedNameString (
         if (atav.length === 0) {
             throw new SyntaxError("empty attribute type and value");
         }
-        validateAttributeTypeAndValueString(atav, true);
+        validateATAVString(atav, true);
         start = i + 1;
     }
 }
@@ -53,7 +53,7 @@ function validateRelativeDistinguishedNameString (
  * `relativeDistinguishedName`.
  * @description
  *
- * Returns whether {@link validateRelativeDistinguishedNameString}
+ * Returns whether {@link validateRDNString}
  * accepts `rdn`.
  *
  * @param rdn The relative distinguished name, e.g. `cn=a+sn=b`.
@@ -61,11 +61,11 @@ function validateRelativeDistinguishedNameString (
  * @function
  */
 export
-function isRelativeDistinguishedNameString (
+function isRDNString (
     rdn: string,
 ): rdn is RelativeDistinguishedNameString {
     try {
-        validateRelativeDistinguishedNameString(rdn);
+        validateRDNString(rdn);
         return true;
     } catch (e) {
         if (e instanceof SyntaxError) {
@@ -75,4 +75,4 @@ function isRelativeDistinguishedNameString (
     }
 }
 
-export default validateRelativeDistinguishedNameString;
+export default validateRDNString;

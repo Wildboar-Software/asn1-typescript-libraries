@@ -18,10 +18,10 @@ import type { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
  * @function
  */
 export
-function attributeTypeAndValueToASN1String (
+function atavToASN1String (
     atav: AttributeTypeAndValue,
 ): string {
     return `{ type ${atav.type_.asn1Notation}, value ${atav.value.toString()} }`;
 }
 
-export default attributeTypeAndValueToASN1String;
+export default atavToASN1String;

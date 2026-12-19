@@ -1,8 +1,8 @@
-import { atavFromStringX520, type ParseAttributeTypeAndValue } from "../atav/fromstr.mjs";
+import { atavFromString, type ParseAttributeTypeAndValue } from "../atav/fromstr.mjs";
 import { ParsedAttributeTypeAndValue } from "../ParsedAttributeTypeAndValue.mjs";
 import type { RDNSequence } from "../RDNSequence.ta.mjs";
 import type { RelativeDistinguishedName } from "../RelativeDistinguishedName.ta.mjs";
-import { attributeTypesAndValues } from "../rdn/fromstr.mjs";
+import { decomposeRDN } from "../rdn/fromstr.mjs";
 import isEscaped from "../isEscaped.mjs";
 
 const comma = ",".charCodeAt(0);
@@ -42,7 +42,7 @@ function* rdnSequenceFromString (
         if (!atEnd && !(str.charCodeAt(i) === comma && !isEscaped(str, i))) {
             continue;
         }
-        yield attributeTypesAndValues(str.slice(start, i));
+        yield decomposeRDN(str.slice(start, i));
         start = i + 1;
     }
 }
@@ -52,7 +52,7 @@ function* rdnSequenceFromString (
  * @description
  *
  * Splits `str` with {@link rdnSequenceFromString}, then encodes each
- * attribute type and value with {@link atavFromStringX520}. Attribute
+ * attribute type and value with {@link atavFromString}. Attribute
  * types this module does not recognize, and values that do not fit their
  * directory syntax, throw `SyntaxError`.
  *
@@ -78,7 +78,7 @@ function rdnSequenceFromStringX520 (
     for (const rdn of rdnSequenceFromString(str)) {
         const atavs: RelativeDistinguishedName = [];
         for (const atav of rdn) {
-            atavs.push(atavFromStringX520(atav, parseAtav));
+            atavs.push(atavFromString(atav, parseAtav));
         }
         rdns.push(atavs);
     }

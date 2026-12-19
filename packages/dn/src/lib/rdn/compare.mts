@@ -1,6 +1,6 @@
 import type { RelativeDistinguishedName } from "../RelativeDistinguishedName.ta.mjs";
 import {
-    compareAttributeTypeAndValue,
+    compareATAV,
     compareBytes,
     type GetDistinguishedValueMatcher,
 } from "../atav/compare.mjs";
@@ -28,7 +28,7 @@ import {
  *  if the result cannot be determined
  * @function
  */
-export function compareRelativeDistinguishedName(
+export function compareRDN(
     a: RelativeDistinguishedName,
     b: RelativeDistinguishedName,
     getMatcher?: GetDistinguishedValueMatcher,
@@ -40,7 +40,7 @@ export function compareRelativeDistinguishedName(
         return false;
     }
     if (a.length === 1) {
-        return compareAttributeTypeAndValue(a[0], b[0], getMatcher);
+        return compareATAV(a[0], b[0], getMatcher);
     }
     const sortedA = a
         .slice()
@@ -50,11 +50,11 @@ export function compareRelativeDistinguishedName(
         .sort((x, y) => compareBytes((x.type_).toBytesUnsafe(), (y.type_).toBytesUnsafe()));
     let unknown = false;
     for (let i = 0; i < sortedA.length; i++) {
-        const result = compareAttributeTypeAndValue(sortedA[i], sortedB[i], getMatcher);
+        const result = compareATAV(sortedA[i], sortedB[i], getMatcher);
         if (result === false) return false;
         if (result === undefined) unknown = true;
     }
     return unknown ? undefined : true;
 }
 
-export default compareRelativeDistinguishedName;
+export default compareRDN;

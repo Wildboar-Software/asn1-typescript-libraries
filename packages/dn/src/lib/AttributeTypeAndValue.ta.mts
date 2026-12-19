@@ -13,36 +13,36 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import {
-    attributeTypeAndValueToKey,
-    attributeTypeAndValueToLdapString,
-    attributeTypeAndValueToString,
-    attributeTypeAndValueToUnescapedString,
+    atavToKey,
+    atavToLdapString,
+    atavToString,
+    atavToUnescapedString,
     defaultValueEncoder,
     distinguishedValueToString,
     type StringifyAttributeTypeAndValue,
 } from "./atav/tostr.mjs";
 import {
-    compareAttributeTypeAndValue,
+    compareATAV,
     compareDistinguishedValuesHeuristically,
     type GetDistinguishedValueMatcher,
 } from "./atav/compare.mjs";
-import attributeTypeAndValueToASN1String from "./atav/toasn1.mjs";
-import { getAttributeTypeAndValueEncodedLength } from "./atav/encodedLength.mjs";
+import atavToASN1String from "./atav/toasn1.mjs";
+import { getATAVEncodedLength } from "./atav/encodedLength.mjs";
 import { distinguishedTypeToFriendlyString } from "./atav/distinguishedTypeToString.mjs";
 import {
+    decomposeAtav,
     atavFromString,
-    atavFromStringX520,
     type ParseAttributeTypeAndValue,
 } from "./atav/fromstr.mjs";
 import {
     isAttributeTypeAndValueString,
-    validateAttributeTypeAndValueString,
+    validateATAVString,
     validateAttributeValueSemantics,
 } from "./atav/validate.mjs";
 import {
     isAttributeTypeAndValueBER,
-    validateAttributeTypeAndValueBER,
-    validateAttributeTypeAndValueElement,
+    validateAtavBER,
+    validateATAVElement,
 } from "./atav/validateBER.mjs";
 import { isAttributeTypeAndValueOf } from "./atav/brand.mjs";
 import type { ParsedAttributeTypeAndValue } from "./ParsedAttributeTypeAndValue.mjs";
@@ -165,14 +165,14 @@ export class AttributeTypeAndValue {
      *
      * Calculates the number of bytes the BER encoding would occupy (using
      * definite lengths) without producing the encoding. See
-     * {@link getAttributeTypeAndValueEncodedLength}.
+     * {@link getATAVEncodedLength}.
      *
      * @returns The number of bytes in the BER encoding
      * @function
      * @public
      */
     public getEncodedLength(): number {
-        return getAttributeTypeAndValueEncodedLength(this);
+        return getATAVEncodedLength(this);
     }
 
     /**
@@ -271,7 +271,7 @@ export class AttributeTypeAndValue {
     public toString(
         stringifyAtav?: StringifyAttributeTypeAndValue,
     ): string {
-        return attributeTypeAndValueToString(this, stringifyAtav);
+        return atavToString(this, stringifyAtav);
     }
 
     /**
@@ -292,7 +292,7 @@ export class AttributeTypeAndValue {
     public toUnescapedString(
         stringifyAtav?: StringifyAttributeTypeAndValue,
     ): string {
-        return attributeTypeAndValueToUnescapedString(this, stringifyAtav);
+        return atavToUnescapedString(this, stringifyAtav);
     }
 
     /**
@@ -314,7 +314,7 @@ export class AttributeTypeAndValue {
     public toLdapString(
         stringifyAtav?: StringifyAttributeTypeAndValue,
     ): string {
-        return attributeTypeAndValueToLdapString(this, stringifyAtav);
+        return atavToLdapString(this, stringifyAtav);
     }
 
     /**
@@ -340,14 +340,14 @@ export class AttributeTypeAndValue {
      * Writes the type as a numeric object identifier and the value as the
      * result of the value element's `toString()`, which is only a "good
      * enough" approximation of ASN.1 value notation. See
-     * {@link attributeTypeAndValueToASN1String}.
+     * {@link atavToASN1String}.
      *
      * @returns A string of the form `{ type numericoid, value ... }`
      * @function
      * @public
      */
     public toASN1String(): string {
-        return attributeTypeAndValueToASN1String(this);
+        return atavToASN1String(this);
     }
 
     /**
@@ -379,7 +379,7 @@ export class AttributeTypeAndValue {
     public toKey(
         stringifyAtav?: StringifyAttributeTypeAndValue,
     ): string {
-        return attributeTypeAndValueToKey(this, stringifyAtav);
+        return atavToKey(this, stringifyAtav);
     }
 
     /**
@@ -458,7 +458,7 @@ export class AttributeTypeAndValue {
      *
      * String values are unescaped as in IETF RFC 4514; values beginning with an
      * unescaped `#` are preserved verbatim with `isHexstring` set to `true`.
-     * Nothing is validated or recognized. See {@link atavFromString}.
+     * Nothing is validated or recognized. See {@link decomposeAtav}.
      *
      * @param str The attribute type and value, e.g. `cn=Smith`
      * @returns The attribute type name and unescaped value
@@ -468,7 +468,7 @@ export class AttributeTypeAndValue {
      * @static
      */
     public static parseString(str: string): ParsedAttributeTypeAndValue {
-        return atavFromString(str);
+        return decomposeAtav(str);
     }
 
     /**
@@ -478,7 +478,7 @@ export class AttributeTypeAndValue {
      * Converts the output of {@link AttributeTypeAndValue.parseString} to an
      * `AttributeTypeAndValue`, if the attribute type is one of the X.520
      * attribute types this library knows the directory syntax of. See
-     * {@link atavFromStringX520}.
+     * {@link atavFromString}.
      *
      * @param parsed The attribute type name and unescaped value
      * @param parseAtav Optional function that replaces conversion of this
@@ -495,7 +495,7 @@ export class AttributeTypeAndValue {
         parsed: ParsedAttributeTypeAndValue,
         parseAtav?: ParseAttributeTypeAndValue,
     ): AttributeTypeAndValue {
-        return atavFromStringX520(parsed, parseAtav);
+        return atavFromString(parsed, parseAtav);
     }
 
     /**
@@ -520,14 +520,14 @@ export class AttributeTypeAndValue {
         str: string,
         parseAtav?: ParseAttributeTypeAndValue,
     ): AttributeTypeAndValue {
-        return atavFromStringX520(atavFromString(str), parseAtav);
+        return atavFromString(decomposeAtav(str), parseAtav);
     }
 
     /**
      * @summary Validate that a string is an `attributeTypeAndValue`
      * @description
      *
-     * See {@link validateAttributeTypeAndValueString}.
+     * See {@link validateATAVString}.
      *
      * @param atav The attribute type and value, e.g. `cn=Smith`
      * @param escaped Whether the value is escaped per IETF RFC 4514
@@ -552,7 +552,7 @@ export class AttributeTypeAndValue {
         atav: string,
         escaped: boolean = false,
     ): asserts atav is AttributeTypeAndValueString | EscapedAttributeTypeAndValueString {
-        validateAttributeTypeAndValueString(atav, escaped);
+        validateATAVString(atav, escaped);
     }
 
     /**
@@ -608,7 +608,7 @@ export class AttributeTypeAndValue {
      * @summary Validate the BER encoding of an `AttributeTypeAndValue`
      * @description
      *
-     * See {@link validateAttributeTypeAndValueBER}.
+     * See {@link validateAtavBER}.
      *
      * @param bytes The BER encoding
      * @throws {ASN1Error} If `bytes` is invalid
@@ -617,7 +617,7 @@ export class AttributeTypeAndValue {
      * @static
      */
     public static validateBER(bytes: Uint8Array): asserts bytes is AttributeTypeAndValueBER {
-        validateAttributeTypeAndValueBER(bytes);
+        validateAtavBER(bytes);
     }
 
     /**
@@ -640,7 +640,7 @@ export class AttributeTypeAndValue {
      * @summary Validate an element as an `AttributeTypeAndValue`
      * @description
      *
-     * See {@link validateAttributeTypeAndValueElement}.
+     * See {@link validateATAVElement}.
      *
      * @param el The element
      * @throws {ASN1Error} If `el` is invalid
@@ -649,7 +649,7 @@ export class AttributeTypeAndValue {
      * @static
      */
     public static validateElement(el: _Element): void {
-        validateAttributeTypeAndValueElement(el);
+        validateATAVElement(el);
     }
 
     /**
@@ -672,7 +672,7 @@ export class AttributeTypeAndValue {
         other: AttributeTypeAndValue,
         getMatcher?: GetDistinguishedValueMatcher,
     ): boolean | undefined {
-        return compareAttributeTypeAndValue(this, other, getMatcher);
+        return compareATAV(this, other, getMatcher);
     }
 
     /**

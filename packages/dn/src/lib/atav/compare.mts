@@ -412,7 +412,7 @@ export function compareDistinguishedValuesHeuristically(
  *  if the matching result cannot be determined
  * @function
  */
-export function compareAttributeTypeAndValue(
+export function compareATAV(
     a: AttributeTypeAndValue,
     b: AttributeTypeAndValue,
     getMatcher?: GetDistinguishedValueMatcher,
@@ -427,4 +427,4 @@ export function compareAttributeTypeAndValue(
     return compareDistinguishedValuesHeuristically(a.type_, a.value, b.value);
 }
 
-export default compareAttributeTypeAndValue;
+export default compareATAV;

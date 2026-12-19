@@ -24,11 +24,11 @@ import {
 } from "./rdnseq/order.mjs";
 import {
     isAttributeTypeAndValueBER,
-    validateAttributeTypeAndValueBER,
+    validateAtavBER,
 } from "./atav/validateBER.mjs";
 import {
     isRelativeDistinguishedNameBER,
-    validateRelativeDistinguishedNameBER,
+    validateRdnBER,
 } from "./rdn/validateBER.mjs";
 import {
     isRDNSequenceBER,
@@ -36,11 +36,11 @@ import {
 } from "./rdnseq/validateBER.mjs";
 import {
     isAttributeTypeAndValueString,
-    validateAttributeTypeAndValueString,
+    validateATAVString,
 } from "./atav/validate.mjs";
 import {
-    isRelativeDistinguishedNameString,
-    validateRelativeDistinguishedNameString,
+    isRDNString,
+    validateRDNString,
 } from "./rdn/validate.mjs";
 import {
     isRDNSequenceString,
@@ -82,26 +82,26 @@ describe("assertion functions", () => {
         expectTypeOf(dn).toEqualTypeOf<RDNSequenceString>();
 
         const rdn: string = "cn=a+sn=b";
-        validateRelativeDistinguishedNameString(rdn);
+        validateRDNString(rdn);
         expectTypeOf(rdn).toEqualTypeOf<RelativeDistinguishedNameString>();
 
         const escaped: string = "cn=a\\,b";
-        validateAttributeTypeAndValueString(escaped, true);
+        validateATAVString(escaped, true);
         expectTypeOf(escaped).toEqualTypeOf<EscapedAttributeTypeAndValueString>();
 
         const unescaped: string = "cn=a,b";
-        validateAttributeTypeAndValueString(unescaped);
+        validateATAVString(unescaped);
         expectTypeOf(unescaped).toEqualTypeOf<AttributeTypeAndValueString>();
 
         const explicit: string = "cn=a,b";
-        validateAttributeTypeAndValueString(explicit, false);
+        validateATAVString(explicit, false);
         expectTypeOf(explicit).toEqualTypeOf<AttributeTypeAndValueString>();
     });
 
     it("narrow to either attribute brand when escaped is not a literal", () => {
         const flag: boolean = Math.random() < 2;
         const atav: string = "cn=a";
-        validateAttributeTypeAndValueString(atav, flag);
+        validateATAVString(atav, flag);
         expectTypeOf(atav).toEqualTypeOf<
             AttributeTypeAndValueString | EscapedAttributeTypeAndValueString
         >();
@@ -115,7 +115,7 @@ describe("type guards", () => {
             expectTypeOf(dn).toEqualTypeOf<RDNSequenceString>();
         }
         const rdn: string = "cn=a+sn=b";
-        if (isRelativeDistinguishedNameString(rdn)) {
+        if (isRDNString(rdn)) {
             expectTypeOf(rdn).toEqualTypeOf<RelativeDistinguishedNameString>();
         }
         const escaped: string = "cn=a\\,b";
@@ -173,13 +173,13 @@ describe("BER brands", () => {
         const rdn: Uint8Array = Uint8Array.of(
             0x31, 0x07, 0x30, 0x05, 0x06, 0x01, 0x00, 0x05, 0x00,
         );
-        validateRelativeDistinguishedNameBER(rdn);
+        validateRdnBER(rdn);
         expectTypeOf(rdn).toEqualTypeOf<RelativeDistinguishedNameBER>();
 
         const atav: Uint8Array = Uint8Array.of(
             0x30, 0x05, 0x06, 0x01, 0x00, 0x05, 0x00,
         );
-        validateAttributeTypeAndValueBER(atav);
+        validateAtavBER(atav);
         expectTypeOf(atav).toEqualTypeOf<AttributeTypeAndValueBER>();
     });
 

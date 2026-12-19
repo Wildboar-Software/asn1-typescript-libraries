@@ -11,7 +11,7 @@ import {
     _encode_AttributeTypeAndValue,
 } from "./AttributeTypeAndValue.ta.mjs";
 import {
-    attributeTypeAndValueToKey,
+    atavToKey,
     type StringifyAttributeTypeAndValue,
 } from "./atav/tostr.mjs";
 /**
@@ -37,7 +37,7 @@ import {
 export type RelativeDistinguishedName = AttributeTypeAndValue[]; // SetOfType
 
 export {
-    compareRelativeDistinguishedName,
+    compareRDN as compareRelativeDistinguishedName,
 } from "./rdn/compare.mjs";
 
 /**
@@ -64,7 +64,7 @@ export function relativeDistinguishedNameToKey(
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): string {
     return rdn
-        .map((atav) => attributeTypeAndValueToKey(atav, stringifyAtav))
+        .map((atav) => atavToKey(atav, stringifyAtav))
         .sort()
         .join("+");
 }

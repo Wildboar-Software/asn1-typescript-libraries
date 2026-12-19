@@ -1,11 +1,11 @@
-import relativeDistinguishedNameToInteropString from "../rdn/tointerop.mjs";
+import rdnToInteropString from "../rdn/tointerop.mjs";
 import type { RDNSequence } from "../RDNSequence.ta.mjs";
 
 /**
  * @summary Stringify an RDN sequence as an "interop string."
  * @description
  *
- * Each RDN is converted with {@link relativeDistinguishedNameToInteropString},
+ * Each RDN is converted with {@link rdnToInteropString},
  * so every attribute type is a numeric object identifier and every value is
  * `#` followed by its hexadecimal BER encoding. The RDNs are joined with `,`.
  *
@@ -20,7 +20,7 @@ import type { RDNSequence } from "../RDNSequence.ta.mjs";
 export
 function rdnSequenceToInteropString (rdns: RDNSequence): string {
     return rdns
-        .map(relativeDistinguishedNameToInteropString)
+        .map(rdnToInteropString)
         .join(",");
 }
 

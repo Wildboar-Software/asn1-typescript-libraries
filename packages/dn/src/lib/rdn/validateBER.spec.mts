@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ASN1Error } from "@wildboar/asn1";
-import validateRelativeDistinguishedNameBER, {
+import validateRdnBER, {
     isRelativeDistinguishedNameBER,
 } from "./validateBER.mjs";
 
@@ -16,14 +16,14 @@ const SN_B: string = "30 08 06 03 55 04 04 0C 01 62";
 const BAD: string = "30 08 04 03 55 04 03 0C 01 61";
 
 function expectValid (bytes: string): void {
-    expect(() => validateRelativeDistinguishedNameBER(hex(bytes)))
+    expect(() => validateRdnBER(hex(bytes)))
         .not.toThrow();
 }
 
 function expectInvalid (bytes: string): void {
     let caught: unknown;
     try {
-        validateRelativeDistinguishedNameBER(hex(bytes));
+        validateRdnBER(hex(bytes));
     } catch (error) {
         caught = error;
     }

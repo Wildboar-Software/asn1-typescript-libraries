@@ -4,9 +4,9 @@ export {
     type AttributeTypeAndValueJSON,
 } from "./lib/AttributeTypeAndValue.ta.mjs";
 export {
-    relativeDistinguishedNameFromJSON,
-    relativeDistinguishedNameToJER,
-    relativeDistinguishedNameToJSON,
+    rdnFromJSON as relativeDistinguishedNameFromJSON,
+    rdnToJER as relativeDistinguishedNameToJER,
+    rdnToJSON as relativeDistinguishedNameToJSON,
     type RelativeDistinguishedNameJER,
     type RelativeDistinguishedNameJSON,
 } from "./lib/rdn/tojson.mjs";
@@ -21,14 +21,14 @@ export { relativeDistinguishedNameToKey } from "./lib/RelativeDistinguishedName.
 export { rdnSequenceToKey } from "./lib/RDNSequence.ta.mjs";
 export { default as distinguishedTypeToString } from "./lib/atav/distinguishedTypeToString.mjs";
 export {
-    default as attributeTypeAndValueToString,
-    attributeTypeAndValueToUnescapedString,
-    attributeTypeAndValueToLdapString,
-    attributeTypeAndValueToKey,
+    default as atavToString,
+    atavToUnescapedString as attributeTypeAndValueToUnescapedString,
+    atavToLdapString as attributeTypeAndValueToLdapString,
+    atavToKey as attributeTypeAndValueToKey,
     type StringifyAttributeTypeAndValue,
 } from "./lib/atav/tostr.mjs";
 export {
-    compareAttributeTypeAndValue,
+    compareATAV as compareAttributeTypeAndValue,
     compareBytes,
     type DistinguishedValueMatcher,
     type GetDistinguishedValueMatcher,
@@ -50,12 +50,12 @@ export {
     nameToKey,
     type Name,
 } from "./lib/Name.ta.mjs";
-export { default as relativeDistinguishedNameToString } from "./lib/rdn/tostr.mjs";
+export { default as rdnToString } from "./lib/rdn/tostr.mjs";
 export { default as rdnSequenceToString } from "./lib/rdnseq/tostr.mjs";
-export { default as relativeDistinguishedNameToInteropString } from "./lib/rdn/tointerop.mjs";
+export { default as rdnToInteropString } from "./lib/rdn/tointerop.mjs";
 export { default as rdnSequenceToInteropString } from "./lib/rdnseq/tointerop.mjs";
-export { default as attributeTypeAndValueToASN1String } from "./lib/atav/toasn1.mjs";
-export { default as relativeDistinguishedNameToASN1String } from "./lib/rdn/toasn1.mjs";
+export { default as atavToASN1String } from "./lib/atav/toasn1.mjs";
+export { default as rdnToASN1String } from "./lib/rdn/toasn1.mjs";
 export { default as rdnSequenceToASN1String } from "./lib/rdnseq/toasn1.mjs";
 export { default as nameToASN1String } from "./lib/name/toasn1.mjs";
 export { default as nameToString } from "./lib/name/tostr.mjs";
@@ -64,10 +64,10 @@ export {
     default as rdnSequenceFromString,
     rdnSequenceFromStringX520,
 } from "./lib/rdnseq/fromstr.mjs";
-export { default as attributeTypesAndValues } from "./lib/rdn/fromstr.mjs";
+export { default as decomposeRDN } from "./lib/rdn/fromstr.mjs";
 export {
-    default as atavFromString,
-    atavFromStringX520,
+    default as decomposeAtav,
+    atavFromString as atavFromStringX520,
     type ParseAttributeTypeAndValue,
 } from "./lib/atav/fromstr.mjs";
 export { ParsedAttributeTypeAndValue } from "./lib/ParsedAttributeTypeAndValue.mjs";
@@ -109,25 +109,25 @@ export {
 export { default as escapeDistinguishedValue } from "./lib/escapeDistinguishedValue.mjs";
 export { default as unescapeDistinguishedValue } from "./lib/unescapeDistinguishedValue.mjs";
 export {
-    default as validateAttributeTypeAndValueString,
+    default as validateATAVString,
     isAttributeTypeAndValueString,
     validateAttributeValueSemantics,
     validateNumericOID,
 } from "./lib/atav/validate.mjs";
 export {
-    default as validateRelativeDistinguishedNameString,
-    isRelativeDistinguishedNameString,
+    default as validateRDNString,
+    isRDNString as isRelativeDistinguishedNameString,
 } from "./lib/rdn/validate.mjs";
 export {
     default as validateRDNSequenceString,
     isRDNSequenceString,
 } from "./lib/rdnseq/validate.mjs";
 export {
-    default as validateAttributeTypeAndValueBER,
+    default as validateAtavBER,
     isAttributeTypeAndValueBER,
 } from "./lib/atav/validateBER.mjs";
 export {
-    default as validateRelativeDistinguishedNameBER,
+    default as validateRdnBER,
     isRelativeDistinguishedNameBER,
 } from "./lib/rdn/validateBER.mjs";
 export {
@@ -190,8 +190,8 @@ export { default as dnFromOID } from "./lib/rdnseq/dnfromoid.mjs";
 export type { OidC1AndOidC2Mode } from "./lib/rdnseq/dnfromoid.mjs";
 export { default as dnToURN } from "./lib/rdnseq/dntourn.mjs";
 export { default as dnFromURN } from "./lib/rdnseq/dnfromurn.mjs";
-export { default as getAttributeTypeAndValueEncodedLength } from "./lib/atav/encodedLength.mjs";
-export { default as getRelativeDistinguishedNameEncodedLength } from "./lib/rdn/encodedLength.mjs";
+export { default as getATAVEncodedLength } from "./lib/atav/encodedLength.mjs";
+export { default as getRDNEncodedLength } from "./lib/rdn/encodedLength.mjs";
 export { default as getRDNSequenceEncodedLength } from "./lib/rdnseq/encodedLength.mjs";
 export { default as getNameEncodedLength } from "./lib/name/encodedLength.mjs";
 export {
