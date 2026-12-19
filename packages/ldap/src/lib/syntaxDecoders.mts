@@ -21,8 +21,11 @@ import {
     _encodeIA5String,
     _encode_explicit,
     _encodeObjectIdentifier,
+    _encodeInteger,
 } from "@wildboar/asn1/functional";
 import { decodeLDAPOIDText } from "./decodeLDAPOID.mjs";
+import { lexSubtreeSpec, type ParsedRefinement } from "./lexSubtreeSpec.mjs";
+import type { LDAPSyntaxDecoderOptions } from "./types/LDAPSyntaxDecoderOptions.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { Buffer } from "node:buffer";
@@ -898,4 +901,65 @@ const dn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
 };
 
 
-// TODO: subtreeSpec
+function subtreeExplicit(tag: number, value: ASN1Element): BERElement {
+    return new BERElement(ASN1TagClass.context, ASN1Construction.constructed, tag, value);
+}
+
+function decodeSubtreeRefinement(
+    refinement: ParsedRefinement,
+    options: LDAPSyntaxDecoderOptions,
+): BERElement {
+    if ("item" in refinement) {
+        const name = refinement.item;
+        let identifier: OBJECT_IDENTIFIER;
+        if (/^[A-Za-z][A-Za-z0-9-]*$/.test(name)) {
+            const resolved = options.resolveOID?.(name, "OBJECT-CLASS");
+            if (!ObjectIdentifier.isOID(resolved)) {
+                throw new Error("Unknown or ambiguous object class descriptor.");
+            }
+            identifier = resolved;
+        } else {
+            if (!isDotDelimitedOID(name)) throw new Error("Invalid object class identifier.");
+            identifier = decodeLDAPOIDText(name);
+        }
+        return subtreeExplicit(0, _encodeObjectIdentifier(identifier, BER));
+    }
+    if ("not" in refinement) {
+        return subtreeExplicit(3, decodeSubtreeRefinement(refinement.not, options));
+    }
+    const children = "and" in refinement ? refinement.and : refinement.or;
+    return subtreeExplicit(
+        "and" in refinement ? 1 : 2,
+        BERElement.fromSet(children.map((child) => decodeSubtreeRefinement(child, options))),
+    );
+}
+
+/** Decode the LDAP Subtree Specification syntax defined in RFC 3672. */
+export
+const subtreeSpec: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
+    const text = typeof value === "string"
+        ? requireUnicodeString(value)
+        : new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(value);
+    const spec = lexSubtreeSpec(text);
+    const components: BERElement[] = [];
+    if (spec.base !== undefined) {
+        components.push(subtreeExplicit(0, dn(desc, spec.base, options)));
+    }
+    if (spec.specificExclusions !== undefined) {
+        components.push(subtreeExplicit(1, BERElement.fromSet(spec.specificExclusions.map((exclusion) =>
+            "chopBefore" in exclusion
+                ? subtreeExplicit(0, dn(desc, exclusion.chopBefore, options))
+                : subtreeExplicit(1, dn(desc, exclusion.chopAfter, options))
+        ))));
+    }
+    for (const [tag, distance] of [[2, spec.minimum], [3, spec.maximum]] as const) {
+        if (distance === undefined) continue;
+        // The existing lexer returns numbers, so reject values it cannot preserve.
+        if (!Number.isSafeInteger(distance) || distance < 0) throw new Error("Invalid subtree distance.");
+        components.push(subtreeExplicit(tag, _encodeInteger(distance, BER)));
+    }
+    if (spec.specificationFilter !== undefined) {
+        components.push(subtreeExplicit(4, decodeSubtreeRefinement(spec.specificationFilter, options)));
+    }
+    return BERElement.fromSequence(components);
+};

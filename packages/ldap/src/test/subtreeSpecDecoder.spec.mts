@@ -1,0 +1,54 @@
+import { BERElement, ObjectIdentifier } from "@wildboar/asn1";
+import { _decode_RDNSequence } from "@wildboar/dn";
+import { syntaxDecoders } from "../index.mjs";
+
+const desc = {};
+
+function fromWire(value: Uint8Array | string): BERElement {
+    const element = new BERElement();
+    element.fromBytes(syntaxDecoders.subtreeSpec(desc, value).toBytes());
+    return element;
+}
+
+describe("subtree specification decoder", () => {
+    it("encodes empty specifications and distances with explicit ASN.1 tags", () => {
+        expect(Buffer.from(fromWire("{}").toBytes()).toString("hex")).toBe("3000");
+        expect(Buffer.from(fromWire("{ minimum 3 }").toBytes()).toString("hex")).toBe("3005a203020103");
+        expect(Buffer.from(fromWire("{ maximum 0 }").toBytes()).toString("hex")).toBe("3005a303020100");
+    });
+
+    it("converts LDAP-ordered names and both kinds of exclusion", () => {
+        const text = '{ base "cn=Alice,ou=People", specificExclusions { chopBefore:"cn=Secret", chopAfter:"" }, minimum 1, maximum 4 }';
+        const components = fromWire(Buffer.from(text)).sequence;
+        expect(components.map((component) => component.tagNumber)).toEqual([0, 1, 2, 3]);
+        const base = _decode_RDNSequence(components[0].inner);
+        expect(base.map((rdn) => rdn[0].type_.toString())).toEqual(["2.5.4.11", "2.5.4.3"]);
+        const exclusions = components[1].inner.set;
+        expect(exclusions.map((exclusion) => exclusion.tagNumber)).toEqual([0, 1]);
+        expect(_decode_RDNSequence(exclusions[0].inner)).toHaveLength(1);
+        expect(_decode_RDNSequence(exclusions[1].inner)).toHaveLength(0);
+    });
+
+    it("encodes nested refinements as explicit choices", () => {
+        const text = "{ specificationFilter and:{ item:2.5.6.6, not:or:{ item:2.5.6.0 } } }";
+        const filter = fromWire(text).sequence[0].inner;
+        expect(filter.tagNumber).toBe(1);
+        const [item, not] = filter.inner.set;
+        expect(item.inner.objectIdentifier.toString()).toBe("2.5.6.6");
+        expect(not.tagNumber).toBe(3);
+        expect(not.inner.tagNumber).toBe(2);
+        expect(not.inner.inner.set[0].inner.objectIdentifier.toString()).toBe("2.5.6.0");
+    });
+
+    it("resolves object class descriptors in the OBJECT-CLASS namespace", () => {
+        const resolveOID = vi.fn(() => ObjectIdentifier.fromString("2.5.6.6"));
+        const element = syntaxDecoders.subtreeSpec(desc, "{ specificationFilter item:person }", { resolveOID });
+        expect(resolveOID).toHaveBeenCalledWith("person", "OBJECT-CLASS");
+        expect(element.sequence[0].inner.inner.objectIdentifier.toString()).toBe("2.5.6.6");
+        expect(() => syntaxDecoders.subtreeSpec(desc, "{ specificationFilter item:person }")).toThrow();
+    });
+
+    it("rejects distances the existing lexer cannot represent safely", () => {
+        expect(() => syntaxDecoders.subtreeSpec(desc, "{ minimum 9007199254740993 }")).toThrow();
+    });
+});
