@@ -18,18 +18,6 @@ import * as TS101909201 from "../TS101909201/index.mjs";
 import * as TS101909202 from "../TS101909202/index.mjs";
 import * as Umts_HI3_PS from "../Umts-HI3-PS/index.mjs";
 import * as VoIP_HI3_IMS from "../VoIP-HI3-IMS/index.mjs";
-// export { EmailCC, _decode_EmailCC, _encode_EmailCC } from "../EmailPDU/EmailCC.ta.mjs";
-// export { IPCC, _decode_IPCC, _encode_IPCC } from "../IPAccessPDU/IPCC.ta.mjs";
-// export { L2CC, _decode_L2CC, _encode_L2CC } from "../L2AccessPDU/L2CC.ta.mjs";
-// export { PstnIsdnCC, _decode_PstnIsdnCC, _encode_PstnIsdnCC } from "../PstnIsdnPDU/PstnIsdnCC.ta.mjs";
-// export { IPMMCC, _decode_IPMMCC, _encode_IPMMCC } from "../IPMultimediaPDU/IPMMCC.ta.mjs";
-// export { MessagingCC, _decode_MessagingCC, _encode_MessagingCC } from "../EmailPDU/MessagingCC.ta.mjs";
-// export { MessagingMMCC, _decode_MessagingMMCC, _encode_MessagingMMCC } from "../EmailPDU/MessagingMMCC.ta.mjs";
-// export { Conf_CC_PDU, _decode_Conf_CC_PDU, _encode_Conf_CC_PDU } from "../CONF-HI3-IMS/Conf-CC-PDU.ta.mjs";
-// export { Voip_CC_PDU, _decode_Voip_CC_PDU, _encode_Voip_CC_PDU } from "../VoIP-HI3-IMS/Voip-CC-PDU.ta.mjs";
-// export { Gcse_CC_PDU, _decode_Gcse_CC_PDU, _encode_Gcse_CC_PDU } from "../GCSE-HI3/Gcse-CC-PDU.ta.mjs";
-// export { CSvoice_CC_PDU, _decode_CSvoice_CC_PDU, _encode_CSvoice_CC_PDU } from "../CSvoice-HI3-IP/CSvoice-CC-PDU.ta.mjs";
-// export { CCPayload, _decode_CCPayload, _encode_CCPayload } from "../TS33128Payloads/CCPayload.ta.mjs";
 
 
 /**

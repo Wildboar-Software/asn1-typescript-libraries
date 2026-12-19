@@ -1,10 +1,6 @@
 /* eslint-disable */
 import { type OPERATION } from "../Remote-Operations-Information-Objects/OPERATION.oca.mjs";
-// export { Priority, _decode_Priority, _encode_Priority } from "../Remote-Operations-Information-Objects/Priority.ta.mjs";
-// export { Code, _decode_Code, _encode_Code } from "../Remote-Operations-Information-Objects/Code.ta.mjs";
 import { in_Chained } from "../IN-CS3-SDF-SDF-Operations/in-Chained.oa.mjs";
-// export { in_Chained } from "../IN-CS3-SDF-SDF-Operations/in-Chained.oa.mjs";
-// export { execute } from "../IN-CS3-SCF-SDF-Operations/execute.oa.mjs";
 
 
 import { execute } from "../IN-CS3-SCF-SDF-Operations/execute.oa.mjs";

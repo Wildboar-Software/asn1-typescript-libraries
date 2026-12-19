@@ -6,7 +6,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { LocalTimeStamp, _decode_LocalTimeStamp, _encode_LocalTimeStamp } from "./LocalTimeStamp.ta.mjs";
-// export { LocalTimeStamp, _decode_LocalTimeStamp, _encode_LocalTimeStamp } from "./LocalTimeStamp.ta.mjs";
 
 
 /**

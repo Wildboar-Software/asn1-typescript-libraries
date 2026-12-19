@@ -6,7 +6,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { CCCId_sepCCCpair, _decode_CCCId_sepCCCpair, _encode_CCCId_sepCCCpair } from "../PCESP/CCCId-sepCCCpair.ta.mjs";
-// export { CCCId_sepCCCpair, _decode_CCCId_sepCCCpair, _encode_CCCId_sepCCCpair } from "../PCESP/CCCId-sepCCCpair.ta.mjs";
 
 
 /**

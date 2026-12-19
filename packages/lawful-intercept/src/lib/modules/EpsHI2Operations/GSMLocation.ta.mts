@@ -6,11 +6,8 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { GSMLocation_geoCoordinates, _decode_GSMLocation_geoCoordinates, _encode_GSMLocation_geoCoordinates } from "../EpsHI2Operations/GSMLocation-geoCoordinates.ta.mjs";
-// export { GSMLocation_geoCoordinates, _decode_GSMLocation_geoCoordinates, _encode_GSMLocation_geoCoordinates } from "../EpsHI2Operations/GSMLocation-geoCoordinates.ta.mjs";
 import { GSMLocation_utmCoordinates, _decode_GSMLocation_utmCoordinates, _encode_GSMLocation_utmCoordinates } from "../EpsHI2Operations/GSMLocation-utmCoordinates.ta.mjs";
-// export { GSMLocation_utmCoordinates, _decode_GSMLocation_utmCoordinates, _encode_GSMLocation_utmCoordinates } from "../EpsHI2Operations/GSMLocation-utmCoordinates.ta.mjs";
 import { GSMLocation_utmRefCoordinates, _decode_GSMLocation_utmRefCoordinates, _encode_GSMLocation_utmRefCoordinates } from "../EpsHI2Operations/GSMLocation-utmRefCoordinates.ta.mjs";
-// export { GSMLocation_utmRefCoordinates, _decode_GSMLocation_utmRefCoordinates, _encode_GSMLocation_utmRefCoordinates } from "../EpsHI2Operations/GSMLocation-utmRefCoordinates.ta.mjs";
 
 
 /**

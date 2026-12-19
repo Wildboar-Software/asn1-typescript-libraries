@@ -5,25 +5,11 @@ import {
     ASN1TagClass as _TagClass
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
-// export { EmailIRI, _decode_EmailIRI, _encode_EmailIRI } from "../EmailPDU/EmailIRI.ta.mjs";
-// export { IPIRI, _decode_IPIRI, _encode_IPIRI } from "../IPAccessPDU/IPIRI.ta.mjs";
-// export { IPIRIOnly, _decode_IPIRIOnly, _encode_IPIRIOnly } from "../IPAccessPDU/IPIRIOnly.ta.mjs";
 import { type UMTSIRI, _decode_UMTSIRI, _encode_UMTSIRI } from "../LI-PS-PDU/UMTSIRI.ta.mjs";
-// export { UMTSIRI, _decode_UMTSIRI, _encode_UMTSIRI } from "../LI-PS-PDU/UMTSIRI.ta.mjs";
 import { type ETSI671IRI, _decode_ETSI671IRI, _encode_ETSI671IRI } from "../LI-PS-PDU/ETSI671IRI.ta.mjs";
-// export { ETSI671IRI, _decode_ETSI671IRI, _encode_ETSI671IRI } from "../LI-PS-PDU/ETSI671IRI.ta.mjs";
-// export { L2IRI, _decode_L2IRI, _encode_L2IRI } from "../L2AccessPDU/L2IRI.ta.mjs";
-// export { TARGETACTIVITYMONITOR_1, _decode_TARGETACTIVITYMONITOR_1, _encode_TARGETACTIVITYMONITOR_1 } from "../TS101909201/TARGETACTIVITYMONITOR-1.ta.mjs";
-// export { TARGETACTIVITYMONITOR, _decode_TARGETACTIVITYMONITOR, _encode_TARGETACTIVITYMONITOR } from "../TS101909202/TARGETACTIVITYMONITOR.ta.mjs";
-// export { PstnIsdnIRI, _decode_PstnIsdnIRI, _encode_PstnIsdnIRI } from "../PstnIsdnPDU/PstnIsdnIRI.ta.mjs";
-// export { IPMMIRI, _decode_IPMMIRI, _encode_IPMMIRI } from "../IPMultimediaPDU/IPMMIRI.ta.mjs";
-// export { MessagingIRI, _decode_MessagingIRI, _encode_MessagingIRI } from "../EmailPDU/MessagingIRI.ta.mjs";
 import { type EPSIRI, _decode_EPSIRI, _encode_EPSIRI } from "../LI-PS-PDU/EPSIRI.ta.mjs";
-// export { EPSIRI, _decode_EPSIRI, _encode_EPSIRI } from "../LI-PS-PDU/EPSIRI.ta.mjs";
 import { type ConfIRI, _decode_ConfIRI, _encode_ConfIRI } from "../LI-PS-PDU/ConfIRI.ta.mjs";
-// export { ConfIRI, _decode_ConfIRI, _encode_ConfIRI } from "../LI-PS-PDU/ConfIRI.ta.mjs";
 import { type ProSeIRI, _decode_ProSeIRI, _encode_ProSeIRI } from "../LI-PS-PDU/ProSeIRI.ta.mjs";
-// export { ProSeIRI, _decode_ProSeIRI, _encode_ProSeIRI } from "../LI-PS-PDU/ProSeIRI.ta.mjs";
 import { type GcseIRI, _decode_GcseIRI, _encode_GcseIRI } from "../LI-PS-PDU/GcseIRI.ta.mjs";
 import * as EmailPDU from "../EmailPDU/index.mjs";
 import * as IPAccessPDU from "../IPAccessPDU/index.mjs";
@@ -32,8 +18,6 @@ import * as L2AccessPDU from "../L2AccessPDU/index.mjs";
 import * as PstnIsdnPDU from "../PstnIsdnPDU/index.mjs";
 import * as TS101909201 from "../TS101909201/index.mjs";
 import * as TS101909202 from "../TS101909202/index.mjs";
-// export { GcseIRI, _decode_GcseIRI, _encode_GcseIRI } from "../LI-PS-PDU/GcseIRI.ta.mjs";
-// export { IRIPayload, _decode_IRIPayload, _encode_IRIPayload } from "../TS33128Payloads/IRIPayload.ta.mjs";
 
 
 /**

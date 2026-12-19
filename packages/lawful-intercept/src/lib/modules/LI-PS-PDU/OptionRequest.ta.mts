@@ -6,7 +6,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { type Option, _decode_Option, _encode_Option } from "../LI-PS-PDU/Option.ta.mjs";
-// export { Option, _decode_Option, _encode_Option } from "../LI-PS-PDU/Option.ta.mjs";
 
 
 /**

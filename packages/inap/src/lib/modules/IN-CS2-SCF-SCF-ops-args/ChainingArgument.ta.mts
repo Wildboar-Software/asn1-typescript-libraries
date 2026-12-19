@@ -8,17 +8,11 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { type ScfID, _decode_ScfID, _encode_ScfID } from "../IN-CS2-datatypes/ScfID.ta.mjs";
-// export { ScfID, _decode_ScfID, _encode_ScfID } from "../IN-CS2-datatypes/ScfID.ta.mjs";
 import { type SubscriberId, _decode_SubscriberId, _encode_SubscriberId } from "../IN-CS2-datatypes/SubscriberId.ta.mjs";
-// export { SubscriberId, _decode_SubscriberId, _encode_SubscriberId } from "../IN-CS2-datatypes/SubscriberId.ta.mjs";
 import { type TraceInformation, _decode_TraceInformation, _encode_TraceInformation } from "../IN-CS2-datatypes/TraceInformation.ta.mjs";
-// export { TraceInformation, _decode_TraceInformation, _encode_TraceInformation } from "../IN-CS2-datatypes/TraceInformation.ta.mjs";
 import { type AuthenticationLevel, _decode_AuthenticationLevel, _encode_AuthenticationLevel } from "../BasicAccessControl/AuthenticationLevel.ta.mjs";
-// export { AuthenticationLevel, _decode_AuthenticationLevel, _encode_AuthenticationLevel } from "../BasicAccessControl/AuthenticationLevel.ta.mjs";
 import { SecurityParameters, _decode_SecurityParameters, _encode_SecurityParameters } from "../DirectoryAbstractService/SecurityParameters.ta.mjs";
-// export { SecurityParameters, _decode_SecurityParameters, _encode_SecurityParameters } from "../DirectoryAbstractService/SecurityParameters.ta.mjs";
 import { ExtensionField, _decode_ExtensionField, _encode_ExtensionField } from "../IN-CS2-datatypes/ExtensionField.ta.mjs";
-// export { ExtensionField, _decode_ExtensionField, _encode_ExtensionField } from "../IN-CS2-datatypes/ExtensionField.ta.mjs";
 
 
 /**

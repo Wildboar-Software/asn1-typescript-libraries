@@ -4,7 +4,6 @@ import {
     type OBJECT_IDENTIFIER
 } from "@wildboar/asn1";
 import { id_PACE_ECDH_IM } from "../Doc-9303-Part-11-Module/id-PACE-ECDH-IM.va.mjs";
-// export { id_PACE_ECDH_IM } from "../Doc-9303-Part-11-Module/id-PACE-ECDH-IM.va.mjs";
 
 
 /**

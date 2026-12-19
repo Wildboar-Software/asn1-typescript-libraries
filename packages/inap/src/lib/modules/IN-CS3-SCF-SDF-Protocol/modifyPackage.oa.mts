@@ -1,13 +1,9 @@
 import { type OPERATION } from "../Remote-Operations-Information-Objects/OPERATION.oca.mjs";
 /* eslint-disable */
 import { addEntry } from "../DirectoryAbstractService/addEntry.oa.mjs";
-// export { addEntry } from "../DirectoryAbstractService/addEntry.oa.mjs";
 import { removeEntry } from "../DirectoryAbstractService/removeEntry.oa.mjs";
-// export { removeEntry } from "../DirectoryAbstractService/removeEntry.oa.mjs";
 import { modifyEntry } from "../DirectoryAbstractService/modifyEntry.oa.mjs";
-// export { modifyEntry } from "../DirectoryAbstractService/modifyEntry.oa.mjs";
 import { id_package_modify } from "../IN-CS3-object-identifiers/id-package-modify.va.mjs";
-// export { id_package_modify } from "../IN-CS3-object-identifiers/id-package-modify.va.mjs";
 import { type OPERATION_PACKAGE } from "../Remote-Operations-Information-Objects/OPERATION-PACKAGE.oca.mjs";
 
 

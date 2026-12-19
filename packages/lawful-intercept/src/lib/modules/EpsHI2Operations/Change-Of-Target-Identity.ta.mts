@@ -6,7 +6,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { PartyInformation, _decode_PartyInformation, _encode_PartyInformation } from "../EpsHI2Operations/PartyInformation.ta.mjs";
-// export { PartyInformation, _decode_PartyInformation, _encode_PartyInformation } from "../EpsHI2Operations/PartyInformation.ta.mjs";
 
 
 /**

@@ -6,11 +6,8 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { type IPRoutingAddress, _decode_IPRoutingAddress, _encode_IPRoutingAddress } from "../IN-CS-1-Datatypes/IPRoutingAddress.ta.mjs";
-// export { IPRoutingAddress, _decode_IPRoutingAddress, _encode_IPRoutingAddress } from "../IN-CS-1-Datatypes/IPRoutingAddress.ta.mjs";
 import { type LegID, _decode_LegID, _encode_LegID } from "../IN-CS-1-Datatypes/LegID.ta.mjs";
-// export { LegID, _decode_LegID, _encode_LegID } from "../IN-CS-1-Datatypes/LegID.ta.mjs";
 import { ConnectToResourceArg_resourceAddress_both, _decode_ConnectToResourceArg_resourceAddress_both, _encode_ConnectToResourceArg_resourceAddress_both } from "../IN-CS-1-Datatypes/ConnectToResourceArg-resourceAddress-both.ta.mjs";
-// export { ConnectToResourceArg_resourceAddress_both, _decode_ConnectToResourceArg_resourceAddress_both, _encode_ConnectToResourceArg_resourceAddress_both } from "../IN-CS-1-Datatypes/ConnectToResourceArg-resourceAddress-both.ta.mjs";
 
 
 /**

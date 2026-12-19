@@ -1,9 +1,7 @@
 import { type OPERATION } from "../Remote-Operations-Information-Objects/OPERATION.oca.mjs";
 /* eslint-disable */
 import { search } from "../DirectoryAbstractService/search.oa.mjs";
-// export { search } from "../DirectoryAbstractService/search.oa.mjs";
 import { id_package_search } from "../IN-CS3-object-identifiers/id-package-search.va.mjs";
-// export { id_package_search } from "../IN-CS3-object-identifiers/id-package-search.va.mjs";
 import { type OPERATION_PACKAGE } from "../Remote-Operations-Information-Objects/OPERATION-PACKAGE.oca.mjs";
 
 

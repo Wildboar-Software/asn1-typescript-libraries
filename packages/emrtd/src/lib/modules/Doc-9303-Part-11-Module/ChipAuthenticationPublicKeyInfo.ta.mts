@@ -11,7 +11,6 @@ import * as $ from "@wildboar/asn1/functional";
 import { SubjectPublicKeyInfo, _decode_SubjectPublicKeyInfo, _encode_SubjectPublicKeyInfo } from "../AuthenticationFramework/SubjectPublicKeyInfo.ta.mjs";
 import { id_PK_DH } from "../Doc-9303-Part-11-Module/id-PK-DH.va.mjs";
 import { id_PK_ECDH } from "../Doc-9303-Part-11-Module/id-PK-ECDH.va.mjs";
-// export { SubjectPublicKeyInfo, _decode_SubjectPublicKeyInfo, _encode_SubjectPublicKeyInfo } from "../AuthenticationFramework/SubjectPublicKeyInfo.ta.mjs";
 
 
 /**

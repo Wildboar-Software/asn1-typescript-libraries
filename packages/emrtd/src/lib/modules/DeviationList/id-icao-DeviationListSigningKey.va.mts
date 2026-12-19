@@ -4,7 +4,6 @@ import {
     type OBJECT_IDENTIFIER
 } from "@wildboar/asn1";
 import { id_icao_mrtd_security } from "../DeviationList/id-icao-mrtd-security.va.mjs";
-// export { id_icao_mrtd_security } from "../DeviationList/id-icao-mrtd-security.va.mjs";
 
 
 /**

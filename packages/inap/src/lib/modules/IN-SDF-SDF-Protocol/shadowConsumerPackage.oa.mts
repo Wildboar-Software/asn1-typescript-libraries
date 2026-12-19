@@ -1,11 +1,8 @@
 import { type OPERATION } from "../Remote-Operations-Information-Objects/OPERATION.oca.mjs";
 /* eslint-disable */
 import { requestShadowUpdate } from "../DirectoryShadowAbstractService/requestShadowUpdate.oa.mjs";
-// export { requestShadowUpdate } from "../DirectoryShadowAbstractService/requestShadowUpdate.oa.mjs";
 import { updateShadow } from "../DirectoryShadowAbstractService/updateShadow.oa.mjs";
-// export { updateShadow } from "../DirectoryShadowAbstractService/updateShadow.oa.mjs";
 import { id_package_shadowConsumer } from "../IN-object-identifiers/id-package-shadowConsumer.va.mjs";
-// export { id_package_shadowConsumer } from "../IN-object-identifiers/id-package-shadowConsumer.va.mjs";
 import { type OPERATION_PACKAGE } from "../Remote-Operations-Information-Objects/OPERATION-PACKAGE.oca.mjs";
 
 

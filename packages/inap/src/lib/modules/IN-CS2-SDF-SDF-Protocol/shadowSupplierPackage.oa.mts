@@ -1,11 +1,8 @@
 import { type OPERATION } from "../Remote-Operations-Information-Objects/OPERATION.oca.mjs";
 /* eslint-disable */
 import { coordinateShadowUpdate } from "../DirectoryShadowAbstractService/coordinateShadowUpdate.oa.mjs";
-// export { coordinateShadowUpdate } from "../DirectoryShadowAbstractService/coordinateShadowUpdate.oa.mjs";
 import { updateShadow } from "../DirectoryShadowAbstractService/updateShadow.oa.mjs";
-// export { updateShadow } from "../DirectoryShadowAbstractService/updateShadow.oa.mjs";
 import { id_package_shadowSupplier } from "../IN-CS2-object-identifiers/id-package-shadowSupplier.va.mjs";
-// export { id_package_shadowSupplier } from "../IN-CS2-object-identifiers/id-package-shadowSupplier.va.mjs";
 import { type OPERATION_PACKAGE } from "../Remote-Operations-Information-Objects/OPERATION-PACKAGE.oca.mjs";
 
 

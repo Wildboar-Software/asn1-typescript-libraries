@@ -1,26 +1,15 @@
 import { type ERROR } from "../Remote-Operations-Information-Objects/ERROR.oca.mjs";
 /* eslint-disable */
 import { type OPERATION } from "../Remote-Operations-Information-Objects/OPERATION.oca.mjs";
-// export { Priority, _decode_Priority, _encode_Priority } from "../Remote-Operations-Information-Objects/Priority.ta.mjs";
-// export { Code, _decode_Code, _encode_Code } from "../Remote-Operations-Information-Objects/Code.ta.mjs";
 import { type TransferSTSIArg, _decode_TransferSTSIArg, _encode_TransferSTSIArg } from "../IN-CS3-SCF-SCF-ops-args/TransferSTSIArg.ta.mjs";
-// export { TransferSTSIArg, _decode_TransferSTSIArg, _encode_TransferSTSIArg } from "../IN-CS3-SCF-SCF-ops-args/TransferSTSIArg.ta.mjs";
 import { missingParameter } from "../IN-CS3-errortypes/missingParameter.oa.mjs";
-// export { missingParameter } from "../IN-CS3-errortypes/missingParameter.oa.mjs";
 import { systemFailure } from "../IN-CS3-errortypes/systemFailure.oa.mjs";
-// export { systemFailure } from "../IN-CS3-errortypes/systemFailure.oa.mjs";
 import { scfTaskRefused } from "../IN-CS3-errortypes/scfTaskRefused.oa.mjs";
-// export { scfTaskRefused } from "../IN-CS3-errortypes/scfTaskRefused.oa.mjs";
 import { unexpectedDataValue } from "../IN-CS3-errortypes/unexpectedDataValue.oa.mjs";
-// export { unexpectedDataValue } from "../IN-CS3-errortypes/unexpectedDataValue.oa.mjs";
 import { unexpectedParameter } from "../IN-CS3-errortypes/unexpectedParameter.oa.mjs";
-// export { unexpectedParameter } from "../IN-CS3-errortypes/unexpectedParameter.oa.mjs";
 import { parameterOutOfRange } from "../IN-CS3-errortypes/parameterOutOfRange.oa.mjs";
-// export { parameterOutOfRange } from "../IN-CS3-errortypes/parameterOutOfRange.oa.mjs";
 import { securityError } from "../DirectoryAbstractService/securityError.oa.mjs";
-// export { securityError } from "../DirectoryAbstractService/securityError.oa.mjs";
 import { opcode_transferSTSI } from "../IN-CS3-operationcodes/opcode-transferSTSI.va.mjs";
-// export { opcode_transferSTSI } from "../IN-CS3-operationcodes/opcode-transferSTSI.va.mjs";
 
 
 /**

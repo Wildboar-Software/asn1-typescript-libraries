@@ -8,7 +8,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { Email_Format, _decode_Email_Format, _encode_Email_Format, _enum_for_Email_Format } from "../EmailPDU/Email-Format.ta.mjs";
-// export { Email_Format, _enum_for_Email_Format, Email_Format_ip_packet /* IMPORTED_LONG_ENUMERATION_ITEM */, ip_packet /* IMPORTED_SHORT_ENUMERATION_ITEM */, Email_Format_application /* IMPORTED_LONG_ENUMERATION_ITEM */, application /* IMPORTED_SHORT_ENUMERATION_ITEM */, _decode_Email_Format, _encode_Email_Format } from "../EmailPDU/Email-Format.ta.mjs";
 
 
 /**

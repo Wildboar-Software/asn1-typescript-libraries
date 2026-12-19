@@ -4,7 +4,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { PacketFlowSummary, _decode_PacketFlowSummary, _encode_PacketFlowSummary } from "../EpsHI2Operations/PacketFlowSummary.ta.mjs";
-// export { PacketFlowSummary, _decode_PacketFlowSummary, _encode_PacketFlowSummary } from "../EpsHI2Operations/PacketFlowSummary.ta.mjs";
 
 
 /**

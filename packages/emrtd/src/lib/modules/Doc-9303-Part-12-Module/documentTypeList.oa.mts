@@ -1,8 +1,6 @@
 /* eslint-disable */
 import { DocumentTypeListSyntax, _decode_DocumentTypeListSyntax, _encode_DocumentTypeListSyntax } from "../Doc-9303-Part-12-Module/DocumentTypeListSyntax.ta.mjs";
-// export { DocumentTypeListSyntax, _decode_DocumentTypeListSyntax, _encode_DocumentTypeListSyntax } from "../Doc-9303-Part-12-Module/DocumentTypeListSyntax.ta.mjs";
 import { id_icao_mrtd_security_extensions_documentTypeList } from "../Doc-9303-Part-12-Module/id-icao-mrtd-security-extensions-documentTypeList.va.mjs";
-// export { id_icao_mrtd_security_extensions_documentTypeList } from "../Doc-9303-Part-12-Module/id-icao-mrtd-security-extensions-documentTypeList.va.mjs";
 import { type EXTENSION } from "../AuthenticationFramework/EXTENSION.oca.mjs";
 
 

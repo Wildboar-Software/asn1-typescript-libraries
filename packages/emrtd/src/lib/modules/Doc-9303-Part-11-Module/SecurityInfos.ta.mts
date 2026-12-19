@@ -4,7 +4,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { SecurityInfo, _decode_SecurityInfo, _encode_SecurityInfo } from "../Doc-9303-Part-11-Module/SecurityInfo.ta.mjs";
-// export { SecurityInfo, _decode_SecurityInfo, _encode_SecurityInfo } from "../Doc-9303-Part-11-Module/SecurityInfo.ta.mjs";
 
 
 /**

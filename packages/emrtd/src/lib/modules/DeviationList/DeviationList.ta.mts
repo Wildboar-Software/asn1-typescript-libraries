@@ -6,11 +6,8 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { type DeviationListVersion, _decode_DeviationListVersion, _encode_DeviationListVersion } from "../DeviationList/DeviationListVersion.ta.mjs";
-// export { DeviationListVersion, DeviationListVersion_v0 /* IMPORTED_LONG_NAMED_INTEGER */, v0 /* IMPORTED_SHORT_NAMED_INTEGER */, _decode_DeviationListVersion, _encode_DeviationListVersion } from "../DeviationList/DeviationListVersion.ta.mjs";
 import { AlgorithmIdentifier, _decode_AlgorithmIdentifier, _encode_AlgorithmIdentifier } from "../AuthenticationFramework/AlgorithmIdentifier.ta.mjs";
-// export { AlgorithmIdentifier, _decode_AlgorithmIdentifier, _encode_AlgorithmIdentifier } from "../AuthenticationFramework/AlgorithmIdentifier.ta.mjs";
 import { Deviation, _decode_Deviation, _encode_Deviation } from "../DeviationList/Deviation.ta.mjs";
-// export { Deviation, _decode_Deviation, _encode_Deviation } from "../DeviationList/Deviation.ta.mjs";
 
 
 /**

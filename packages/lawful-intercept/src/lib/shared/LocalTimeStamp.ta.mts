@@ -7,7 +7,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { _decode_LocalTimeStamp_winterSummerIndication, _encode_LocalTimeStamp_winterSummerIndication, _enum_for_LocalTimeStamp_winterSummerIndication, type LocalTimeStamp_winterSummerIndication } from "./LocalTimeStamp-winterSummerIndication.ta.mjs";
-// export { LocalTimeStamp_winterSummerIndication, _enum_for_LocalTimeStamp_winterSummerIndication, LocalTimeStamp_winterSummerIndication_notProvided /* IMPORTED_LONG_ENUMERATION_ITEM */, notProvided /* IMPORTED_SHORT_ENUMERATION_ITEM */, LocalTimeStamp_winterSummerIndication_winterTime /* IMPORTED_LONG_ENUMERATION_ITEM */, winterTime /* IMPORTED_SHORT_ENUMERATION_ITEM */, LocalTimeStamp_winterSummerIndication_summerTime /* IMPORTED_LONG_ENUMERATION_ITEM */, summerTime /* IMPORTED_SHORT_ENUMERATION_ITEM */, _decode_LocalTimeStamp_winterSummerIndication, _encode_LocalTimeStamp_winterSummerIndication } from "./LocalTimeStamp-winterSummerIndication.ta.mjs";
 
 
 /**

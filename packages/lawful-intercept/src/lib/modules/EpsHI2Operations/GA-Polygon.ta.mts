@@ -6,7 +6,6 @@ import {
 import * as $ from "@wildboar/asn1/functional";
 import { maxNrOfPoints } from "../EpsHI2Operations/maxNrOfPoints.va.mjs";
 import { GA_Polygon_Item, _decode_GA_Polygon_Item, _encode_GA_Polygon_Item } from "../EpsHI2Operations/GA-Polygon-Item.ta.mjs";
-// export { GA_Polygon_Item, _decode_GA_Polygon_Item, _encode_GA_Polygon_Item } from "../EpsHI2Operations/GA-Polygon-Item.ta.mjs";
 
 
 /**

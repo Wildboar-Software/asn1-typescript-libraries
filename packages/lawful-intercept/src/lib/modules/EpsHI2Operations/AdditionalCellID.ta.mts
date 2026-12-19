@@ -7,11 +7,8 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { NCGI, _decode_NCGI, _encode_NCGI } from "../EpsHI2Operations/NCGI.ta.mjs";
-// export { NCGI, _decode_NCGI, _encode_NCGI } from "../EpsHI2Operations/NCGI.ta.mjs";
 import { type GSMLocation, _decode_GSMLocation, _encode_GSMLocation } from "../EpsHI2Operations/GSMLocation.ta.mjs";
-// export { GSMLocation, _decode_GSMLocation, _encode_GSMLocation } from "../EpsHI2Operations/GSMLocation.ta.mjs";
 import { type UMTSLocation, _decode_UMTSLocation, _encode_UMTSLocation } from "../EpsHI2Operations/UMTSLocation.ta.mjs";
-// export { UMTSLocation, _decode_UMTSLocation, _encode_UMTSLocation } from "../EpsHI2Operations/UMTSLocation.ta.mjs";
 
 
 /**

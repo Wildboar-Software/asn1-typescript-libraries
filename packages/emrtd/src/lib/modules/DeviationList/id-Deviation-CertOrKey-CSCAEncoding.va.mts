@@ -4,7 +4,6 @@ import {
     type OBJECT_IDENTIFIER
 } from "@wildboar/asn1";
 import { id_Deviation_CertOrKey } from "../DeviationList/id-Deviation-CertOrKey.va.mjs";
-// export { id_Deviation_CertOrKey } from "../DeviationList/id-Deviation-CertOrKey.va.mjs";
 
 
 /**

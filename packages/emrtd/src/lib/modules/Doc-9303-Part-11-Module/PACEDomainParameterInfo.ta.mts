@@ -22,7 +22,6 @@ const _permitted_protocols_for_PACEDomainParameterInfo: OBJECT_IDENTIFIER[] = [
     id_PACE_ECDH_IM,
     id_PACE_ECDH_CAM,
 ];
-// export { AlgorithmIdentifier, _decode_AlgorithmIdentifier, _encode_AlgorithmIdentifier } from "../AuthenticationFramework/AlgorithmIdentifier.ta.mjs";
 
 
 /**

@@ -4,7 +4,6 @@ import {
     type OBJECT_IDENTIFIER
 } from "@wildboar/asn1";
 import { id_Deviation_MRZ } from "../DeviationList/id-Deviation-MRZ.va.mjs";
-// export { id_Deviation_MRZ } from "../DeviationList/id-Deviation-MRZ.va.mjs";
 
 
 /**

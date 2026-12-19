@@ -6,9 +6,7 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { DeviationDocuments, _decode_DeviationDocuments, _encode_DeviationDocuments } from "../DeviationList/DeviationDocuments.ta.mjs";
-// export { DeviationDocuments, _decode_DeviationDocuments, _encode_DeviationDocuments } from "../DeviationList/DeviationDocuments.ta.mjs";
 import { DeviationDescription, _decode_DeviationDescription, _encode_DeviationDescription } from "../DeviationList/DeviationDescription.ta.mjs";
-// export { DeviationDescription, _decode_DeviationDescription, _encode_DeviationDescription } from "../DeviationList/DeviationDescription.ta.mjs";
 
 
 /**

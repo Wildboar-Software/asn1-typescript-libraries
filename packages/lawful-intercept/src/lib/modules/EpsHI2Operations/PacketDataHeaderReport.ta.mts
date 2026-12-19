@@ -5,9 +5,7 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { PacketDataHeaderMapped, _decode_PacketDataHeaderMapped, _encode_PacketDataHeaderMapped } from "../EpsHI2Operations/PacketDataHeaderMapped.ta.mjs";
-// export { PacketDataHeaderMapped, _decode_PacketDataHeaderMapped, _encode_PacketDataHeaderMapped } from "../EpsHI2Operations/PacketDataHeaderMapped.ta.mjs";
 import { PacketDataHeaderCopy, _decode_PacketDataHeaderCopy, _encode_PacketDataHeaderCopy } from "../EpsHI2Operations/PacketDataHeaderCopy.ta.mjs";
-// export { PacketDataHeaderCopy, _decode_PacketDataHeaderCopy, _encode_PacketDataHeaderCopy } from "../EpsHI2Operations/PacketDataHeaderCopy.ta.mjs";
 
 
 /**

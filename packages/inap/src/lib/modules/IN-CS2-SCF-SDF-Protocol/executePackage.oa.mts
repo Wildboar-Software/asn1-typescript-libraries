@@ -1,9 +1,7 @@
 import { type OPERATION } from "../Remote-Operations-Information-Objects/OPERATION.oca.mjs";
 /* eslint-disable */
 import { execute } from "../IN-CS2-SCF-SDF-Operations/execute.oa.mjs";
-// export { execute } from "../IN-CS2-SCF-SDF-Operations/execute.oa.mjs";
 import { id_package_execute } from "../IN-CS2-object-identifiers/id-package-execute.va.mjs";
-// export { id_package_execute } from "../IN-CS2-object-identifiers/id-package-execute.va.mjs";
 import { type OPERATION_PACKAGE } from "../Remote-Operations-Information-Objects/OPERATION-PACKAGE.oca.mjs";
 
 

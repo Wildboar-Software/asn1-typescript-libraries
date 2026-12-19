@@ -1,13 +1,9 @@
 /* eslint-disable */
 import { type ERROR } from "../Remote-Operations-Information-Objects/ERROR.oca.mjs";
 import { unknown_version } from "../TETRA-HI2Operations/unknown-version.oa.mjs";
-// export { unknown_version } from "../TETRA-HI2Operations/unknown-version.oa.mjs";
 import { missing_parameter } from "../TETRA-HI2Operations/missing-parameter.oa.mjs";
-// export { missing_parameter } from "../TETRA-HI2Operations/missing-parameter.oa.mjs";
 import { unknown_parameter_value } from "../TETRA-HI2Operations/unknown-parameter-value.oa.mjs";
-// export { unknown_parameter_value } from "../TETRA-HI2Operations/unknown-parameter-value.oa.mjs";
 import { unknown_parameter } from "../TETRA-HI2Operations/unknown-parameter.oa.mjs";
-// export { unknown_parameter } from "../TETRA-HI2Operations/unknown-parameter.oa.mjs";
 
 
 /**

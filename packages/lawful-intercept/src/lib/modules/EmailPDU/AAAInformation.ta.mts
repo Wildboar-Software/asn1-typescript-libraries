@@ -5,11 +5,8 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { POP3AAAInformation, _decode_POP3AAAInformation, _encode_POP3AAAInformation } from "../EmailPDU/POP3AAAInformation.ta.mjs";
-// export { POP3AAAInformation, _decode_POP3AAAInformation, _encode_POP3AAAInformation } from "../EmailPDU/POP3AAAInformation.ta.mjs";
 import { ASMTPAAAInformation, _decode_ASMTPAAAInformation, _encode_ASMTPAAAInformation } from "../EmailPDU/ASMTPAAAInformation.ta.mjs";
-// export { ASMTPAAAInformation, _decode_ASMTPAAAInformation, _encode_ASMTPAAAInformation } from "../EmailPDU/ASMTPAAAInformation.ta.mjs";
 import { IMAPAAAInformation, _decode_IMAPAAAInformation, _encode_IMAPAAAInformation } from "../EmailPDU/IMAPAAAInformation.ta.mjs";
-// export { IMAPAAAInformation, _decode_IMAPAAAInformation, _encode_IMAPAAAInformation } from "../EmailPDU/IMAPAAAInformation.ta.mjs";
 
 
 /**

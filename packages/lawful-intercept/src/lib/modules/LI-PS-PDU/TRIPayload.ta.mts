@@ -7,13 +7,9 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { IntegrityCheck, _decode_IntegrityCheck, _encode_IntegrityCheck } from "../LI-PS-PDU/IntegrityCheck.ta.mjs";
-// export { IntegrityCheck, _decode_IntegrityCheck, _encode_IntegrityCheck } from "../LI-PS-PDU/IntegrityCheck.ta.mjs";
 import { OperatorLeaMessage, _decode_OperatorLeaMessage, _encode_OperatorLeaMessage } from "../LI-PS-PDU/OperatorLeaMessage.ta.mjs";
-// export { OperatorLeaMessage, _decode_OperatorLeaMessage, _encode_OperatorLeaMessage } from "../LI-PS-PDU/OperatorLeaMessage.ta.mjs";
 import { OptionRequest, _decode_OptionRequest, _encode_OptionRequest } from "../LI-PS-PDU/OptionRequest.ta.mjs";
-// export { OptionRequest, _decode_OptionRequest, _encode_OptionRequest } from "../LI-PS-PDU/OptionRequest.ta.mjs";
 import { OptionResponse, _decode_OptionResponse, _encode_OptionResponse } from "../LI-PS-PDU/OptionResponse.ta.mjs";
-// export { OptionResponse, _decode_OptionResponse, _encode_OptionResponse } from "../LI-PS-PDU/OptionResponse.ta.mjs";
 
 
 /**

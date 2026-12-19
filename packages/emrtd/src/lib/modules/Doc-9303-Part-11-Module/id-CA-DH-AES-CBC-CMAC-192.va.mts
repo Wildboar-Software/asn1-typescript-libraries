@@ -4,7 +4,6 @@ import {
     type OBJECT_IDENTIFIER
 } from "@wildboar/asn1";
 import { id_CA_DH } from "../Doc-9303-Part-11-Module/id-CA-DH.va.mjs";
-// export { id_CA_DH } from "../Doc-9303-Part-11-Module/id-CA-DH.va.mjs";
 
 
 /**

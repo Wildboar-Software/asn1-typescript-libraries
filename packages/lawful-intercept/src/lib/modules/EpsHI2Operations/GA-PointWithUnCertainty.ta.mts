@@ -8,7 +8,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { GeographicalCoordinates, _decode_GeographicalCoordinates, _encode_GeographicalCoordinates } from "../EpsHI2Operations/GeographicalCoordinates.ta.mjs";
-// export { GeographicalCoordinates, _decode_GeographicalCoordinates, _encode_GeographicalCoordinates } from "../EpsHI2Operations/GeographicalCoordinates.ta.mjs";
 
 
 /**

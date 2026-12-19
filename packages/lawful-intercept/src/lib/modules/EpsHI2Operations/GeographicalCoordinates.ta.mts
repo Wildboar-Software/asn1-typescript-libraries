@@ -8,7 +8,6 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { _decode_GeographicalCoordinates_latitudeSign, _encode_GeographicalCoordinates_latitudeSign, _enum_for_GeographicalCoordinates_latitudeSign, GeographicalCoordinates_latitudeSign } from "../EpsHI2Operations/GeographicalCoordinates-latitudeSign.ta.mjs";
-// export { GeographicalCoordinates_latitudeSign, _enum_for_GeographicalCoordinates_latitudeSign, GeographicalCoordinates_latitudeSign_north /* IMPORTED_LONG_ENUMERATION_ITEM */, north /* IMPORTED_SHORT_ENUMERATION_ITEM */, GeographicalCoordinates_latitudeSign_south /* IMPORTED_LONG_ENUMERATION_ITEM */, south /* IMPORTED_SHORT_ENUMERATION_ITEM */, _decode_GeographicalCoordinates_latitudeSign, _encode_GeographicalCoordinates_latitudeSign } from "../EpsHI2Operations/GeographicalCoordinates-latitudeSign.ta.mjs";
 
 
 /**

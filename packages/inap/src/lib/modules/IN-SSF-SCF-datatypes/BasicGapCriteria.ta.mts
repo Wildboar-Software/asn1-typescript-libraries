@@ -6,13 +6,9 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import { type Digits, _decode_Digits, _encode_Digits } from "../IN-SSF-SCF-datatypes/Digits.ta.mjs";
-// export { Digits, _decode_Digits, _encode_Digits } from "../IN-SSF-SCF-datatypes/Digits.ta.mjs";
 import { GapOnService, _decode_GapOnService, _encode_GapOnService } from "../IN-SSF-SCF-datatypes/GapOnService.ta.mjs";
-// export { GapOnService, _decode_GapOnService, _encode_GapOnService } from "../IN-SSF-SCF-datatypes/GapOnService.ta.mjs";
 import { BasicGapCriteria_calledAddressAndService, _decode_BasicGapCriteria_calledAddressAndService, _encode_BasicGapCriteria_calledAddressAndService } from "../IN-SSF-SCF-datatypes/BasicGapCriteria-calledAddressAndService.ta.mjs";
-// export { BasicGapCriteria_calledAddressAndService, _decode_BasicGapCriteria_calledAddressAndService, _encode_BasicGapCriteria_calledAddressAndService } from "../IN-SSF-SCF-datatypes/BasicGapCriteria-calledAddressAndService.ta.mjs";
 import { BasicGapCriteria_callingAddressAndService, _decode_BasicGapCriteria_callingAddressAndService, _encode_BasicGapCriteria_callingAddressAndService } from "../IN-SSF-SCF-datatypes/BasicGapCriteria-callingAddressAndService.ta.mjs";
-// export { BasicGapCriteria_callingAddressAndService, _decode_BasicGapCriteria_callingAddressAndService, _encode_BasicGapCriteria_callingAddressAndService } from "../IN-SSF-SCF-datatypes/BasicGapCriteria-callingAddressAndService.ta.mjs";
 
 
 /**
