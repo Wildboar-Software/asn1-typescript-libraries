@@ -27,7 +27,7 @@ import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { Buffer } from "node:buffer";
 import {
-    attributeTypesAndValues,
+    decomposeRDN,
     AttributeTypeAndValue,
     rdnSequenceFromStringX520,
     _encode_DistinguishedName,
@@ -881,7 +881,7 @@ export
 const rdn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const str = toText(value, "utf-8");
     return BERElement.fromSet(
-        Array.from(attributeTypesAndValues(str))
+        Array.from(decomposeRDN(str))
             .map((atavstr) => AttributeTypeAndValue
                 .fromParsed(atavstr)
                 .toBER()),
