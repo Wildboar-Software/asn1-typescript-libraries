@@ -209,34 +209,34 @@ export function _encode_CertificatePair(
     if (!_cached_encoder_for_CertificatePair) {
         _cached_encoder_for_CertificatePair = function (
             value: CertificatePair        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.issuedToThisCA === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_Certificate,
-                                      $.DER
-                                  )(value.issuedToThisCA, $.DER),
-                            /* IF_ABSENT  */ value.issuedByThisCA === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_Certificate,
-                                      $.DER
-                                  )(value.issuedByThisCA, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.issuedToThisCA !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_Certificate,
+                    $.DER
+                )(value.issuedToThisCA, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.issuedByThisCA !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Certificate,
+                    $.DER
+                )(value.issuedByThisCA, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertificatePair(value, elGetter);

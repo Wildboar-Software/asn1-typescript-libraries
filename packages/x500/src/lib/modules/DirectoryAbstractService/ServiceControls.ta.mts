@@ -435,102 +435,104 @@ export function _encode_ServiceControls(
     if (!_cached_encoder_for_ServiceControls) {
         _cached_encoder_for_ServiceControls = function (
             value: ServiceControls        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.options === undefined ||
-                            $.deepEq(
-                                value.options,
-                                ServiceControls._default_value_for_options
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_ServiceControlOptions,
-                                      $.BER
-                                  )(value.options, $.BER),
-                            /* IF_DEFAULT */ value.priority === undefined ||
-                            $.deepEq(
-                                value.priority,
-                                ServiceControls._default_value_for_priority
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_ServiceControls_priority,
-                                      $.BER
-                                  )(value.priority, $.BER),
-                            /* IF_ABSENT  */ value.timeLimit === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.timeLimit, $.BER),
-                            /* IF_ABSENT  */ value.sizeLimit === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.sizeLimit, $.BER),
-                            /* IF_ABSENT  */ value.scopeOfReferral === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () =>
-                                          _encode_ServiceControls_scopeOfReferral,
-                                      $.BER
-                                  )(value.scopeOfReferral, $.BER),
-                            /* IF_ABSENT  */ value.attributeSizeLimit ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.attributeSizeLimit, $.BER),
-                            /* IF_ABSENT  */ value.manageDSAITPlaneRef ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      6,
-                                      () =>
-                                          _encode_ServiceControls_manageDSAITPlaneRef,
-                                      $.BER
-                                  )(value.manageDSAITPlaneRef, $.BER),
-                            /* IF_ABSENT  */ value.serviceType === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => $._encodeObjectIdentifier,
-                                      $.BER
-                                  )(value.serviceType, $.BER),
-                            /* IF_ABSENT  */ value.userClass === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.userClass, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                9 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.options !== undefined
+                && !$.deepEq(
+                    value.options,
+                    ServiceControls._default_value_for_options
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_ServiceControlOptions,
+                    $.BER
+                )(value.options, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.priority !== undefined
+                && !$.deepEq(
+                    value.priority,
+                    ServiceControls._default_value_for_priority
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_ServiceControls_priority,
+                    $.BER
+                )(value.priority, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.timeLimit !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.timeLimit, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.sizeLimit !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.sizeLimit, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.scopeOfReferral !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () =>
+                        _encode_ServiceControls_scopeOfReferral,
+                    $.BER
+                )(value.scopeOfReferral, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.attributeSizeLimit !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.attributeSizeLimit, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.manageDSAITPlaneRef !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () =>
+                        _encode_ServiceControls_manageDSAITPlaneRef,
+                    $.BER
+                )(value.manageDSAITPlaneRef, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.serviceType !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    7,
+                    () => $._encodeObjectIdentifier,
+                    $.BER
+                )(value.serviceType, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.userClass !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.userClass, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_ServiceControls(value, elGetter);

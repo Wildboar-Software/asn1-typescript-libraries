@@ -169,20 +169,17 @@ export function _encode_AltName(
     if (!_cached_encoder_for_AltName) {
         _cached_encoder_for_AltName = function (
             value: AltName        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_AltNameType(
-                            value.altnameType,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.altNameValue === undefined
-                            ? undefined
-                            : _encode_GeneralName(value.altNameValue, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_AltNameType(
+                value.altnameType,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.altNameValue !== undefined) {
+                components[componentIndex++] = _encode_GeneralName(value.altNameValue, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AltName(value, elGetter);

@@ -330,46 +330,45 @@ export function _encode_UnitOfReplication(
     if (!_cached_encoder_for_UnitOfReplication) {
         _cached_encoder_for_UnitOfReplication = function (
             value: UnitOfReplication        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_AreaSpecification(
-                            value.area,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_AttributeSelection(
-                            value.attributes,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.knowledge === undefined
-                            ? undefined
-                            : _encode_Knowledge(value.knowledge, $.DER),
-                        /* IF_DEFAULT */ value.subordinates === undefined ||
-                        $.deepEq(
-                            value.subordinates,
-                            UnitOfReplication._default_value_for_subordinates
-                        )
-                            ? undefined
-                            : $._encodeBoolean(value.subordinates, $.DER),
-                        /* IF_ABSENT  */ value.contextSelection === undefined
-                            ? undefined
-                            : _encode_ContextSelection(
-                                  value.contextSelection,
-                                  $.DER
-                              ),
-                        /* IF_ABSENT  */ value.supplyContexts === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  0,
-                                  () =>
-                                      _encode_UnitOfReplication_supplyContexts,
-                                  $.DER
-                              )(value.supplyContexts, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(6);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_AreaSpecification(
+                value.area,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_AttributeSelection(
+                value.attributes,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.knowledge !== undefined) {
+                components[componentIndex++] = _encode_Knowledge(value.knowledge, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.subordinates !== undefined
+                && !$.deepEq(
+                    value.subordinates,
+                    UnitOfReplication._default_value_for_subordinates
+                )
+            ) {
+                components[componentIndex++] = $._encodeBoolean(value.subordinates, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.contextSelection !== undefined) {
+                components[componentIndex++] = _encode_ContextSelection(
+                    value.contextSelection,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.supplyContexts !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        _encode_UnitOfReplication_supplyContexts,
+                    $.DER
+                )(value.supplyContexts, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_UnitOfReplication(value, elGetter);

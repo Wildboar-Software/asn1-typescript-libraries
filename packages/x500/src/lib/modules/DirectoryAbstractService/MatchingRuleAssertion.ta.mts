@@ -266,54 +266,56 @@ export function _encode_MatchingRuleAssertion(
     if (!_cached_encoder_for_MatchingRuleAssertion) {
         _cached_encoder_for_MatchingRuleAssertion = function (
             value: MatchingRuleAssertion        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () =>
-                                    $._encodeSetOf<OBJECT_IDENTIFIER>(
-                                        () => $._encodeObjectIdentifier,
-                                        $.BER
-                                    ),
-                                $.BER
-                            )(value.matchingRule, $.BER),
-                            /* IF_ABSENT  */ value.type_ === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_AttributeType,
-                                      $.BER
-                                  )(value.type_, $.BER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                3,
-                                () => $._encodeAny,
-                                $.BER
-                            )(value.matchValue, $.BER),
-                            /* IF_DEFAULT */ value.dnAttributes === undefined ||
-                            $.deepEq(
-                                value.dnAttributes,
-                                MatchingRuleAssertion._default_value_for_dnAttributes
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.dnAttributes, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () =>
+                    $._encodeSetOf<OBJECT_IDENTIFIER>(
+                        () => $._encodeObjectIdentifier,
+                        $.BER
+                    ),
+                $.BER
+            )(value.matchingRule, $.BER);
+            /* IF_ABSENT  */ if (value.type_ !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_AttributeType,
+                    $.BER
+                )(value.type_, $.BER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                3,
+                () => $._encodeAny,
+                $.BER
+            )(value.matchValue, $.BER);
+            /* IF_DEFAULT */ if (
+                value.dnAttributes !== undefined
+                && !$.deepEq(
+                    value.dnAttributes,
+                    MatchingRuleAssertion._default_value_for_dnAttributes
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.dnAttributes, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_MatchingRuleAssertion(value, elGetter);

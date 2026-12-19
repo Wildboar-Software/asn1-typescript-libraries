@@ -222,33 +222,35 @@ export function _encode_CertUnsubscribeRsp(
     if (!_cached_encoder_for_CertUnsubscribeRsp) {
         _cached_encoder_for_CertUnsubscribeRsp = function (
             value: CertUnsubscribeRsp        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.version === undefined ||
-                            $.deepEq(
-                                value.version,
-                                CertUnsubscribeRsp._default_value_for_version
-                            )
-                                ? undefined
-                                : _encode_CASPversion(value.version, $.DER),
-                            /* REQUIRED   */ _encode_CASPsequence(
-                                value.sequence,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_CertUnsubscribeRsp_result(
-                                value.result,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.version !== undefined
+                && !$.deepEq(
+                    value.version,
+                    CertUnsubscribeRsp._default_value_for_version
+                )
+            ) {
+                components[componentIndex++] = _encode_CASPversion(value.version, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_CASPsequence(
+                value.sequence,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_CertUnsubscribeRsp_result(
+                value.result,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertUnsubscribeRsp(value, elGetter);

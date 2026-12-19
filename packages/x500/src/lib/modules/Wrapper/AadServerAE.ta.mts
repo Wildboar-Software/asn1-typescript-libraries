@@ -335,70 +335,74 @@ export function _encode_AadServerAE(
     if (!_cached_encoder_for_AadServerAE) {
         _cached_encoder_for_AadServerAE = function (
             value: AadServerAE        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.invokeID === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_InvokeID,
-                                      $.DER
-                                  )(value.invokeID, $.DER),
-                            /* REQUIRED   */ _encode_AssoID(
-                                value.assoID,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_TimeStamp(
-                                value.time,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_SequenceNumber(
-                                value.seq,
-                                $.DER
-                            ),
-                            /* IF_DEFAULT */ value.reqRekey === undefined ||
-                            $.deepEq(
-                                value.reqRekey,
-                                AadServerAE._default_value_for_reqRekey
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.reqRekey, $.DER),
-                            /* IF_DEFAULT */ value.changedKey === undefined ||
-                            $.deepEq(
-                                value.changedKey,
-                                AadServerAE._default_value_for_changedKey
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.changedKey, $.DER),
-                            /* IF_ABSENT  */ value.encInvoke === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_AlgoInvoke,
-                                      $.DER
-                                  )(value.encInvoke, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                7 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.invokeID !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_InvokeID,
+                    $.DER
+                )(value.invokeID, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_AssoID(
+                value.assoID,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_TimeStamp(
+                value.time,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_SequenceNumber(
+                value.seq,
+                $.DER
+            );
+            /* IF_DEFAULT */ if (
+                value.reqRekey !== undefined
+                && !$.deepEq(
+                    value.reqRekey,
+                    AadServerAE._default_value_for_reqRekey
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.reqRekey, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.changedKey !== undefined
+                && !$.deepEq(
+                    value.changedKey,
+                    AadServerAE._default_value_for_changedKey
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.changedKey, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.encInvoke !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_AlgoInvoke,
+                    $.DER
+                )(value.encInvoke, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AadServerAE(value, elGetter);

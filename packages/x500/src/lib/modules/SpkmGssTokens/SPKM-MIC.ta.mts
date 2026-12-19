@@ -167,18 +167,16 @@ export function _encode_SPKM_MIC(
         _cached_encoder_for_SPKM_MIC = function (
             value: SPKM_MIC        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Mic_Header(
-                            value.mic_header,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeBitString(
-                            value.int_cksum,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Mic_Header(
+                        value.mic_header,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeBitString(
+                        value.int_cksum,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

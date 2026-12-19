@@ -353,70 +353,77 @@ export function _encode_EntryInformation(
     if (!_cached_encoder_for_EntryInformation) {
         _cached_encoder_for_EntryInformation = function (
             value: EntryInformation        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_Name(value.name, $.BER),
-                            /* IF_DEFAULT */ value.fromEntry === undefined ||
-                            $.deepEq(
-                                value.fromEntry,
-                                EntryInformation._default_value_for_fromEntry
-                            )
-                                ? undefined
-                                : $._encodeBoolean(value.fromEntry, $.BER),
-                            /* IF_ABSENT  */ value.information === undefined
-                                ? undefined
-                                : $._encodeSetOf<EntryInformation_information_Item>(
-                                      () =>
-                                          _encode_EntryInformation_information_Item,
-                                      $.BER
-                                  )(value.information, $.BER),
-                            /* IF_DEFAULT */ value.incompleteEntry ===
-                                undefined ||
-                            $.deepEq(
-                                value.incompleteEntry,
-                                EntryInformation._default_value_for_incompleteEntry
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.incompleteEntry, $.BER),
-                            /* IF_DEFAULT */ value.partialName === undefined ||
-                            $.deepEq(
-                                value.partialName,
-                                EntryInformation._default_value_for_partialName
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.partialName, $.BER),
-                            /* IF_DEFAULT */ value.derivedEntry === undefined ||
-                            $.deepEq(
-                                value.derivedEntry,
-                                EntryInformation._default_value_for_derivedEntry
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.derivedEntry, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                6 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.name, $.BER);
+            /* IF_DEFAULT */ if (
+                value.fromEntry !== undefined
+                && !$.deepEq(
+                    value.fromEntry,
+                    EntryInformation._default_value_for_fromEntry
+                )
+            ) {
+                components[componentIndex++] = $._encodeBoolean(value.fromEntry, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.information !== undefined) {
+                components[componentIndex++] = $._encodeSetOf<EntryInformation_information_Item>(
+                    () =>
+                        _encode_EntryInformation_information_Item,
+                    $.BER
+                )(value.information, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.incompleteEntry !== undefined
+                && !$.deepEq(
+                    value.incompleteEntry,
+                    EntryInformation._default_value_for_incompleteEntry
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.incompleteEntry, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.partialName !== undefined
+                && !$.deepEq(
+                    value.partialName,
+                    EntryInformation._default_value_for_partialName
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.partialName, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.derivedEntry !== undefined
+                && !$.deepEq(
+                    value.derivedEntry,
+                    EntryInformation._default_value_for_derivedEntry
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.derivedEntry, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_EntryInformation(value, elGetter);

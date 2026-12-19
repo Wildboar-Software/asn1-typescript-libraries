@@ -275,39 +275,35 @@ export function _encode_RequestShadowUpdateArgumentData(
             () =>
                 function (
                     value: RequestShadowUpdateArgumentData                ): _Element {
-                    return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat(
-                                [
-                                    /* REQUIRED   */ _encode_AgreementID(
-                                        value.agreementID,
-                                        $.DER
-                                    ),
-                                    /* IF_ABSENT  */ value.lastUpdate ===
-                                    undefined
-                                        ? undefined
-                                        : _encode_Time(value.lastUpdate, $.DER),
-                                    /* REQUIRED   */ _encode_RequestShadowUpdateArgumentData_requestedStrategy(
-                                        value.requestedStrategy,
-                                        $.DER
-                                    ),
-                                    /* IF_ABSENT  */ value.securityParameters ===
-                                    undefined
-                                        ? undefined
-                                        : _encode_SecurityParameters(
-                                              value.securityParameters,
-                                              $.DER
-                                          ),
-                                ],
-                                value._unrecognizedExtensionsList
-                                    ? value._unrecognizedExtensionsList
-                                    : []
-                            )
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
-                            ),
+                    const unrecognizedExtensions = value._unrecognizedExtensionsList;
+                    const components: _Element[] = new Array<_Element>(
+                        4 + (unrecognizedExtensions?.length ?? 0)
+                    );
+                    let componentIndex: number = 0;
+                    /* REQUIRED   */ components[componentIndex++] = _encode_AgreementID(
+                        value.agreementID,
                         $.DER
                     );
+                    /* IF_ABSENT  */ if (value.lastUpdate !== undefined) {
+                        components[componentIndex++] = _encode_Time(value.lastUpdate, $.DER);
+                    }
+                    /* REQUIRED   */ components[componentIndex++] = _encode_RequestShadowUpdateArgumentData_requestedStrategy(
+                        value.requestedStrategy,
+                        $.DER
+                    );
+                    /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                        components[componentIndex++] = _encode_SecurityParameters(
+                            value.securityParameters,
+                            $.DER
+                        );
+                    }
+                    if (unrecognizedExtensions) {
+                        for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                            components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                        }
+                    }
+                    components.length = componentIndex;
+                    return $._encodeSequence(components, $.DER);
                 },
             $.DER
         );

@@ -190,28 +190,28 @@ export function _encode_LdapSyntaxDescription(
     if (!_cached_encoder_for_LdapSyntaxDescription) {
         _cached_encoder_for_LdapSyntaxDescription = function (
             value: LdapSyntaxDescription        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.identifier,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.description === undefined
-                                ? undefined
-                                : _encode_UnboundedDirectoryString(
-                                      value.description,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.identifier,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.description !== undefined) {
+                components[componentIndex++] = _encode_UnboundedDirectoryString(
+                    value.description,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_LdapSyntaxDescription(value, elGetter);

@@ -253,52 +253,53 @@ export function _encode_ChopSpecification(
     if (!_cached_encoder_for_ChopSpecification) {
         _cached_encoder_for_ChopSpecification = function (
             value: ChopSpecification        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.specificExclusions ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSetOf<ChopSpecification_specificExclusions_Item>(
-                                              () =>
-                                                  _encode_ChopSpecification_specificExclusions_Item,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.specificExclusions, $.BER),
-                            /* IF_DEFAULT */ value.minimum === undefined ||
-                            $.deepEq(
-                                value.minimum,
-                                ChopSpecification._default_value_for_minimum
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_BaseDistance,
-                                      $.BER
-                                  )(value.minimum, $.BER),
-                            /* IF_ABSENT  */ value.maximum === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_BaseDistance,
-                                      $.BER
-                                  )(value.maximum, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.specificExclusions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSetOf<ChopSpecification_specificExclusions_Item>(
+                            () =>
+                                _encode_ChopSpecification_specificExclusions_Item,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.specificExclusions, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.minimum !== undefined
+                && !$.deepEq(
+                    value.minimum,
+                    ChopSpecification._default_value_for_minimum
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_BaseDistance,
+                    $.BER
+                )(value.minimum, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.maximum !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_BaseDistance,
+                    $.BER
+                )(value.maximum, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_ChopSpecification(value, elGetter);

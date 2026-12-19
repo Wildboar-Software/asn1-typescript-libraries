@@ -299,29 +299,26 @@ export function _encode_Context_Data(
     if (!_cached_encoder_for_Context_Data) {
         _cached_encoder_for_Context_Data = function (
             value: Context_Data        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.channelId === undefined
-                            ? undefined
-                            : _encode_ChannelId(value.channelId, $.DER),
-                        /* IF_ABSENT  */ value.seq_number === undefined
-                            ? undefined
-                            : $._encodeInteger(value.seq_number, $.DER),
-                        /* REQUIRED   */ _encode_Options(value.options, $.DER),
-                        /* REQUIRED   */ _encode_Conf_Algs(
-                            value.conf_alg,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Intg_Algs(
-                            value.intg_alg,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_OWF_Algs(value.owf_alg, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(6);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.channelId !== undefined) {
+                components[componentIndex++] = _encode_ChannelId(value.channelId, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.seq_number !== undefined) {
+                components[componentIndex++] = $._encodeInteger(value.seq_number, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_Options(value.options, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Conf_Algs(
+                value.conf_alg,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_Intg_Algs(
+                value.intg_alg,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_OWF_Algs(value.owf_alg, $.DER);
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Context_Data(value, elGetter);

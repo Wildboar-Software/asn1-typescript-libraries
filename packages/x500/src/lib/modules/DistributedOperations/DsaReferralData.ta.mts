@@ -323,76 +323,74 @@ export function _encode_DsaReferralData(
     if (!_cached_encoder_for_DsaReferralData) {
         _cached_encoder_for_DsaReferralData = function (
             value: DsaReferralData        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_ContinuationReference,
-                                $.DER
-                            )(value.reference, $.DER),
-                            /* IF_ABSENT  */ value.contextPrefix === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_DistinguishedName,
-                                      $.DER
-                                  )(value.contextPrefix, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      30,
-                                      () => _encode_SecurityParameters,
-                                      $.DER
-                                  )(value.securityParameters, $.DER),
-                            /* IF_ABSENT  */ value.performer === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_DistinguishedName,
-                                      $.DER
-                                  )(value.performer, $.DER),
-                            /* IF_DEFAULT */ value.aliasDereferenced ===
-                                undefined ||
-                            $.deepEq(
-                                value.aliasDereferenced,
-                                DsaReferralData._default_value_for_aliasDereferenced
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.aliasDereferenced, $.DER),
-                            /* IF_ABSENT  */ value.notification === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      27,
-                                      () =>
-                                          $._encodeSequenceOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.notification, $.DER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                6 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_ContinuationReference,
+                $.DER
+            )(value.reference, $.DER);
+            /* IF_ABSENT  */ if (value.contextPrefix !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_DistinguishedName,
+                    $.DER
+                )(value.contextPrefix, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_SecurityParameters,
+                    $.DER
+                )(value.securityParameters, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.performer !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_DistinguishedName,
+                    $.DER
+                )(value.performer, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.aliasDereferenced !== undefined
+                && !$.deepEq(
+                    value.aliasDereferenced,
+                    DsaReferralData._default_value_for_aliasDereferenced
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.aliasDereferenced, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.notification !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    27,
+                    () =>
+                        $._encodeSequenceOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.notification, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_DsaReferralData(value, elGetter);

@@ -555,169 +555,166 @@ export function _encode_ProtectedItems(
     if (!_cached_encoder_for_ProtectedItems) {
         _cached_encoder_for_ProtectedItems = function (
             value: ProtectedItems        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.entry === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => $._encodeNull,
-                                      $.DER
-                                  )(value.entry, $.DER),
-                            /* IF_ABSENT  */ value.allUserAttributeTypes ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeNull,
-                                      $.DER
-                                  )(value.allUserAttributeTypes, $.DER),
-                            /* IF_ABSENT  */ value.attributeType === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSetOf<AttributeType>(
-                                              () => _encode_AttributeType,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.attributeType, $.DER),
-                            /* IF_ABSENT  */ value.allAttributeValues ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () =>
-                                          $._encodeSetOf<AttributeType>(
-                                              () => _encode_AttributeType,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.allAttributeValues, $.DER),
-                            /* IF_ABSENT  */ value.allUserAttributeTypesAndValues ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => $._encodeNull,
-                                      $.DER
-                                  )(
-                                      value.allUserAttributeTypesAndValues,
-                                      $.DER
-                                  ),
-                            /* IF_ABSENT  */ value.attributeValue === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () =>
-                                          $._encodeSetOf<AttributeTypeAndValue>(
-                                              () =>
-                                                  _encode_AttributeTypeAndValue,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.attributeValue, $.DER),
-                            /* IF_ABSENT  */ value.selfValue === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      6,
-                                      () =>
-                                          $._encodeSetOf<AttributeType>(
-                                              () => _encode_AttributeType,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.selfValue, $.DER),
-                            /* IF_ABSENT  */ value.rangeOfValues === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => _encode_Filter,
-                                      $.DER
-                                  )(value.rangeOfValues, $.DER),
-                            /* IF_ABSENT  */ value.maxValueCount === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () =>
-                                          $._encodeSetOf<MaxValueCount>(
-                                              () => _encode_MaxValueCount,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.maxValueCount, $.DER),
-                            /* IF_ABSENT  */ value.maxImmSub === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      9,
-                                      () => $._encodeInteger,
-                                      $.DER
-                                  )(value.maxImmSub, $.DER),
-                            /* IF_ABSENT  */ value.restrictedBy === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      10,
-                                      () =>
-                                          $._encodeSetOf<RestrictedValue>(
-                                              () => _encode_RestrictedValue,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.restrictedBy, $.DER),
-                            /* IF_ABSENT  */ value.contexts === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      11,
-                                      () =>
-                                          $._encodeSetOf<ContextAssertion>(
-                                              () => _encode_ContextAssertion,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.contexts, $.DER),
-                            /* IF_ABSENT  */ value.classes === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      12,
-                                      () => _encode_Refinement,
-                                      $.DER
-                                  )(value.classes, $.DER),
-                            /* IF_ABSENT  */ value.entryMethods === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                    _TagClass.context,
-                                    30,
-                                    () =>
-                                        $._encodeSetOf<OBJECT_IDENTIFIER>(
-                                            () => $._encodeObjectIdentifier,
-                                            $.DER
-                                        ),
-                                    $.DER
-                                )(value.entryMethods, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                14 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.entry !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeNull,
+                    $.DER
+                )(value.entry, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.allUserAttributeTypes !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeNull,
+                    $.DER
+                )(value.allUserAttributeTypes, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.attributeType !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSetOf<AttributeType>(
+                            () => _encode_AttributeType,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.attributeType, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.allAttributeValues !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () =>
+                        $._encodeSetOf<AttributeType>(
+                            () => _encode_AttributeType,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.allAttributeValues, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.allUserAttributeTypesAndValues !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => $._encodeNull,
+                    $.DER
+                )(
+                    value.allUserAttributeTypesAndValues,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.attributeValue !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () =>
+                        $._encodeSetOf<AttributeTypeAndValue>(
+                            () =>
+                                _encode_AttributeTypeAndValue,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.attributeValue, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.selfValue !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () =>
+                        $._encodeSetOf<AttributeType>(
+                            () => _encode_AttributeType,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.selfValue, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.rangeOfValues !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    7,
+                    () => _encode_Filter,
+                    $.DER
+                )(value.rangeOfValues, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.maxValueCount !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () =>
+                        $._encodeSetOf<MaxValueCount>(
+                            () => _encode_MaxValueCount,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.maxValueCount, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.maxImmSub !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    9,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.maxImmSub, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.restrictedBy !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    10,
+                    () =>
+                        $._encodeSetOf<RestrictedValue>(
+                            () => _encode_RestrictedValue,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.restrictedBy, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.contexts !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    11,
+                    () =>
+                        $._encodeSetOf<ContextAssertion>(
+                            () => _encode_ContextAssertion,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.contexts, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.classes !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    12,
+                    () => _encode_Refinement,
+                    $.DER
+                )(value.classes, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.entryMethods !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () =>
+                        $._encodeSetOf<OBJECT_IDENTIFIER>(
+                            () => $._encodeObjectIdentifier,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.entryMethods, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ProtectedItems(value, elGetter);

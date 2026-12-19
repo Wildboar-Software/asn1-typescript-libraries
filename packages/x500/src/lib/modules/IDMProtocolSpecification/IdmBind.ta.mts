@@ -250,44 +250,44 @@ export function _encode_IdmBind(
     if (!_cached_encoder_for_IdmBind) {
         _cached_encoder_for_IdmBind = function (
             value: IdmBind        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.protocolID,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.callingAETitle === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_GeneralName,
-                                      $.DER
-                                  )(value.callingAETitle, $.DER),
-                            /* IF_ABSENT  */ value.calledAETitle === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_GeneralName,
-                                      $.DER
-                                  )(value.calledAETitle, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                2,
-                                () => $._encodeAny,
-                                $.DER
-                            )(value.argument, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.protocolID,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.callingAETitle !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_GeneralName,
+                    $.DER
+                )(value.callingAETitle, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.calledAETitle !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_GeneralName,
+                    $.DER
+                )(value.calledAETitle, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                2,
+                () => $._encodeAny,
+                $.DER
+            )(value.argument, $.DER);
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_IdmBind(value, elGetter);

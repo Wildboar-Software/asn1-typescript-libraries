@@ -490,57 +490,54 @@ export function _encode_Req_contents(
     if (!_cached_encoder_for_Req_contents) {
         _cached_encoder_for_Req_contents = function (
             value: Req_contents        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.tok_id, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.context_id,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeBitString(value.pvno, $.DER),
-                        /* IF_ABSENT  */ value.timestamp === undefined
-                            ? undefined
-                            : $._encodeUTCTime(value.timestamp, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.randSrc,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Name(value.targ_name, $.DER),
-                        /* IF_ABSENT  */ value.src_name === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_Name,
-                                  $.DER
-                              )(value.src_name, $.DER),
-                        /* REQUIRED   */ _encode_Context_Data(
-                            value.req_data,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.validity === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_Validity,
-                                  $.DER
-                              )(value.validity, $.DER),
-                        /* REQUIRED   */ _encode_Key_Estb_Algs(
-                            value.key_estb_set,
-                            $.DER
-                        ),
-                        /* IF_ABSENT  */ value.key_estb_req === undefined
-                            ? undefined
-                            : $._encodeBitString(value.key_estb_req, $.DER),
-                        /* IF_ABSENT  */ value.key_src_bind === undefined
-                            ? undefined
-                            : $._encodeOctetString(value.key_src_bind, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(12);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(value.tok_id, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.context_id,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encodeBitString(value.pvno, $.DER);
+            /* IF_ABSENT  */ if (value.timestamp !== undefined) {
+                components[componentIndex++] = $._encodeUTCTime(value.timestamp, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.randSrc,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.targ_name, $.DER);
+            /* IF_ABSENT  */ if (value.src_name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_Name,
+                    $.DER
+                )(value.src_name, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_Context_Data(
+                value.req_data,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.validity !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Validity,
+                    $.DER
+                )(value.validity, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_Key_Estb_Algs(
+                value.key_estb_set,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.key_estb_req !== undefined) {
+                components[componentIndex++] = $._encodeBitString(value.key_estb_req, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.key_src_bind !== undefined) {
+                components[componentIndex++] = $._encodeOctetString(value.key_src_bind, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Req_contents(value, elGetter);

@@ -178,26 +178,26 @@ export function _encode_Payload23(
     if (!_cached_encoder_for_Payload23) {
         _cached_encoder_for_Payload23 = function (
             value: Payload23        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeOctetString(
-                                value.dhPublicKey,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ $._encodeOctetString(
-                                value.nonce,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeOctetString(
+                value.dhPublicKey,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encodeOctetString(
+                value.nonce,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Payload23(value, elGetter);

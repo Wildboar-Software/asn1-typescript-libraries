@@ -240,42 +240,44 @@ export function _encode_EnhancedGuide(
     if (!_cached_encoder_for_EnhancedGuide) {
         _cached_encoder_for_EnhancedGuide = function (
             value: EnhancedGuide        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => $._encodeObjectIdentifier,
-                                $.DER
-                            )(value.objectClass, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => _encode_Criteria,
-                                $.DER
-                            )(value.criteria, $.DER),
-                            /* IF_DEFAULT */ value.subset === undefined ||
-                            $.deepEq(
-                                value.subset,
-                                EnhancedGuide._default_value_for_subset
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_EnhancedGuide_subset,
-                                      $.DER
-                                  )(value.subset, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => $._encodeObjectIdentifier,
+                $.DER
+            )(value.objectClass, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => _encode_Criteria,
+                $.DER
+            )(value.criteria, $.DER);
+            /* IF_DEFAULT */ if (
+                value.subset !== undefined
+                && !$.deepEq(
+                    value.subset,
+                    EnhancedGuide._default_value_for_subset
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_EnhancedGuide_subset,
+                    $.DER
+                )(value.subset, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_EnhancedGuide(value, elGetter);

@@ -166,15 +166,13 @@ export function _encode_Wrap_Body(
         _cached_encoder_for_Wrap_Body = function (
             value: Wrap_Body        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeBitString(
-                            value.int_cksum,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeBitString(value.data, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodeBitString(
+                        value.int_cksum,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeBitString(value.data, $.DER),
+                ],
                 $.DER
             );
         };

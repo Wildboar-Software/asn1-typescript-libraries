@@ -216,34 +216,33 @@ export function _encode_OperationProgress(
     if (!_cached_encoder_for_OperationProgress) {
         _cached_encoder_for_OperationProgress = function (
             value: OperationProgress        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () =>
-                                    _encode_OperationProgress_nameResolutionPhase,
-                                $.DER
-                            )(value.nameResolutionPhase, $.DER),
-                            /* IF_ABSENT  */ value.nextRDNToBeResolved ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeInteger,
-                                      $.DER
-                                  )(value.nextRDNToBeResolved, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () =>
+                    _encode_OperationProgress_nameResolutionPhase,
+                $.DER
+            )(value.nameResolutionPhase, $.DER);
+            /* IF_ABSENT  */ if (value.nextRDNToBeResolved !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.nextRDNToBeResolved, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_OperationProgress(value, elGetter);

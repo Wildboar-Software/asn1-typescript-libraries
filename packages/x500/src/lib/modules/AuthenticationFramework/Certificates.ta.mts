@@ -186,29 +186,28 @@ export function _encode_Certificates(
     if (!_cached_encoder_for_Certificates) {
         _cached_encoder_for_Certificates = function (
             value: Certificates        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_Certificate(
-                                value.userCertificate,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.certificationPath ===
-                            undefined
-                                ? undefined
-                                : _encode_ForwardCertificationPath(
-                                      value.certificationPath,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_Certificate(
+                value.userCertificate,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.certificationPath !== undefined) {
+                components[componentIndex++] = _encode_ForwardCertificationPath(
+                    value.certificationPath,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Certificates(value, elGetter);

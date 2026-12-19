@@ -258,47 +258,46 @@ export function _encode_RoleSpecCertIdentifier(
     if (!_cached_encoder_for_RoleSpecCertIdentifier) {
         _cached_encoder_for_RoleSpecCertIdentifier = function (
             value: RoleSpecCertIdentifier        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_GeneralName,
-                                $.DER
-                            )(value.roleName, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => _encode_GeneralName,
-                                $.DER
-                            )(value.roleCertIssuer, $.DER),
-                            /* IF_ABSENT  */ value.roleCertSerialNumber ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_CertificateSerialNumber,
-                                      $.DER
-                                  )(value.roleCertSerialNumber, $.DER),
-                            /* IF_ABSENT  */ value.roleCertLocator === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_GeneralNames,
-                                      $.DER
-                                  )(value.roleCertLocator, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_GeneralName,
+                $.DER
+            )(value.roleName, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => _encode_GeneralName,
+                $.DER
+            )(value.roleCertIssuer, $.DER);
+            /* IF_ABSENT  */ if (value.roleCertSerialNumber !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_CertificateSerialNumber,
+                    $.DER
+                )(value.roleCertSerialNumber, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.roleCertLocator !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_GeneralNames,
+                    $.DER
+                )(value.roleCertLocator, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_RoleSpecCertIdentifier(value, elGetter);

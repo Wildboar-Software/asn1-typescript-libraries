@@ -268,45 +268,42 @@ export function _encode_SecurityLabel(
     if (!_cached_encoder_for_SecurityLabel) {
         _cached_encoder_for_SecurityLabel = function (
             value: SecurityLabel        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.security_policy_identifier ===
-                            undefined
-                                ? undefined
-                                : _encode_SecurityPolicyIdentifier(
-                                      value.security_policy_identifier,
-                                      $.DER
-                                  ),
-                            /* IF_ABSENT  */ value.security_classification ===
-                            undefined
-                                ? undefined
-                                : _encode_SecurityClassification(
-                                      value.security_classification,
-                                      $.DER
-                                  ),
-                            /* IF_ABSENT  */ value.privacy_mark === undefined
-                                ? undefined
-                                : _encode_PrivacyMark(
-                                      value.privacy_mark,
-                                      $.DER
-                                  ),
-                            /* IF_ABSENT  */ value.security_categories ===
-                            undefined
-                                ? undefined
-                                : _encode_SecurityCategories(
-                                      value.security_categories,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.security_policy_identifier !== undefined) {
+                components[componentIndex++] = _encode_SecurityPolicyIdentifier(
+                    value.security_policy_identifier,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.security_classification !== undefined) {
+                components[componentIndex++] = _encode_SecurityClassification(
+                    value.security_classification,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.privacy_mark !== undefined) {
+                components[componentIndex++] = _encode_PrivacyMark(
+                    value.privacy_mark,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.security_categories !== undefined) {
+                components[componentIndex++] = _encode_SecurityCategories(
+                    value.security_categories,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_SecurityLabel(value, elGetter);

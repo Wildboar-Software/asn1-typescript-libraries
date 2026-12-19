@@ -417,111 +417,102 @@ export function _encode_AARE_apdu(
             () =>
                 function (
                     value: AARE_apdu                ): _Element {
-                    return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat([
-                                /* IF_DEFAULT */ value.protocol_version ===
-                                    undefined ||
-                                $.deepEq(
-                                    value.protocol_version,
-                                    AARE_apdu._default_value_for_protocol_version
-                                )
-                                    ? undefined
-                                    : $._encode_implicit(
-                                          _TagClass.context,
-                                          0,
-                                          () =>
-                                              _encode_AARE_apdu_protocol_version,
-                                          $.DER
-                                      )(value.protocol_version, $.DER),
-                                /* REQUIRED   */ $._encode_explicit(
-                                    _TagClass.context,
-                                    1,
-                                    () => _encode_Application_context_name,
-                                    $.DER
-                                )(value.application_context_name, $.DER),
-                                /* REQUIRED   */ $._encode_explicit(
-                                    _TagClass.context,
-                                    2,
-                                    () => _encode_Associate_result,
-                                    $.DER
-                                )(value.result, $.DER),
-                                /* REQUIRED   */ $._encode_explicit(
-                                    _TagClass.context,
-                                    3,
-                                    () => _encode_Associate_source_diagnostic,
-                                    $.DER
-                                )(value.result_source_diagnostic, $.DER),
-                                /* IF_ABSENT  */ value.responding_AP_title ===
-                                undefined
-                                    ? undefined
-                                    : $._encode_explicit(
-                                          _TagClass.context,
-                                          4,
-                                          () => _encode_Name,
-                                          $.DER
-                                      )(value.responding_AP_title, $.DER),
-                                /* IF_ABSENT  */ value.responding_AE_qualifier ===
-                                undefined
-                                    ? undefined
-                                    : $._encode_explicit(
-                                          _TagClass.context,
-                                          5,
-                                          () =>
-                                              _encode_RelativeDistinguishedName,
-                                          $.DER
-                                      )(value.responding_AE_qualifier, $.DER),
-                                /* IF_ABSENT  */ value.responding_AP_invocation_identifier ===
-                                undefined
-                                    ? undefined
-                                    : $._encode_explicit(
-                                          _TagClass.context,
-                                          6,
-                                          () =>
-                                              _encode_AP_invocation_identifier,
-                                          $.DER
-                                      )(
-                                          value.responding_AP_invocation_identifier,
-                                          $.DER
-                                      ),
-                                /* IF_ABSENT  */ value.responding_AE_invocation_identifier ===
-                                undefined
-                                    ? undefined
-                                    : $._encode_explicit(
-                                          _TagClass.context,
-                                          7,
-                                          () =>
-                                              _encode_AE_invocation_identifier,
-                                          $.DER
-                                      )(
-                                          value.responding_AE_invocation_identifier,
-                                          $.DER
-                                      ),
-                                /* IF_ABSENT  */ value.implementation_information ===
-                                undefined
-                                    ? undefined
-                                    : $._encode_implicit(
-                                          _TagClass.context,
-                                          29,
-                                          () => _encode_Implementation_data,
-                                          $.DER
-                                      )(
-                                          value.implementation_information,
-                                          $.DER
-                                      ),
-                                /* REQUIRED   */ $._encode_implicit(
-                                    _TagClass.context,
-                                    30,
-                                    () =>
-                                        _encode_Association_informationBindRes,
-                                    $.DER
-                                )(value.user_information, $.DER),
-                            ])
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
-                            ),
+                    const components: _Element[] = new Array<_Element>(10);
+                    let componentIndex: number = 0;
+                    /* IF_DEFAULT */ if (
+                        value.protocol_version !== undefined
+                        && !$.deepEq(
+                            value.protocol_version,
+                            AARE_apdu._default_value_for_protocol_version
+                        )
+                    ) {
+                        components[componentIndex++] = $._encode_implicit(
+                            _TagClass.context,
+                            0,
+                            () =>
+                                _encode_AARE_apdu_protocol_version,
+                            $.DER
+                        )(value.protocol_version, $.DER);
+                    }
+                    /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                        _TagClass.context,
+                        1,
+                        () => _encode_Application_context_name,
                         $.DER
-                    );
+                    )(value.application_context_name, $.DER);
+                    /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                        _TagClass.context,
+                        2,
+                        () => _encode_Associate_result,
+                        $.DER
+                    )(value.result, $.DER);
+                    /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                        _TagClass.context,
+                        3,
+                        () => _encode_Associate_source_diagnostic,
+                        $.DER
+                    )(value.result_source_diagnostic, $.DER);
+                    /* IF_ABSENT  */ if (value.responding_AP_title !== undefined) {
+                        components[componentIndex++] = $._encode_explicit(
+                            _TagClass.context,
+                            4,
+                            () => _encode_Name,
+                            $.DER
+                        )(value.responding_AP_title, $.DER);
+                    }
+                    /* IF_ABSENT  */ if (value.responding_AE_qualifier !== undefined) {
+                        components[componentIndex++] = $._encode_explicit(
+                            _TagClass.context,
+                            5,
+                            () =>
+                                _encode_RelativeDistinguishedName,
+                            $.DER
+                        )(value.responding_AE_qualifier, $.DER);
+                    }
+                    /* IF_ABSENT  */ if (value.responding_AP_invocation_identifier !== undefined) {
+                        components[componentIndex++] = $._encode_explicit(
+                            _TagClass.context,
+                            6,
+                            () =>
+                                _encode_AP_invocation_identifier,
+                            $.DER
+                        )(
+                            value.responding_AP_invocation_identifier,
+                            $.DER
+                        );
+                    }
+                    /* IF_ABSENT  */ if (value.responding_AE_invocation_identifier !== undefined) {
+                        components[componentIndex++] = $._encode_explicit(
+                            _TagClass.context,
+                            7,
+                            () =>
+                                _encode_AE_invocation_identifier,
+                            $.DER
+                        )(
+                            value.responding_AE_invocation_identifier,
+                            $.DER
+                        );
+                    }
+                    /* IF_ABSENT  */ if (value.implementation_information !== undefined) {
+                        components[componentIndex++] = $._encode_implicit(
+                            _TagClass.context,
+                            29,
+                            () => _encode_Implementation_data,
+                            $.DER
+                        )(
+                            value.implementation_information,
+                            $.DER
+                        );
+                    }
+                    /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                        _TagClass.context,
+                        30,
+                        () =>
+                            _encode_Association_informationBindRes,
+                        $.DER
+                    )(value.user_information, $.DER);
+                    components.length = componentIndex;
+                    return $._encodeSequence(components, $.DER);
                 },
             $.DER
         );

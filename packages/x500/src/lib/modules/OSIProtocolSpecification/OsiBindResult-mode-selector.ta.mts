@@ -144,16 +144,14 @@ export function _encode_OsiBindResult_mode_selector(
         _cached_encoder_for_OsiBindResult_mode_selector = function (
             value: OsiBindResult_mode_selector        ): _Element {
             return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            0,
-                            () => $._encodeInteger,
-                            $.DER
-                        )(value.mode_value, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encode_implicit(
+                        _TagClass.context,
+                        0,
+                        () => $._encodeInteger,
+                        $.DER
+                    )(value.mode_value, $.DER),
+                ],
                 $.DER
             );
         };

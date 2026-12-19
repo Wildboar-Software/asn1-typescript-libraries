@@ -278,74 +278,78 @@ export function _encode_RelaxationPolicy(
     if (!_cached_encoder_for_RelaxationPolicy) {
         _cached_encoder_for_RelaxationPolicy = function (
             value: RelaxationPolicy        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.basic === undefined ||
-                            $.deepEq(
-                                value.basic,
-                                RelaxationPolicy._default_value_for_basic
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_MRMapping,
-                                      $.DER
-                                  )(value.basic, $.DER),
-                            /* IF_ABSENT  */ value.tightenings === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSequenceOf<MRMapping>(
-                                              () => _encode_MRMapping,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.tightenings, $.DER),
-                            /* IF_ABSENT  */ value.relaxations === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSequenceOf<MRMapping>(
-                                              () => _encode_MRMapping,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.relaxations, $.DER),
-                            /* IF_ABSENT  */ value.maximum === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeInteger,
-                                      $.DER
-                                  )(value.maximum, $.DER),
-                            /* IF_DEFAULT */ value.minimum === undefined ||
-                            $.deepEq(
-                                value.minimum,
-                                RelaxationPolicy._default_value_for_minimum
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => $._encodeInteger,
-                                      $.DER
-                                  )(value.minimum, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.basic !== undefined
+                && !$.deepEq(
+                    value.basic,
+                    RelaxationPolicy._default_value_for_basic
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_MRMapping,
+                    $.DER
+                )(value.basic, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.tightenings !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSequenceOf<MRMapping>(
+                            () => _encode_MRMapping,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.tightenings, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.relaxations !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSequenceOf<MRMapping>(
+                            () => _encode_MRMapping,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.relaxations, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.maximum !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.maximum, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.minimum !== undefined
+                && !$.deepEq(
+                    value.minimum,
+                    RelaxationPolicy._default_value_for_minimum
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.minimum, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_RelaxationPolicy(value, elGetter);

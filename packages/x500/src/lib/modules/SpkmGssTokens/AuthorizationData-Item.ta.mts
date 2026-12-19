@@ -163,15 +163,13 @@ export function _encode_AuthorizationData_Item(
         _cached_encoder_for_AuthorizationData_Item = function (
             value: AuthorizationData_Item        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.ad_type, $.DER),
-                        /* REQUIRED   */ $._encodeOctetString(
-                            value.ad_data,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodeInteger(value.ad_type, $.DER),
+                    /* REQUIRED   */ $._encodeOctetString(
+                        value.ad_data,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

@@ -167,18 +167,16 @@ export function _encode_SPKM_DEL(
         _cached_encoder_for_SPKM_DEL = function (
             value: SPKM_DEL        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Del_Header(
-                            value.del_header,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeBitString(
-                            value.int_cksum,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Del_Header(
+                        value.del_header,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeBitString(
+                        value.int_cksum,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

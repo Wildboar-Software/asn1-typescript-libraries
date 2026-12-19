@@ -318,51 +318,52 @@ export function _encode_AadServer(
     if (!_cached_encoder_for_AadServer) {
         _cached_encoder_for_AadServer = function (
             value: AadServer        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.invokeID === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_InvokeID,
-                                  $.DER
-                              )(value.invokeID, $.DER),
-                        /* REQUIRED   */ _encode_AssoID(value.assoID, $.DER),
-                        /* REQUIRED   */ _encode_TimeStamp(value.time, $.DER),
-                        /* REQUIRED   */ _encode_SequenceNumber(
-                            value.seq,
-                            $.DER
-                        ),
-                        /* IF_DEFAULT */ value.reqRekey === undefined ||
-                        $.deepEq(
-                            value.reqRekey,
-                            AadServer._default_value_for_reqRekey
-                        )
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => $._encodeBoolean,
-                                  $.DER
-                              )(value.reqRekey, $.DER),
-                        /* IF_DEFAULT */ value.changedKey === undefined ||
-                        $.deepEq(
-                            value.changedKey,
-                            AadServer._default_value_for_changedKey
-                        )
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => $._encodeBoolean,
-                                  $.DER
-                              )(value.changedKey, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(6);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.invokeID !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_InvokeID,
+                    $.DER
+                )(value.invokeID, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_AssoID(value.assoID, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_TimeStamp(value.time, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_SequenceNumber(
+                value.seq,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.reqRekey !== undefined
+                && !$.deepEq(
+                    value.reqRekey,
+                    AadServer._default_value_for_reqRekey
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.reqRekey, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.changedKey !== undefined
+                && !$.deepEq(
+                    value.changedKey,
+                    AadServer._default_value_for_changedKey
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.changedKey, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AadServer(value, elGetter);

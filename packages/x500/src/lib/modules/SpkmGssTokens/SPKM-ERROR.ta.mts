@@ -200,22 +200,20 @@ export function _encode_SPKM_ERROR(
         _cached_encoder_for_SPKM_ERROR = function (
             value: SPKM_ERROR        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_ERROR_TOKEN(
-                            value.errorToken,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                            value.algId,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Integrity(
-                            value.integrity,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_ERROR_TOKEN(
+                        value.errorToken,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_AlgorithmIdentifier(
+                        value.algId,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_Integrity(
+                        value.integrity,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

@@ -555,193 +555,190 @@ export function _encode_SearchRuleDescription(
     if (!_cached_encoder_for_SearchRuleDescription) {
         _cached_encoder_for_SearchRuleDescription = function (
             value: SearchRuleDescription        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeInteger(value.id, $.BER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => $._encodeObjectIdentifier,
-                                $.BER
-                            )(value.dmdId, $.BER),
-                            /* IF_ABSENT  */ value.serviceType === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeObjectIdentifier,
-                                      $.BER
-                                  )(value.serviceType, $.BER),
-                            /* IF_ABSENT  */ value.userClass === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.userClass, $.BER),
-                            /* IF_ABSENT  */ value.inputAttributeTypes ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () =>
-                                          $._encodeSequenceOf<RequestAttribute>(
-                                              () => _encode_RequestAttribute,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.inputAttributeTypes, $.BER),
-                            /* IF_DEFAULT */ value.attributeCombination ===
-                                undefined ||
-                            $.deepEq(
-                                value.attributeCombination,
-                                SearchRuleDescription._default_value_for_attributeCombination
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => _encode_AttributeCombination,
-                                      $.BER
-                                  )(value.attributeCombination, $.BER),
-                            /* IF_ABSENT  */ value.outputAttributeTypes ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () =>
-                                          $._encodeSequenceOf<ResultAttribute>(
-                                              () => _encode_ResultAttribute,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.outputAttributeTypes, $.BER),
-                            /* IF_ABSENT  */ value.defaultControls === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      6,
-                                      () => _encode_ControlOptions,
-                                      $.BER
-                                  )(value.defaultControls, $.BER),
-                            /* IF_ABSENT  */ value.mandatoryControls ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => _encode_ControlOptions,
-                                      $.BER
-                                  )(value.mandatoryControls, $.BER),
-                            /* IF_ABSENT  */ value.searchRuleControls ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () => _encode_ControlOptions,
-                                      $.BER
-                                  )(value.searchRuleControls, $.BER),
-                            /* IF_ABSENT  */ value.familyGrouping === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      9,
-                                      () => _encode_FamilyGrouping,
-                                      $.BER
-                                  )(value.familyGrouping, $.BER),
-                            /* IF_ABSENT  */ value.familyReturn === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      10,
-                                      () => _encode_FamilyReturn,
-                                      $.BER
-                                  )(value.familyReturn, $.BER),
-                            /* IF_ABSENT  */ value.relaxation === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      11,
-                                      () => _encode_RelaxationPolicy,
-                                      $.BER
-                                  )(value.relaxation, $.BER),
-                            /* IF_ABSENT  */ value.additionalControl ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      12,
-                                      () =>
-                                          $._encodeSequenceOf<AttributeType>(
-                                              () => _encode_AttributeType,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.additionalControl, $.BER),
-                            /* IF_DEFAULT */ value.allowedSubset ===
-                                undefined ||
-                            $.deepEq(
-                                value.allowedSubset,
-                                SearchRuleDescription._default_value_for_allowedSubset
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      13,
-                                      () => _encode_AllowedSubset,
-                                      $.BER
-                                  )(value.allowedSubset, $.BER),
-                            /* IF_ABSENT  */ value.imposedSubset === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      14,
-                                      () => _encode_ImposedSubset,
-                                      $.BER
-                                  )(value.imposedSubset, $.BER),
-                            /* IF_ABSENT  */ value.entryLimit === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      15,
-                                      () => _encode_EntryLimit,
-                                      $.BER
-                                  )(value.entryLimit, $.BER),
-                            /* IF_ABSENT  */ value.name === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () =>
-                                          $._encodeSetOf<UnboundedDirectoryString>(
-                                              () =>
-                                                  _encode_UnboundedDirectoryString,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.name, $.BER),
-                            /* IF_ABSENT  */ value.description === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_UnboundedDirectoryString,
-                                      $.BER
-                                  )(value.description, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                19 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(value.id, $.BER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => $._encodeObjectIdentifier,
+                $.BER
+            )(value.dmdId, $.BER);
+            /* IF_ABSENT  */ if (value.serviceType !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeObjectIdentifier,
+                    $.BER
+                )(value.serviceType, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.userClass !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.userClass, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.inputAttributeTypes !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () =>
+                        $._encodeSequenceOf<RequestAttribute>(
+                            () => _encode_RequestAttribute,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.inputAttributeTypes, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.attributeCombination !== undefined
+                && !$.deepEq(
+                    value.attributeCombination,
+                    SearchRuleDescription._default_value_for_attributeCombination
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => _encode_AttributeCombination,
+                    $.BER
+                )(value.attributeCombination, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.outputAttributeTypes !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () =>
+                        $._encodeSequenceOf<ResultAttribute>(
+                            () => _encode_ResultAttribute,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.outputAttributeTypes, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.defaultControls !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () => _encode_ControlOptions,
+                    $.BER
+                )(value.defaultControls, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.mandatoryControls !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    7,
+                    () => _encode_ControlOptions,
+                    $.BER
+                )(value.mandatoryControls, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.searchRuleControls !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () => _encode_ControlOptions,
+                    $.BER
+                )(value.searchRuleControls, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.familyGrouping !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    9,
+                    () => _encode_FamilyGrouping,
+                    $.BER
+                )(value.familyGrouping, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.familyReturn !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    10,
+                    () => _encode_FamilyReturn,
+                    $.BER
+                )(value.familyReturn, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.relaxation !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    11,
+                    () => _encode_RelaxationPolicy,
+                    $.BER
+                )(value.relaxation, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.additionalControl !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    12,
+                    () =>
+                        $._encodeSequenceOf<AttributeType>(
+                            () => _encode_AttributeType,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.additionalControl, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.allowedSubset !== undefined
+                && !$.deepEq(
+                    value.allowedSubset,
+                    SearchRuleDescription._default_value_for_allowedSubset
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    13,
+                    () => _encode_AllowedSubset,
+                    $.BER
+                )(value.allowedSubset, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.imposedSubset !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    14,
+                    () => _encode_ImposedSubset,
+                    $.BER
+                )(value.imposedSubset, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.entryLimit !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    15,
+                    () => _encode_EntryLimit,
+                    $.BER
+                )(value.entryLimit, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () =>
+                        $._encodeSetOf<UnboundedDirectoryString>(
+                            () =>
+                                _encode_UnboundedDirectoryString,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.name, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.description !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_UnboundedDirectoryString,
+                    $.BER
+                )(value.description, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_SearchRuleDescription(value, elGetter);

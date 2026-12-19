@@ -329,51 +329,48 @@ export function _encode_CertificateListContent(
     if (!_cached_encoder_for_CertificateListContent) {
         _cached_encoder_for_CertificateListContent = function (
             value: CertificateListContent        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.version === undefined
-                                ? undefined
-                                : _encode_Version(value.version, $.DER),
-                            /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                                value.signature,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_Name(value.issuer, $.DER),
-                            /* REQUIRED   */ _encode_Time(
-                                value.thisUpdate,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.nextUpdate === undefined
-                                ? undefined
-                                : _encode_Time(value.nextUpdate, $.DER),
-                            /* IF_ABSENT  */ value.revokedCertificates ===
-                            undefined
-                                ? undefined
-                                : $._encodeSequenceOf<CertificateListContent_revokedCertificates_Item>(
-                                      () =>
-                                          _encode_CertificateListContent_revokedCertificates_Item,
-                                      $.DER
-                                  )(value.revokedCertificates, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_ABSENT  */ value.crlExtensions === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_Extensions,
-                                      $.DER
-                                  )(value.crlExtensions, $.DER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                7 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.version !== undefined) {
+                components[componentIndex++] = _encode_Version(value.version, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_AlgorithmIdentifier(
+                value.signature,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.issuer, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Time(
+                value.thisUpdate,
+                $.DER
+            );
+            /* IF_ABSENT  */ if (value.nextUpdate !== undefined) {
+                components[componentIndex++] = _encode_Time(value.nextUpdate, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.revokedCertificates !== undefined) {
+                components[componentIndex++] = $._encodeSequenceOf<CertificateListContent_revokedCertificates_Item>(
+                    () =>
+                        _encode_CertificateListContent_revokedCertificates_Item,
+                    $.DER
+                )(value.revokedCertificates, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_ABSENT  */ if (value.crlExtensions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_Extensions,
+                    $.DER
+                )(value.crlExtensions, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertificateListContent(value, elGetter);

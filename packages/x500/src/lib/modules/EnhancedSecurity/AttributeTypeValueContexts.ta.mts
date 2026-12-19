@@ -206,29 +206,29 @@ export function _encode_AttributeTypeValueContexts(
     if (!_cached_encoder_for_AttributeTypeValueContexts) {
         _cached_encoder_for_AttributeTypeValueContexts = function (
             value: AttributeTypeValueContexts        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.type_,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ $._encodeAny(value.value, $.DER),
-                            /* IF_ABSENT  */ value.contextList === undefined
-                                ? undefined
-                                : $._encodeSetOf<Context>(
-                                      () => _encode_Context,
-                                      $.DER
-                                  )(value.contextList, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.type_,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encodeAny(value.value, $.DER);
+            /* IF_ABSENT  */ if (value.contextList !== undefined) {
+                components[componentIndex++] = $._encodeSetOf<Context>(
+                    () => _encode_Context,
+                    $.DER
+                )(value.contextList, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AttributeTypeValueContexts(value, elGetter);

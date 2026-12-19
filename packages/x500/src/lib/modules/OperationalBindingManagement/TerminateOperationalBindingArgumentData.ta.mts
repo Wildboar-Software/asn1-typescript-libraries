@@ -282,53 +282,52 @@ export function _encode_TerminateOperationalBindingArgumentData(
     if (!_cached_encoder_for_TerminateOperationalBindingArgumentData) {
         _cached_encoder_for_TerminateOperationalBindingArgumentData = function (
             value: TerminateOperationalBindingArgumentData        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => $._encodeObjectIdentifier,
-                                $.DER
-                            )(value.bindingType, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => _encode_OperationalBindingID,
-                                $.DER
-                            )(value.bindingID, $.DER),
-                            /* IF_ABSENT  */ value.initiator === undefined
-                                ? undefined
-                                : _encode_TerminateOperationalBindingArgumentData_initiator(
-                                      value.initiator,
-                                      $.DER
-                                  ),
-                            /* IF_ABSENT  */ value.terminateAt === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => _encode_Time,
-                                      $.DER
-                                  )(value.terminateAt, $.DER),
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      6,
-                                      () => _encode_SecurityParameters,
-                                      $.DER
-                                  )(value.securityParameters, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => $._encodeObjectIdentifier,
+                $.DER
+            )(value.bindingType, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => _encode_OperationalBindingID,
+                $.DER
+            )(value.bindingID, $.DER);
+            /* IF_ABSENT  */ if (value.initiator !== undefined) {
+                components[componentIndex++] = _encode_TerminateOperationalBindingArgumentData_initiator(
+                    value.initiator,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.terminateAt !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () => _encode_Time,
+                    $.DER
+                )(value.terminateAt, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () => _encode_SecurityParameters,
+                    $.DER
+                )(value.securityParameters, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_TerminateOperationalBindingArgumentData(

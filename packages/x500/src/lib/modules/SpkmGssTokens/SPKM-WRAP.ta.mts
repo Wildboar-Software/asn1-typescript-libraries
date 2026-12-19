@@ -171,18 +171,16 @@ export function _encode_SPKM_WRAP(
         _cached_encoder_for_SPKM_WRAP = function (
             value: SPKM_WRAP        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Wrap_Header(
-                            value.wrap_header,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Wrap_Body(
-                            value.wrap_body,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Wrap_Header(
+                        value.wrap_header,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_Wrap_Body(
+                        value.wrap_body,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

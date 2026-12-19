@@ -279,44 +279,42 @@ export function _encode_AuthorityKeyIdentifier(
     if (!_cached_encoder_for_AuthorityKeyIdentifier) {
         _cached_encoder_for_AuthorityKeyIdentifier = function (
             value: AuthorityKeyIdentifier        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.keyIdentifier === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_KeyIdentifier,
-                                      $.DER
-                                  )(value.keyIdentifier, $.DER),
-                            /* IF_ABSENT  */ value.authorityCertIssuer ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_GeneralNames,
-                                      $.DER
-                                  )(value.authorityCertIssuer, $.DER),
-                            /* IF_ABSENT  */ value.authorityCertSerialNumber ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_CertificateSerialNumber,
-                                      $.DER
-                                  )(value.authorityCertSerialNumber, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.keyIdentifier !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_KeyIdentifier,
+                    $.DER
+                )(value.keyIdentifier, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.authorityCertIssuer !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_GeneralNames,
+                    $.DER
+                )(value.authorityCertIssuer, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.authorityCertSerialNumber !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_CertificateSerialNumber,
+                    $.DER
+                )(value.authorityCertSerialNumber, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AuthorityKeyIdentifier(value, elGetter);

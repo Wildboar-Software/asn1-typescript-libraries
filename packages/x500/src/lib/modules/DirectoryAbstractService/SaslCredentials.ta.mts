@@ -234,44 +234,46 @@ export function _encode_SaslCredentials(
     if (!_cached_encoder_for_SaslCredentials) {
         _cached_encoder_for_SaslCredentials = function (
             value: SaslCredentials        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_DirectoryString,
-                                $.BER
-                            )(value.mechanism, $.BER),
-                            /* IF_ABSENT  */ value.credentials === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeOctetString,
-                                      $.BER
-                                  )(value.credentials, $.BER),
-                            /* IF_DEFAULT */ value.saslAbort === undefined ||
-                            $.deepEq(
-                                value.saslAbort,
-                                SaslCredentials._default_value_for_saslAbort
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.saslAbort, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_DirectoryString,
+                $.BER
+            )(value.mechanism, $.BER);
+            /* IF_ABSENT  */ if (value.credentials !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeOctetString,
+                    $.BER
+                )(value.credentials, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.saslAbort !== undefined
+                && !$.deepEq(
+                    value.saslAbort,
+                    SaslCredentials._default_value_for_saslAbort
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.saslAbort, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_SaslCredentials(value, elGetter);

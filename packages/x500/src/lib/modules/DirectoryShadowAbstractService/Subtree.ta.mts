@@ -225,31 +225,31 @@ export function _encode_Subtree(
     if (!_cached_encoder_for_Subtree) {
         _cached_encoder_for_Subtree = function (
             value: Subtree        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_RelativeDistinguishedName(
-                                value.rdn,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.sDSE === undefined
-                                ? undefined
-                                : _encode_SDSEContent(value.sDSE, $.DER),
-                            /* IF_ABSENT  */ value.subtree === undefined
-                                ? undefined
-                                : $._encodeSetOf<Subtree>(
-                                      () => _encode_Subtree,
-                                      $.DER
-                                  )(value.subtree, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_RelativeDistinguishedName(
+                value.rdn,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.sDSE !== undefined) {
+                components[componentIndex++] = _encode_SDSEContent(value.sDSE, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subtree !== undefined) {
+                components[componentIndex++] = $._encodeSetOf<Subtree>(
+                    () => _encode_Subtree,
+                    $.DER
+                )(value.subtree, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Subtree(value, elGetter);

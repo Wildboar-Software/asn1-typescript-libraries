@@ -166,20 +166,18 @@ export function _encode_ARU_PPDU_normal_mode_parameters(
         _cached_encoder_for_ARU_PPDU_normal_mode_parameters = function (
             value: ARU_PPDU_normal_mode_parameters        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            0,
-                            () => _encode_Presentation_context_identifier_list,
-                            $.DER
-                        )(value.presentation_context_identifier_list, $.DER),
-                        /* REQUIRED   */ _encode_ARU_PPDU_normal_mode_parameters_user_data(
-                            value.user_data,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encode_implicit(
+                        _TagClass.context,
+                        0,
+                        () => _encode_Presentation_context_identifier_list,
+                        $.DER
+                    )(value.presentation_context_identifier_list, $.DER),
+                    /* REQUIRED   */ _encode_ARU_PPDU_normal_mode_parameters_user_data(
+                        value.user_data,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

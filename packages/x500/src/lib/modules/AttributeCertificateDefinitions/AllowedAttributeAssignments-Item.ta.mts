@@ -188,35 +188,35 @@ export function _encode_AllowedAttributeAssignments_Item(
     if (!_cached_encoder_for_AllowedAttributeAssignments_Item) {
         _cached_encoder_for_AllowedAttributeAssignments_Item = function (
             value: AllowedAttributeAssignments_Item        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_implicit(
-                                _TagClass.context,
-                                0,
-                                () =>
-                                    $._encodeSetOf<AllowedAttributeAssignments_Item_attributes_Item>(
-                                        () =>
-                                            _encode_AllowedAttributeAssignments_Item_attributes_Item,
-                                        $.DER
-                                    ),
-                                $.DER
-                            )(value.attributes, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                1,
-                                () => _encode_GeneralName,
-                                $.DER
-                            )(value.holderDomain, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                0,
+                () =>
+                    $._encodeSetOf<AllowedAttributeAssignments_Item_attributes_Item>(
+                        () =>
+                            _encode_AllowedAttributeAssignments_Item_attributes_Item,
+                        $.DER
+                    ),
+                $.DER
+            )(value.attributes, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                1,
+                () => _encode_GeneralName,
+                $.DER
+            )(value.holderDomain, $.DER);
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AllowedAttributeAssignments_Item(

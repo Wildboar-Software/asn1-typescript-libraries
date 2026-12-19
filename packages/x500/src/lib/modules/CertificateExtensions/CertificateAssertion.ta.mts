@@ -506,126 +506,122 @@ export function _encode_CertificateAssertion(
     if (!_cached_encoder_for_CertificateAssertion) {
         _cached_encoder_for_CertificateAssertion = function (
             value: CertificateAssertion        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.serialNumber === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_CertificateSerialNumber,
-                                      $.DER
-                                  )(value.serialNumber, $.DER),
-                            /* IF_ABSENT  */ value.issuer === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_Name,
-                                      $.DER
-                                  )(value.issuer, $.DER),
-                            /* IF_ABSENT  */ value.subjectKeyIdentifier ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_SubjectKeyIdentifier,
-                                      $.DER
-                                  )(value.subjectKeyIdentifier, $.DER),
-                            /* IF_ABSENT  */ value.authorityKeyIdentifier ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_AuthorityKeyIdentifier,
-                                      $.DER
-                                  )(value.authorityKeyIdentifier, $.DER),
-                            /* IF_ABSENT  */ value.certificateValid ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => _encode_Time,
-                                      $.DER
-                                  )(value.certificateValid, $.DER),
-                            /* IF_ABSENT  */ value.privateKeyValid === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => $._encodeGeneralizedTime,
-                                      $.DER
-                                  )(value.privateKeyValid, $.DER),
-                            /* IF_ABSENT  */ value.subjectPublicKeyAlgID ===
-                            undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      6,
-                                      () => $._encodeObjectIdentifier,
-                                      $.DER
-                                  )(value.subjectPublicKeyAlgID, $.DER),
-                            /* IF_ABSENT  */ value.keyUsage === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => _encode_KeyUsage,
-                                      $.DER
-                                  )(value.keyUsage, $.DER),
-                            /* IF_ABSENT  */ value.subjectAltName === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () => _encode_AltNameType,
-                                      $.DER
-                                  )(value.subjectAltName, $.DER),
-                            /* IF_ABSENT  */ value.policy === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      9,
-                                      () => _encode_CertPolicySet,
-                                      $.DER
-                                  )(value.policy, $.DER),
-                            /* IF_ABSENT  */ value.pathToName === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      10,
-                                      () => _encode_Name,
-                                      $.DER
-                                  )(value.pathToName, $.DER),
-                            /* IF_ABSENT  */ value.subject === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      11,
-                                      () => _encode_Name,
-                                      $.DER
-                                  )(value.subject, $.DER),
-                            /* IF_ABSENT  */ value.nameConstraints === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      12,
-                                      () => _encode_NameConstraintsSyntax,
-                                      $.DER
-                                  )(value.nameConstraints, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                13 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.serialNumber !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_CertificateSerialNumber,
+                    $.DER
+                )(value.serialNumber, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.issuer !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Name,
+                    $.DER
+                )(value.issuer, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subjectKeyIdentifier !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_SubjectKeyIdentifier,
+                    $.DER
+                )(value.subjectKeyIdentifier, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.authorityKeyIdentifier !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_AuthorityKeyIdentifier,
+                    $.DER
+                )(value.authorityKeyIdentifier, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.certificateValid !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => _encode_Time,
+                    $.DER
+                )(value.certificateValid, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.privateKeyValid !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    5,
+                    () => $._encodeGeneralizedTime,
+                    $.DER
+                )(value.privateKeyValid, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subjectPublicKeyAlgID !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    6,
+                    () => $._encodeObjectIdentifier,
+                    $.DER
+                )(value.subjectPublicKeyAlgID, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.keyUsage !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    7,
+                    () => _encode_KeyUsage,
+                    $.DER
+                )(value.keyUsage, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subjectAltName !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () => _encode_AltNameType,
+                    $.DER
+                )(value.subjectAltName, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.policy !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    9,
+                    () => _encode_CertPolicySet,
+                    $.DER
+                )(value.policy, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.pathToName !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    10,
+                    () => _encode_Name,
+                    $.DER
+                )(value.pathToName, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subject !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    11,
+                    () => _encode_Name,
+                    $.DER
+                )(value.subject, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.nameConstraints !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    12,
+                    () => _encode_NameConstraintsSyntax,
+                    $.DER
+                )(value.nameConstraints, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertificateAssertion(value, elGetter);

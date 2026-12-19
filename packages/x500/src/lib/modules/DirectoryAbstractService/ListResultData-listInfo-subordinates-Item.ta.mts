@@ -239,46 +239,50 @@ export function _encode_ListResultData_listInfo_subordinates_Item(
     if (!_cached_encoder_for_ListResultData_listInfo_subordinates_Item) {
         _cached_encoder_for_ListResultData_listInfo_subordinates_Item = function (
             value: ListResultData_listInfo_subordinates_Item        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_RelativeDistinguishedName(
-                                value.rdn,
-                                $.BER
-                            ),
-                            /* IF_DEFAULT */ value.aliasEntry === undefined ||
-                            $.deepEq(
-                                value.aliasEntry,
-                                ListResultData_listInfo_subordinates_Item._default_value_for_aliasEntry
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.aliasEntry, $.BER),
-                            /* IF_DEFAULT */ value.fromEntry === undefined ||
-                            $.deepEq(
-                                value.fromEntry,
-                                ListResultData_listInfo_subordinates_Item._default_value_for_fromEntry
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.fromEntry, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_RelativeDistinguishedName(
+                value.rdn,
                 $.BER
             );
+            /* IF_DEFAULT */ if (
+                value.aliasEntry !== undefined
+                && !$.deepEq(
+                    value.aliasEntry,
+                    ListResultData_listInfo_subordinates_Item._default_value_for_aliasEntry
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.aliasEntry, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.fromEntry !== undefined
+                && !$.deepEq(
+                    value.fromEntry,
+                    ListResultData_listInfo_subordinates_Item._default_value_for_fromEntry
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.fromEntry, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_ListResultData_listInfo_subordinates_Item(

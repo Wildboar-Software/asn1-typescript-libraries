@@ -259,56 +259,56 @@ export function _encode_Vertex(value: Vertex, elGetter: $.ASN1Encoder<Vertex>): 
     if (!_cached_encoder_for_Vertex) {
         _cached_encoder_for_Vertex = function (
             value: Vertex        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_RelativeDistinguishedName,
-                                $.DER
-                            )(value.rdn, $.DER),
-                            /* IF_ABSENT  */ value.admPointInfo === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSetOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.admPointInfo, $.DER),
-                            /* IF_ABSENT  */ value.subentries === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSetOf<SubentryInfo>(
-                                              () => _encode_SubentryInfo,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.subentries, $.DER),
-                            /* IF_ABSENT  */ value.accessPoints === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => _encode_MasterAndShadowAccessPoints,
-                                      $.DER
-                                  )(value.accessPoints, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_RelativeDistinguishedName,
+                $.DER
+            )(value.rdn, $.DER);
+            /* IF_ABSENT  */ if (value.admPointInfo !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSetOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.admPointInfo, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subentries !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSetOf<SubentryInfo>(
+                            () => _encode_SubentryInfo,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.subentries, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.accessPoints !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_MasterAndShadowAccessPoints,
+                    $.DER
+                )(value.accessPoints, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_Vertex(value, elGetter);

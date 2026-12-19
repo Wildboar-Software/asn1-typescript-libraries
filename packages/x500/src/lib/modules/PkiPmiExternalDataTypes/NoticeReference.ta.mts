@@ -158,18 +158,16 @@ export function _encode_NoticeReference(
         _cached_encoder_for_NoticeReference = function (
             value: NoticeReference        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_DisplayText(
-                            value.organization,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeSequenceOf<INTEGER>(
-                            () => $._encodeInteger,
-                            $.DER
-                        )(value.noticeNumbers, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_DisplayText(
+                        value.organization,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeSequenceOf<INTEGER>(
+                        () => $._encodeInteger,
+                        $.DER
+                    )(value.noticeNumbers, $.DER),
+                ],
                 $.DER
             );
         };

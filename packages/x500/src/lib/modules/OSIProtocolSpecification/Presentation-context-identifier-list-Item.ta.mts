@@ -170,18 +170,16 @@ export function _encode_Presentation_context_identifier_list_Item(
         _cached_encoder_for_Presentation_context_identifier_list_Item = function (
             value: Presentation_context_identifier_list_Item        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Presentation_context_identifier(
-                            value.presentation_context_identifier,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Transfer_syntax_name(
-                            value.transfer_syntax_name,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Presentation_context_identifier(
+                        value.presentation_context_identifier,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_Transfer_syntax_name(
+                        value.transfer_syntax_name,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

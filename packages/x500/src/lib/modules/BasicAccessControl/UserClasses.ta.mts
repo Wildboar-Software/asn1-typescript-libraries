@@ -295,71 +295,71 @@ export function _encode_UserClasses(
     if (!_cached_encoder_for_UserClasses) {
         _cached_encoder_for_UserClasses = function (
             value: UserClasses        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.allUsers === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => $._encodeNull,
-                                      $.DER
-                                  )(value.allUsers, $.DER),
-                            /* IF_ABSENT  */ value.thisEntry === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeNull,
-                                      $.DER
-                                  )(value.thisEntry, $.DER),
-                            /* IF_ABSENT  */ value.name === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () =>
-                                          $._encodeSetOf<NameAndOptionalUID>(
-                                              () => _encode_NameAndOptionalUID,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.name, $.DER),
-                            /* IF_ABSENT  */ value.userGroup === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () =>
-                                          $._encodeSetOf<NameAndOptionalUID>(
-                                              () => _encode_NameAndOptionalUID,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.userGroup, $.DER),
-                            /* IF_ABSENT  */ value.subtree === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () =>
-                                          $._encodeSetOf<SubtreeSpecification>(
-                                              () =>
-                                                  _encode_SubtreeSpecification,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.subtree, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                5 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.allUsers !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => $._encodeNull,
+                    $.DER
+                )(value.allUsers, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.thisEntry !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeNull,
+                    $.DER
+                )(value.thisEntry, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.name !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () =>
+                        $._encodeSetOf<NameAndOptionalUID>(
+                            () => _encode_NameAndOptionalUID,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.name, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.userGroup !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () =>
+                        $._encodeSetOf<NameAndOptionalUID>(
+                            () => _encode_NameAndOptionalUID,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.userGroup, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.subtree !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () =>
+                        $._encodeSetOf<SubtreeSpecification>(
+                            () =>
+                                _encode_SubtreeSpecification,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.subtree, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_UserClasses(value, elGetter);

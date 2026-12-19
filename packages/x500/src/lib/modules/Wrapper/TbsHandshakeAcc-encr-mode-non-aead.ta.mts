@@ -172,27 +172,24 @@ export function _encode_TbsHandshakeAcc_encr_mode_non_aead(
     if (!_cached_encoder_for_TbsHandshakeAcc_encr_mode_non_aead) {
         _cached_encoder_for_TbsHandshakeAcc_encr_mode_non_aead = function (
             value: TbsHandshakeAcc_encr_mode_non_aead        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.encr === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_AlgorithmIdentifier,
-                                  $.DER
-                              )(value.encr, $.DER),
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            1,
-                            () => _encode_AlgorithmIdentifier,
-                            $.DER
-                        )(value.icvAlgID, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.encr !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_AlgorithmIdentifier,
+                    $.DER
+                )(value.encr, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                1,
+                () => _encode_AlgorithmIdentifier,
                 $.DER
-            );
+            )(value.icvAlgID, $.DER);
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_TbsHandshakeAcc_encr_mode_non_aead(

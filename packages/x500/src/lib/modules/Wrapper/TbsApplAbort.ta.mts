@@ -278,42 +278,42 @@ export function _encode_TbsApplAbort(
     if (!_cached_encoder_for_TbsApplAbort) {
         _cached_encoder_for_TbsApplAbort = function (
             value: TbsApplAbort        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                                value.sigAlg,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_AssoID(
-                                value.assoID,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_TimeStamp(
-                                value.time,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_DER_PkiPath(
-                                value.pkiPath,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_SequenceNumber(
-                                value.seq,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_WrappedProt(
-                                value.applData,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                6 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_AlgorithmIdentifier(
+                value.sigAlg,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_AssoID(
+                value.assoID,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_TimeStamp(
+                value.time,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_DER_PkiPath(
+                value.pkiPath,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_SequenceNumber(
+                value.seq,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_WrappedProt(
+                value.applData,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_TbsApplAbort(value, elGetter);

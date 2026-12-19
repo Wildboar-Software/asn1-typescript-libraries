@@ -255,37 +255,36 @@ export function _encode_DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1(
     ) {
         _cached_encoder_for_DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1 = function (
             value: DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_DEFAULT */ value.versions === undefined ||
-                        $.deepEq(
-                            value.versions,
-                            DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1._default_value_for_versions
-                        )
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_Versions,
-                                  $.BER
-                              )(value.versions, $.BER),
-                        /* REQUIRED   */ _encode_DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1_error(
-                            value.error,
-                            $.BER
-                        ),
-                        /* IF_ABSENT  */ value.securityParameters === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  30,
-                                  () => _encode_SecurityParameters,
-                                  $.BER
-                              )(value.securityParameters, $.BER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.versions !== undefined
+                && !$.deepEq(
+                    value.versions,
+                    DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1._default_value_for_versions
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_Versions,
+                    $.BER
+                )(value.versions, $.BER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1_error(
+                value.error,
                 $.BER
             );
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_SecurityParameters,
+                    $.BER
+                )(value.securityParameters, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_DirectoryBindError_OPTIONALLY_PROTECTED_Parameter1(

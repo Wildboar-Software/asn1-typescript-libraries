@@ -269,61 +269,58 @@ export function _encode_OsiBindError_normal_mode_parameters(
     if (!_cached_encoder_for_OsiBindError_normal_mode_parameters) {
         _cached_encoder_for_OsiBindError_normal_mode_parameters = function (
             value: OsiBindError_normal_mode_parameters        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_DEFAULT */ value.protocol_version === undefined ||
-                        $.deepEq(
-                            value.protocol_version,
-                            OsiBindError_normal_mode_parameters._default_value_for_protocol_version
-                        )
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () =>
-                                      _encode_OsiBindError_normal_mode_parameters_protocol_version,
-                                  $.DER
-                              )(value.protocol_version, $.DER),
-                        /* IF_ABSENT  */ value.responding_presentation_selector ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  3,
-                                  () => _encode_Presentation_selector,
-                                  $.DER
-                              )(value.responding_presentation_selector, $.DER),
-                        /* IF_ABSENT  */ value.presentation_context_definition_result_list ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  5,
-                                  () => _encode_Result_list,
-                                  $.DER
-                              )(
-                                  value.presentation_context_definition_result_list,
-                                  $.DER
-                              ),
-                        /* IF_ABSENT  */ value.provider_reason === undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  10,
-                                  () => _encode_Provider_reason,
-                                  $.DER
-                              )(value.provider_reason, $.DER),
-                        /* IF_ABSENT  */ value.user_data === undefined
-                            ? undefined
-                            : _encode_OsiBindError_normal_mode_parameters_user_data(
-                                  value.user_data,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(5);
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.protocol_version !== undefined
+                && !$.deepEq(
+                    value.protocol_version,
+                    OsiBindError_normal_mode_parameters._default_value_for_protocol_version
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        _encode_OsiBindError_normal_mode_parameters_protocol_version,
+                    $.DER
+                )(value.protocol_version, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.responding_presentation_selector !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    3,
+                    () => _encode_Presentation_selector,
+                    $.DER
+                )(value.responding_presentation_selector, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.presentation_context_definition_result_list !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    5,
+                    () => _encode_Result_list,
+                    $.DER
+                )(
+                    value.presentation_context_definition_result_list,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.provider_reason !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    10,
+                    () => _encode_Provider_reason,
+                    $.DER
+                )(value.provider_reason, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.user_data !== undefined) {
+                components[componentIndex++] = _encode_OsiBindError_normal_mode_parameters_user_data(
+                    value.user_data,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_OsiBindError_normal_mode_parameters(

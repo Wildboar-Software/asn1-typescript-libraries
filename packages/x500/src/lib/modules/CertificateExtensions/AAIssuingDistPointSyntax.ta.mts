@@ -343,86 +343,90 @@ export function _encode_AAIssuingDistPointSyntax(
     if (!_cached_encoder_for_AAIssuingDistPointSyntax) {
         _cached_encoder_for_AAIssuingDistPointSyntax = function (
             value: AAIssuingDistPointSyntax        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.distributionPoint ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_DistributionPointName,
-                                      $.DER
-                                  )(value.distributionPoint, $.DER),
-                            /* IF_ABSENT  */ value.onlySomeReasons === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_ReasonFlags,
-                                      $.DER
-                                  )(value.onlySomeReasons, $.DER),
-                            /* IF_DEFAULT */ value.indirectCRL === undefined ||
-                            $.deepEq(
-                                value.indirectCRL,
-                                AAIssuingDistPointSyntax._default_value_for_indirectCRL
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.indirectCRL, $.DER),
-                            /* IF_DEFAULT */ value.containsUserAttributeCerts ===
-                                undefined ||
-                            $.deepEq(
-                                value.containsUserAttributeCerts,
-                                AAIssuingDistPointSyntax._default_value_for_containsUserAttributeCerts
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.containsUserAttributeCerts, $.DER),
-                            /* IF_DEFAULT */ value.containsAACerts ===
-                                undefined ||
-                            $.deepEq(
-                                value.containsAACerts,
-                                AAIssuingDistPointSyntax._default_value_for_containsAACerts
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.containsAACerts, $.DER),
-                            /* IF_DEFAULT */ value.containsSOAPublicKeyCerts ===
-                                undefined ||
-                            $.deepEq(
-                                value.containsSOAPublicKeyCerts,
-                                AAIssuingDistPointSyntax._default_value_for_containsSOAPublicKeyCerts
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.containsSOAPublicKeyCerts, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                6 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.distributionPoint !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_DistributionPointName,
+                    $.DER
+                )(value.distributionPoint, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.onlySomeReasons !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_ReasonFlags,
+                    $.DER
+                )(value.onlySomeReasons, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.indirectCRL !== undefined
+                && !$.deepEq(
+                    value.indirectCRL,
+                    AAIssuingDistPointSyntax._default_value_for_indirectCRL
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.indirectCRL, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.containsUserAttributeCerts !== undefined
+                && !$.deepEq(
+                    value.containsUserAttributeCerts,
+                    AAIssuingDistPointSyntax._default_value_for_containsUserAttributeCerts
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.containsUserAttributeCerts, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.containsAACerts !== undefined
+                && !$.deepEq(
+                    value.containsAACerts,
+                    AAIssuingDistPointSyntax._default_value_for_containsAACerts
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    4,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.containsAACerts, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.containsSOAPublicKeyCerts !== undefined
+                && !$.deepEq(
+                    value.containsSOAPublicKeyCerts,
+                    AAIssuingDistPointSyntax._default_value_for_containsSOAPublicKeyCerts
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    5,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.containsSOAPublicKeyCerts, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_AAIssuingDistPointSyntax(value, elGetter);

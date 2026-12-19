@@ -206,43 +206,43 @@ export function _encode_EncPwdInfo(
     if (!_cached_encoder_for_EncPwdInfo) {
         _cached_encoder_for_EncPwdInfo = function (
             value: EncPwdInfo        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.algorithms === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () =>
-                                          $._encodeSequenceOf<AlgorithmIdentifier>(
-                                              () => _encode_AlgorithmIdentifier,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.algorithms, $.BER),
-                            /* IF_ABSENT  */ value.pwdQualityRule === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () =>
-                                          $._encodeSequenceOf<AttributeTypeAndValue>(
-                                              () =>
-                                                  _encode_AttributeTypeAndValue,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.pwdQualityRule, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.algorithms !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        $._encodeSequenceOf<AlgorithmIdentifier>(
+                            () => _encode_AlgorithmIdentifier,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.algorithms, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.pwdQualityRule !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSequenceOf<AttributeTypeAndValue>(
+                            () =>
+                                _encode_AttributeTypeAndValue,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.pwdQualityRule, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_EncPwdInfo(value, elGetter);

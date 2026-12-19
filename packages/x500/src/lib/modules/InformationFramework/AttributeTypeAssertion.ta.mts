@@ -178,29 +178,28 @@ export function _encode_AttributeTypeAssertion(
     if (!_cached_encoder_for_AttributeTypeAssertion) {
         _cached_encoder_for_AttributeTypeAssertion = function (
             value: AttributeTypeAssertion        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encodeObjectIdentifier(
-                                value.type_,
-                                $.BER
-                            ),
-                            /* IF_ABSENT  */ value.assertedContexts ===
-                            undefined
-                                ? undefined
-                                : $._encodeSequenceOf<ContextAssertion>(
-                                      () => _encode_ContextAssertion,
-                                      $.BER
-                                  )(value.assertedContexts, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+                value.type_,
                 $.BER
             );
+            /* IF_ABSENT  */ if (value.assertedContexts !== undefined) {
+                components[componentIndex++] = $._encodeSequenceOf<ContextAssertion>(
+                    () => _encode_ContextAssertion,
+                    $.BER
+                )(value.assertedContexts, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.BER);
         };
     }
     return _cached_encoder_for_AttributeTypeAssertion(value, elGetter);

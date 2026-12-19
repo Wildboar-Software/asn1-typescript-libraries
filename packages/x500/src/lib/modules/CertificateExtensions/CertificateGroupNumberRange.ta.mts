@@ -482,30 +482,30 @@ export function _encode_CertificateGroupNumberRange(
     if (!_cached_encoder_for_CertificateGroupNumberRange) {
         _cached_encoder_for_CertificateGroupNumberRange = function (
             value: CertificateGroupNumberRange        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_implicit(
-                                _TagClass.context,
-                                0,
-                                () => $._encodeInteger,
-                                $.DER
-                            )(value.startingNumber, $.DER),
-                            /* REQUIRED   */ $._encode_implicit(
-                                _TagClass.context,
-                                1,
-                                () => $._encodeInteger,
-                                $.DER
-                            )(value.endingNumber, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                0,
+                () => $._encodeInteger,
+                $.DER
+            )(value.startingNumber, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                1,
+                () => $._encodeInteger,
+                $.DER
+            )(value.endingNumber, $.DER);
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertificateGroupNumberRange(value, elGetter);

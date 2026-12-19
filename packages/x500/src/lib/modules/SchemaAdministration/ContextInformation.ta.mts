@@ -173,28 +173,28 @@ export function _encode_ContextInformation(
     if (!_cached_encoder_for_ContextInformation) {
         _cached_encoder_for_ContextInformation = function (
             value: ContextInformation        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_UnboundedDirectoryString(
-                                value.syntax,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.assertionSyntax === undefined
-                                ? undefined
-                                : _encode_UnboundedDirectoryString(
-                                      value.assertionSyntax,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_UnboundedDirectoryString(
+                value.syntax,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.assertionSyntax !== undefined) {
+                components[componentIndex++] = _encode_UnboundedDirectoryString(
+                    value.assertionSyntax,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ContextInformation(value, elGetter);

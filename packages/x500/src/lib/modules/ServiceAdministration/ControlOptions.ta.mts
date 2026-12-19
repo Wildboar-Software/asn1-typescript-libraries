@@ -249,53 +249,54 @@ export function _encode_ControlOptions(
     if (!_cached_encoder_for_ControlOptions) {
         _cached_encoder_for_ControlOptions = function (
             value: ControlOptions        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.serviceControls ===
-                                undefined ||
-                            $.deepEq(
-                                value.serviceControls,
-                                ControlOptions._default_value_for_serviceControls
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_ServiceControlOptions,
-                                      $.DER
-                                  )(value.serviceControls, $.DER),
-                            /* IF_DEFAULT */ value.searchOptions ===
-                                undefined ||
-                            $.deepEq(
-                                value.searchOptions,
-                                ControlOptions._default_value_for_searchOptions
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_SearchControlOptions,
-                                      $.DER
-                                  )(value.searchOptions, $.DER),
-                            /* IF_ABSENT  */ value.hierarchyOptions ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_HierarchySelections,
-                                      $.DER
-                                  )(value.hierarchyOptions, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.serviceControls !== undefined
+                && !$.deepEq(
+                    value.serviceControls,
+                    ControlOptions._default_value_for_serviceControls
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_ServiceControlOptions,
+                    $.DER
+                )(value.serviceControls, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.searchOptions !== undefined
+                && !$.deepEq(
+                    value.searchOptions,
+                    ControlOptions._default_value_for_searchOptions
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_SearchControlOptions,
+                    $.DER
+                )(value.searchOptions, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.hierarchyOptions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_HierarchySelections,
+                    $.DER
+                )(value.hierarchyOptions, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ControlOptions(value, elGetter);

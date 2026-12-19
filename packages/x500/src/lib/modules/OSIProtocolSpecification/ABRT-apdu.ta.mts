@@ -145,18 +145,14 @@ export function _encode_ABRT_apdu(
                 function (
                     value: ABRT_apdu                ): _Element {
                     return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat([
-                                /* REQUIRED   */ $._encode_implicit(
-                                    _TagClass.context,
-                                    0,
-                                    () => _encode_ABRT_source,
-                                    $.DER
-                                )(value.abort_source, $.DER),
-                            ])
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
-                            ),
+                        [
+                            /* REQUIRED   */ $._encode_implicit(
+                                _TagClass.context,
+                                0,
+                                () => _encode_ABRT_source,
+                                $.DER
+                            )(value.abort_source, $.DER),
+                        ],
                         $.DER
                     );
                 },

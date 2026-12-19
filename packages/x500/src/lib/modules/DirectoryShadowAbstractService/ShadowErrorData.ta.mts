@@ -330,75 +330,73 @@ export function _encode_ShadowErrorData(
     if (!_cached_encoder_for_ShadowErrorData) {
         _cached_encoder_for_ShadowErrorData = function (
             value: ShadowErrorData        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_ShadowProblem(
-                                value.problem,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.lastUpdate === undefined
-                                ? undefined
-                                : _encode_Time(value.lastUpdate, $.DER),
-                            /* IF_ABSENT  */ value.updateWindow === undefined
-                                ? undefined
-                                : _encode_UpdateWindow(
-                                      value.updateWindow,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      30,
-                                      () => _encode_SecurityParameters,
-                                      $.DER
-                                  )(value.securityParameters, $.DER),
-                            /* IF_ABSENT  */ value.performer === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_DistinguishedName,
-                                      $.DER
-                                  )(value.performer, $.DER),
-                            /* IF_DEFAULT */ value.aliasDereferenced ===
-                                undefined ||
-                            $.deepEq(
-                                value.aliasDereferenced,
-                                ShadowErrorData._default_value_for_aliasDereferenced
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.aliasDereferenced, $.DER),
-                            /* IF_ABSENT  */ value.notification === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      27,
-                                      () =>
-                                          $._encodeSequenceOf<Attribute>(
-                                              () => _encode_Attribute,
-                                              $.DER
-                                          ),
-                                      $.DER
-                                  )(value.notification, $.DER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                7 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_ShadowProblem(
+                value.problem,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.lastUpdate !== undefined) {
+                components[componentIndex++] = _encode_Time(value.lastUpdate, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.updateWindow !== undefined) {
+                components[componentIndex++] = _encode_UpdateWindow(
+                    value.updateWindow,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_SecurityParameters,
+                    $.DER
+                )(value.securityParameters, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.performer !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_DistinguishedName,
+                    $.DER
+                )(value.performer, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.aliasDereferenced !== undefined
+                && !$.deepEq(
+                    value.aliasDereferenced,
+                    ShadowErrorData._default_value_for_aliasDereferenced
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.aliasDereferenced, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.notification !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    27,
+                    () =>
+                        $._encodeSequenceOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.DER
+                        ),
+                    $.DER
+                )(value.notification, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_ShadowErrorData(value, elGetter);

@@ -237,37 +237,39 @@ export function _encode_DeleteAvlRsp(
     if (!_cached_encoder_for_DeleteAvlRsp) {
         _cached_encoder_for_DeleteAvlRsp = function (
             value: DeleteAvlRsp        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_DEFAULT */ value.version === undefined ||
-                            $.deepEq(
-                                value.version,
-                                DeleteAvlRsp._default_value_for_version
-                            )
-                                ? undefined
-                                : _encode_AVMPversion(value.version, $.DER),
-                            /* REQUIRED   */ $._encodeGeneralizedTime(
-                                value.timeStamp,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_AVMPsequence(
-                                value.sequence,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_DeleteAvlRsp_result(
-                                value.result,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                4 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.version !== undefined
+                && !$.deepEq(
+                    value.version,
+                    DeleteAvlRsp._default_value_for_version
+                )
+            ) {
+                components[componentIndex++] = _encode_AVMPversion(value.version, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encodeGeneralizedTime(
+                value.timeStamp,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_AVMPsequence(
+                value.sequence,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_DeleteAvlRsp_result(
+                value.result,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_DeleteAvlRsp(value, elGetter);

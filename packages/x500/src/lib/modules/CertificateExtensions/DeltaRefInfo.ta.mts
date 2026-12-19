@@ -182,28 +182,28 @@ export function _encode_DeltaRefInfo(
     if (!_cached_encoder_for_DeltaRefInfo) {
         _cached_encoder_for_DeltaRefInfo = function (
             value: DeltaRefInfo        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_GeneralName(
-                                value.deltaLocation,
-                                $.DER
-                            ),
-                            /* IF_ABSENT  */ value.lastDelta === undefined
-                                ? undefined
-                                : $._encodeGeneralizedTime(
-                                      value.lastDelta,
-                                      $.DER
-                                  ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_GeneralName(
+                value.deltaLocation,
                 $.DER
             );
+            /* IF_ABSENT  */ if (value.lastDelta !== undefined) {
+                components[componentIndex++] = $._encodeGeneralizedTime(
+                    value.lastDelta,
+                    $.DER
+                );
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_DeltaRefInfo(value, elGetter);

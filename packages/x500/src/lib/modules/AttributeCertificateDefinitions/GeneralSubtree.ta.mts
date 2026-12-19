@@ -218,42 +218,44 @@ export function _encode_GeneralSubtree(
     if (!_cached_encoder_for_GeneralSubtree) {
         _cached_encoder_for_GeneralSubtree = function (
             value: GeneralSubtree        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_GeneralName(
-                                value.base,
-                                $.DER
-                            ),
-                            /* IF_DEFAULT */ value.minimum === undefined ||
-                            $.deepEq(
-                                value.minimum,
-                                GeneralSubtree._default_value_for_minimum
-                            )
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_BaseDistance,
-                                      $.DER
-                                  )(value.minimum, $.DER),
-                            /* IF_ABSENT  */ value.maximum === undefined
-                                ? undefined
-                                : $._encode_implicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_BaseDistance,
-                                      $.DER
-                                  )(value.maximum, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                3 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_GeneralName(
+                value.base,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.minimum !== undefined
+                && !$.deepEq(
+                    value.minimum,
+                    GeneralSubtree._default_value_for_minimum
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_BaseDistance,
+                    $.DER
+                )(value.minimum, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.maximum !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_BaseDistance,
+                    $.DER
+                )(value.maximum, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_GeneralSubtree(value, elGetter);

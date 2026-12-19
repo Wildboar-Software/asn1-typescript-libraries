@@ -187,20 +187,18 @@ export function _encode_Chained_ArgumentType_OPTIONALLY_PROTECTED_Parameter1(
         _cached_encoder_for_Chained_ArgumentType_OPTIONALLY_PROTECTED_Parameter1 = function (
             value: Chained_ArgumentType_OPTIONALLY_PROTECTED_Parameter1        ): _Element {
             return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_ChainingArguments(
-                            value.chainedArgument,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encode_explicit(
-                            _TagClass.context,
-                            0,
-                            () => $._encodeAny,
-                            $.DER
-                        )(value.argument, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_ChainingArguments(
+                        value.chainedArgument,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encode_explicit(
+                        _TagClass.context,
+                        0,
+                        () => $._encodeAny,
+                        $.DER
+                    )(value.argument, $.DER),
+                ],
                 $.DER
             );
         };

@@ -214,28 +214,27 @@ export function _encode_EpcFormat_fields_Item(
     if (!_cached_encoder_for_EpcFormat_fields_Item) {
         _cached_encoder_for_EpcFormat_fields_Item = function (
             value: EpcFormat_fields_Item        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.bits, $.DER),
-                        /* REQUIRED   */ _encode_EpcFormat_fields_Item_charField(
-                            value.charField,
-                            $.DER
-                        ),
-                        /* IF_DEFAULT */ value.result === undefined ||
-                        $.deepEq(
-                            value.result,
-                            EpcFormat_fields_Item._default_value_for_result
-                        )
-                            ? undefined
-                            : _encode_EpcFormat_fields_Item_result(
-                                  value.result,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(value.bits, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_EpcFormat_fields_Item_charField(
+                value.charField,
                 $.DER
             );
+            /* IF_DEFAULT */ if (
+                value.result !== undefined
+                && !$.deepEq(
+                    value.result,
+                    EpcFormat_fields_Item._default_value_for_result
+                )
+            ) {
+                components[componentIndex++] = _encode_EpcFormat_fields_Item_result(
+                    value.result,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_EpcFormat_fields_Item(value, elGetter);

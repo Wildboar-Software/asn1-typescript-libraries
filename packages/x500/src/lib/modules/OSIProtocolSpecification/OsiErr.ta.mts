@@ -162,24 +162,20 @@ export function _encode_OsiErr(value: OsiErr, elGetter: $.ASN1Encoder<OsiErr>): 
                 function (
                     value: OsiErr                ): _Element {
                     return $._encodeSequence(
-                        ([] as (_Element | undefined)[])
-                            .concat([
-                                /* REQUIRED   */ _encode_InvokeId(
-                                    value.invokeID,
-                                    $.DER
-                                ),
-                                /* REQUIRED   */ $._encodeAny(
-                                    value.errcode,
-                                    $.DER
-                                ),
-                                /* REQUIRED   */ $._encodeAny(
-                                    value.error,
-                                    $.DER
-                                ),
-                            ])
-                            .filter(
-                                (c: _Element | undefined): c is _Element => !!c
+                        [
+                            /* REQUIRED   */ _encode_InvokeId(
+                                value.invokeID,
+                                $.DER
                             ),
+                            /* REQUIRED   */ $._encodeAny(
+                                value.errcode,
+                                $.DER
+                            ),
+                            /* REQUIRED   */ $._encodeAny(
+                                value.error,
+                                $.DER
+                            ),
+                        ],
                         $.DER
                     );
                 },

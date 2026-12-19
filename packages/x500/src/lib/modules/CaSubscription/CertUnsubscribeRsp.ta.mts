@@ -181,26 +181,26 @@ export function _encode_CertUnsubscribeRsp(
     if (!_cached_encoder_for_CertUnsubscribeRsp) {
         _cached_encoder_for_CertUnsubscribeRsp = function (
             value: CertUnsubscribeRsp        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ _encode_InvokeID(
-                                value.invokeID,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ _encode_CertUnsubscribeRsp_result(
-                                value.result,
-                                $.DER
-                            ),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = _encode_InvokeID(
+                value.invokeID,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_CertUnsubscribeRsp_result(
+                value.result,
+                $.DER
+            );
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_CertUnsubscribeRsp(value, elGetter);

@@ -302,33 +302,30 @@ export function _encode_REP_IT_TOKEN(
     if (!_cached_encoder_for_REP_IT_TOKEN) {
         _cached_encoder_for_REP_IT_TOKEN = function (
             value: REP_IT_TOKEN        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.tok_id, $.DER),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.context_id,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.randSrc,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Random_Integer(
-                            value.randTarg,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Name(value.targ_name, $.DER),
-                        /* IF_ABSENT  */ value.src_name === undefined
-                            ? undefined
-                            : _encode_Name(value.src_name, $.DER),
-                        /* IF_ABSENT  */ value.key_estb_rep === undefined
-                            ? undefined
-                            : $._encodeBitString(value.key_estb_rep, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(7);
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encodeInteger(value.tok_id, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.context_id,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.randSrc,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_Random_Integer(
+                value.randTarg,
+                $.DER
+            );
+            /* REQUIRED   */ components[componentIndex++] = _encode_Name(value.targ_name, $.DER);
+            /* IF_ABSENT  */ if (value.src_name !== undefined) {
+                components[componentIndex++] = _encode_Name(value.src_name, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.key_estb_rep !== undefined) {
+                components[componentIndex++] = $._encodeBitString(value.key_estb_rep, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_REP_IT_TOKEN(value, elGetter);

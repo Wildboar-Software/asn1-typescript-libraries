@@ -338,69 +338,70 @@ export function _encode_EstablishOperationalBindingArgumentData(
     if (!_cached_encoder_for_EstablishOperationalBindingArgumentData) {
         _cached_encoder_for_EstablishOperationalBindingArgumentData = function (
             value: EstablishOperationalBindingArgumentData        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => $._encodeObjectIdentifier,
-                                $.DER
-                            )(value.bindingType, $.DER),
-                            /* IF_ABSENT  */ value.bindingID === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_OperationalBindingID,
-                                      $.DER
-                                  )(value.bindingID, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                2,
-                                () => _encode_AccessPoint,
-                                $.DER
-                            )(value.accessPoint, $.DER),
-                            /* REQUIRED   */ _encode_EstablishOperationalBindingArgumentData_initiator(
-                                value.initiator,
-                                $.DER
-                            ),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                6,
-                                () => $._encodeAny,
-                                $.DER
-                            )(value.agreement, $.DER),
-                            /* IF_DEFAULT */ value.valid === undefined ||
-                            $.deepEq(
-                                value.valid,
-                                EstablishOperationalBindingArgumentData._default_value_for_valid
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => _encode_Validity,
-                                      $.DER
-                                  )(value.valid, $.DER),
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () => _encode_SecurityParameters,
-                                      $.DER
-                                  )(value.securityParameters, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                7 + (unrecognizedExtensions?.length ?? 0)
+            );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => $._encodeObjectIdentifier,
+                $.DER
+            )(value.bindingType, $.DER);
+            /* IF_ABSENT  */ if (value.bindingID !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_OperationalBindingID,
+                    $.DER
+                )(value.bindingID, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                2,
+                () => _encode_AccessPoint,
+                $.DER
+            )(value.accessPoint, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_EstablishOperationalBindingArgumentData_initiator(
+                value.initiator,
                 $.DER
             );
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                6,
+                () => $._encodeAny,
+                $.DER
+            )(value.agreement, $.DER);
+            /* IF_DEFAULT */ if (
+                value.valid !== undefined
+                && !$.deepEq(
+                    value.valid,
+                    EstablishOperationalBindingArgumentData._default_value_for_valid
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    7,
+                    () => _encode_Validity,
+                    $.DER
+                )(value.valid, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () => _encode_SecurityParameters,
+                    $.DER
+                )(value.securityParameters, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_EstablishOperationalBindingArgumentData(

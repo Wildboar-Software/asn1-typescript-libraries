@@ -200,22 +200,20 @@ export function _encode_REQ_TOKEN(
         _cached_encoder_for_REQ_TOKEN = function (
             value: REQ_TOKEN        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_Req_contents(
-                            value.req_contents,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                            value.algId,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ _encode_Integrity(
-                            value.req_integrity,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_Req_contents(
+                        value.req_contents,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_AlgorithmIdentifier(
+                        value.algId,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ _encode_Integrity(
+                        value.req_integrity,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

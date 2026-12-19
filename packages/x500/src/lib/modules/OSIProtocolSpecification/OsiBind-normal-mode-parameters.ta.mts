@@ -264,54 +264,51 @@ export function _encode_OsiBind_normal_mode_parameters(
     if (!_cached_encoder_for_OsiBind_normal_mode_parameters) {
         _cached_encoder_for_OsiBind_normal_mode_parameters = function (
             value: OsiBind_normal_mode_parameters        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_DEFAULT */ value.protocol_version === undefined ||
-                        $.deepEq(
-                            value.protocol_version,
-                            OsiBind_normal_mode_parameters._default_value_for_protocol_version
-                        )
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  0,
-                                  () =>
-                                      _encode_OsiBind_normal_mode_parameters_protocol_version,
-                                  $.DER
-                              )(value.protocol_version, $.DER),
-                        /* IF_ABSENT  */ value.calling_presentation_selector ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  1,
-                                  () => _encode_Presentation_selector,
-                                  $.DER
-                              )(value.calling_presentation_selector, $.DER),
-                        /* IF_ABSENT  */ value.called_presentation_selector ===
-                        undefined
-                            ? undefined
-                            : $._encode_implicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => _encode_Presentation_selector,
-                                  $.DER
-                              )(value.called_presentation_selector, $.DER),
-                        /* REQUIRED   */ $._encode_implicit(
-                            _TagClass.context,
-                            4,
-                            () => _encode_Context_list,
-                            $.DER
-                        )(value.presentation_context_definition_list, $.DER),
-                        /* REQUIRED   */ _encode_OsiBind_normal_mode_parameters_user_data(
-                            value.user_data,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(5);
+            let componentIndex: number = 0;
+            /* IF_DEFAULT */ if (
+                value.protocol_version !== undefined
+                && !$.deepEq(
+                    value.protocol_version,
+                    OsiBind_normal_mode_parameters._default_value_for_protocol_version
+                )
+            ) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    0,
+                    () =>
+                        _encode_OsiBind_normal_mode_parameters_protocol_version,
+                    $.DER
+                )(value.protocol_version, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.calling_presentation_selector !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Presentation_selector,
+                    $.DER
+                )(value.calling_presentation_selector, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.called_presentation_selector !== undefined) {
+                components[componentIndex++] = $._encode_implicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_Presentation_selector,
+                    $.DER
+                )(value.called_presentation_selector, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                4,
+                () => _encode_Context_list,
+                $.DER
+            )(value.presentation_context_definition_list, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = _encode_OsiBind_normal_mode_parameters_user_data(
+                value.user_data,
                 $.DER
             );
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_OsiBind_normal_mode_parameters(value, elGetter);

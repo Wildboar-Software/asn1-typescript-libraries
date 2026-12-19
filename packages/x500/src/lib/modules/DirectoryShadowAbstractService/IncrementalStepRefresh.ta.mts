@@ -190,25 +190,22 @@ export function _encode_IncrementalStepRefresh(
     if (!_cached_encoder_for_IncrementalStepRefresh) {
         _cached_encoder_for_IncrementalStepRefresh = function (
             value: IncrementalStepRefresh        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.sDSEChanges === undefined
-                            ? undefined
-                            : _encode_IncrementalStepRefresh_sDSEChanges(
-                                  value.sDSEChanges,
-                                  $.DER
-                              ),
-                        /* IF_ABSENT  */ value.subordinateUpdates === undefined
-                            ? undefined
-                            : $._encodeSequenceOf<SubordinateChanges>(
-                                  () => _encode_SubordinateChanges,
-                                  $.DER
-                              )(value.subordinateUpdates, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.sDSEChanges !== undefined) {
+                components[componentIndex++] = _encode_IncrementalStepRefresh_sDSEChanges(
+                    value.sDSEChanges,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.subordinateUpdates !== undefined) {
+                components[componentIndex++] = $._encodeSequenceOf<SubordinateChanges>(
+                    () => _encode_SubordinateChanges,
+                    $.DER
+                )(value.subordinateUpdates, $.DER);
+            }
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_IncrementalStepRefresh(value, elGetter);

@@ -226,27 +226,26 @@ export function _encode_UiiFormat(
     if (!_cached_encoder_for_UiiFormat) {
         _cached_encoder_for_UiiFormat = function (
             value: UiiFormat        ): _Element {
-            return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.baseObject === undefined
-                            ? undefined
-                            : _encode_URI(value.baseObject, $.DER),
-                        /* IF_DEFAULT */ value.subset === undefined ||
-                        $.deepEq(
-                            value.subset,
-                            UiiFormat._default_value_for_subset
-                        )
-                            ? undefined
-                            : _encode_UiiFormat_subset(value.subset, $.DER),
-                        /* REQUIRED   */ _encode_UiiFormat_next(
-                            value.next,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+            const components: _Element[] = new Array<_Element>(3);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.baseObject !== undefined) {
+                components[componentIndex++] = _encode_URI(value.baseObject, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.subset !== undefined
+                && !$.deepEq(
+                    value.subset,
+                    UiiFormat._default_value_for_subset
+                )
+            ) {
+                components[componentIndex++] = _encode_UiiFormat_subset(value.subset, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = _encode_UiiFormat_next(
+                value.next,
                 $.DER
             );
+            components.length = componentIndex;
+            return $._encodeSequence(components, $.DER);
         };
     }
     return _cached_encoder_for_UiiFormat(value, elGetter);

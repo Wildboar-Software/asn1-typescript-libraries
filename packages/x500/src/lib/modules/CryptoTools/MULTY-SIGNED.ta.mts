@@ -199,35 +199,35 @@ export function _get_encoder_for_MULTY_SIGNED<ToBeSigned>(
 ): $.ASN1Encoder<MULTY_SIGNED<ToBeSigned>> {
     return function (
         value: MULTY_SIGNED<ToBeSigned>    ): _Element {
-        return $._encodeSequence(
-            ([] as (_Element | undefined)[])
-                .concat(
-                    [
-                        /* REQUIRED   */ _encode_ToBeSigned(
-                            value.toBeSigned,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeObjectIdentifier(
-                            value.algorithm,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeSequenceOf<
-                            MULTY_SIGNED_parmeters_sign<ToBeSigned>
-                        >(
-                            () =>
-                                _get_encoder_for_MULTY_SIGNED_parmeters_sign<ToBeSigned>(
-                                    _encode_ToBeSigned
-                                ),
-                            $.DER
-                        )(value.parmeters, $.DER),
-                    ],
-                    value._unrecognizedExtensionsList
-                        ? value._unrecognizedExtensionsList
-                        : []
-                )
-                .filter((c: _Element | undefined): c is _Element => !!c),
+        const unrecognizedExtensions = value._unrecognizedExtensionsList;
+        const components: _Element[] = new Array<_Element>(
+            3 + (unrecognizedExtensions?.length ?? 0)
+        );
+        let componentIndex: number = 0;
+        /* REQUIRED   */ components[componentIndex++] = _encode_ToBeSigned(
+            value.toBeSigned,
             $.DER
         );
+        /* REQUIRED   */ components[componentIndex++] = $._encodeObjectIdentifier(
+            value.algorithm,
+            $.DER
+        );
+        /* REQUIRED   */ components[componentIndex++] = $._encodeSequenceOf<
+            MULTY_SIGNED_parmeters_sign<ToBeSigned>
+        >(
+            () =>
+                _get_encoder_for_MULTY_SIGNED_parmeters_sign<ToBeSigned>(
+                    _encode_ToBeSigned
+                ),
+            $.DER
+        )(value.parmeters, $.DER);
+        if (unrecognizedExtensions) {
+            for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+            }
+        }
+        components.length = componentIndex;
+        return $._encodeSequence(components, $.DER);
     };
 }
 

@@ -389,92 +389,90 @@ export function _encode_PartialOutcomeQualifier(
     if (!_cached_encoder_for_PartialOutcomeQualifier) {
         _cached_encoder_for_PartialOutcomeQualifier = function (
             value: PartialOutcomeQualifier        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.limitProblem === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  0,
-                                  () => _encode_LimitProblem,
-                                  $.BER
-                              )(value.limitProblem, $.BER),
-                        /* IF_ABSENT  */ value.unexplored === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  1,
-                                  () =>
-                                      $._encodeSetOf<ContinuationReference>(
-                                          () => _encode_ContinuationReference,
-                                          $.BER
-                                      ),
-                                  $.BER
-                              )(value.unexplored, $.BER),
-                        /* IF_DEFAULT */ value.unavailableCriticalExtensions ===
-                            undefined ||
-                        $.deepEq(
-                            value.unavailableCriticalExtensions,
-                            PartialOutcomeQualifier._default_value_for_unavailableCriticalExtensions
-                        )
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  2,
-                                  () => $._encodeBoolean,
-                                  $.BER
-                              )(value.unavailableCriticalExtensions, $.BER),
-                        /* IF_ABSENT  */ value.unknownErrors === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  3,
-                                  () =>
-                                      $._encodeSetOf<_Element>(
-                                          () => $._encodeAny,
-                                          $.BER
-                                      ),
-                                  $.BER
-                              )(value.unknownErrors, $.BER),
-                        /* IF_ABSENT  */ value.queryReference === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  4,
-                                  () => $._encodeOctetString,
-                                  $.BER
-                              )(value.queryReference, $.BER),
-                        /* IF_ABSENT  */ value.overspecFilter === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  5,
-                                  () => _encode_Filter,
-                                  $.BER
-                              )(value.overspecFilter, $.BER),
-                        /* IF_ABSENT  */ value.notification === undefined
-                            ? undefined
-                            : $._encode_explicit(
-                                  _TagClass.context,
-                                  6,
-                                  () =>
-                                      $._encodeSequenceOf<Attribute>(
-                                          () => _encode_Attribute,
-                                          $.BER
-                                      ),
-                                  $.BER
-                              )(value.notification, $.BER),
-                        /* IF_ABSENT  */ value.entryCount === undefined
-                            ? undefined
-                            : _encode_PartialOutcomeQualifier_entryCount(
-                                  value.entryCount,
-                                  $.BER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
-            );
+            const components: _Element[] = new Array<_Element>(8);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.limitProblem !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_LimitProblem,
+                    $.BER
+                )(value.limitProblem, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.unexplored !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () =>
+                        $._encodeSetOf<ContinuationReference>(
+                            () => _encode_ContinuationReference,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.unexplored, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.unavailableCriticalExtensions !== undefined
+                && !$.deepEq(
+                    value.unavailableCriticalExtensions,
+                    PartialOutcomeQualifier._default_value_for_unavailableCriticalExtensions
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.unavailableCriticalExtensions, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.unknownErrors !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () =>
+                        $._encodeSetOf<_Element>(
+                            () => $._encodeAny,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.unknownErrors, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.queryReference !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => $._encodeOctetString,
+                    $.BER
+                )(value.queryReference, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.overspecFilter !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () => _encode_Filter,
+                    $.BER
+                )(value.overspecFilter, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.notification !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () =>
+                        $._encodeSequenceOf<Attribute>(
+                            () => _encode_Attribute,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.notification, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.entryCount !== undefined) {
+                components[componentIndex++] = _encode_PartialOutcomeQualifier_entryCount(
+                    value.entryCount,
+                    $.BER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_PartialOutcomeQualifier(value, elGetter);

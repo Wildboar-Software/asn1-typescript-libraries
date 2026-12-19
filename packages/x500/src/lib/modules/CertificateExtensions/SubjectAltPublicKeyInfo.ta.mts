@@ -165,18 +165,16 @@ export function _encode_SubjectAltPublicKeyInfo(
         _cached_encoder_for_SubjectAltPublicKeyInfo = function (
             value: SubjectAltPublicKeyInfo        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ _encode_AlgorithmIdentifier(
-                            value.algorithm,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeBitString(
-                            value.subjectAltPublicKey,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ _encode_AlgorithmIdentifier(
+                        value.algorithm,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeBitString(
+                        value.subjectAltPublicKey,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };

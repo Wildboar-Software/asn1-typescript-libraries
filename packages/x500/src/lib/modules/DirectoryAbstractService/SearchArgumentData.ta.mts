@@ -1027,306 +1027,320 @@ export function _encode_SearchArgumentData(
     if (!_cached_encoder_for_SearchArgumentData) {
         _cached_encoder_for_SearchArgumentData = function (
             value: SearchArgumentData        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_Name,
-                                $.BER
-                            )(value.baseObject, $.BER),
-                            /* IF_DEFAULT */ value.subset === undefined ||
-                            $.deepEq(
-                                value.subset,
-                                SearchArgumentData._default_value_for_subset
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_SearchArgumentData_subset,
-                                      $.BER
-                                  )(value.subset, $.BER),
-                            /* IF_DEFAULT */ value.filter === undefined ||
-                            $.deepEq(
-                                value.filter,
-                                SearchArgumentData._default_value_for_filter
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      2,
-                                      () => _encode_Filter,
-                                      $.BER
-                                  )(value.filter, $.BER),
-                            /* IF_DEFAULT */ value.searchAliases ===
-                                undefined ||
-                            $.deepEq(
-                                value.searchAliases,
-                                SearchArgumentData._default_value_for_searchAliases
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.searchAliases, $.BER),
-                            /* IF_DEFAULT */ value.selection === undefined ||
-                            $.deepEq(
-                                value.selection,
-                                SearchArgumentData._default_value_for_selection
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      4,
-                                      () => _encode_EntryInformationSelection,
-                                      $.BER
-                                  )(value.selection, $.BER),
-                            /* IF_ABSENT  */ value.pagedResults === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      5,
-                                      () => _encode_PagedResultsRequest,
-                                      $.BER
-                                  )(value.pagedResults, $.BER),
-                            /* IF_DEFAULT */ value.matchedValuesOnly ===
-                                undefined ||
-                            $.deepEq(
-                                value.matchedValuesOnly,
-                                SearchArgumentData._default_value_for_matchedValuesOnly
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      6,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.matchedValuesOnly, $.BER),
-                            /* IF_ABSENT  */ value.extendedFilter === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => _encode_Filter,
-                                      $.BER
-                                  )(value.extendedFilter, $.BER),
-                            /* IF_DEFAULT */ value.checkOverspecified ===
-                                undefined ||
-                            $.deepEq(
-                                value.checkOverspecified,
-                                SearchArgumentData._default_value_for_checkOverspecified
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.checkOverspecified, $.BER),
-                            /* IF_ABSENT  */ value.relaxation === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      9,
-                                      () => _encode_RelaxationPolicy,
-                                      $.BER
-                                  )(value.relaxation, $.BER),
-                            /* IF_ABSENT  */ value.extendedArea === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      10,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.extendedArea, $.BER),
-                            /* IF_DEFAULT */ value.hierarchySelections ===
-                                undefined ||
-                            $.deepEq(
-                                value.hierarchySelections,
-                                SearchArgumentData._default_value_for_hierarchySelections
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      11,
-                                      () => _encode_HierarchySelections,
-                                      $.BER
-                                  )(value.hierarchySelections, $.BER),
-                            /* IF_DEFAULT */ value.searchControlOptions ===
-                                undefined ||
-                            $.deepEq(
-                                value.searchControlOptions,
-                                SearchArgumentData._default_value_for_searchControlOptions
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      12,
-                                      () => _encode_SearchControlOptions,
-                                      $.BER
-                                  )(value.searchControlOptions, $.BER),
-                            /* IF_ABSENT  */ value.joinArguments === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      13,
-                                      () =>
-                                          $._encodeSequenceOf<JoinArgument>(
-                                              () => _encode_JoinArgument,
-                                              $.BER
-                                          ),
-                                      $.BER
-                                  )(value.joinArguments, $.BER),
-                            /* IF_DEFAULT */ value.joinType === undefined ||
-                            $.deepEq(
-                                value.joinType,
-                                SearchArgumentData._default_value_for_joinType
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      14,
-                                      () => _encode_SearchArgumentData_joinType,
-                                      $.BER
-                                  )(value.joinType, $.BER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : [],
-                        [
-                            /* IF_DEFAULT */ value.serviceControls ===
-                                undefined ||
-                            $.deepEq(
-                                value.serviceControls,
-                                SearchArgumentData._default_value_for_serviceControls
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      30,
-                                      () => _encode_ServiceControls,
-                                      $.BER
-                                  )(value.serviceControls, $.BER),
-                            /* IF_ABSENT  */ value.securityParameters ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      29,
-                                      () => _encode_SecurityParameters,
-                                      $.BER
-                                  )(value.securityParameters, $.BER),
-                            /* IF_ABSENT  */ value.requestor === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      28,
-                                      () => _encode_DistinguishedName,
-                                      $.BER
-                                  )(value.requestor, $.BER),
-                            /* IF_DEFAULT */ value.operationProgress ===
-                                undefined ||
-                            $.deepEq(
-                                value.operationProgress,
-                                SearchArgumentData._default_value_for_operationProgress
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      27,
-                                      () => _encode_OperationProgress,
-                                      $.BER
-                                  )(value.operationProgress, $.BER),
-                            /* IF_ABSENT  */ value.aliasedRDNs === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      26,
-                                      () => $._encodeInteger,
-                                      $.BER
-                                  )(value.aliasedRDNs, $.BER),
-                            /* IF_ABSENT  */ value.criticalExtensions ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      25,
-                                      () => $._encodeBitString,
-                                      $.BER
-                                  )(value.criticalExtensions, $.BER),
-                            /* IF_ABSENT  */ value.referenceType === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      24,
-                                      () => _encode_ReferenceType,
-                                      $.BER
-                                  )(value.referenceType, $.BER),
-                            /* IF_DEFAULT */ value.entryOnly === undefined ||
-                            $.deepEq(
-                                value.entryOnly,
-                                SearchArgumentData._default_value_for_entryOnly
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      23,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.entryOnly, $.BER),
-                            /* IF_ABSENT  */ value.exclusions === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      22,
-                                      () => _encode_Exclusions,
-                                      $.BER
-                                  )(value.exclusions, $.BER),
-                            /* IF_DEFAULT */ value.nameResolveOnMaster ===
-                                undefined ||
-                            $.deepEq(
-                                value.nameResolveOnMaster,
-                                SearchArgumentData._default_value_for_nameResolveOnMaster
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      21,
-                                      () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.nameResolveOnMaster, $.BER),
-                            /* IF_ABSENT  */ value.operationContexts ===
-                            undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      20,
-                                      () => _encode_ContextSelection,
-                                      $.BER
-                                  )(value.operationContexts, $.BER),
-                            /* IF_DEFAULT */ value.familyGrouping ===
-                                undefined ||
-                            $.deepEq(
-                                value.familyGrouping,
-                                SearchArgumentData._default_value_for_familyGrouping
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      19,
-                                      () => _encode_FamilyGrouping,
-                                      $.BER
-                                  )(value.familyGrouping, $.BER),
-                        ]
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                27 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_Name,
+                $.BER
+            )(value.baseObject, $.BER);
+            /* IF_DEFAULT */ if (
+                value.subset !== undefined
+                && !$.deepEq(
+                    value.subset,
+                    SearchArgumentData._default_value_for_subset
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_SearchArgumentData_subset,
+                    $.BER
+                )(value.subset, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.filter !== undefined
+                && !$.deepEq(
+                    value.filter,
+                    SearchArgumentData._default_value_for_filter
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    2,
+                    () => _encode_Filter,
+                    $.BER
+                )(value.filter, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.searchAliases !== undefined
+                && !$.deepEq(
+                    value.searchAliases,
+                    SearchArgumentData._default_value_for_searchAliases
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.searchAliases, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.selection !== undefined
+                && !$.deepEq(
+                    value.selection,
+                    SearchArgumentData._default_value_for_selection
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    4,
+                    () => _encode_EntryInformationSelection,
+                    $.BER
+                )(value.selection, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.pagedResults !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    5,
+                    () => _encode_PagedResultsRequest,
+                    $.BER
+                )(value.pagedResults, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.matchedValuesOnly !== undefined
+                && !$.deepEq(
+                    value.matchedValuesOnly,
+                    SearchArgumentData._default_value_for_matchedValuesOnly
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.matchedValuesOnly, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.extendedFilter !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    7,
+                    () => _encode_Filter,
+                    $.BER
+                )(value.extendedFilter, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.checkOverspecified !== undefined
+                && !$.deepEq(
+                    value.checkOverspecified,
+                    SearchArgumentData._default_value_for_checkOverspecified
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.checkOverspecified, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.relaxation !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    9,
+                    () => _encode_RelaxationPolicy,
+                    $.BER
+                )(value.relaxation, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.extendedArea !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    10,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.extendedArea, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.hierarchySelections !== undefined
+                && !$.deepEq(
+                    value.hierarchySelections,
+                    SearchArgumentData._default_value_for_hierarchySelections
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    11,
+                    () => _encode_HierarchySelections,
+                    $.BER
+                )(value.hierarchySelections, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.searchControlOptions !== undefined
+                && !$.deepEq(
+                    value.searchControlOptions,
+                    SearchArgumentData._default_value_for_searchControlOptions
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    12,
+                    () => _encode_SearchControlOptions,
+                    $.BER
+                )(value.searchControlOptions, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.joinArguments !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    13,
+                    () =>
+                        $._encodeSequenceOf<JoinArgument>(
+                            () => _encode_JoinArgument,
+                            $.BER
+                        ),
+                    $.BER
+                )(value.joinArguments, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.joinType !== undefined
+                && !$.deepEq(
+                    value.joinType,
+                    SearchArgumentData._default_value_for_joinType
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    14,
+                    () => _encode_SearchArgumentData_joinType,
+                    $.BER
+                )(value.joinType, $.BER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            /* IF_DEFAULT */ if (
+                value.serviceControls !== undefined
+                && !$.deepEq(
+                    value.serviceControls,
+                    SearchArgumentData._default_value_for_serviceControls
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    30,
+                    () => _encode_ServiceControls,
+                    $.BER
+                )(value.serviceControls, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.securityParameters !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    29,
+                    () => _encode_SecurityParameters,
+                    $.BER
+                )(value.securityParameters, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.requestor !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    28,
+                    () => _encode_DistinguishedName,
+                    $.BER
+                )(value.requestor, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.operationProgress !== undefined
+                && !$.deepEq(
+                    value.operationProgress,
+                    SearchArgumentData._default_value_for_operationProgress
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    27,
+                    () => _encode_OperationProgress,
+                    $.BER
+                )(value.operationProgress, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.aliasedRDNs !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    26,
+                    () => $._encodeInteger,
+                    $.BER
+                )(value.aliasedRDNs, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.criticalExtensions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    25,
+                    () => $._encodeBitString,
+                    $.BER
+                )(value.criticalExtensions, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.referenceType !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    24,
+                    () => _encode_ReferenceType,
+                    $.BER
+                )(value.referenceType, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.entryOnly !== undefined
+                && !$.deepEq(
+                    value.entryOnly,
+                    SearchArgumentData._default_value_for_entryOnly
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    23,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.entryOnly, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.exclusions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    22,
+                    () => _encode_Exclusions,
+                    $.BER
+                )(value.exclusions, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.nameResolveOnMaster !== undefined
+                && !$.deepEq(
+                    value.nameResolveOnMaster,
+                    SearchArgumentData._default_value_for_nameResolveOnMaster
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    21,
+                    () => $._encodeBoolean,
+                    $.BER
+                )(value.nameResolveOnMaster, $.BER);
+            }
+            /* IF_ABSENT  */ if (value.operationContexts !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    20,
+                    () => _encode_ContextSelection,
+                    $.BER
+                )(value.operationContexts, $.BER);
+            }
+            /* IF_DEFAULT */ if (
+                value.familyGrouping !== undefined
+                && !$.deepEq(
+                    value.familyGrouping,
+                    SearchArgumentData._default_value_for_familyGrouping
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    19,
+                    () => _encode_FamilyGrouping,
+                    $.BER
+                )(value.familyGrouping, $.BER);
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.BER);
         };
     }
     return _cached_encoder_for_SearchArgumentData(value, elGetter);

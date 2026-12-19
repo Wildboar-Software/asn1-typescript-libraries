@@ -219,38 +219,40 @@ export function _encode_DSABindArgument(
     if (!_cached_encoder_for_DSABindArgument) {
         _cached_encoder_for_DSABindArgument = function (
             value: DSABindArgument        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* IF_ABSENT  */ value.credentials === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      0,
-                                      () => _encode_DSACredentials,
-                                      $.DER
-                                  )(value.credentials, $.DER),
-                            /* IF_DEFAULT */ value.versions === undefined ||
-                            $.deepEq(
-                                value.versions,
-                                DSABindArgument._default_value_for_versions
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => _encode_Versions,
-                                      $.DER
-                                  )(value.versions, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                2 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.credentials !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    0,
+                    () => _encode_DSACredentials,
+                    $.DER
+                )(value.credentials, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.versions !== undefined
+                && !$.deepEq(
+                    value.versions,
+                    DSABindArgument._default_value_for_versions
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => _encode_Versions,
+                    $.DER
+                )(value.versions, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_DSABindArgument(value, elGetter);

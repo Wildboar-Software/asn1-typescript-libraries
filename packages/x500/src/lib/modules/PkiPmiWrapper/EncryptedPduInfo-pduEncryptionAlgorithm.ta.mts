@@ -164,15 +164,13 @@ export function _encode_EncryptedPduInfo_pduEncryptionAlgorithm(
         _cached_encoder_for_EncryptedPduInfo_pduEncryptionAlgorithm = function (
             value: EncryptedPduInfo_pduEncryptionAlgorithm        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeObjectIdentifier(
-                            value.algorithm,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeAny(value.parameter, $.DER),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodeObjectIdentifier(
+                        value.algorithm,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeAny(value.parameter, $.DER),
+                ],
                 $.DER
             );
         };

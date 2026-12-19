@@ -617,107 +617,112 @@ export function _encode_ContinuationReference(
     if (!_cached_encoder_for_ContinuationReference) {
         _cached_encoder_for_ContinuationReference = function (
             value: ContinuationReference        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat(
-                        [
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                0,
-                                () => _encode_Name,
-                                $.DER
-                            )(value.targetObject, $.DER),
-                            /* IF_ABSENT  */ value.aliasedRDNs === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      1,
-                                      () => $._encodeInteger,
-                                      $.DER
-                                  )(value.aliasedRDNs, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                2,
-                                () => _encode_OperationProgress,
-                                $.DER
-                            )(value.operationProgress, $.DER),
-                            /* IF_ABSENT  */ value.rdnsResolved === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      3,
-                                      () => $._encodeInteger,
-                                      $.DER
-                                  )(value.rdnsResolved, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                4,
-                                () => _encode_ReferenceType,
-                                $.DER
-                            )(value.referenceType, $.DER),
-                            /* REQUIRED   */ $._encode_explicit(
-                                _TagClass.context,
-                                5,
-                                () =>
-                                    $._encodeSetOf<AccessPointInformation>(
-                                        () => _encode_AccessPointInformation,
-                                        $.DER
-                                    ),
-                                $.DER
-                            )(value.accessPoints, $.DER),
-                            /* IF_DEFAULT */ value.entryOnly === undefined ||
-                            $.deepEq(
-                                value.entryOnly,
-                                ContinuationReference._default_value_for_entryOnly
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      6,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.entryOnly, $.DER),
-                            /* IF_ABSENT  */ value.exclusions === undefined
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      7,
-                                      () => _encode_Exclusions,
-                                      $.DER
-                                  )(value.exclusions, $.DER),
-                            /* IF_DEFAULT */ value.returnToDUA === undefined ||
-                            $.deepEq(
-                                value.returnToDUA,
-                                ContinuationReference._default_value_for_returnToDUA
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      8,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.returnToDUA, $.DER),
-                            /* IF_DEFAULT */ value.nameResolveOnMaster ===
-                                undefined ||
-                            $.deepEq(
-                                value.nameResolveOnMaster,
-                                ContinuationReference._default_value_for_nameResolveOnMaster
-                            )
-                                ? undefined
-                                : $._encode_explicit(
-                                      _TagClass.context,
-                                      9,
-                                      () => $._encodeBoolean,
-                                      $.DER
-                                  )(value.nameResolveOnMaster, $.DER),
-                        ],
-                        value._unrecognizedExtensionsList
-                            ? value._unrecognizedExtensionsList
-                            : []
-                    )
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
+            const unrecognizedExtensions = value._unrecognizedExtensionsList;
+            const components: _Element[] = new Array<_Element>(
+                10 + (unrecognizedExtensions?.length ?? 0)
             );
+            let componentIndex: number = 0;
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                0,
+                () => _encode_Name,
+                $.DER
+            )(value.targetObject, $.DER);
+            /* IF_ABSENT  */ if (value.aliasedRDNs !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    1,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.aliasedRDNs, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                2,
+                () => _encode_OperationProgress,
+                $.DER
+            )(value.operationProgress, $.DER);
+            /* IF_ABSENT  */ if (value.rdnsResolved !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    3,
+                    () => $._encodeInteger,
+                    $.DER
+                )(value.rdnsResolved, $.DER);
+            }
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                4,
+                () => _encode_ReferenceType,
+                $.DER
+            )(value.referenceType, $.DER);
+            /* REQUIRED   */ components[componentIndex++] = $._encode_explicit(
+                _TagClass.context,
+                5,
+                () =>
+                    $._encodeSetOf<AccessPointInformation>(
+                        () => _encode_AccessPointInformation,
+                        $.DER
+                    ),
+                $.DER
+            )(value.accessPoints, $.DER);
+            /* IF_DEFAULT */ if (
+                value.entryOnly !== undefined
+                && !$.deepEq(
+                    value.entryOnly,
+                    ContinuationReference._default_value_for_entryOnly
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    6,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.entryOnly, $.DER);
+            }
+            /* IF_ABSENT  */ if (value.exclusions !== undefined) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    7,
+                    () => _encode_Exclusions,
+                    $.DER
+                )(value.exclusions, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.returnToDUA !== undefined
+                && !$.deepEq(
+                    value.returnToDUA,
+                    ContinuationReference._default_value_for_returnToDUA
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    8,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.returnToDUA, $.DER);
+            }
+            /* IF_DEFAULT */ if (
+                value.nameResolveOnMaster !== undefined
+                && !$.deepEq(
+                    value.nameResolveOnMaster,
+                    ContinuationReference._default_value_for_nameResolveOnMaster
+                )
+            ) {
+                components[componentIndex++] = $._encode_explicit(
+                    _TagClass.context,
+                    9,
+                    () => $._encodeBoolean,
+                    $.DER
+                )(value.nameResolveOnMaster, $.DER);
+            }
+            if (unrecognizedExtensions) {
+                for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                    components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+                }
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_ContinuationReference(value, elGetter);
