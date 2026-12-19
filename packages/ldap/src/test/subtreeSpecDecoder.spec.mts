@@ -29,6 +29,17 @@ describe("subtree specification decoder", () => {
         expect(_decode_RDNSequence(exclusions[1].inner)).toHaveLength(0);
     });
 
+    it("preserves trailing whitespace in exclusion names", () => {
+        const text = `{ specificExclusions {chopBefore:"cn=Alice\\ ", chopAfter:"cn=Bob\u00a0"} }`;
+        for (const input of [text, Buffer.from(text)]) {
+            const exclusions = fromWire(input).sequence[0].inner.set;
+            const before = _decode_RDNSequence(exclusions[0].inner)[0][0].value;
+            const after = _decode_RDNSequence(exclusions[1].inner)[0][0].value;
+            expect(before.printableString).toBe("Alice ");
+            expect(after.utf8String).toBe("Bob\u00a0");
+        }
+    });
+
     it("encodes nested refinements as explicit choices", () => {
         const text = "{ specificationFilter and:{ item:2.5.6.6, not:or:{ item:2.5.6.0 } } }";
         const filter = fromWire(text).sequence[0].inner;

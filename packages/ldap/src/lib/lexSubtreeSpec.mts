@@ -359,7 +359,7 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
                 if (indexOfColon < 0) {
                     throw new Error("35483894-7f3a-41c0-b7ca-784b5f1da870");
                 }
-                const name: string = s.slice(indexOfColon + 1).trim();
+                const name: string = s.slice(indexOfColon + 1);
                 if (s.startsWith(CHOP_BEFORE)) {
                     return {
                         chopBefore: name,

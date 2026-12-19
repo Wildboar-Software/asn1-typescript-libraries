@@ -36,6 +36,14 @@ describe("subtree specification encoder", () => {
         expect(Buffer.from(syntaxDecoders.subtreeSpec(desc, text).toBytes())).toEqual(Buffer.from(original.toBytes()));
     });
 
+    it("round-trips exclusion names ending in whitespace", () => {
+        const text = `{ specificExclusions {chopBefore:"cn=Alice\\ ", chopAfter:"cn=Bob\u00a0"} }`;
+        const original = fromBytes(syntaxDecoders.subtreeSpec(desc, text).toBytes());
+        expect(encode(original)).toBe(text);
+        expect(Buffer.from(syntaxDecoders.subtreeSpec(desc, encode(original)).toBytes()))
+            .toEqual(Buffer.from(original.toBytes()));
+    });
+
     it("can use object class descriptors supplied by the caller", () => {
         const value = syntaxDecoders.subtreeSpec(desc, "{ specificationFilter item:2.5.6.6 }");
         const nameOID = vi.fn((_oid: OBJECT_IDENTIFIER) => "person");

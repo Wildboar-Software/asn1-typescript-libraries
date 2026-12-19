@@ -160,6 +160,16 @@ describe("The subtreeSpec parser", () => {
         expect(ss).toEqual(expected);
     });
 
+    test("preserves whitespace inside quoted exclusion names", () => {
+        const text = `{ specificExclusions {chopBefore:"cn=Alice\\ ", chopAfter:"cn=Bob\u00a0"} }`;
+        expect(lexSubtreeSpec(text).specificExclusions).toEqual([
+            { chopBefore: "cn=Alice\\ " },
+            { chopAfter: "cn=Bob\u00a0" },
+        ]);
+        expect(lexSubtreeSpec('{ specificExclusions {chopBefore:" cn=Alice "} }').specificExclusions)
+            .toEqual([{ chopBefore: " cn=Alice " }]);
+    });
+
     test.each([
         ["0", 0],
         ["42", 42],
