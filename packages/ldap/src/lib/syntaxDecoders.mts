@@ -24,6 +24,7 @@ import {
 } from "@wildboar/asn1/functional";
 import { decodeLDAPOIDText } from "./decodeLDAPOID.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
+import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { Buffer } from "node:buffer";
 import {
     attributeTypesAndValues,
@@ -495,6 +496,7 @@ const printableString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1El
 
 export
 const telephoneNumber: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    validateTelephoneNumber(value);
     return printableString(_desc, value, _options);
 };
 

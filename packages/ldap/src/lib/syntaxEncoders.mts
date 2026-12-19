@@ -2,6 +2,7 @@ import type LDAPSyntaxEncoder from "./types/LDAPSyntaxEncoder.mjs";
 import { _decodeSequence } from "@wildboar/asn1/functional";
 import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
+import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import { _decode_AttributeTypeAndValue, _decode_RDNSequence, _decode_RelativeDistinguishedName, rdnSequenceToString, relativeDistinguishedNameToString } from "@wildboar/dn";
@@ -266,7 +267,9 @@ const printableString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
 
 export
 const telephoneNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
-    return Buffer.from(value.printableString);
+    const str = value.printableString;
+    validateTelephoneNumber(str);
+    return Buffer.from(str);
 };
 
 // 3.3.32. Teletex Terminal Identifier .......................23
