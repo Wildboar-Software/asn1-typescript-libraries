@@ -299,43 +299,43 @@ export function _encode_BindResponse(
       () =>
         function (
           value: BindResponse        ): _Element {
-          return $._encodeSequence(
-            ([] as (_Element | undefined)[])
-              .concat(
-                [
-                  /* REQUIRED   */ _encode_LDAPResult_resultCode(
-                    value.resultCode,
-                    $.BER
-                  ),
-                  /* REQUIRED   */ _encode_LDAPDN(value.matchedDN, $.BER),
-                  /* REQUIRED   */ _encode_LDAPString(
-                    value.diagnosticMessage,
-                    $.BER
-                  ),
-                  /* IF_ABSENT  */ value.referral === undefined
-                    ? undefined
-                    : $._encode_implicit(
-                        _TagClass.context,
-                        3,
-                        () => _encode_Referral,
-                        $.BER
-                      )(value.referral, $.BER),
-                  /* IF_ABSENT  */ value.serverSaslCreds === undefined
-                    ? undefined
-                    : $._encode_implicit(
-                        _TagClass.context,
-                        7,
-                        () => $._encodeOctetString,
-                        $.BER
-                      )(value.serverSaslCreds, $.BER),
-                ],
-                value._unrecognizedExtensionsList
-                  ? value._unrecognizedExtensionsList
-                  : []
-              )
-              .filter((c: _Element | undefined): c is _Element => !!c),
+          const unrecognizedExtensions = value._unrecognizedExtensionsList;
+          const components: _Element[] = new Array<_Element>(
+              5 + (unrecognizedExtensions?.length ?? 0)
+          );
+          let componentIndex: number = 0;
+          /* REQUIRED   */ components[componentIndex++] = _encode_LDAPResult_resultCode(
+            value.resultCode,
             $.BER
           );
+          /* REQUIRED   */ components[componentIndex++] = _encode_LDAPDN(value.matchedDN, $.BER);
+          /* REQUIRED   */ components[componentIndex++] = _encode_LDAPString(
+            value.diagnosticMessage,
+            $.BER
+          );
+          /* IF_ABSENT  */ if (value.referral !== undefined) {
+              components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                3,
+                () => _encode_Referral,
+                $.BER
+              )(value.referral, $.BER);
+          }
+          /* IF_ABSENT  */ if (value.serverSaslCreds !== undefined) {
+              components[componentIndex++] = $._encode_implicit(
+                _TagClass.context,
+                7,
+                () => $._encodeOctetString,
+                $.BER
+              )(value.serverSaslCreds, $.BER);
+          }
+          if (unrecognizedExtensions) {
+              for (let extensionIndex = 0; extensionIndex < unrecognizedExtensions.length; extensionIndex++) {
+                  components[componentIndex++] = unrecognizedExtensions[extensionIndex];
+              }
+          }
+          components.length = componentIndex;
+          return $._encodeSequence(components, $.BER);
         },
       $.BER
     );
