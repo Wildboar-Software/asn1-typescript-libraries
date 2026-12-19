@@ -125,7 +125,7 @@ describe("DFR encode/decode round-trips", () => {
             );
             expect(decoded.content.document_content.indirectReference).toBeUndefined();
             expect(decoded.content.document_content.encoding).toEqual(
-                new Uint8Array([0x04, 0x02, 0x48, 0x69]),
+                Buffer.from([0x04, 0x02, 0x48, 0x69]),
             );
         }
         expect(decoded.error_handling).toEqual({ all_or_nothing: null });

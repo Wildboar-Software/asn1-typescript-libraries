@@ -29,7 +29,7 @@ function decodeC1221 (value: Calling_authentication_value_c1221): Calling_authen
 describe("Calling-authentication-value-c1221", () => {
     test("round-trips an identification of three octets", () => {
         const original: Calling_authentication_value_c1221 = {
-            c1221_auth_identification: new Uint8Array([0xaa, 0xbb, 0xcc]),
+            c1221_auth_identification: Buffer.from([0xaa, 0xbb, 0xcc]),
         };
         const encoded = _encode_Calling_authentication_value_c1221(original, $.BER);
         expect(Array.from(encoded.toBytes())).toEqual([
@@ -100,8 +100,8 @@ describe("Calling-authentication-value-c1221", () => {
 describe("Calling-authentication-value-c1222", () => {
     test("round-trips a key identifier and initialization vector", () => {
         const original = new Calling_authentication_value_c1222(
-            new Uint8Array([0x2a]),
-            new Uint8Array([0x01, 0x02, 0x03, 0x04]),
+            Buffer.from([0x2a]),
+            Buffer.from([0x01, 0x02, 0x03, 0x04]),
         );
         const encoded = _encode_Calling_authentication_value_c1222(original, $.BER);
         expect(Array.from(encoded.toBytes())).toEqual([
@@ -114,8 +114,8 @@ describe("Calling-authentication-value-c1222", () => {
         expect(encoded.construction).toBe(ASN1Construction.constructed);
         const decoded = _decode_Calling_authentication_value_c1222(encoded);
         expect(decoded).toEqual(original);
-        expect(decoded.key_id_element).toEqual(new Uint8Array([0x2a]));
-        expect(decoded.iv_element).toEqual(new Uint8Array([0x01, 0x02, 0x03, 0x04]));
+        expect(decoded.key_id_element).toEqual(Buffer.from([0x2a]));
+        expect(decoded.iv_element).toEqual(Buffer.from([0x01, 0x02, 0x03, 0x04]));
         expect(_encode_Calling_authentication_value_c1222(decoded, $.BER).toBytes())
             .toEqual(encoded.toBytes());
     });

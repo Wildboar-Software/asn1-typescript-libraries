@@ -32,16 +32,15 @@ describe("utmCoords", () => {
         expect(outstr).toBe('{ zone "31U", easting "45", northing "100" }');
     });
 
-    it("preserves a zone longer than three characters", () => {
+    it("rejects a zone longer than three characters", () => {
         const input = BERElement.fromSequence([
             _encodePrintableString("31UX", BER),
             _encodeNumericString("45", BER),
             _encodeNumericString("100", BER),
         ]);
-        const output = encodeUTMCoords(input);
-        expect(Buffer.from(output).toString("utf-8"))
-            .toBe('{ zone "31UX", easting "45", northing "100" }');
-        expect(decodeUTMCoords(output).sequence[0].printableString).toBe("31UX");
+        expect(() => encodeUTMCoords(input)).toThrow();
+        const input2 = Buffer.from('{ zone "31UX", easting "45", northing "100" }', "utf-8");
+        expect(() => decodeUTMCoords(input2)).toThrow();
     });
 
     it("rejects a zone containing a character invalid in PrintableString", () => {

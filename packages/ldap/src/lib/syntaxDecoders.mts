@@ -731,6 +731,7 @@ const utmCoords: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element 
         (typeof zone !== "string")
         || (typeof easting !== "string")
         || (typeof northing !== "string")
+        || zone.length > 3
     ) {
         throw new Error("1c1289c7-c8dd-4a7b-98a0-a1abeeb6482e");
     }
