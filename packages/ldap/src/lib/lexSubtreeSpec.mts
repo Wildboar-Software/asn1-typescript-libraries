@@ -41,6 +41,19 @@ function lexRefinement (input: string): RefinementLexingReturn {
         }
     };
 
+    const skipRefinementSeparator = () => {
+        skipOverWhitespace();
+        if (input.charAt(index) === "}" || index >= input.length) return;
+        if (input.charAt(index) !== ",") {
+            throw new Error("malformed SubtreeSpecification ldap string: missing refinement comma");
+        }
+        index++;
+        skipOverWhitespace();
+        if (input.charAt(index) === "}") {
+            throw new Error("malformed SubtreeSpecification ldap string: trailing refinement comma");
+        }
+    };
+
     if (input.startsWith("and", index)) {
         index += 3;
         skipOverWhitespace();
@@ -59,11 +72,7 @@ function lexRefinement (input: string): RefinementLexingReturn {
             const sub = lexRefinement(input.slice(index));
             subrefinements.push(sub.refinement);
             index += sub.charsRead;
-            skipOverWhitespace();
-            if (input.charAt(index) === ",") {
-                index++;
-            }
-            skipOverWhitespace();
+            skipRefinementSeparator();
         }
         if (input.charAt(index) !== "}") {
             throw new Error("malformed SubtreeSpecification ldap string: missing refinement closing brace");
@@ -93,11 +102,7 @@ function lexRefinement (input: string): RefinementLexingReturn {
             const sub = lexRefinement(input.slice(index));
             subrefinements.push(sub.refinement);
             index += sub.charsRead;
-            skipOverWhitespace();
-            if (input.charAt(index) === ",") {
-                index++;
-            }
-            skipOverWhitespace();
+            skipRefinementSeparator();
         }
         if (input.charAt(index) !== "}") {
             throw new Error("malformed SubtreeSpecification ldap string: missing refinement closing brace");
@@ -136,6 +141,9 @@ function lexRefinement (input: string): RefinementLexingReturn {
         while (/[A-Za-z0-9.-]/.test(input.charAt(index))) {
             index++;
         }
+        if (index === oidStart) {
+            throw new Error("malformed SubtreeSpecification ldap string: empty refinement item");
+        }
         const oidEnd: number = index;
         const descriptor: string = input.slice(oidStart, oidEnd);
         return {
@@ -154,6 +162,8 @@ function lexRefinement (input: string): RefinementLexingReturn {
  * @description
  *
  * Returns names and object identifiers as strings for the caller to resolve.
+ * Components and list entries must be separated by commas; trailing commas
+ * are rejected.
  *
  * @see https://datatracker.ietf.org/doc/html/rfc3672#appendix-A
  *
@@ -181,6 +191,19 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
     const skipOverWhitespace = () => {
         while (/\s/.test(toParse.charAt(index))) {
             index++;
+        }
+    };
+
+    const skipComponentSeparator = () => {
+        skipOverWhitespace();
+        if (index >= toParse.length) return;
+        if (toParse.charAt(index) !== ",") {
+            throw new Error("malformed SubtreeSpecification ldap string: missing component comma");
+        }
+        index++;
+        skipOverWhitespace();
+        if (index >= toParse.length) {
+            throw new Error("malformed SubtreeSpecification ldap string: trailing component comma");
         }
     };
 
@@ -224,11 +247,7 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
         index++;
         base = readName();
         index++; // To skip past the closing quotation mark.
-        skipOverWhitespace();
-        if (toParse.charAt(index) === ",") {
-            index++;
-        }
-        skipOverWhitespace();
+        skipComponentSeparator();
     }
 
     // specificExclusions
@@ -267,19 +286,23 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
             exclusion += readName();
             index++;
             spex.push(exclusion);
-            if (toParse.charAt(index) === ",") {
+            skipOverWhitespace();
+            if (toParse.charAt(index) !== "}" && index < toParse.length) {
+                if (toParse.charAt(index) !== ",") {
+                    throw new Error("malformed SubtreeSpecification ldap string: missing exclusion comma");
+                }
                 index++;
+                skipOverWhitespace();
+                if (toParse.charAt(index) === "}") {
+                    throw new Error("malformed SubtreeSpecification ldap string: trailing exclusion comma");
+                }
             }
         }
         if (toParse.charAt(index) !== "}") {
             throw new Error("malformed SubtreeSpecification ldap string: missing exclusions closing brace");
         }
         index++;
-        skipOverWhitespace();
-        if (toParse.charAt(index) === ",") {
-            index++;
-        }
-        skipOverWhitespace();
+        skipComponentSeparator();
     }
 
     // minimum
@@ -290,11 +313,7 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
         skipOverInteger();
         const intEnd: number = index;
         min = Number.parseInt(toParse.slice(intStart, intEnd), 10);
-        skipOverWhitespace();
-        if (toParse.charAt(index) === ",") {
-            index++;
-        }
-        skipOverWhitespace();
+        skipComponentSeparator();
     }
 
     // maximum
@@ -305,11 +324,7 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
         skipOverInteger();
         const intEnd: number = index;
         max = Number.parseInt(toParse.slice(intStart, intEnd), 10);
-        skipOverWhitespace();
-        if (toParse.charAt(index) === ",") {
-            index++;
-        }
-        skipOverWhitespace();
+        skipComponentSeparator();
     }
 
     // specificationFilter

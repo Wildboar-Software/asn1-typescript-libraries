@@ -22,8 +22,8 @@ const ss15 = '{ specificationFilter item:1.2.3.4 }' as const;
 const ss16 = '{ specificationFilter and:{ item:1.2.3.4 } }' as const;
 const ss17 = '{ specificationFilter or:{ item:1.2.3.4 } }' as const;
 const ss18 = '{ specificationFilter not:item:1.2.3.4 }' as const;
-const ss19 = '{ specificationFilter and:{ item:1.2.3.4, or:{ not:item:1.2.4.5, and:{ not:item:1.2.3.3, } } } }' as const;
-const ss20 = '{ specificationFilter and:{ item:1.2.3.4, or:{ not:item:1.2.4.5, and:{ not:item:1.2.3.3,}}}}' as const;
+const ss19 = '{ specificationFilter and:{ item:1.2.3.4, or:{ not:item:1.2.4.5, and:{ not:item:1.2.3.3 } } } }' as const;
+const ss20 = '{ specificationFilter and:{ item:1.2.3.4, or:{ not:item:1.2.4.5, and:{ not:item:1.2.3.3}}}}' as const;
 const ss21 = '{ base "C=minimum 3" }' as const;
 const ss22 = '{ base "C=""minimum\\, maximum 3""" }' as const;
 const ss23 = '{ base "C=""minimum\\, \\""maximum 3""" }' as const;
@@ -49,10 +49,6 @@ const testCases: TestCase[] = [
     [
         ss02,
         { base: '2.4.3.6="Bob"' },
-    ],
-    [
-        ss03,
-        { base: "C=US" },
     ],
     [
         ss04,
@@ -92,10 +88,6 @@ const testCases: TestCase[] = [
     ],
     [
         ss12,
-        { base: "" },
-    ],
-    [
-        ss13,
         { base: "" },
     ],
     [
@@ -198,6 +190,35 @@ describe("The subtreeSpec parser", () => {
         "{ specificationFilter {item:1.2.3 }",
         "{ specificationFilter not:{item:1.2.3} }",
     ])("rejects unmatched or misplaced delimiters in %s", (input) => {
+        expect(() => lexSubtreeSpec(input)).toThrow();
+    });
+
+    test.each([
+        ss03,
+        ss13,
+        "{ , }",
+        "{ minimum 1, }",
+        "{ specificExclusions {}, }",
+        "{ specificationFilter item:1.2.3, }",
+        '{ base "C=US" minimum 1 }',
+        '{ base "C=US" specificExclusions {} }',
+        "{ specificExclusions {} minimum 1 }",
+        "{ minimum 1 maximum 2 }",
+        "{ maximum 2 specificationFilter item:1.2.3 }",
+        '{ specificExclusions { chopBefore:"C=US" chopAfter:"C=DE" } }',
+        '{ specificExclusions { chopBefore:"C=US", } }',
+        '{ specificExclusions { , chopBefore:"C=US" } }',
+        "{ specificationFilter and:{item:1.2.3 item:1.2.4} }",
+        "{ specificationFilter or:{item:1.2.3 not:item:1.2.4} }",
+        "{ specificationFilter and:{item:1.2.3,} }",
+        "{ specificationFilter or:{item:1.2.3, } }",
+        "{ specificationFilter and:{,item:1.2.3} }",
+        "{ specificationFilter and:{item:1.2.3,,item:1.2.4} }",
+        "{ specificationFilter and:{or:{item:1.2.3,}} }",
+        "{ specificationFilter item: }",
+        "{ specificationFilter not:item: }",
+        "{ specificationFilter and:{item:} }",
+    ])("rejects malformed lists or empty refinement items in %s", (input) => {
         expect(() => lexSubtreeSpec(input)).toThrow();
     });
 

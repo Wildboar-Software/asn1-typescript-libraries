@@ -68,4 +68,15 @@ describe("subtree specification decoder", () => {
         expect(() => syntaxDecoders.subtreeSpec(desc, input)).toThrow();
         expect(() => syntaxDecoders.subtreeSpec(desc, Buffer.from(input))).toThrow();
     });
+
+    it.each([
+        "{ minimum 1 maximum 2 }",
+        '{ specificExclusions { chopBefore:"cn=Alice" chopAfter:"cn=Bob" } }',
+        "{ specificationFilter and:{item:2.5.6.0 item:2.5.6.6} }",
+        "{ specificationFilter or:{item:2.5.6.0,} }",
+        "{ specificationFilter item: }",
+    ])("rejects malformed lists in %s", (input) => {
+        expect(() => syntaxDecoders.subtreeSpec(desc, input)).toThrow();
+        expect(() => syntaxDecoders.subtreeSpec(desc, Buffer.from(input))).toThrow();
+    });
 });
