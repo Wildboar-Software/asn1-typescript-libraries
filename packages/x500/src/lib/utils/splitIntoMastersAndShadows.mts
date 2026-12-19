@@ -19,17 +19,30 @@ import {
  */
 export
 function splitIntoMastersAndShadows (
-    mosaps: MasterOrShadowAccessPoint[],
+    mosaps: MasterOrShadowAccessPoint[] | IterableIterator<MasterOrShadowAccessPoint>,
 ): [ masters: MasterOrShadowAccessPoint[], shadows: MasterOrShadowAccessPoint[] ] {
     const masters: MasterOrShadowAccessPoint[] = [];
     const shadows: MasterOrShadowAccessPoint[] = [];
-    for (const mosap of mosaps) {
-        if (mosap.category === MasterOrShadowAccessPoint_category_master) {
-            masters.push(mosap);
-        } else if (mosap.category === MasterOrShadowAccessPoint_category_shadow) {
-            shadows.push(mosap);
+
+    // Optimization: use indexed for loops if we have an array.
+    if (Array.isArray(mosaps) {
+        for (let i = 0; i < mosaps.length; i++) {
+            if (mosap.category === MasterOrShadowAccessPoint_category_master) {
+                masters.push(mosap);
+            } else if (mosap.category === MasterOrShadowAccessPoint_category_shadow) {
+                shadows.push(mosap);
+            }
+        }
+    } else {
+        for (const mosap of mosaps) {
+            if (mosap.category === MasterOrShadowAccessPoint_category_master) {
+                masters.push(mosap);
+            } else if (mosap.category === MasterOrShadowAccessPoint_category_shadow) {
+                shadows.push(mosap);
+            }
         }
     }
+
     return [ masters, shadows ];
 }
 
