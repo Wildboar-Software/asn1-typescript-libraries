@@ -8,7 +8,12 @@ import {
 } from "@wildboar/pki-stub";
 import { AllowedAttributeAssignments_Item } from "../modules/AttributeCertificateDefinitions/AllowedAttributeAssignments-Item.ta.mjs";
 import type { Matcher } from "../types/matching.mjs";
-import { aaaIsImproperSubset, checkIfAllValuesAreAllowed } from "./aaaIsImproperSubset.mjs";
+import {
+    aaaIsImproperSubset,
+    checkIfAllValuesAreAllowed,
+    type AAASubsetFailureReason,
+    type AAASubsetResult,
+} from "./aaaIsImproperSubset.mjs";
 import {
     type AllowedAttributeAssignments,
 } from "@wildboar/x500/AttributeCertificateDefinitions";
@@ -85,6 +90,25 @@ describe("checkIfAllValuesAreAllowed", () => {
     });
 });
 
+function isSubset(
+    superset: AllowedAttributeAssignments,
+    subset: AllowedAttributeAssignments,
+): boolean {
+    return aaaIsImproperSubset(superset, subset).isSubset;
+}
+
+function expectFailure(
+    result: AAASubsetResult,
+    reason: AAASubsetFailureReason,
+    holderDomain: AllowedAttributeAssignments_Item["holderDomain"],
+): void {
+    expect(result).toMatchObject({
+        isSubset: false,
+        reason,
+        holderDomain,
+    });
+}
+
 describe("aaaIsImproperSubset", () => {
     it("combines allowances for the same holder domain without mutating them", () => {
         const domain = { dNSName: "example.com" };
@@ -102,10 +126,10 @@ describe("aaaIsImproperSubset", () => {
             { attributeTypeandValues: new Attribute(valueType, [value("alpha"), value("beta")]) },
         ], { dNSName: "sub.example.com" })];
 
-        expect(aaaIsImproperSubset([first], subset)).toBe(false);
-        expect(aaaIsImproperSubset([second], subset)).toBe(false);
-        expect(aaaIsImproperSubset([first, second], subset)).toBe(true);
-        expect(aaaIsImproperSubset([second, first], subset)).toBe(true);
+        expect(isSubset([first], subset)).toBe(false);
+        expect(isSubset([second], subset)).toBe(false);
+        expect(isSubset([first, second], subset)).toBe(true);
+        expect(isSubset([second, first], subset)).toBe(true);
         expect(first.attributes).toHaveLength(2);
         expect(second.attributes).toHaveLength(2);
     });
@@ -122,9 +146,9 @@ describe("aaaIsImproperSubset", () => {
         ], { dNSName: "sub.example.com" })];
 
         for (const superset of [[first, second], [second, first]]) {
-            expect(aaaIsImproperSubset(superset, subset("en"))).toBe(true);
-            expect(aaaIsImproperSubset(superset, subset("fr"))).toBe(true);
-            expect(aaaIsImproperSubset(superset, subset("de"))).toBe(false);
+            expect(isSubset(superset, subset("en"))).toBe(true);
+            expect(isSubset(superset, subset("fr"))).toBe(true);
+            expect(isSubset(superset, subset("de"))).toBe(false);
         }
     });
 
@@ -140,8 +164,8 @@ describe("aaaIsImproperSubset", () => {
             { attributeTypeandValues: new Attribute(valueType, [], [withContext("alpha", "fr")]) },
         ], domain)];
 
-        expect(aaaIsImproperSubset([unrestricted, contextual], subset)).toBe(true);
-        expect(aaaIsImproperSubset([contextual, unrestricted], subset)).toBe(true);
+        expect(isSubset([unrestricted, contextual], subset)).toBe(true);
+        expect(isSubset([contextual, unrestricted], subset)).toBe(true);
     });
 
     it("returns true for identical sets", () => {
@@ -162,7 +186,7 @@ describe("aaaIsImproperSubset", () => {
             ),
         ];
         const result = aaaIsImproperSubset(superset, subset);
-        expect(result).toBe(true);
+        expect(result.isSubset).toBe(true);
     });
 
     it("returns true for sets for which the superset's holder domain is a prefix", () => {
@@ -183,7 +207,7 @@ describe("aaaIsImproperSubset", () => {
             ),
         ];
         const result = aaaIsImproperSubset(superset, subset);
-        expect(result).toBe(true);
+        expect(result.isSubset).toBe(true);
     });
 
     it("returns false for sets for which the subsets's holder domain is a prefix", () => {
@@ -204,7 +228,7 @@ describe("aaaIsImproperSubset", () => {
             ),
         ];
         const result = aaaIsImproperSubset(superset, subset);
-        expect(result).toBe(false);
+        expectFailure(result, "noAssignmentsAuthorized", { dNSName: "com" });
     });
 
     it("returns false for sets that don't even use the same name forms for holder domains", () => {
@@ -227,7 +251,11 @@ describe("aaaIsImproperSubset", () => {
             ),
         ];
         const result = aaaIsImproperSubset(superset, subset);
-        expect(result).toBe(false);
+        expectFailure(result, "holderDomainNotCovered", {
+            directoryName: {
+                rdnSequence: [],
+            },
+        });
     });
 
     it("correctly evaluates attribute type-only sets with same holder domains", () => {
@@ -259,11 +287,14 @@ describe("aaaIsImproperSubset", () => {
             ),
         ];
         const result1 = aaaIsImproperSubset(superset, subset);
-        expect(result1).toBe(true);
+        expect(result1.isSubset).toBe(true);
 
         superset[0].attributes.pop();
         const result2 = aaaIsImproperSubset(superset, subset);
-        expect(result2).toBe(false);
+        expectFailure(result2, "forbiddenAttributeType", { dNSName: "example.com" });
+        if (!result2.isSubset && result2.reason === "forbiddenAttributeType") {
+            expect(result2.attributeType.isEqualTo(surname["&id"])).toBe(true);
+        }
     });
 
     it("correctly evaluates attribute value sets with same holder domains", () => {
@@ -310,15 +341,15 @@ describe("aaaIsImproperSubset", () => {
             ),
         ];
         const result1 = aaaIsImproperSubset(superset, subset);
-        expect(result1).toBe(true);
+        expect(result1.isSubset).toBe(true);
 
         superset[0].attributes.pop();
         const result2 = aaaIsImproperSubset(superset, subset);
-        expect(result2).toBe(true);
+        expect(result2.isSubset).toBe(true);
 
         superset[0].attributes.pop();
         const result3 = aaaIsImproperSubset(superset, subset);
-        expect(result3).toBe(false);
+        expect(result3.isSubset).toBe(false);
     });
 
     it("correctly evaluates sets with attribute values with contexts and with same holder domains", () => {
@@ -409,15 +440,15 @@ describe("aaaIsImproperSubset", () => {
             ),
         ];
         const result1 = aaaIsImproperSubset(superset, subset);
-        expect(result1).toBe(true);
+        expect(result1.isSubset).toBe(true);
 
         superset[0].attributes.pop();
         const result2 = aaaIsImproperSubset(superset, subset);
-        expect(result2).toBe(false);
+        expect(result2.isSubset).toBe(false);
 
         superset[0].attributes.pop();
         const result3 = aaaIsImproperSubset(superset, subset);
-        expect(result3).toBe(false);
+        expect(result3.isSubset).toBe(false);
     });
 
     it("correctly combines multiple allowed attribute assignments in vertices beneath the holder domain", () => {
@@ -569,7 +600,7 @@ describe("aaaIsImproperSubset", () => {
 
         {
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(true);
+            expect(result.isSubset).toBe(true);
         }
 
         {
@@ -577,7 +608,7 @@ describe("aaaIsImproperSubset", () => {
                 attributeType: commonName["&id"],
             });
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(true);
+            expect(result.isSubset).toBe(true);
         }
 
         {
@@ -585,7 +616,7 @@ describe("aaaIsImproperSubset", () => {
                 attributeType: localityName["&id"],
             });
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(false);
+            expect(result.isSubset).toBe(false);
             subset[0].attributes.pop();
         }
 
@@ -597,7 +628,7 @@ describe("aaaIsImproperSubset", () => {
                 ),
             });
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(true);
+            expect(result.isSubset).toBe(true);
             // subset[0].attributes.pop();
         }
 
@@ -610,7 +641,7 @@ describe("aaaIsImproperSubset", () => {
                 },
             ));
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(true);
+            expect(result.isSubset).toBe(true);
         }
 
         {
@@ -626,7 +657,7 @@ describe("aaaIsImproperSubset", () => {
                 },
             ));
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(false);
+            expect(result.isSubset).toBe(false);
             subset.pop();
         }
 
@@ -653,7 +684,7 @@ describe("aaaIsImproperSubset", () => {
                 },
             );
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(true);
+            expect(result.isSubset).toBe(true);
             // subset[0].attributes.pop();
         }
 
@@ -686,7 +717,7 @@ describe("aaaIsImproperSubset", () => {
                 },
             );
             const result = aaaIsImproperSubset(superset, subset);
-            expect(result).toBe(false);
+            expect(result.isSubset).toBe(false);
             subset[0].attributes.pop();
         }
 
@@ -728,22 +759,76 @@ describe("aaaIsImproperSubset", () => {
 
             {
                 const result = aaaIsImproperSubset(superset, subset);
-                expect(result).toBe(true);
+                expect(result.isSubset).toBe(true);
             }
 
             const lang1 = langContextList.shift();
             {
                 const result = aaaIsImproperSubset(superset, subset);
-                expect(result).toBe(false);
+                expect(result.isSubset).toBe(false);
             }
 
             langContextList.push(lang1!);
             {
                 const result = aaaIsImproperSubset(superset, subset);
-                expect(result).toBe(true);
+                expect(result.isSubset).toBe(true);
             }
             
             // subset[0].attributes.pop();
+        }
+    });
+
+    it("reports an invalid holder domain instead of returning undefined", () => {
+        const malformed = { dNSName: "not a domain" };
+        const valid = { dNSName: "example.com" };
+        const empty = new AllowedAttributeAssignments_Item([], valid);
+
+        expectFailure(
+            aaaIsImproperSubset(
+                [new AllowedAttributeAssignments_Item([], malformed)],
+                [empty],
+            ),
+            "invalidHolderDomain",
+            malformed,
+        );
+        expectFailure(
+            aaaIsImproperSubset(
+                [empty],
+                [new AllowedAttributeAssignments_Item([], { rfc822Name: "user@example.com" })],
+            ),
+            "invalidHolderDomain",
+            { rfc822Name: "user@example.com" },
+        );
+    });
+
+    it("reports forbidden attribute values when the type is allowed but a value is not", () => {
+        const domain = { dNSName: "example.com" };
+        const superset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item(
+                [{
+                    attributeTypeandValues: new Attribute(
+                        commonName["&id"],
+                        [commonName.encoderFor["&Type"]!({ printableString: "Alice" }, DER)],
+                    ),
+                }],
+                domain,
+            ),
+        ];
+        const subset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item(
+                [{
+                    attributeTypeandValues: new Attribute(
+                        commonName["&id"],
+                        [commonName.encoderFor["&Type"]!({ printableString: "Bob" }, DER)],
+                    ),
+                }],
+                domain,
+            ),
+        ];
+        const result = aaaIsImproperSubset(superset, subset);
+        expectFailure(result, "forbiddenAttributeValues", domain);
+        if (!result.isSubset && result.reason === "forbiddenAttributeValues") {
+            expect(result.attributeType.isEqualTo(commonName["&id"])).toBe(true);
         }
     });
 

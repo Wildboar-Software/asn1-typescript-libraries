@@ -6,7 +6,7 @@ import type {
 } from "../modules/AttributeCertificateDefinitions/index.mjs";
 import { Attribute, AttributeTypeAndValue } from "@wildboar/pki-stub";
 import { type DotDelimitedOidString } from "@wildboar/asn1";
-import { GeneralNameTrie } from "@wildboar/gn";
+import { GeneralNameTrie, type GeneralName } from "@wildboar/gn";
 import { directoryStringToString } from "../stringifiers/directoryStringToString.mjs";
 import type { EqualityMatcher } from "../types/matching.mjs";
 import { Context } from "../modules/InformationFramework/Context.ta.mjs";
@@ -568,27 +568,101 @@ export function checkAttributeAssignments(
 }
 
 /**
+ * Why a purported `allowedAttributeAssignments` value is not an improper
+ * subset of a supposed superset.
+ *
+ * - `invalidHolderDomain`: the holder domain is not a hierarchical
+ *   `GeneralName` that this implementation can index (`dNSName`,
+ *   `directoryName`, or `registeredID`), or it failed keying (malformed DNS,
+ *   oversized name, and so on).
+ * - `holderDomainNotCovered`: the name form is indexable, but the supposed
+ *   superset has no stored vertices along that name (typically a different
+ *   name form than any used by the superset, or the directory/DNS/OID root
+ *   with nothing stored there).
+ * - `noAssignmentsAuthorized`: the name form is used by the superset, but
+ *   no attribute assignments were authorized for this value of it.
+ * - `forbiddenAttributeType`: the subset authorizes an attribute type that
+ *   the superset does not allow at this holder domain.
+ * - `forbiddenAttributeValues`: the attribute type is allowed only for
+ *   specific values, and the subset includes a value (or context) that the
+ *   superset does not allow.
+ */
+export type AAASubsetFailureReason =
+    | "invalidHolderDomain"
+    | "holderDomainNotCovered"
+    | "noAssignmentsAuthorized"
+    | "forbiddenAttributeType"
+    | "forbiddenAttributeValues";
+
+/**
+ * Result of {@link aaaIsImproperSubset}.
+ *
+ * Success is `{ isSubset: true }`. Failure is `{ isSubset: false }` plus
+ * `reason`, the first offending `holderDomain`, and, for attribute-level
+ * failures, the `attributeType`.
+ *
+ * This replaces `boolean | undefined`, which collapsed distinct failure
+ * modes and overloaded `undefined` (malformed input here, "unknown" in
+ * matching rules elsewhere).
+ */
+export type AAASubsetResult =
+    | { readonly isSubset: true }
+    | {
+        readonly isSubset: false;
+        readonly reason: "invalidHolderDomain" | "holderDomainNotCovered" | "noAssignmentsAuthorized";
+        readonly holderDomain: GeneralName;
+    }
+    | {
+        readonly isSubset: false;
+        readonly reason: "forbiddenAttributeType" | "forbiddenAttributeValues";
+        readonly holderDomain: GeneralName;
+        readonly attributeType: OBJECT_IDENTIFIER;
+    };
+
+const AAA_IS_SUBSET: AAASubsetResult = Object.freeze({ isSubset: true });
+
+function canIndexHolderDomain(gn: GeneralName): boolean {
+    return new GeneralNameTrie<null>().setValue(gn, null);
+}
+
+/**
  * @summary Determines if a single holder domain has an improper subset of allowed attribute assignments.
  * @param supersetTrie The trie of holder domains and the attribute assignments
  *  allowed to each of them.
  * @param aaaItem A single holder domain attribute assignment allowance to check.
- * @returns `true` if the attribute assignment allowance is an improper subset
- *  of the supposed superset, `false` if not.
+ * @returns `{ isSubset: true }` if the allowance is an improper subset of
+ *  the supposed superset; otherwise a failure result identifying why not.
  */
 function checkIfHolderDomainIsImproperSubset(
     supersetTrie: GeneralNameTrie<AAAAttrItem[]>,
     aaaItem: AllowedAttributeAssignments_Item,
-): boolean {
+): AAASubsetResult {
     /** The attributes allowed by the supposed superset. */
     const nodes = Array.from(supersetTrie.descendOptionalValues(aaaItem.holderDomain));
     if (nodes.length === 0) {
-        return false; // Holder domain in subset is not even a name form used by the superset.
+        if (!canIndexHolderDomain(aaaItem.holderDomain)) {
+            return {
+                isSubset: false,
+                reason: "invalidHolderDomain",
+                holderDomain: aaaItem.holderDomain,
+            };
+        }
+        // Holder domain in subset is not even a name form used by the superset.
+        return {
+            isSubset: false,
+            reason: "holderDomainNotCovered",
+            holderDomain: aaaItem.holderDomain,
+        };
     }
     if (nodes.every((node) => node === undefined)) {
         // Holder domain has a name form used by the superset,
         // but no attribute assignments were authorized for this value
         // of this name form.
-        return false;
+        return {
+            isSubset: false,
+            reason: "noAssignmentsAuthorized",
+            holderDomain: aaaItem.holderDomain,
+        };
     }
     const nodesWithAAAs = nodes.filter((node) => node !== undefined);
     const allowed = nodesWithAAAs.flat();
@@ -597,7 +671,12 @@ function checkIfHolderDomainIsImproperSubset(
         if ("attributeType" in allowance) {
             const key = allowance.attributeType.toString();
             if (!allowedTypes.has(key)) {
-                return false; // Forbidden attribute type.
+                return {
+                    isSubset: false,
+                    reason: "forbiddenAttributeType",
+                    holderDomain: aaaItem.holderDomain,
+                    attributeType: allowance.attributeType,
+                };
             }
         } else if ("attributeTypeandValues" in allowance) {
             const attr = allowance.attributeTypeandValues;
@@ -608,14 +687,24 @@ function checkIfHolderDomainIsImproperSubset(
             }
             const allowedAttr = allowedValues.get(key);
             if (!allowedAttr) {
-                return false; // No attribute values were explicitly allowed by the superset.
+                return {
+                    isSubset: false,
+                    reason: "forbiddenAttributeType",
+                    holderDomain: aaaItem.holderDomain,
+                    attributeType: attr.type_,
+                };
             }
             if (!checkIfAllValuesAreAllowed(allowedAttr, attr)) {
-                return false;
+                return {
+                    isSubset: false,
+                    reason: "forbiddenAttributeValues",
+                    holderDomain: aaaItem.holderDomain,
+                    attributeType: attr.type_,
+                };
             }
         }
     }
-    return true;
+    return AAA_IS_SUBSET;
 }
 
 /**
@@ -640,9 +729,9 @@ function checkIfHolderDomainIsImproperSubset(
  * 
  * @param superset The supposed superset of the purported subset.
  * @param subset The purported subset of the supposed superset.
- * @returns `true` if the purported subset is an improper subset of the
- *  supposed superset, `false` if not, and `undefined` in the case of a
- *  malformed `GeneralName`.
+ * @returns `{ isSubset: true }` if the purported subset is an improper
+ *  subset of the supposed superset; otherwise `{ isSubset: false }` with
+ *  `reason` and the first offending `holderDomain`.
  * 
  * @function
  */
@@ -650,7 +739,7 @@ export
 function aaaIsImproperSubset (
     superset: AllowedAttributeAssignments,
     subset: AllowedAttributeAssignments,
-): boolean | undefined { // TODO: I think you could have more informative return types here.
+): AAASubsetResult {
     const supersetTrie = new GeneralNameTrie<AAAAttrItem[]>();
     for (const s of superset) {
         const existing = supersetTrie.getValue(s.holderDomain);
@@ -659,23 +748,27 @@ function aaaIsImproperSubset (
                 existing.push(attribute);
             }
         } else if (!supersetTrie.setValue(s.holderDomain, [...s.attributes])) {
-            return undefined; // There was a malformed GeneralName.
+            return {
+                isSubset: false,
+                reason: "invalidHolderDomain",
+                holderDomain: s.holderDomain,
+            };
         }
     }
 
     for (const s of subset) {
-        const isHolderDomainCompliant = checkIfHolderDomainIsImproperSubset(
+        const result = checkIfHolderDomainIsImproperSubset(
             supersetTrie,
             s,
         );
-        if (!isHolderDomainCompliant) {
-            return false;
+        if (!result.isSubset) {
+            return result;
         }
     }
 
     // None of the `subset` items were a superset of the purported `superset`,
     // meaning that the purported `subset` is indeed an improper subset.
-    return true;
+    return AAA_IS_SUBSET;
 }
 
 export default aaaIsImproperSubset;
