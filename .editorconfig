@@ -22,3 +22,6 @@ indent_size = 2
 
 [typefiles.txt]
 end_of_line = lf
+
+[*.{mts,ts,tsx,js,mjs,jsx}]
+end_of_line = lf
