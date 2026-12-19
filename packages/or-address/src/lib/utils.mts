@@ -1,4 +1,4 @@
-import { isPrintableString, canEncodeAsBMPString } from "@wildboar/asn1";
+import { isPrintableString } from "@wildboar/asn1";
 
 /**
  * @summary Escape a delimiter by doubling it.
