@@ -58,4 +58,14 @@ describe("subtree specification decoder", () => {
             expect(() => syntaxDecoders.subtreeSpec(desc, input)).toThrow(/trailing data/);
         },
     );
+
+    it.each([
+        "xminimum 1y",
+        '{ base "cn=Alice }',
+        '{ specificExclusions { chopBefore:"cn=Alice" }',
+        "{ specificationFilter and:{item:2.5.6.0 }",
+    ])("rejects unmatched delimiters in %s", (input) => {
+        expect(() => syntaxDecoders.subtreeSpec(desc, input)).toThrow();
+        expect(() => syntaxDecoders.subtreeSpec(desc, Buffer.from(input))).toThrow();
+    });
 });

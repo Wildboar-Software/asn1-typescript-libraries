@@ -41,10 +41,6 @@ function lexRefinement (input: string): RefinementLexingReturn {
         }
     };
 
-    if (input.startsWith("{")) {
-        index++;
-        skipOverWhitespace();
-    }
     if (input.startsWith("and", index)) {
         index += 3;
         skipOverWhitespace();
@@ -68,6 +64,9 @@ function lexRefinement (input: string): RefinementLexingReturn {
                 index++;
             }
             skipOverWhitespace();
+        }
+        if (input.charAt(index) !== "}") {
+            throw new Error("malformed SubtreeSpecification ldap string: missing refinement closing brace");
         }
         index++;
         return {
@@ -99,6 +98,9 @@ function lexRefinement (input: string): RefinementLexingReturn {
                 index++;
             }
             skipOverWhitespace();
+        }
+        if (input.charAt(index) !== "}") {
+            throw new Error("malformed SubtreeSpecification ldap string: missing refinement closing brace");
         }
         index++;
         return {
@@ -164,6 +166,9 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
     if (!text || text.length === 0) {
         throw new Error("d5649477-ac9d-465e-8507-b9fb243efccc");
     }
+    if (text.length < 2 || text.charAt(0) !== "{" || text.charAt(text.length - 1) !== "}") {
+        throw new Error("malformed SubtreeSpecification ldap string: missing outer braces");
+    }
     const toParse = text.slice(1, -1).trim();
     let index: number = 0;
     let base: string | undefined;
@@ -194,6 +199,9 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
                 ret += char;
             }
             index++;
+        }
+        if (index >= toParse.length) {
+            throw new Error("malformed SubtreeSpecification ldap string: missing closing quote");
         }
         return ret;
     };
@@ -242,7 +250,6 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
                 index += CHOP_AFTER.length;
                 exclusion += CHOP_AFTER + ":";
             } else if (toParse.charAt(index) === "}") {
-                index++;
                 break;
             } else {
                 throw new Error(toParse.charAt(index));
@@ -264,6 +271,10 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
                 index++;
             }
         }
+        if (toParse.charAt(index) !== "}") {
+            throw new Error("malformed SubtreeSpecification ldap string: missing exclusions closing brace");
+        }
+        index++;
         skipOverWhitespace();
         if (toParse.charAt(index) === ",") {
             index++;

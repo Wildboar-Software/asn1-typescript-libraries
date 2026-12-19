@@ -179,4 +179,35 @@ describe("The subtreeSpec parser", () => {
     ])("rejects unconsumed input %s", (input) => {
         expect(() => lexSubtreeSpec(input)).toThrow(/trailing data/);
     });
+
+    test.each([
+        "",
+        "{",
+        "}",
+        "xminimum 1y",
+        "[ minimum 1 }",
+        "{ minimum 1 ]",
+        '{ base "C=US }',
+        '{ base "C=US"" }',
+        "{ specificExclusions { }",
+        '{ specificExclusions { chopBefore:"C=US" }',
+        '{ specificExclusions { chopAfter:"C=US } }',
+        "{ specificationFilter and:{item:1.2.3 }",
+        "{ specificationFilter or:{item:1.2.3 }",
+        "{ specificationFilter and:{or:{item:1.2.3} }",
+        "{ specificationFilter {item:1.2.3 }",
+        "{ specificationFilter not:{item:1.2.3} }",
+    ])("rejects unmatched or misplaced delimiters in %s", (input) => {
+        expect(() => lexSubtreeSpec(input)).toThrow();
+    });
+
+    test.each([
+        ["{ specificationFilter and:{} }", { specificationFilter: { and: [] } }],
+        ["{ specificationFilter or:{} }", { specificationFilter: { or: [] } }],
+        ['{ specificExclusions { chopBefore:"C={test}" } }', {
+            specificExclusions: [{ chopBefore: "C={test}" }],
+        }],
+    ] as TestCase[])("accepts properly matched delimiters in %s", (input, expected) => {
+        expect(lexSubtreeSpec(input)).toEqual(expected);
+    });
 });
