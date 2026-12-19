@@ -14,22 +14,41 @@ import type { OBJECT_IDENTIFIER, DotDelimitedOidString } from "@wildboar/asn1";
  */
 export
 function groupByOID <T>(
-    items: T[],
+    items: T[] | IterableIterator<T>,
     oidGetter: (item: T) => OBJECT_IDENTIFIER | DotDelimitedOidString,
 ): Map<DotDelimitedOidString, T[]> {
     const result: Map<DotDelimitedOidString, T[]> = new Map();
-    for (const item of items) {
-        const oid = oidGetter(item);
-        const oidstr = (typeof oid === "object")
-            ? oid.toString()
-            : oid;
-        let group = result.get(oidstr);
-        if (!group) {
-            group = [];
-            result.set(oidstr, group);
+
+    // Optimization: use indexed for loops if we have an array.
+    if (Array.isArray(items)) {
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            const oid = oidGetter(item);
+            const oidstr = (typeof oid === "object")
+                ? oid.toString()
+                : oid;
+            let group = result.get(oidstr);
+            if (!group) {
+                group = [];
+                result.set(oidstr, group);
+            }
+            group.push(item);
         }
-        group.push(item);
+    } else {
+        for (const item of items) {
+            const oid = oidGetter(item);
+            const oidstr = (typeof oid === "object")
+                ? oid.toString()
+                : oid;
+            let group = result.get(oidstr);
+            if (!group) {
+                group = [];
+                result.set(oidstr, group);
+            }
+            group.push(item);
+        }
     }
+
     return result;
 };
 
