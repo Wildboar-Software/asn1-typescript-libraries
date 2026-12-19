@@ -121,6 +121,81 @@ describe("ADR 0016 LDAP syntax codecs", () => {
     });
 
     it.each([
+        "+1 512 315 0280",
+        "+1-512-315-0280",
+        "+61 3 9896 7830",
+        "5123150280",
+        "1",
+        "+1",
+        "1-2 3",
+        "123456789012345",
+        "+1-2-3-4-5-6-7-8-9-0-1-2-3-4-5",
+    ])("accepts valid Telephone Number %j", (input) => {
+        const decoded = syntaxDecoders.telephoneNumber(desc, input);
+        expect(decoded.printableString).toBe(input);
+        expect(Buffer.from(syntaxDecoders.telephoneNumber(desc, Buffer.from(input, "utf-8")).toBytes()))
+            .toEqual(Buffer.from(decoded.toBytes()));
+        expect(Buffer.from(syntaxEncoders.telephoneNumber(desc, decoded)).toString()).toBe(input);
+    });
+
+    it.each([
+        "",
+        "+",
+        " ",
+        "-",
+        "+ ",
+        "+-1",
+        "+ 1",
+        "+- 1",
+        " 1",
+        "-1",
+        " +1",
+        "1 ",
+        "1-",
+        "+1 ",
+        "+1-",
+        "1  2",
+        "1--2",
+        "1- 2",
+        "1 -2",
+        "1 - 2",
+        "++1",
+        "1+2",
+        "+1+2",
+        "abc",
+        "+1 (512) 315-0280",
+        "1.2",
+        "１２",
+        "1234567890123456",
+        "+1-2-3-4-5-6-7-8-9-0-1-2-3-4-5-6",
+        "12345678901234567890123456789012",
+        "123456789012345678901234567890123",
+        "+1-2-3-4-5-6-7-8-9-0-1-2-3-4-5-67",
+    ])("rejects invalid Telephone Number %j", (input) => {
+        expect(() => syntaxDecoders.telephoneNumber(desc, input)).toThrow();
+        expect(() => syntaxDecoders.telephoneNumber(desc, Buffer.from(input, "utf-8"))).toThrow();
+    });
+
+    it.each([
+        "+",
+        "+ 1",
+        " 1",
+        "1 ",
+        "1-",
+        "1--2",
+        "1- 2",
+        "1 -2",
+        "++1",
+        "abc",
+        "+1 (512) 315-0280",
+        "1234567890123456",
+        "123456789012345678901234567890123",
+    ])("rejects encoding invalid Telephone Number %j", (input) => {
+        const printable = syntaxDecoders.printableString(desc, input);
+        expect(() => syntaxEncoders.telephoneNumber(desc, printable)).toThrow();
+    });
+
+    it.each([
         { decode: syntaxDecoders.bitString, input: "'é'B" },
         { decode: syntaxDecoders.boolean_, input: "trué" },
         { decode: syntaxDecoders.integer, input: "１２" },
