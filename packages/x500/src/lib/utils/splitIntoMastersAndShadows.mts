@@ -25,8 +25,9 @@ function splitIntoMastersAndShadows (
     const shadows: MasterOrShadowAccessPoint[] = [];
 
     // Optimization: use indexed for loops if we have an array.
-    if (Array.isArray(mosaps) {
+    if (Array.isArray(mosaps)) {
         for (let i = 0; i < mosaps.length; i++) {
+            const mosap = mosaps[i];
             if (mosap.category === MasterOrShadowAccessPoint_category_master) {
                 masters.push(mosap);
             } else if (mosap.category === MasterOrShadowAccessPoint_category_shadow) {
