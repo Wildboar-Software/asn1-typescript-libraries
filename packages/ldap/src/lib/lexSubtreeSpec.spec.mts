@@ -167,4 +167,16 @@ describe("The subtreeSpec parser", () => {
         const ss = lexSubtreeSpec(input);
         expect(ss).toEqual(expected);
     });
+
+    test.each([
+        "{ nonsense }",
+        '{ base "C=US", unknown 1 }',
+        "{ specificExclusions {}, unknown 1 }",
+        "{ minimum 1, unknown 2 }",
+        "{ maximum 2, minimum 1 }",
+        "{ minimum 1, minimum 2 }",
+        "{ specificationFilter item:1.2.3, unknown 1 }",
+    ])("rejects unconsumed input %s", (input) => {
+        expect(() => lexSubtreeSpec(input)).toThrow(/trailing data/);
+    });
 });

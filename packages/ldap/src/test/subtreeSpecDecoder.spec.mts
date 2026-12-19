@@ -51,4 +51,11 @@ describe("subtree specification decoder", () => {
     it("rejects distances the existing lexer cannot represent safely", () => {
         expect(() => syntaxDecoders.subtreeSpec(desc, "{ minimum 9007199254740993 }")).toThrow();
     });
+
+    it.each(["{ nonsense }", "{ maximum 2, minimum 1 }"])(
+        "rejects unconsumed fields rather than encoding a partial specification: %s",
+        (input) => {
+            expect(() => syntaxDecoders.subtreeSpec(desc, input)).toThrow(/trailing data/);
+        },
+    );
 });

@@ -307,10 +307,12 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
         skipOverWhitespace();
         const remaining = toParse.slice(index).trimEnd();
         const { refinement, charsRead } = lexRefinement(remaining);
-        if (index + charsRead !== toParse.length) {
-            throw new Error("malformed SubtreeSpecification ldap string: trailing data");
-        }
+        index += charsRead;
         specificationFilter = refinement;
+    }
+
+    if (index !== toParse.length) {
+        throw new Error("malformed SubtreeSpecification ldap string: trailing data");
     }
 
     return {
