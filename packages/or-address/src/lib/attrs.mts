@@ -87,6 +87,7 @@ export function orAddressToAttributes(orAddress: ORAddress): ORAddressAttributes
         psap_addresses: [],
         terminal_types: [],
         domain_defined_attributes: [],
+        unknown_extension_attributes: [],
     };
     const bisa = orAddress.built_in_standard_attributes;
     if (bisa.country_name) {
@@ -356,7 +357,11 @@ export function orAddressToAttributes(orAddress: ORAddress): ORAddressAttributes
                 break;
             }
             default: {
-                // TODO: Handle unknown extension attribute types somehow?
+                // Keep unrecognized values available to callers rather than silently dropping them.
+                ret.unknown_extension_attributes.push({
+                    "extension-attribute-type": ext.extension_attribute_type.toString(),
+                    "extension-attribute-value": value.toJSON(),
+                });
                 continue;
             }
         }

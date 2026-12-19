@@ -270,4 +270,9 @@ export type ORAddressAttributes = {
      * Domain defined attributes.
      */
     domain_defined_attributes: DomainDefinedAttributeJSON[];
+    /**
+     * Extension attributes that are not recognized by this package.
+     * Values are preserved as the ASN.1 element's JSON representation.
+     */
+    unknown_extension_attributes: ExtensionAttributeJSON[];
 };

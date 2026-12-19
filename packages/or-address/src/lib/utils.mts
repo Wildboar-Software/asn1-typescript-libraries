@@ -1,4 +1,4 @@
-import { isPrintableString } from "@wildboar/asn1";
+import { isPrintableString, canEncodeAsBMPString } from "@wildboar/asn1";
 
 /**
  * @summary Escape a delimiter by doubling it.
@@ -165,22 +165,6 @@ function rfc1685DelimiterCodePoint(s: string): number {
         ? SOLIDUS
         : SEMICOLON
         ;
-}
-
-
-// TODO: Export this from @wildboar/asn1.
-// Written by ChatGPT.
-export function canEncodeAsBMPString(value: string): boolean {
-    for (const character of value) {
-        const codePoint = character.codePointAt(0)!;
-        if (
-            codePoint > 0xffff ||
-            (codePoint >= 0xd800 && codePoint <= 0xdfff)
-        ) {
-            return false;
-        }
-    }
-    return true;
 }
 
 /** Check a Unicode character limit without allocating an array of characters. */
