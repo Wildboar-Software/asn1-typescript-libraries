@@ -3,6 +3,7 @@ import type {
     AttributeTypeAndValueString,
     EscapedAttributeTypeAndValueString,
 } from "../brands.mjs";
+import { isDotDelimitedOID } from "@wildboar/asn1";
 
 const SHARP: number = 0x23; // #
 const BACKSLASH: number = 0x5C; // \
@@ -88,62 +89,6 @@ function isTrailChar (code: number): boolean {
 /** `SUTF1` from IETF RFC 4514, section 3: `TUTF1` plus space. */
 function isStringChar (code: number): boolean {
     return code === 0x20 || isTrailChar(code);
-}
-
-// TODO: Replace with function from asn1-ts once it's published.
-/**
- * @summary Validate a dotted-decimal object identifier.
- * @description
- *
- * Checks `number 1*( DOT number )` syntax (no leading zeroes),
- * then the X.660 arc constraints: at least two arcs, a first
- * arc of 0, 1, or 2, and a second arc of at most 39 unless
- * the first arc is 2.
- *
- * @param oid The object identifier in dotted-decimal notation.
- * @param what What is being validated, for error messages.
- * @function
- */
-export
-function validateNumericOID (
-    oid: string,
-    what: string = "attribute type",
-): void {
-    if (!NUMERIC_OID_RE.test(oid)) {
-        throw new SyntaxError(
-            `invalid numeric object identifier ${JSON.stringify(oid)}`,
-        );
-    }
-    const arcs: string[] = oid.split(".");
-    if (arcs.length < 2) {
-        throw new SyntaxError(
-            `object identifier ${JSON.stringify(oid)} `
-            + `(${what}) must have at least two arcs`,
-        );
-    }
-    const first: string = arcs[0];
-    if (first !== "0" && first !== "1" && first !== "2") {
-        throw new SyntaxError(
-            `object identifier ${JSON.stringify(oid)} `
-            + `(${what}) has invalid first arc `
-            + `${JSON.stringify(first)} (expected 0, 1, or 2)`,
-        );
-    }
-    if (first !== "2") {
-        // No leading zeroes, so length > 2 implies a value > 39.
-        const second: string = arcs[1];
-        const secondValue: number = (second.length > 2)
-            ? 100
-            : Number(second);
-        if (secondValue > 39) {
-            throw new SyntaxError(
-                `object identifier ${JSON.stringify(oid)} `
-                + `(${what}) has invalid second arc `
-                + `${JSON.stringify(second)} `
-                + `(expected 0..39 when the first arc is ${first})`,
-            );
-        }
-    }
 }
 
 /**
@@ -310,16 +255,11 @@ function validateAttributeValueSemantics (
             + JSON.stringify(type),
         );
     }
-    if (OID_TYPES.has(lowered)) {
-        try {
-            validateNumericOID(value, "attribute value");
-        } catch (e) {
-            throw new SyntaxError(
-                `invalid object identifier value for attribute type `
-                + JSON.stringify(type),
-                { cause: e },
-            );
-        }
+    if (OID_TYPES.has(lowered) && !isDotDelimitedOID(value)) {
+        throw new SyntaxError(
+            `invalid object identifier value for attribute type `
+            + JSON.stringify(type),
+        );
     }
 }
 
@@ -395,7 +335,9 @@ function validateATAVString (
         );
     }
     if (numeric) {
-        validateNumericOID(type);
+        if (!isDotDelimitedOID(type)) {
+            throw new SyntaxError("invalid dot-delimited attribute type object identifier");
+        }
     }
     if (!escaped) {
         if (HEXSTRING_RE.test(value)) {

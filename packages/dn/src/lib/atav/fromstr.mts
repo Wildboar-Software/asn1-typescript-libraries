@@ -1,5 +1,6 @@
 import {
     ObjectIdentifier,
+    isDotDelimitedOID,
     isNumericString,
     isPrintableString,
     type ASN1Element,
@@ -18,7 +19,6 @@ import {
 import { ParsedAttributeTypeAndValue } from "../ParsedAttributeTypeAndValue.mjs";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import decodeBERElement from "../decodeBERElement.mjs";
-import { validateNumericOID } from "./validate.mjs";
 
 /**
  * @summary Parse one attribute type and value from its string form
@@ -493,8 +493,8 @@ export function atavFromString(
     }
     const syntaxByName = x520AttributeSyntaxes.get(strings.type.toLowerCase());
     const numeric = !syntaxByName && NUMERIC_OID_RE.test(strings.type);
-    if (numeric) {
-        validateNumericOID(strings.type);
+    if (numeric && !isDotDelimitedOID(strings.type)) {
+        throw new SyntaxError("invalid dot-delimited attribute type object identifier");
     }
     const syntax = syntaxByName ?? (numeric ? x520AttributeSyntaxesByOID.get(strings.type) : undefined);
     if (strings.isHexstring) {
