@@ -60,4 +60,27 @@ describe("compareIssuerSerial (M16)", () => {
         expect(compareIssuerSerial(certificate, anotherSerial)).toBe(false);
         expect(compareIssuerSerial(certificate, anotherIssuer)).toBe(false);
     });
+
+    it("requires the full issuer GeneralNames collection, not a subset", () => {
+        const one = new IssuerSerial([{ dNSName: "issuer.example" }], new Uint8Array([1]));
+        const two = new IssuerSerial(
+            [{ dNSName: "issuer.example" }, { rfc822Name: "ca@example" }],
+            new Uint8Array([1]),
+        );
+        expect(compareIssuerSerial(one, two)).toBe(false);
+        expect(compareIssuerSerial(two, one)).toBe(false);
+    });
+
+    it("treats issuer GeneralNames as an unordered collection", () => {
+        const a = new IssuerSerial(
+            [{ dNSName: "a.example" }, { dNSName: "b.example" }],
+            new Uint8Array([1]),
+        );
+        const b = new IssuerSerial(
+            [{ dNSName: "b.example" }, { dNSName: "a.example" }],
+            new Uint8Array([1]),
+        );
+        expect(compareIssuerSerial(a, b)).toBe(true);
+        expect(compareIssuerSerial(b, a)).toBe(true);
+    });
 });

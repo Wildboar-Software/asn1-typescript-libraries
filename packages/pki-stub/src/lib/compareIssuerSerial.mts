@@ -8,6 +8,15 @@ import { Buffer } from "node:buffer";
 
 /**
  * @summary Compare two `IssuerSerial` values
+ * @description
+ *
+ * Rec. ITU-T X.509 (10/2019), clause 19.3.2 requires `baseCertificateID`
+ * to be equal to the stored `IssuerSerial`. That is identical `serial`
+ * octets, identical optional `issuerUID` bits, and unordered multiset
+ * equality of `issuer` `GeneralNames`. A proper subset of issuer names
+ * is not a match. Subset-style matching in that clause applies to
+ * assertion `holderName` / `issuer`, not to `IssuerSerial`.
+ *
  * @param a One value
  * @param b The other
  * @param getEqualityMatcher A function that takes an attribute type and
@@ -30,7 +39,6 @@ function compareIssuerSerial (
     if (Buffer.compare(a.serial, b.serial)) {
         return false;
     }
-    // TODO: Do these really have to be identical? Sometimes this can be a subset, I think.
     return compareGeneralNames(a.issuer, b.issuer, getEqualityMatcher);
 }
 

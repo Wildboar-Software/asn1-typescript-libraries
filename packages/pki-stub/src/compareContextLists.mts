@@ -2,6 +2,26 @@ import { Context } from "./lib/modules/InformationFramework/Context.ta.mjs";
 import { Buffer } from "node:buffer";
 
 /**
+ * Map encoded context-value bytes to a `Set` key.
+ *
+ * Latin-1 maps each octet to one code unit, so equal keys iff equal
+ * bytes, without hex encoding. Reuse a `Buffer` from `toBytes()`;
+ * otherwise wrap the view (offset and length) so sibling pool bytes
+ * are not read.
+ *
+ * @param value An encoded context value
+ * @returns A string that compares equal iff the encodings match
+ * @function
+ */
+function contextValueKey(value: { toBytes(): Uint8Array }): string {
+    const bytes = value.toBytes();
+    const buf = Buffer.isBuffer(bytes)
+        ? bytes
+        : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return buf.toString("latin1");
+}
+
+/**
  * @summary Determine if two context lists are the same
  * @description
  * 
@@ -64,28 +84,10 @@ export function compareContextLists(
         }
         const avalues: Set<string> = new Set();
         for (const v of ctxa.contextValues) {
-            const buf = v.toBytes();
-            // latin1 is fastest: it basically turns the bytes directly into a string.
-            // I'm not sure if it allocates a new buffer under the hood or not.
-            // TODO: Refactor this whole ternary + toString() trick into a function.
-            const key = (Buffer.isBuffer(buf)
-                ? buf
-                : Buffer.from(
-                    buf.buffer,
-                    buf.byteOffset,
-                    buf.byteLength,
-                )).toString("latin1");
-            avalues.add(key);
+            avalues.add(contextValueKey(v));
         }
         for (const v of ctxb.contextValues) {
-            const buf = v.toBytes();
-            const key = (Buffer.isBuffer(buf)
-                ? buf
-                : Buffer.from(
-                    buf.buffer,
-                    buf.byteOffset,
-                    buf.byteLength,
-                )).toString("latin1");
+            const key = contextValueKey(v);
             if (!avalues.has(key)) {
                 return false; // The context values did not match exactly.
             }
