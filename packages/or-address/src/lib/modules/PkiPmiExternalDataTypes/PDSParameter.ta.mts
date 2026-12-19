@@ -198,25 +198,22 @@ export function _encode_PDSParameter(
     if (!_cached_encoder_for_PDSParameter) {
         _cached_encoder_for_PDSParameter = function (
             value: PDSParameter        ): _Element {
-            return $._encodeSet(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* IF_ABSENT  */ value.printable_string === undefined
-                            ? undefined
-                            : $._encodePrintableString(
-                                  value.printable_string,
-                                  $.DER
-                              ),
-                        /* IF_ABSENT  */ value.teletex_string === undefined
-                            ? undefined
-                            : $._encodeTeletexString(
-                                  value.teletex_string,
-                                  $.DER
-                              ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
-                $.DER
-            );
+            const components: _Element[] = new Array<_Element>(2);
+            let componentIndex: number = 0;
+            /* IF_ABSENT  */ if (value.printable_string !== undefined) {
+                components[componentIndex++] = $._encodePrintableString(
+                    value.printable_string,
+                    $.DER
+                );
+            }
+            /* IF_ABSENT  */ if (value.teletex_string !== undefined) {
+                components[componentIndex++] = $._encodeTeletexString(
+                    value.teletex_string,
+                    $.DER
+                );
+            }
+            components.length = componentIndex;
+            return $._encodeSet(components, $.DER);
         };
     }
     return _cached_encoder_for_PDSParameter(value, elGetter);

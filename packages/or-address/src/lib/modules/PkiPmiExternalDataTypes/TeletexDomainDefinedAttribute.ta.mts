@@ -241,18 +241,16 @@ export function _encode_TeletexDomainDefinedAttribute(
         _cached_encoder_for_TeletexDomainDefinedAttribute = function (
             value: TeletexDomainDefinedAttribute        ): _Element {
             return $._encodeSequence(
-                ([] as (_Element | undefined)[])
-                    .concat([
-                        /* REQUIRED   */ $._encodeTeletexString(
-                            value.type_,
-                            $.DER
-                        ),
-                        /* REQUIRED   */ $._encodeTeletexString(
-                            value.value,
-                            $.DER
-                        ),
-                    ])
-                    .filter((c: _Element | undefined): c is _Element => !!c),
+                [
+                    /* REQUIRED   */ $._encodeTeletexString(
+                        value.type_,
+                        $.DER
+                    ),
+                    /* REQUIRED   */ $._encodeTeletexString(
+                        value.value,
+                        $.DER
+                    ),
+                ],
                 $.DER
             );
         };
