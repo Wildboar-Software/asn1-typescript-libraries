@@ -5,7 +5,7 @@ import encodeLDAPOID from "./encodeLDAPOID.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
-import { _decode_AttributeTypeAndValue, _decode_RDNSequence, _decode_RelativeDistinguishedName, rdnSequenceToString, relativeDistinguishedNameToString } from "@wildboar/dn";
+import { _decode_AttributeTypeAndValue, _decode_RDNSequence, _decode_RelativeDistinguishedName, rdnSequenceToString, rdnToString } from "@wildboar/dn";
 
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_HYPHEN = 0x2d;
@@ -569,7 +569,7 @@ const rdn: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     const r = _decode_RelativeDistinguishedName(value);
     // Using toLdapString() ensures that only IANA-registered LDAP attribute
     // types are displayed using textual names.
-    const s = relativeDistinguishedNameToString(r, (atav) => atav.toLdapString());
+    const s = rdnToString(r, (atav) => atav.toLdapString());
     return Buffer.from(s, "utf-8");
 };
 
