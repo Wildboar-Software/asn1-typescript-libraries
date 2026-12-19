@@ -48,8 +48,23 @@ describe("subtree specification decoder", () => {
         expect(() => syntaxDecoders.subtreeSpec(desc, "{ specificationFilter item:person }")).toThrow();
     });
 
-    it("rejects distances the existing lexer cannot represent safely", () => {
-        expect(() => syntaxDecoders.subtreeSpec(desc, "{ minimum 9007199254740993 }")).toThrow();
+    it.each([
+        "0",
+        "9007199254740991",
+        "9007199254740992",
+        "9007199254740993",
+        (2n ** 2048n).toString(),
+    ])("preserves large minimum and maximum distances through BER: %s", (distance) => {
+        const text = `{ minimum ${distance}, maximum ${distance} }`;
+        for (const input of [text, Buffer.from(text)]) {
+            const elements = fromWire(input).sequence;
+            expect(elements[0].inner.integer.toString()).toBe(distance);
+            expect(elements[1].inner.integer.toString()).toBe(distance);
+        }
+    });
+
+    it.each(["{ minimum }", "{ maximum }"])("rejects a missing distance in %s", (input) => {
+        expect(() => syntaxDecoders.subtreeSpec(desc, input)).toThrow();
     });
 
     it.each(["{ nonsense }", "{ maximum 2, minimum 1 }"])(

@@ -954,8 +954,12 @@ const subtreeSpec: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element 
     }
     for (const [tag, distance] of [[2, spec.minimum], [3, spec.maximum]] as const) {
         if (distance === undefined) continue;
-        // The existing lexer returns numbers, so reject values it cannot preserve.
-        if (!Number.isSafeInteger(distance) || distance < 0) throw new Error("Invalid subtree distance.");
+        if (
+            (typeof distance === "number" && !Number.isSafeInteger(distance))
+            || distance < 0
+        ) {
+            throw new Error("Invalid subtree distance.");
+        }
         components.push(subtreeExplicit(tag, _encodeInteger(distance, BER)));
     }
     if (spec.specificationFilter !== undefined) {

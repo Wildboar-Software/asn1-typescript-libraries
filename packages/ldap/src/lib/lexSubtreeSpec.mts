@@ -22,8 +22,10 @@ export
 interface ParsedSubtreeSpecification {
     base?: string;
     specificExclusions?: ParsedSpecificExclusion[];
-    minimum?: number,
-    maximum?: number,
+    /** Distances larger than `Number.MAX_SAFE_INTEGER` are represented as bigint. */
+    minimum?: number | bigint,
+    /** Distances larger than `Number.MAX_SAFE_INTEGER` are represented as bigint. */
+    maximum?: number | bigint,
     specificationFilter?: ParsedRefinement,
 }
 
@@ -163,7 +165,8 @@ function lexRefinement (input: string): RefinementLexingReturn {
  *
  * Returns names and object identifiers as strings for the caller to resolve.
  * Components and list entries must be separated by commas; trailing commas
- * are rejected.
+ * are rejected. Distances above `Number.MAX_SAFE_INTEGER` are returned as
+ * `bigint`; smaller distances are returned as `number`.
  *
  * @see https://datatracker.ietf.org/doc/html/rfc3672#appendix-A
  *
@@ -184,8 +187,8 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
     let base: string | undefined;
     const spex: string[] = [];
     let hasSpecificExclusions = false;
-    let min: number | undefined;
-    let max: number | undefined;
+    let min: number | bigint | undefined;
+    let max: number | bigint | undefined;
     let specificationFilter: ParsedRefinement | undefined;
 
     const skipOverWhitespace = () => {
@@ -229,10 +232,20 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
         return ret;
     };
 
-    const skipOverInteger = () => {
+    const readInteger = (): number | bigint => {
+        const start = index;
         while (/\d/.test(toParse.charAt(index))) {
             index++;
         }
+        const digits = toParse.slice(start, index);
+        if (digits.length === 0) {
+            throw new Error("malformed SubtreeSpecification ldap string: missing distance");
+        }
+        const value = Number.parseInt(digits, 10);
+        if (Number.isSafeInteger(value)) {
+            return value;
+        }
+        return BigInt(digits);
     };
 
     skipOverWhitespace();
@@ -309,10 +322,7 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
     if (toParse.slice(index, index + MIN_STRING.length) === MIN_STRING) {
         index += MIN_STRING.length;
         skipOverWhitespace();
-        const intStart: number = index;
-        skipOverInteger();
-        const intEnd: number = index;
-        min = Number.parseInt(toParse.slice(intStart, intEnd), 10);
+        min = readInteger();
         skipComponentSeparator();
     }
 
@@ -320,10 +330,7 @@ function lexSubtreeSpec (text: string): ParsedSubtreeSpecification {
     if (toParse.slice(index, index + MAX_STRING.length) === MAX_STRING) {
         index += MAX_STRING.length;
         skipOverWhitespace();
-        const intStart: number = index;
-        skipOverInteger();
-        const intEnd: number = index;
-        max = Number.parseInt(toParse.slice(intStart, intEnd), 10);
+        max = readInteger();
         skipComponentSeparator();
     }
 

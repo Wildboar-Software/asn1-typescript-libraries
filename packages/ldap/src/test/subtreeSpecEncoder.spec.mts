@@ -44,10 +44,17 @@ describe("subtree specification encoder", () => {
         expect(nameOID.mock.calls[0][0].toString()).toBe("2.5.6.6");
     });
 
-    it("preserves distances larger than JavaScript's safe integer range", () => {
-        const integer = _encodeInteger(9007199254740993n, BER) as BERElement;
-        expect(encode(BERElement.fromSequence([wrap(3, integer)]))).toBe("{ maximum 9007199254740993 }");
-    });
+    it.each([9007199254740992n, 9007199254740993n, 2n ** 2048n])(
+        "round-trips a large distance: %s",
+        (distance) => {
+            const integer = _encodeInteger(distance, BER) as BERElement;
+            const original = BERElement.fromSequence([wrap(3, integer)]);
+            const text = encode(original);
+            expect(text).toBe(`{ maximum ${distance} }`);
+            expect(Buffer.from(syntaxDecoders.subtreeSpec(desc, text).toBytes()))
+                .toEqual(Buffer.from(original.toBytes()));
+        },
+    );
 
     it("rejects unsupported or malformed ASN.1 components rather than dropping them", () => {
         const integer = _encodeInteger(1, BER) as BERElement;

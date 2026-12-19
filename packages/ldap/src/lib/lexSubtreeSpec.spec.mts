@@ -161,6 +161,26 @@ describe("The subtreeSpec parser", () => {
     });
 
     test.each([
+        ["0", 0],
+        ["42", 42],
+        ["9007199254740991", 9007199254740991],
+        ["9007199254740992", 9007199254740992n],
+        ["9007199254740993", 9007199254740993n],
+        [(2n ** 2048n).toString(), 2n ** 2048n],
+    ])("preserves minimum and maximum distance %s", (text, expected) => {
+        expect(lexSubtreeSpec(`{ minimum ${text}, maximum ${text} }`))
+            .toEqual({ minimum: expected, maximum: expected });
+    });
+
+    test.each([
+        "{ minimum }",
+        "{ maximum }",
+        "{ minimum, maximum 1 }",
+    ])("rejects a missing distance in %s", (input) => {
+        expect(() => lexSubtreeSpec(input)).toThrow(/missing distance/);
+    });
+
+    test.each([
         "{ nonsense }",
         '{ base "C=US", unknown 1 }',
         "{ specificExclusions {}, unknown 1 }",
