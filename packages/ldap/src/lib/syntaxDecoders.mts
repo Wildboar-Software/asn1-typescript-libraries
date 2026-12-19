@@ -703,40 +703,25 @@ const dnsString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element 
  * LDAP values look like this:
  * 
  * ```text
- * { zone "31U", easting "45", northing "100" }
+ * { zone "U31", easting "45", northing "100" }
  * ```
+ *
+ * For compatibility with the existing encoder, this decoder requires three
+ * zone characters and limits easting and northing to 6 and 10 digits.
+ * X.520 itself does not specify those coordinate length limits.
  */
 export
 const utmCoords: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const str = toText(value, "utf-8");
-    const v = JSON.parse(
-        str
-            .replace("zone", '"zone":')
-            .replace("easting", '"easting":')
-            .replace("northing", '"northing":')
-    );
-    if (
-        typeof v !== "object"
-        || !v
-        || typeof v["zone"] !== "string"
-        || typeof v["easting"] !== "string"
-        || typeof v["northing"] !== "string"
-    ) {
-        throw new Error("2bb01fa9-2280-4b25-9671-f061a85a6c56: malformed utmCoords LDAP string");
-    }
-    const zone = v["zone"];
-    const easting = v["easting"];
-    const northing = v["northing"];
-    if (!zone || !easting || !northing) {
-        throw new Error("a07f0033-ba6e-404b-a664-583fb6ac20a1");
-    }
-    if (
-        (typeof zone !== "string")
-        || (typeof easting !== "string")
-        || (typeof northing !== "string")
-        || zone.length > 3
-    ) {
-        throw new Error("1c1289c7-c8dd-4a7b-98a0-a1abeeb6482e");
+    // GSER SEQUENCE components appear in definition order; only ASCII spaces
+    // are separators. NumericString also permits spaces inside its value.
+    const match = /^\{ *zone +"([A-Za-z][0-9]{2})", *easting +"([0-9 ]+)", *northing +"([0-9 ]+)" *\}(?![\s\S])/.exec(str);
+    if (!match) throw new Error("Malformed utmCoords LDAP string.");
+    const [, zone, easting, northing] = match;
+    const eastingDigits = easting.replaceAll(" ", "").length;
+    const northingDigits = northing.replaceAll(" ", "").length;
+    if (eastingDigits < 1 || eastingDigits > 6 || northingDigits < 1 || northingDigits > 10) {
+        throw new Error("Invalid utmCoords coordinate length.");
     }
     return BERElement.fromSequence([
         _encodePrintableString(zone, BER),
