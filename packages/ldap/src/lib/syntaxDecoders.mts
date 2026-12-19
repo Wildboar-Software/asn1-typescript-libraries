@@ -883,7 +883,7 @@ const rdn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     return BERElement.fromSet(
         Array.from(attributeTypesAndValues(str))
             .map((atavstr) => AttributeTypeAndValue
-                .fromParsedX520(atavstr)
+                .fromParsed(atavstr)
                 .toBER()),
     );
 };

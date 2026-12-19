@@ -154,13 +154,13 @@ describe("AttributeTypeAndValue string methods", () => {
         const parsed = AttributeTypeAndValue.parseString("cn=Smith\\, J");
         expect(parsed.type).toBe("cn");
         expect(parsed.value).toBe("Smith, J");
-        const atav = AttributeTypeAndValue.fromParsedX520(parsed);
+        const atav = AttributeTypeAndValue.fromParsed(parsed);
         expect(atav.toString()).toBe("cn=Smith\\, J");
         expect(atav.toUnescapedString()).toBe("cn=Smith, J");
-        expect(AttributeTypeAndValue.fromStringX520(atav.toString()).toUnescapedString()).toBe("cn=Smith, J");
-        expect(AttributeTypeAndValue.fromStringX520("cn=Smith").toString()).toBe("cn=Smith");
+        expect(AttributeTypeAndValue.fromString(atav.toString()).toUnescapedString()).toBe("cn=Smith, J");
+        expect(AttributeTypeAndValue.fromString("cn=Smith").toString()).toBe("cn=Smith");
         const interop = atav.toInteropString();
-        expect(AttributeTypeAndValue.fromStringX520(interop).toString()).toBe("cn=Smith\\, J");
+        expect(AttributeTypeAndValue.fromString(interop).toString()).toBe("cn=Smith\\, J");
     });
 
     it("exposes the type name, value string, and key", () => {

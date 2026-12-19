@@ -4,6 +4,18 @@ import decomposeAtav from "../atav/fromstr.mjs";
 
 const plus = "+".charCodeAt(0);
 
+/**
+ * @summary Decompose an RDN into decomposed ATAVs
+ * @description
+ * 
+ * Returns an iterator that yields decomposed `AttributeTypeAndValue`s parsed
+ * from the string `rdn`.
+ * 
+ * @param rdn The RDN string to decompose into distinguished values
+ * @returns an iterator that yields decomposed distinguished values
+ * @function
+ * @generator
+ */
 export function* decomposeRDN (
     rdn: string,
 ): Generator<ParsedAttributeTypeAndValue, void, undefined> {

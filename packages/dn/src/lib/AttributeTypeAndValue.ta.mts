@@ -491,7 +491,7 @@ export class AttributeTypeAndValue {
      * @public
      * @static
      */
-    public static fromParsedX520(
+    public static fromParsed(
         parsed: ParsedAttributeTypeAndValue,
         parseAtav?: ParseAttributeTypeAndValue,
     ): AttributeTypeAndValue {
@@ -503,7 +503,7 @@ export class AttributeTypeAndValue {
      * @description
      *
      * This is {@link AttributeTypeAndValue.parseString} followed by
-     * {@link AttributeTypeAndValue.fromParsedX520}.
+     * {@link AttributeTypeAndValue.fromParsed}.
      *
      * @param str The attribute type and value, e.g. `cn=Smith`
      * @param parseAtav Optional function that replaces conversion of this
@@ -516,7 +516,7 @@ export class AttributeTypeAndValue {
      * @public
      * @static
      */
-    public static fromStringX520(
+    public static fromString(
         str: string,
         parseAtav?: ParseAttributeTypeAndValue,
     ): AttributeTypeAndValue {

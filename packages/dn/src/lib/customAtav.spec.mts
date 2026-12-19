@@ -13,10 +13,10 @@ import { ParsedAttributeTypeAndValue } from "./ParsedAttributeTypeAndValue.mjs";
 import rdnToString from "./rdn/tostr.mjs";
 import { relativeDistinguishedNameToKey } from "./RelativeDistinguishedName.ta.mjs";
 import rdnSequenceToString from "./rdnseq/tostr.mjs";
-import { rdnSequenceFromStringX520 } from "./rdnseq/fromstr.mjs";
+import { rdnSequenceFromString } from "./rdnseq/fromstr.mjs";
 import { rdnSequenceToKey } from "./RDNSequence.ta.mjs";
 import nameToString from "./name/tostr.mjs";
-import nameFromStringX520 from "./name/fromstr.mjs";
+import nameFromString from "./name/fromstr.mjs";
 import { nameToKey, type Name } from "./Name.ta.mjs";
 import { escapeDistinguishedValue } from "./escapeDistinguishedValue.mjs";
 
@@ -74,7 +74,7 @@ describe("custom attribute type and value conversion", () => {
             if (parsed.type !== id_foo.toString() || parsed.isHexstring) return undefined;
             return new AttributeTypeAndValue(id_foo, _encodeInteger(BigInt(parsed.value), BER));
         };
-        const dn = rdnSequenceFromStringX520(`${id_foo.toString()}=42,2.5.4.3=Bob`, parseNumeric);
+        const dn = rdnSequenceFromString(`${id_foo.toString()}=42,2.5.4.3=Bob`, parseNumeric);
         expect(dn.map((rdn) => rdn[0].type_.toString())).toEqual([id_foo.toString(), "2.5.4.3"]);
         expect(dn[0][0].value.integer).toBe(42);
         expect(dn[1][0].value.printableString).toBe("Bob");
@@ -84,7 +84,7 @@ describe("custom attribute type and value conversion", () => {
         const override: ParseAttributeTypeAndValue = (parsed) => parsed.type === "2.5.4.3"
             ? utf8(commonName, "override")
             : undefined;
-        const atav = AttributeTypeAndValue.fromStringX520("2.5.4.3=Bob", override);
+        const atav = AttributeTypeAndValue.fromString("2.5.4.3=Bob", override);
         expect(atav.value.utf8String).toBe("override");
     });
 
@@ -104,7 +104,7 @@ describe("custom attribute type and value conversion", () => {
     });
 
     it("threads replacements through RDN, RDN sequence, and Name", () => {
-        const dn = rdnSequenceFromStringX520("foo=9+cn=Smith\\, J,foo=10", parseFoo);
+        const dn = rdnSequenceFromString("foo=9+cn=Smith\\, J,foo=10", parseFoo);
         expect(dn).toHaveLength(2);
         expect(dn[0][0].value.integer).toBe(9);
         expect(dn[0][1].value.printableString).toBe("Smith, J");
@@ -116,7 +116,7 @@ describe("custom attribute type and value conversion", () => {
 
         const name: Name = { rdnSequence: dn };
         expect(nameToString(name, stringifyFoo)).toBe("rdnSequence:foo=9+cn=Smith\\, J,foo=10");
-        expect(nameFromStringX520("rdnSequence:foo=11,c=US", parseFoo).rdnSequence[0][0].value.integer)
+        expect(nameFromString("rdnSequence:foo=11,c=US", parseFoo).rdnSequence[0][0].value.integer)
             .toBe(11);
 
         expect(relativeDistinguishedNameToKey(dn[0], keyFoo))
@@ -129,10 +129,10 @@ describe("custom attribute type and value conversion", () => {
 
     it("is used by AttributeTypeAndValue.fromStringX520 and fromParsedX520", () => {
         const parsed = AttributeTypeAndValue.parseString("foo=3");
-        expect(AttributeTypeAndValue.fromParsedX520(parsed, parseFoo).value.integer).toBe(3);
-        expect(AttributeTypeAndValue.fromStringX520("foo=4", parseFoo).value.integer).toBe(4);
-        expect(AttributeTypeAndValue.fromStringX520("cn=Bob", parseFoo).value.printableString).toBe("Bob");
-        expect(AttributeTypeAndValue.fromStringX520("1.3.6.1.4.1.1466.0=#04024869", parseFoo).type_.toString())
+        expect(AttributeTypeAndValue.fromParsed(parsed, parseFoo).value.integer).toBe(3);
+        expect(AttributeTypeAndValue.fromString("foo=4", parseFoo).value.integer).toBe(4);
+        expect(AttributeTypeAndValue.fromString("cn=Bob", parseFoo).value.printableString).toBe("Bob");
+        expect(AttributeTypeAndValue.fromString("1.3.6.1.4.1.1466.0=#04024869", parseFoo).type_.toString())
             .toBe("1.3.6.1.4.1.1466.0");
     });
 });

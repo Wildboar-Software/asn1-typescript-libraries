@@ -1,5 +1,5 @@
 import type { Name } from "../Name.ta.mjs";
-import { rdnSequenceFromStringX520 } from "../rdnseq/fromstr.mjs";
+import { rdnSequenceFromString } from "../rdnseq/fromstr.mjs";
 import type { ParseAttributeTypeAndValue } from "../atav/fromstr.mjs";
 
 const RDN_SEQUENCE_PREFIX: string = "rdnSequence:";
@@ -12,7 +12,7 @@ const RDN_SEQUENCE_PREFIX: string = "rdnSequence:";
  * alternatives than the `rdnSequence` that this package supports. So the
  * string must begin with the name of the alternative and a colon (with no
  * whitespace). For `rdnSequence`, the remainder is parsed with
- * {@link rdnSequenceFromStringX520}. A string without a recognized alternative
+ * {@link rdnSequenceFromString}. A string without a recognized alternative
  * prefix is rejected, rather than assumed to be an `rdnSequence`.
  * The RDNs retain their order in the string; no conversion between LDAP and
  * X.500 ordering is performed.
@@ -27,13 +27,13 @@ const RDN_SEQUENCE_PREFIX: string = "rdnSequence:";
  * @function
  */
 export
-function nameFromStringX520 (
+function nameFromString (
     str: string,
     parseAtav?: ParseAttributeTypeAndValue,
 ): Name {
     if (str.startsWith(RDN_SEQUENCE_PREFIX)) {
         return {
-            rdnSequence: rdnSequenceFromStringX520(
+            rdnSequence: rdnSequenceFromString(
                 str.slice(RDN_SEQUENCE_PREFIX.length),
                 parseAtav,
             ),
@@ -42,4 +42,4 @@ function nameFromStringX520 (
     throw new SyntaxError("Name string must begin with a supported alternative, such as 'rdnSequence:'");
 }
 
-export default nameFromStringX520;
+export default nameFromString;

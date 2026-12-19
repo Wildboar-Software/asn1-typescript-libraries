@@ -43,7 +43,7 @@ import type { ASN1Element } from "@wildboar/asn1";
 import { describe, expect, it } from "vitest";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
 import { rdnSequenceToKey } from "../RDNSequence.ta.mjs";
-import { rdnSequenceFromStringX520 } from "../rdnseq/fromstr.mjs";
+import { rdnSequenceFromString } from "../rdnseq/fromstr.mjs";
 import { rdnSequenceToString } from "../rdnseq/tostr.mjs";
 import atavToString, {
     atavToLdapString,
@@ -190,7 +190,7 @@ describe("distinguishedValueToString()", () => {
         const atav = new AttributeTypeAndValue(ObjectIdentifier.fromParts([2, 5, 4, 106]), value);
         expect(atav.toString()).toBe(`objectIdentifier=${oid}`);
         expect(atav.toKey()).toBe(`2.5.4.106=${oid}`);
-        const reparsed = AttributeTypeAndValue.fromStringX520(atav.toLdapString());
+        const reparsed = AttributeTypeAndValue.fromString(atav.toLdapString());
         expect(reparsed.value.objectIdentifier.toString()).toBe(oid);
         const fromJSON = AttributeTypeAndValue.fromJSON(atav.toJSON());
         expect(fromJSON.value.objectIdentifier.toString()).toBe(oid);
@@ -248,15 +248,15 @@ describe("postal addresses", () => {
         expect(atav.toString()).toBe(`${name}=${dnValue}`);
         expect(atav.toLdapString()).toBe(`${name}=${dnValue}`);
 
-        const parsed = AttributeTypeAndValue.fromStringX520(atav.toString());
+        const parsed = AttributeTypeAndValue.fromString(atav.toString());
         expect(parsed.value.sequence.map((line) => (
             line.tagNumber === ASN1UniversalType.printableString
                 ? line.printableString
                 : line.utf8String
         ))).toEqual(lines);
 
-        const dn = [[atav, AttributeTypeAndValue.fromStringX520("cn=Example")]];
-        const parsedDN = rdnSequenceFromStringX520(rdnSequenceToString(dn));
+        const dn = [[atav, AttributeTypeAndValue.fromString("cn=Example")]];
+        const parsedDN = rdnSequenceFromString(rdnSequenceToString(dn));
         expect(parsedDN[0][0].value.sequence.map((line) => (
             line.tagNumber === ASN1UniversalType.printableString
                 ? line.printableString
@@ -271,7 +271,7 @@ describe("postal addresses", () => {
             ["#first", "last "],
         ]) {
             const original = new AttributeTypeAndValue(type_, utf8Lines(input));
-            const roundTrip = AttributeTypeAndValue.fromStringX520(original.toString());
+            const roundTrip = AttributeTypeAndValue.fromString(original.toString());
             expect(roundTrip.value.sequence.map((line) => (
                 line.tagNumber === ASN1UniversalType.printableString
                     ? line.printableString
@@ -671,8 +671,8 @@ describe("distinguishedValueToString() with comparable", () => {
 
     it.each(["dnsName", "mail"])("keeps parsed %s values with a URL path distinct", (type) => {
         const prefix = type === "mail" ? "alice@" : "";
-        const good = AttributeTypeAndValue.fromStringX520(`${type}=${prefix}trusted.example`);
-        const bad = AttributeTypeAndValue.fromStringX520(`${type}=${prefix}trusted.example/evil`);
+        const good = AttributeTypeAndValue.fromString(`${type}=${prefix}trusted.example`);
+        const bad = AttributeTypeAndValue.fromString(`${type}=${prefix}trusted.example/evil`);
         expect(bad.compare(good)).toBe(false);
         expect(bad.toKey()).not.toBe(good.toKey());
     });

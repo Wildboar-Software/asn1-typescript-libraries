@@ -26,7 +26,7 @@ const comma = ",".charCodeAt(0);
  * @function
  */
 export
-function* rdnSequenceFromString (
+function* decomposeRDNSequence (
     str: string,
 ): Generator<
     Generator<ParsedAttributeTypeAndValue, void, undefined>,
@@ -51,7 +51,7 @@ function* rdnSequenceFromString (
  * @summary Parse a distinguished name into an `RDNSequence`.
  * @description
  *
- * Splits `str` with {@link rdnSequenceFromString}, then encodes each
+ * Splits `str` with {@link decomposeRDNSequence}, then encodes each
  * attribute type and value with {@link atavFromString}. Attribute
  * types this module does not recognize, and values that do not fit their
  * directory syntax, throw `SyntaxError`.
@@ -70,12 +70,12 @@ function* rdnSequenceFromString (
  * @function
  */
 export
-function rdnSequenceFromStringX520 (
+function rdnSequenceFromString (
     str: string,
     parseAtav?: ParseAttributeTypeAndValue,
 ): RDNSequence {
     const rdns: RDNSequence = [];
-    for (const rdn of rdnSequenceFromString(str)) {
+    for (const rdn of decomposeRDNSequence(str)) {
         const atavs: RelativeDistinguishedName = [];
         for (const atav of rdn) {
             atavs.push(atavFromString(atav, parseAtav));
@@ -85,4 +85,4 @@ function rdnSequenceFromStringX520 (
     return rdns;
 }
 
-export default rdnSequenceFromString;
+export default decomposeRDNSequence;

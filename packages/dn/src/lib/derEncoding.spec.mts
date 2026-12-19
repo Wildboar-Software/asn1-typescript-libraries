@@ -52,8 +52,8 @@ describe("DN encoding rules", () => {
     });
 
     it("encodes parsed values whose existing octets are already DER-canonical", () => {
-        const parsedCountry = AttributeTypeAndValue.fromStringX520("c=US");
-        const parsedCommon = AttributeTypeAndValue.fromStringX520("cn=Z");
+        const parsedCountry = AttributeTypeAndValue.fromString("c=US");
+        const parsedCommon = AttributeTypeAndValue.fromString("cn=Z");
         expect(BERElement.isElement(parsedCountry.value)).toBe(true);
         expect(hex(_encode_RelativeDistinguishedName([parsedCountry, parsedCommon], DER)))
             .toBe("31153008060355040313015a3009060355040613025553");

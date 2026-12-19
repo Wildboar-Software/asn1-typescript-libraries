@@ -59,10 +59,10 @@ export { default as rdnToASN1String } from "./lib/rdn/toasn1.mjs";
 export { default as rdnSequenceToASN1String } from "./lib/rdnseq/toasn1.mjs";
 export { default as nameToASN1String } from "./lib/name/toasn1.mjs";
 export { default as nameToString } from "./lib/name/tostr.mjs";
-export { default as nameFromStringX520 } from "./lib/name/fromstr.mjs";
+export { default as nameFromString } from "./lib/name/fromstr.mjs";
 export {
-    default as rdnSequenceFromString,
-    rdnSequenceFromStringX520,
+    default as decomposeRDNSequence,
+    rdnSequenceFromString as rdnSequenceFromStringX520,
 } from "./lib/rdnseq/fromstr.mjs";
 export { default as decomposeRDN } from "./lib/rdn/fromstr.mjs";
 export {

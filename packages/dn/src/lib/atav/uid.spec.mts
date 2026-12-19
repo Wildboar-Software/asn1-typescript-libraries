@@ -12,7 +12,7 @@ import {
 } from "./tostr.mjs";
 import { atavFromString } from "./fromstr.mjs";
 import { uidOID } from "../attributeTypes.mjs";
-import { rdnSequenceFromStringX520 } from "../rdnseq/fromstr.mjs";
+import { rdnSequenceFromString } from "../rdnseq/fromstr.mjs";
 import rdnSequenceToString from "../rdnseq/tostr.mjs";
 
 const uid = ObjectIdentifier.fromParts([0, 9, 2342, 19200300, 100, 1, 1]);
@@ -39,14 +39,14 @@ describe("uid / userId (0.9.2342.19200300.100.1.1)", () => {
 
     it("round-trips through a distinguished name", () => {
         const str = "uid=jsmith,dc=example,dc=net";
-        expect(rdnSequenceToString(rdnSequenceFromStringX520(str))).toBe(str);
-        expect(rdnSequenceToString(rdnSequenceFromStringX520("userid=jsmith+cn=John,dc=example")))
+        expect(rdnSequenceToString(rdnSequenceFromString(str))).toBe(str);
+        expect(rdnSequenceToString(rdnSequenceFromString("userid=jsmith+cn=John,dc=example")))
             .toBe("uid=jsmith+cn=John,dc=example");
     });
 
     it("round-trips non-ASCII values", () => {
         const str = "uid=jón";
-        const dn = rdnSequenceFromStringX520(str);
+        const dn = rdnSequenceFromString(str);
         expect(rdnSequenceToString(dn)).toBe(str);
     });
 

@@ -478,7 +478,7 @@ function formatATAV(
  * Uses a short attribute name when one is known, including names that are not
  * registered LDAP descriptors, and escapes the value per IETF RFC 4514 so the
  * result can be embedded in an RDN or DN string and round-tripped with
- * {@link AttributeTypeAndValue.fromStringX520}. Otherwise the type is a
+ * {@link AttributeTypeAndValue.fromString}. Otherwise the type is a
  * numeric object identifier and the value is its hexadecimal BER encoding.
  *
  * @param atav The attribute type and value

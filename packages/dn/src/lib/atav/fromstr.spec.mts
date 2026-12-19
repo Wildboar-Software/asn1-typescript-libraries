@@ -45,7 +45,7 @@ const telephoneNumberTypes: ReadonlyArray<readonly [string, string]> = [
     ["pagerTelephoneNumber", "0.9.2342.19200300.100.1.42"],
 ];
 
-describe("atavFromStringX520()", () => {
+describe("atavFromString()", () => {
     it.each(directoryStringTypes)("encodes %s as an UnboundedDirectoryString", (type, oid) => {
         const printable = parse(type, "Wildboar");
         expect(printable.type_.toString()).toBe(oid);

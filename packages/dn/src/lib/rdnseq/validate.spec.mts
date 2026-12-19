@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AttributeTypeAndValue } from "../AttributeTypeAndValue.ta.mjs";
-import { rdnSequenceFromStringX520 } from "./fromstr.mjs";
+import { rdnSequenceFromString } from "./fromstr.mjs";
 import { rdnSequenceToString } from "./tostr.mjs";
 import validateRDNSequenceString, { isRDNSequenceString } from "./validate.mjs";
 
@@ -50,7 +50,7 @@ describe("validateRDNSequenceString()", () => {
     });
 
     it("validates and round-trips escaped NUL in the supplied RDN order", () => {
-        const atav = AttributeTypeAndValue.fromStringX520("cn=a\\00b");
+        const atav = AttributeTypeAndValue.fromString("cn=a\\00b");
         expect(atav.value.utf8String).toBe("a\0b");
         expect(atav.toString()).toBe("cn=a\\00b");
         expect(AttributeTypeAndValue.isString(atav.toString(), true)).toBe(true);
@@ -58,7 +58,7 @@ describe("validateRDNSequenceString()", () => {
         const dn = "cn=a\\00b+sn=Smith,dc=example";
         expect(isRDNSequenceString(dn)).toBe(true);
         expect(() => validateRDNSequenceString(dn)).not.toThrow();
-        const parsed = rdnSequenceFromStringX520(dn);
+        const parsed = rdnSequenceFromString(dn);
         expect(parsed[0][0].value.utf8String).toBe("a\0b");
         expect(rdnSequenceToString(parsed)).toBe(dn);
         expect(isRDNSequenceString(rdnSequenceToString(parsed))).toBe(true);
