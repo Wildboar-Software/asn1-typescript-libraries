@@ -92,8 +92,6 @@ export
 function* applyMappingsToAttributes (
     attrsByType: Map<DotDelimitedOidString, Attribute[]>,
     mappings: AttributeMappings,
-    // TODO: Implementation that compares all types byte-for-byte, but
-    // normalizes strings using prepString. This should be 95% fine for things
     // that are DER encoded, such as attribute certificates.
     attributeValueIndexer: (type_: AttributeType, value: ASN1Element) => string,
     getEqualityMatcher: (attributeType: AttributeType) => EqualityMatcher | undefined,

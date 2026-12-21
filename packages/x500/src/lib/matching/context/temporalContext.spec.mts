@@ -530,7 +530,6 @@ describe("evaluateTemporalContext", () => {
     // midnight, etc.), nor how `TimeAssertion.between` with `entirely`
     // TRUE should treat a span that crosses 00:00:00. These cases only
     // record what this matcher currently returns.
-    // TODO: Report this overnight / `entirely` ambiguity to the ITU-T.
     it.skip("matches between+entirely across midnight against two same-day overnight bands", () => {
         const assertion: TimeAssertion = {
             between: new TimeAssertion_between(

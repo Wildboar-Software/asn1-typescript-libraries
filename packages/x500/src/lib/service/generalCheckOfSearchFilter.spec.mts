@@ -70,14 +70,9 @@ describe("generalCheckOfSearchFilter", () => {
             undefined,
             undefined,
             [ // Only commonName is whitelisted.
-                new RequestAttribute( // TODO: Make request attributes having trailing default values.
+                new RequestAttribute(
                     commonName["&id"],
                     true,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
-                    undefined,
                 ),
             ],
         );

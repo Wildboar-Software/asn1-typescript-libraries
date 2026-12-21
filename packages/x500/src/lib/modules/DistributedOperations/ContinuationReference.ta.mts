@@ -331,8 +331,7 @@ export class ContinuationReference {
         urls: (string | OCTET_STRING)[],
         parseAtav?: ParseAttributeTypeAndValue,
     ): ContinuationReference {
-        // TODO: Report this ambiguity: it is unclear what to do if all the LDAP
-        // URLs do not have the same DN.
+        // It is unclear what to do if all the LDAP URLs do not have the same DN
         const url0 = urls[0] ?? "https://url.invalid/";
         const url0string: string = typeof url0 === "string"
             ? url0
@@ -398,8 +397,7 @@ export class ContinuationReference {
                     undefined, // Not explicit, but obviously no additionalPoints.
                 ),
             ],
-            // TODO: Report error. Specification literally says: "The entryOnly
-            // components." Not clear what this means.
+            // Specification literally says: "The entryOnly components." Not clear what this means.
             undefined,
             undefined, // "The exclusions component shall be absent."
             false, // "The returnToDUA component shall have the value FALSE or be absent."
