@@ -7,7 +7,7 @@ export const ATTRIBUTE_DESCRIPTION_PATTERN: string = `${OID_PATTERN}(?:;[a-zA-Z0
 export const END_OF_INPUT: string = "(?![\\s\\S])";
 
 const attributeDescriptionPattern = new RegExp(`^${ATTRIBUTE_DESCRIPTION_PATTERN}${END_OF_INPUT}`);
-const matchingRulePattern = new RegExp(`^${OID_PATTERN}${END_OF_INPUT}`);
+const schemaOIDPattern = new RegExp(`^${OID_PATTERN}${END_OF_INPUT}`);
 
 /** Validate an attribute description before inserting it into filter or LDIF text. */
 export function attributeDescriptionText(value: Uint8Array | string): string {
@@ -21,8 +21,16 @@ export function attributeDescriptionText(value: Uint8Array | string): string {
 /** Validate a matching rule identifier before inserting it into filter text. */
 export function matchingRuleText(value: Uint8Array): string {
     const text = Buffer.from(value).toString("utf8");
-    if (!matchingRulePattern.test(text)) {
+    if (!schemaOIDPattern.test(text)) {
         throw new Error("Invalid LDAP matching rule identifier.");
+    }
+    return text;
+}
+
+/** Validate a schema element's descriptor or OID before inserting it into text. */
+export function schemaOIDText(text: string): string {
+    if (!schemaOIDPattern.test(text)) {
+        throw new Error("invalid LDAP descriptor or object identifier");
     }
     return text;
 }

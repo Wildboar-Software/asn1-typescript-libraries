@@ -3,6 +3,14 @@ import type { LDAPSyntaxEncoderOptions } from "./types/LDAPSyntaxEncoderOptions.
 import { _decodeSequence } from "@wildboar/asn1/functional";
 import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement } from "@wildboar/asn1";
 import encodeLDAPOID from "./encodeLDAPOID.mjs";
+import { schemaOIDText } from "./identifiers.mjs";
+import {
+    DEFAULT_GUIDE_SUBSET,
+    GUIDE_MATCH_TYPES,
+    GUIDE_SUBSETS,
+    MAX_CRITERIA_DEPTH,
+} from "./parseGuide.mjs";
+import { requireElement } from "./utils/requireElement.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
@@ -160,7 +168,159 @@ const directoryString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
 // 3.3.7. DIT Content Rule Description ........................9
 // 3.3.8. DIT Structure Rule Description .....................10
 // 3.3.9. DN .................................................10
-// 3.3.10. Enhanced Guide ....................................11
+
+/** Get the element within an explicit, context-specific tag. */
+function explicitInner(value: ASN1Element, tag: number, name: string): ASN1Element {
+    requireElement(value, ASN1TagClass.context, tag, ASN1Construction.constructed, name);
+    return value.inner;
+}
+
+function schemaOIDToString(
+    value: ASN1Element,
+    name: string,
+    options: LDAPSyntaxEncoderOptions,
+): string {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.objectIdentifier,
+        ASN1Construction.primitive,
+        name,
+    );
+    const identifier = value.objectIdentifier;
+    return schemaOIDText(options.nameOID?.(identifier) ?? identifier.toString());
+}
+
+/**
+ * Convert `Criteria` to the `<criteria>` rule, or to the `<term>` rule if
+ * `asTerm`, which requires multiple operands to be parenthesized.
+ */
+function criteriaToString(
+    value: ASN1Element,
+    options: LDAPSyntaxEncoderOptions,
+    asTerm: boolean = false,
+    depth: number = 1,
+): string {
+    if (depth > MAX_CRITERIA_DEPTH) {
+        throw new Error("guide criteria nesting too deep");
+    }
+    const alternative = value.tagNumber;
+    const inner = explicitInner(value, alternative, "Criteria");
+    switch (alternative) {
+        case 0: {
+            const matchType = GUIDE_MATCH_TYPES[inner.tagNumber];
+            if (matchType === undefined) {
+                throw new Error("unsupported CriteriaItem alternative");
+            }
+            const attributeType = explicitInner(inner, inner.tagNumber, "CriteriaItem");
+            return `${schemaOIDToString(attributeType, "AttributeType", options)}$${matchType}`;
+        }
+        case 1:
+        case 2: {
+            requireElement(
+                inner,
+                ASN1TagClass.universal,
+                ASN1UniversalType.set,
+                ASN1Construction.constructed,
+                "Criteria",
+            );
+            const isAnd = (alternative === 1);
+            // This cannot use the .set getter, which rejects repeated tags.
+            const operands = inner.setOf;
+            if (operands.length === 0) {
+                return isAnd ? "?true" : "?false";
+            }
+            if (operands.length === 1) {
+                return criteriaToString(operands[0], options, asTerm, depth + 1);
+            }
+            const joined = operands
+                .map((o) => criteriaToString(o, options, true, depth + 1))
+                .join(isAnd ? "&" : "|")
+                ;
+            return asTerm ? `(${joined})` : joined;
+        }
+        case 3: {
+            return `!${criteriaToString(inner, options, true, depth + 1)}`;
+        }
+        default: {
+            throw new Error("unsupported Criteria alternative");
+        }
+    }
+}
+
+/**
+ * @summary Encode the Enhanced Guide syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.10),
+ * Section 3.3.10.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * person#sn$EQ#oneLevel
+ * ```
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520, is:
+ *
+ * ```asn1
+ * EnhancedGuide ::= SEQUENCE {
+ *   objectClass  [0]  OBJECT-CLASS.&id,
+ *   criteria     [1]  Criteria,
+ *   subset       [2]  INTEGER {
+ *     baseObject   (0),
+ *     oneLevel     (1),
+ *     wholeSubtree (2)} DEFAULT oneLevel,
+ *   ... }
+ * ```
+ *
+ * The LDAP syntax cannot represent an `and` or `or` having a single operand, so
+ * these are encoded as the operand alone, which is logically equivalent.
+ * Unrecognized extensions cannot be represented and cause an error.
+ */
+export
+const enhancedGuide: LDAPSyntaxEncoder = (_desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "EnhancedGuide",
+    );
+    const components = value.sequence;
+    if ((components.length < 2) || (components.length > 3)) {
+        throw new Error("malformed EnhancedGuide: invalid number of components");
+    }
+    const [objectClassElement, criteriaElement, maybeSubsetElement] = components;
+    const objectClass = schemaOIDToString(
+        explicitInner(objectClassElement, 0, "EnhancedGuide.objectClass"),
+        "EnhancedGuide.objectClass",
+        options,
+    );
+    const criteria = criteriaToString(
+        explicitInner(criteriaElement, 1, "EnhancedGuide.criteria"),
+        options,
+    );
+    let subsetValue = DEFAULT_GUIDE_SUBSET;
+    if (maybeSubsetElement) {
+        const subsetElement = explicitInner(maybeSubsetElement, 2, "EnhancedGuide.subset");
+        requireElement(
+            subsetElement,
+            ASN1TagClass.universal,
+            ASN1UniversalType.integer,
+            ASN1Construction.primitive,
+            "EnhancedGuide.subset",
+        );
+        subsetValue = Number(subsetElement.integer);
+    }
+    const subset = GUIDE_SUBSETS[subsetValue];
+    if (subset === undefined) {
+        throw new Error("unsupported EnhancedGuide.subset");
+    }
+    return Buffer.from(`${objectClass}#${criteria}#${subset}`, "ascii");
+};
+
 // 3.3.11. Facsimile Telephone Number ........................12
 // 3.3.12. Fax ...............................................12
 
@@ -169,7 +329,70 @@ const generalizedTime: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
     return Buffer.from(value.value);
 };
 
-// 3.3.14. Guide .............................................14
+/**
+ * @summary Encode the Guide syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.14),
+ * Section 3.3.14. It is obsolete: new attribute types should use the Enhanced
+ * Guide syntax instead.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * person#sn$EQ|(cn$SUBSTR&!title$EQ)
+ * ```
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520, is:
+ *
+ * ```asn1
+ * Guide ::= SET {
+ *   objectClass  [0]  OBJECT-CLASS.&id OPTIONAL,
+ *   criteria     [1]  Criteria,
+ *   ... }
+ * ```
+ *
+ * The LDAP syntax cannot represent an `and` or `or` having a single operand, so
+ * these are encoded as the operand alone, which is logically equivalent.
+ * Unrecognized extensions cannot be represented and cause an error.
+ */
+export
+const guide: LDAPSyntaxEncoder = (_desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.set,
+        ASN1Construction.constructed,
+        "Guide",
+    );
+    let maybeObjectClass: string | undefined;
+    let maybeCriteria: string | undefined;
+    // SET components may appear in any order. This getter rejects duplicates.
+    for (const component of value.set) {
+        if (component.tagNumber === 0) {
+            maybeObjectClass = schemaOIDToString(
+                explicitInner(component, 0, "Guide.objectClass"),
+                "Guide.objectClass",
+                options,
+            );
+        } else {
+            maybeCriteria = criteriaToString(
+                explicitInner(component, 1, "Guide.criteria"),
+                options,
+            );
+        }
+    }
+    if (maybeCriteria === undefined) {
+        throw new Error("malformed Guide: missing criteria");
+    }
+    return Buffer.from(
+        (maybeObjectClass === undefined)
+            ? maybeCriteria
+            : `${maybeObjectClass}#${maybeCriteria}`,
+        "ascii",
+    );
+};
 
 export
 const ia5String: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
@@ -675,8 +898,6 @@ const subtreeSpec: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array =
     return Buffer.from(fields.length ? `{ ${fields.join(", ")} }` : "{}", "utf-8");
 };
 
-// TODO: Guide
-// TODO: Enhanced Guide
 // TODO: JPEG
 
 // function isJPEG(bytes: Uint8Array): boolean {

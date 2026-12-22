@@ -51,6 +51,28 @@ const value = syntaxDecoders.oid(
 );
 ```
 
+The `guide` and `enhancedGuide` decoders resolve descriptors in the
+`OBJECT-CLASS` and `ATTRIBUTE` namespaces, which are passed as the second
+argument of `resolveOID`. Their encoders emit dotted-decimal object identifiers
+unless `nameOID` is supplied.
+
+```typescript
+import { ObjectIdentifier } from "@wildboar/asn1";
+import { syntaxDecoders, syntaxEncoders } from "@wildboar/ldap";
+
+const schema = new Map([
+  ["OBJECT-CLASS:person", ObjectIdentifier.fromString("2.5.6.6")],
+  ["ATTRIBUTE:sn", ObjectIdentifier.fromString("2.5.4.4")],
+]);
+const desc = { descriptor: "enhancedSearchGuide" };
+const value = syntaxDecoders.enhancedGuide(
+  desc,
+  "person#(sn$EQ)#oneLevel",
+  { resolveOID: (name, namespace) => schema.get(`${namespace}:${name.toLowerCase()}`) },
+);
+const ldapValue = syntaxEncoders.enhancedGuide(desc, value); // 2.5.6.6#2.5.4.4$EQ#oneLevel
+```
+
 ## Protocol validation boundary
 
 Filter serialization and encoding reject cycles and more than 20 nested
