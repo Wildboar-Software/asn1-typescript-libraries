@@ -44,6 +44,18 @@ describe("subtree specification encoder", () => {
             .toEqual(Buffer.from(original.toBytes()));
     });
 
+    it.each([
+        "{ specificationFilter and:{item:2.5.6.0, item:2.5.6.6} }",
+        "{ specificationFilter or:{item:2.5.6.0, item:2.5.6.6, not:item:2.5.6.2, not:item:2.5.6.4} }",
+        "{ specificationFilter and:{or:{item:2.5.6.0, item:2.5.6.6}, or:{item:2.5.6.2, item:2.5.6.4}} }",
+        '{ specificExclusions {chopBefore:"cn=Alice", chopBefore:"cn=Bob"} }',
+        '{ specificExclusions {chopAfter:"cn=Alice", chopAfter:"cn=Bob", chopBefore:"cn=Eve"} }',
+    ])("encodes sets that repeat an alternative: %s", (text) => {
+        const decoded = syntaxDecoders.subtreeSpec(desc, text) as BERElement;
+        expect(encode(decoded)).toBe(text);
+        expect(encode(fromBytes(decoded.toBytes()))).toBe(text);
+    });
+
     it("can use object class descriptors supplied by the caller", () => {
         const value = syntaxDecoders.subtreeSpec(desc, "{ specificationFilter item:2.5.6.6 }");
         const nameOID = vi.fn((_oid: OBJECT_IDENTIFIER) => "person");
