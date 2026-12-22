@@ -217,6 +217,26 @@ describe("attribute-level filter matching", () => {
             }
         });
 
+        it.each([false, true])("treats an empty defaultValues sequence as all possible values when the attribute is absent (X.501 §16.10.2.d), matchedValuesOnly=%s", (matchedValuesOnly) => {
+            const { matcher, options } = instrumented(kind, matchedValuesOnly);
+            const emptyDefaults = new RequestAttribute(TYPE, undefined, undefined, []);
+            const omittedDefaults = new RequestAttribute(TYPE);
+            const entries = [new EntryInformation({ rdnSequence: [] })];
+            const withEmpty = { ...options, requestAttributes: new Map([[TYPE.toString(), emptyDefaults]]) };
+            const withOmitted = { ...options, requestAttributes: new Map([[TYPE.toString(), omittedDefaults]]) };
+
+            const result = evaluateFilter(leaf(kind), entries, withEmpty);
+            expect(result.matched).toBe(true);
+            expect(result.matchedValues).toEqual([]);
+            expect([...result.contributingEntries]).toEqual([]);
+            expect(matcher).not.toHaveBeenCalled();
+            expect(evaluateFilter({ not: leaf(kind) }, entries, withEmpty).matched).toBe(false);
+
+            expect(evaluateFilter(leaf(kind), entries, withOmitted).matched).toBe(false);
+            expect(evaluateFilter({ not: leaf(kind) }, entries, withOmitted).matched).toBe(true);
+            expect(matcher).not.toHaveBeenCalled();
+        });
+
         it("keeps UNDEFINED when the assertion decoder throws", () => {
             const { decode, options } = instrumented(kind, true);
             const matcher = createEqualityMatcher(

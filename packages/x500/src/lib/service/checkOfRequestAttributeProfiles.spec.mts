@@ -1155,9 +1155,34 @@ describe("checkOfRequestAttributeProfiles", () => {
             expect(empty_state.searchContextViolations).toEqual([]);
         });
     });
-});
 
-// TODO: Fulfill this requirement from X.501
-// If this component is present, but empty, it indicates that this component takes all possible values, i.e., a
-// filter item for this attribute type always evaluates to TRUE (or to FALSE if negated) if the attribute type
-// is absent in an entry.
+    it("does not treat empty defaultValues as a search-rule relaxation (X.501 §16.10.2.d)", () => {
+        const alice = commonName.encoderFor["&Type"]!({ uTF8String: "Alice" }, BER);
+        const bob = commonName.encoderFor["&Type"]!({ uTF8String: "Bob" }, BER);
+
+        // Empty defaultValues is evaluation-time only (see evaluateFilter). A
+        // present item still fails step 1 when selectedValues is absent.
+        {
+            const filter: Filter = { item: { present: commonName["&id"] } };
+            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const rule = new SearchRule(1, rule_oid, undefined, undefined, [
+                new RequestAttribute(commonName["&id"], true, undefined, []),
+            ]);
+            const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
+            expect(step).toBe(1);
+            expect(state.searchValuesRequired).toEqual([commonName["&id"]]);
+        }
+
+        // Empty defaultValues does not bypass selectedValues restrictions.
+        {
+            const filter: Filter = { item: { equality: new AttributeValueAssertion(commonName["&id"], bob) } };
+            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const rule = new SearchRule(1, rule_oid, undefined, undefined, [
+                new RequestAttribute(commonName["&id"], true, [alice], []),
+            ]);
+            const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
+            expect(step).toBe(2);
+            expect(state.invalidSearchValues).toEqual([filter.item]);
+        }
+    });
+});
