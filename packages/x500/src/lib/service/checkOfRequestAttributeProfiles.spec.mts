@@ -1156,8 +1156,3 @@ describe("checkOfRequestAttributeProfiles", () => {
         });
     });
 });
-
-// TODO: Fulfill this requirement from X.501
-// If this component is present, but empty, it indicates that this component takes all possible values, i.e., a
-// filter item for this attribute type always evaluates to TRUE (or to FALSE if negated) if the attribute type
-// is absent in an entry.

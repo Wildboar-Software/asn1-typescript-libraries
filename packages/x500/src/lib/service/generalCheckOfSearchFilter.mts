@@ -122,7 +122,9 @@ export function generalCheckOfSearchFilter(
         return [subset_is_disallowed ? 6 : 0, state];
     }
     const filter = search.extendedFilter ?? search.filter;
-    // TODO: You might have to normalize the filter.
+    // In the interest of virtuous intolerance, do not normalize this filter
+    // just to check if it is a tautological representation of the default
+    // filter (e.g. `not:not:and:{}`).
     const isDefaultFilter = !filter
         || (("and" in filter) && (filter.and.length === 0)); // and:{}
     // This behavior is specified in X.501, Section 16.10.2.

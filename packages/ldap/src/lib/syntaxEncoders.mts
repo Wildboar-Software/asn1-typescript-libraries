@@ -674,3 +674,19 @@ const subtreeSpec: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array =
     }
     return Buffer.from(fields.length ? `{ ${fields.join(", ")} }` : "{}", "utf-8");
 };
+
+// TODO: Guide
+// TODO: Enhanced Guide
+// TODO: JPEG
+
+// function isJPEG(bytes: Uint8Array): boolean {
+//     const n = bytes.length;
+//     return (
+//         n >= 4 &&
+//         bytes[0] === 0xff &&
+//         bytes[1] === 0xd8 &&
+//         bytes[2] === 0xff &&
+//         bytes[n - 2] === 0xff &&
+//         bytes[n - 1] === 0xd9
+//     );
+// }
