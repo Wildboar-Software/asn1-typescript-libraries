@@ -84,6 +84,15 @@ describe("normalizeFilter()", () => {
         expect(isPresent(normed, typeX)).toBeTruthy();
     });
 
+    it("unwraps a chain of nested double-negatives", () => {
+        let filter: Filter = present(typeX);
+        for (let i = 0; i < 12; i++) {
+            filter = { not: filter };
+        }
+        const normed = normalizeFilter(filter);
+        expect(isPresent(normed, typeX)).toBeTruthy();
+    });
+
     it("and{and{x,y,z}, p, q} is the same as and{x,y,z,p,q}", () => {
         const filter: Filter = {
             and: [

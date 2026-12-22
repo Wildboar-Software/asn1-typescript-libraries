@@ -21,6 +21,7 @@ import { type FilterItem } from "@wildboar/x500/DirectoryAbstractService";
 import type { AttributeType } from "@wildboar/x500/InformationFramework";
 import { getRequestAttributeProfile } from "./getRequestAttributeProfile.mjs";
 import { getEffectiveControlsFromSearchRule } from "./getEffectiveControlsFromSearchRule.mjs";
+import { normalizeFilter } from "./normalizeFilter.mjs";
 
 /**
  * The internal state of `generalCheckOfSearchFilter()`.
@@ -66,6 +67,13 @@ export interface SearchRuleGeneralCheckState {
      */
     searchContextViolations: Set<DotDelimitedOidString>,
 
+    /**
+     * Attribute types that appeared more than once in
+     * `inputAttributeTypes`. X.501 §16.10.2.a allows only one
+     * `RequestAttribute` per type in a search-rule.
+     */
+    duplicateRequestAttributes: AttributeType[],
+
 }
 
 /**
@@ -74,7 +82,10 @@ export interface SearchRuleGeneralCheckState {
  *
  * This function is an implementation of the procedure described in
  * [ITU Recommendation X.511 (2019)](https://www.itu.int/rec/T-REC-X.511/en),
- * Section 15.1.
+ * Section 15.1. After the X.501 §16.10.2 default-filter check, later steps
+ * run on a filter rewritten with the safe equivalences from
+ * [ITU Recommendation X.501 (2019)](https://www.itu.int/rec/T-REC-X.501/en)
+ * Annex Q (see {@link normalizeFilter}).
  *
  * @param ctx The context object
  * @param search The unsigned search argument data
@@ -84,7 +95,9 @@ export interface SearchRuleGeneralCheckState {
  * @returns A tuple containing the step this function failed on, followed by the
  *  function's internal state, in that order. The first value will be 0 if no
  *  steps failed. It will be 16102 if requested attribute types are empty and
- *  the filter is not default, per ITU-T Recommendation X.511, Section 16.10.2.
+ *  the filter is not the default `and:{}` (or omitted), or 161021 if the
+ *  search-rule lists the same request attribute type more than once, per
+ *  ITU-T Recommendation X.501, Section 16.10.2.
  *
  * @function
  * @see {@link SearchRuleGeneralCheckState}
@@ -101,6 +114,7 @@ export function generalCheckOfSearchFilter(
         searchAttributeCombinationViolations: [],
         searchValuesDisallowed: [],
         searchContextViolations: new Set(),
+        duplicateRequestAttributes: [],
     };
     const effective_controls = getEffectiveControlsFromSearchRule(
         rule,
@@ -121,20 +135,37 @@ export function generalCheckOfSearchFilter(
     if (!rule.inputAttributeTypes) {
         return [subset_is_disallowed ? 6 : 0, state];
     }
-    const filter = search.extendedFilter ?? search.filter;
+    const raw_filter = search.extendedFilter ?? search.filter;
     // In the interest of virtuous intolerance, do not normalize this filter
     // just to check if it is a tautological representation of the default
     // filter (e.g. `not:not:and:{}`).
-    const isDefaultFilter = !filter
-        || (("and" in filter) && (filter.and.length === 0)); // and:{}
+    const isDefaultFilter = !raw_filter
+        || (("and" in raw_filter) && (raw_filter.and.length === 0)); // and:{}
     // This behavior is specified in X.501, Section 16.10.2.
     if ((rule.inputAttributeTypes.length === 0) && !isDefaultFilter) {
         return [16102, state];
     }
     const permitted_attrs: Map<DotDelimitedOidString, RequestAttribute> = new Map();
+    const seen_duplicate_types: Set<DotDelimitedOidString> = new Set();
     for (const attr of rule.inputAttributeTypes) {
-        permitted_attrs.set(attr.attributeType.toString(), attr);
+        const key = attr.attributeType.toString();
+        if (permitted_attrs.has(key)) {
+            if (seen_duplicate_types.has(key)) {
+                continue;
+            }
+            seen_duplicate_types.add(key);
+            state.duplicateRequestAttributes.push(attr.attributeType);
+            continue;
+        }
+        permitted_attrs.set(key, attr);
     }
+    // X.501 §16.10.2.a: there can only be one RequestAttribute per type.
+    if (state.duplicateRequestAttributes.length > 0) {
+        return [161021, state];
+    }
+    // X.501 §16.5 / Annex Q: remaining search-rule checks apply to the filter
+    // after safe rewrites (push NOTs to the leaves, flatten nested AND/OR).
+    const filter = raw_filter ? normalizeFilter(raw_filter) : undefined;
     const negation_by_attr_type: Map<DotDelimitedOidString, [boolean, boolean]> = new Map();
     getAttributeTypeNegationFromFilter(filter ?? { and: [] }, true, negation_by_attr_type);
 
@@ -154,13 +185,15 @@ export function generalCheckOfSearchFilter(
             continue;
         }
         applicable_profiles.set(attr, profile);
-        // TODO: Document this.
-        /* WARNING: The specification is not clear as to whether this is true
-        for all attributes at all, or just those present in the input attrs. */
+        // X.511 §15.1 step 2 and X.501 §16.10.2.a / §16.12: an attribute type
+        // that appears in the filter must also be effectively present, so it
+        // must not be represented only by negated filter items. Step 1 already
+        // excluded types with no request-attribute-profile, so this applies to
+        // permitted (input) types only.
         const was_only_negated = was_negated && !was_non_negated;
         if (was_only_negated) {
             state.attributeNegationViolations.push(oid);
-            break;
+            continue;
         }
         was_non_negated && required_attrs.delete(attr);
     }
@@ -208,8 +241,6 @@ export function generalCheckOfSearchFilter(
             attrs_with_contexts.set(attribute_type, context_map);
         }
     }
-
-    // TODO: Validate that there are not duplicate attribute types in search rules in general.
 
     // Step 5
     if (filter && attrs_with_contexts.size > 0) {
