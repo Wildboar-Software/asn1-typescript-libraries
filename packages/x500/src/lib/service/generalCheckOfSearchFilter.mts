@@ -67,6 +67,13 @@ export interface SearchRuleGeneralCheckState {
      */
     searchContextViolations: Set<DotDelimitedOidString>,
 
+    /**
+     * Attribute types that appeared more than once in
+     * `inputAttributeTypes`. X.501 §16.10.2.a allows only one
+     * `RequestAttribute` per type in a search-rule.
+     */
+    duplicateRequestAttributes: AttributeType[],
+
 }
 
 /**
@@ -88,8 +95,9 @@ export interface SearchRuleGeneralCheckState {
  * @returns A tuple containing the step this function failed on, followed by the
  *  function's internal state, in that order. The first value will be 0 if no
  *  steps failed. It will be 16102 if requested attribute types are empty and
- *  the filter is not the default `and:{}` (or omitted), per ITU-T
- *  Recommendation X.501, Section 16.10.2.
+ *  the filter is not the default `and:{}` (or omitted), or 161021 if the
+ *  search-rule lists the same request attribute type more than once, per
+ *  ITU-T Recommendation X.501, Section 16.10.2.
  *
  * @function
  * @see {@link SearchRuleGeneralCheckState}
@@ -106,6 +114,7 @@ export function generalCheckOfSearchFilter(
         searchAttributeCombinationViolations: [],
         searchValuesDisallowed: [],
         searchContextViolations: new Set(),
+        duplicateRequestAttributes: [],
     };
     const effective_controls = getEffectiveControlsFromSearchRule(
         rule,
@@ -136,13 +145,27 @@ export function generalCheckOfSearchFilter(
     if ((rule.inputAttributeTypes.length === 0) && !isDefaultFilter) {
         return [16102, state];
     }
+    const permitted_attrs: Map<DotDelimitedOidString, RequestAttribute> = new Map();
+    const seen_duplicate_types: Set<DotDelimitedOidString> = new Set();
+    for (const attr of rule.inputAttributeTypes) {
+        const key = attr.attributeType.toString();
+        if (permitted_attrs.has(key)) {
+            if (seen_duplicate_types.has(key)) {
+                continue;
+            }
+            seen_duplicate_types.add(key);
+            state.duplicateRequestAttributes.push(attr.attributeType);
+            continue;
+        }
+        permitted_attrs.set(key, attr);
+    }
+    // X.501 §16.10.2.a: there can only be one RequestAttribute per type.
+    if (state.duplicateRequestAttributes.length > 0) {
+        return [161021, state];
+    }
     // X.501 §16.5 / Annex Q: remaining search-rule checks apply to the filter
     // after safe rewrites (push NOTs to the leaves, flatten nested AND/OR).
     const filter = raw_filter ? normalizeFilter(raw_filter) : undefined;
-    const permitted_attrs: Map<DotDelimitedOidString, RequestAttribute> = new Map();
-    for (const attr of rule.inputAttributeTypes) {
-        permitted_attrs.set(attr.attributeType.toString(), attr);
-    }
     const negation_by_attr_type: Map<DotDelimitedOidString, [boolean, boolean]> = new Map();
     getAttributeTypeNegationFromFilter(filter ?? { and: [] }, true, negation_by_attr_type);
 
@@ -218,10 +241,6 @@ export function generalCheckOfSearchFilter(
             attrs_with_contexts.set(attribute_type, context_map);
         }
     }
-
-    // X.501 §16.10.2.a: a search-rule may have only one RequestAttribute per
-    // type. Duplicate profiles are collapsed by `permitted_attrs` (last wins);
-    // uniqueness is a search-rule construction invariant, not this check.
 
     // Step 5
     if (filter && attrs_with_contexts.size > 0) {

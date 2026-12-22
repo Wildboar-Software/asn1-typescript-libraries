@@ -310,6 +310,21 @@ describe("generalCheckOfSearchFilter", () => {
         expect(state.searchAttributeCombinationViolations).toEqual([combo]);
     });
 
+    it("rejects a search-rule with duplicate request attribute types", () => {
+        const search = new SearchArgumentData({ rdnSequence: [] });
+        const rule = new SearchRule(1, rule_oid, undefined, undefined, [
+            new RequestAttribute(commonName["&id"]),
+            new RequestAttribute(streetAddress["&id"]),
+            new RequestAttribute(commonName["&id"], true),
+        ]);
+        const [step, state] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
+        expect(step).toBe(161021);
+        expect(state.duplicateRequestAttributes.map((oid) => oid.toString())).toEqual([
+            commonName["&id"].toString(),
+        ]);
+        expect(state.searchAttributeViolations).toEqual([]);
+    });
+
     it("rejects a non-default filter when inputAttributeTypes is empty", () => {
         const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
             item: { present: commonName["&id"] },
