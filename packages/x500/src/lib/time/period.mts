@@ -393,6 +393,26 @@ function *timeBands(date: Date, bands: DayTimeBand[] | undefined, startInstant?:
     }
 }
 
+function *daySpans(
+    p: Period,
+    year: number,
+    month?: number,
+    week?: number,
+    startInstant?: Date,
+    bands?: DayTimeBand[],
+): IterableIterator<[Date, Date]> {
+    for (const day of days(p, year, month, week)) {
+        if (startInstant && endOfDay(day) < startInstant) {
+            continue;
+        }
+        if (p.timesOfDay) {
+            yield *timeBands(day, bands, startInstant);
+        } else {
+            yield [startOfDay(day), endOfDay(day)];
+        }
+    }
+}
+
 function *occurrencesWithinWeeks(
     p: Period,
     year: number,
@@ -408,35 +428,7 @@ function *occurrencesWithinWeeks(
             yield [start, end];
             continue;
         }
-        for (const day of days(p, year, month, week)) {
-            if (startInstant && endOfDay(day) < startInstant) {
-                continue;
-            }
-            if (p.timesOfDay) {
-                yield *timeBands(day, bands, startInstant);
-            } else {
-                yield [startOfDay(day), endOfDay(day)];
-            }
-        }
-    }
-}
-
-function *daysOfWeeks(
-    p: Period,
-    year: number,
-    week: number,
-    startInstant?: Date,
-    bands?: DayTimeBand[],
-): IterableIterator<[Date, Date]> {
-    for (const day of days(p, year, undefined, week)) {
-        if (startInstant && endOfDay(day) < startInstant) {
-            continue;
-        }
-        if (p.timesOfDay) {
-            yield *timeBands(day, bands, startInstant);
-        } else {
-            yield [startOfDay(day), endOfDay(day)];
-        }
+        yield *daySpans(p, year, month, week, startInstant, bands);
     }
 }
 
@@ -457,22 +449,10 @@ function *occurrencesWithinYear(
         if (p.days) {
             if (!p.weeks) {
                 // Days of the year, or recurring weekdays if days is coarsest.
-                // TODO: Factor out this code: it is duplicated four times!
-                for (const day of days(p, year)) {
-                    if (startInstant && endOfDay(day) < startInstant) {
-                        continue;
-                    }
-                    if (p.timesOfDay) {
-                        yield *timeBands(day, bands, startInstant);
-                    } else {
-                        yield [startOfDay(day), endOfDay(day)];
-                    }
-                }
+                yield *daySpans(p, year, undefined, undefined, startInstant, bands);
                 return;
             } else {
-                for (const week of weeks(p)) {
-                    yield *daysOfWeeks(p, year, week, startInstant, bands);
-                }
+                yield *occurrencesWithinWeeks(p, year, undefined, startInstant, bands);
                 return;
             }
         }
@@ -488,16 +468,7 @@ function *occurrencesWithinYear(
         if (p.weeks) {
             yield *occurrencesWithinWeeks(p, year, month, startInstant, bands);
         } else if (p.days) {
-            for (const day of days(p, year, month)) {
-                if (startInstant && endOfDay(day) < startInstant) {
-                    continue;
-                }
-                if (p.timesOfDay) {
-                    yield *timeBands(day, bands, startInstant);
-                } else {
-                    yield [startOfDay(day), endOfDay(day)];
-                }
-            }
+            yield *daySpans(p, year, month, undefined, startInstant, bands);
         } else if (p.timesOfDay) {
             const dom = getDaysInMonth(new Date(year, month - 1, 1));
             for (let day = 1; day <= dom; day++) {
