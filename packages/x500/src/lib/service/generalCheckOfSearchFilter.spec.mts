@@ -247,10 +247,52 @@ describe("generalCheckOfSearchFilter", () => {
         expect(state.searchAttributeCombinationViolations).toEqual([]);
     });
 
-    it("fails closed at step 3 when a filter exceeds attributeCombination complexity limits", () => {
+    it("reports attributeNegationViolation after De Morgan rewrite of not{and{...}}", () => {
+        const filter: Filter = {
+            not: {
+                and: [
+                    { item: { present: commonName["&id"] } },
+                    { item: { present: streetAddress["&id"] } },
+                ],
+            },
+        };
+        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const rule = new SearchRule(1, rule_oid, undefined, undefined, [
+            new RequestAttribute(commonName["&id"]),
+            new RequestAttribute(streetAddress["&id"]),
+        ]);
+        const [step, state] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
+        expect(step).toBe(2);
+        expect(state.attributeNegationViolations.map((oid) => oid.toString()).sort()).toEqual([
+            commonName["&id"].toString(),
+            streetAddress["&id"].toString(),
+        ].sort());
+    });
+
+    it("treats a chain of nested NOTs as the equivalent unwrapped filter", () => {
         let filter: Filter = { item: { present: commonName["&id"] } };
         for (let i = 0; i < 12; i++) {
             filter = { not: filter };
+        }
+        const combo: AttributeCombination = { attribute: commonName["&id"] };
+        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const rule = new SearchRule(1, rule_oid, undefined, undefined, [
+            new RequestAttribute(commonName["&id"]),
+            new RequestAttribute(streetAddress["&id"]),
+        ], combo);
+        const [step, state] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
+        expect(step).toBe(0);
+        expect(state.searchAttributeCombinationViolations).toEqual([]);
+        expect(state.attributeNegationViolations).toEqual([]);
+    });
+
+    it("fails closed at step 3 when a filter exceeds attributeCombination complexity limits", () => {
+        const leaf: Filter = { item: { present: commonName["&id"] } };
+        let filter: Filter = leaf;
+        // Alternating or{and{leaf, ...}, leaf} does not flatten under Annex Q's
+        // safe rewrites, so nesting still exceeds checkAttributeCombination's cap.
+        for (let i = 0; i < 12; i++) {
+            filter = { or: [{ and: [leaf, filter] }, leaf] };
         }
         const combo: AttributeCombination = {
             or: [
@@ -266,6 +308,28 @@ describe("generalCheckOfSearchFilter", () => {
         const [step, state] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
         expect(step).toBe(3);
         expect(state.searchAttributeCombinationViolations).toEqual([combo]);
+    });
+
+    it("rejects a non-default filter when inputAttributeTypes is empty", () => {
+        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+            item: { present: commonName["&id"] },
+        });
+        const rule = new SearchRule(1, rule_oid, undefined, undefined, []);
+        const [step] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
+        expect(step).toBe(16102);
+    });
+
+    it.each([
+        ["omitted filter", undefined],
+        ["and:{}", { and: [] } as Filter],
+        ["and{and:{}}", { and: [{ and: [] }] } as Filter],
+        ["or{and:{}}", { or: [{ and: [] }] } as Filter],
+        ["not{or:{}}", { not: { or: [] } } as Filter],
+    ] as const)("accepts a filter equivalent to the default and:{} when inputAttributeTypes is empty (%s)", (_label, filter) => {
+        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const rule = new SearchRule(1, rule_oid, undefined, undefined, []);
+        const [step] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
+        expect(step).toBe(0);
     });
 
     // TODO: "If a matched entry or compound entry does not contain any of the attributes defined in this component, it is not included in the result."

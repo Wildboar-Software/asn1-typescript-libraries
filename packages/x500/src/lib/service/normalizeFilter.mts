@@ -50,7 +50,7 @@ function normalizeFilter (filter: Filter, recursionTTL: number = 20): Filter {
     if ("not" in filter) {
         const subfilter = filter.not;
         if ("not" in subfilter) { // Double negative. "not { not {x}} is the same as x"
-            return subfilter.not;
+            return normalizeFilter(subfilter.not, recursionTTL - 1);
         } else if ("and" in subfilter) {
             return {
                 or: subfilter.and.map((subsubfilter) => normalizeFilter({

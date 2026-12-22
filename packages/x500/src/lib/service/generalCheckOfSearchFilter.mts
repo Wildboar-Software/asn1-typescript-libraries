@@ -21,6 +21,7 @@ import { type FilterItem } from "@wildboar/x500/DirectoryAbstractService";
 import type { AttributeType } from "@wildboar/x500/InformationFramework";
 import { getRequestAttributeProfile } from "./getRequestAttributeProfile.mjs";
 import { getEffectiveControlsFromSearchRule } from "./getEffectiveControlsFromSearchRule.mjs";
+import { normalizeFilter } from "./normalizeFilter.mjs";
 
 /**
  * The internal state of `generalCheckOfSearchFilter()`.
@@ -74,7 +75,10 @@ export interface SearchRuleGeneralCheckState {
  *
  * This function is an implementation of the procedure described in
  * [ITU Recommendation X.511 (2019)](https://www.itu.int/rec/T-REC-X.511/en),
- * Section 15.1.
+ * Section 15.1. The filter is first rewritten with the safe equivalences from
+ * [ITU Recommendation X.501 (2019)](https://www.itu.int/rec/T-REC-X.501/en)
+ * Annex Q (see {@link normalizeFilter}) so default-filter detection and the
+ * later steps apply to a semantically equivalent form.
  *
  * @param ctx The context object
  * @param search The unsigned search argument data
@@ -84,7 +88,8 @@ export interface SearchRuleGeneralCheckState {
  * @returns A tuple containing the step this function failed on, followed by the
  *  function's internal state, in that order. The first value will be 0 if no
  *  steps failed. It will be 16102 if requested attribute types are empty and
- *  the filter is not default, per ITU-T Recommendation X.511, Section 16.10.2.
+ *  the filter is not equivalent to the default `and:{}`, per ITU-T
+ *  Recommendation X.501, Section 16.10.2.
  *
  * @function
  * @see {@link SearchRuleGeneralCheckState}
@@ -121,8 +126,12 @@ export function generalCheckOfSearchFilter(
     if (!rule.inputAttributeTypes) {
         return [subset_is_disallowed ? 6 : 0, state];
     }
-    const filter = search.extendedFilter ?? search.filter;
-    // TODO: You might have to normalize the filter.
+    const raw_filter = search.extendedFilter ?? search.filter;
+    // X.501 §16.5 / Annex Q: search-rule checks apply to the filter after it
+    // is rewritten to a semantically equivalent form (push NOTs to the leaves,
+    // flatten nested AND/OR, treat and:{} as TRUE). That also identifies
+    // filters equivalent to the default `and:{}` for §16.10.2.
+    const filter = raw_filter ? normalizeFilter(raw_filter) : undefined;
     const isDefaultFilter = !filter
         || (("and" in filter) && (filter.and.length === 0)); // and:{}
     // This behavior is specified in X.501, Section 16.10.2.
@@ -152,13 +161,15 @@ export function generalCheckOfSearchFilter(
             continue;
         }
         applicable_profiles.set(attr, profile);
-        // TODO: Document this.
-        /* WARNING: The specification is not clear as to whether this is true
-        for all attributes at all, or just those present in the input attrs. */
+        // X.511 §15.1 step 2 and X.501 §16.10.2.a / §16.12: an attribute type
+        // that appears in the filter must also be effectively present, so it
+        // must not be represented only by negated filter items. Step 1 already
+        // excluded types with no request-attribute-profile, so this applies to
+        // permitted (input) types only.
         const was_only_negated = was_negated && !was_non_negated;
         if (was_only_negated) {
             state.attributeNegationViolations.push(oid);
-            break;
+            continue;
         }
         was_non_negated && required_attrs.delete(attr);
     }
@@ -207,7 +218,9 @@ export function generalCheckOfSearchFilter(
         }
     }
 
-    // TODO: Validate that there are not duplicate attribute types in search rules in general.
+    // X.501 §16.10.2.a: a search-rule may have only one RequestAttribute per
+    // type. Duplicate profiles are collapsed by `permitted_attrs` (last wins);
+    // uniqueness is a search-rule construction invariant, not this check.
 
     // Step 5
     if (filter && attrs_with_contexts.size > 0) {
