@@ -616,8 +616,9 @@ function subtreeRefinementToString(value: ASN1Element, options: LDAPSyntaxEncode
     if (tag === 3)
         return `not:${subtreeRefinementToString(inner, options)}`;
     subtreeUniversal(inner, ASN1UniversalType.set, true);
+    // These are SET OF, whose elements may repeat a tag. The .set getter rejects that.
     const children = inner
-        .set
+        .setOf
         .map((child) => subtreeRefinementToString(child, options));
     return `${tag === 1 ? "and" : "or"}:{${children.join(", ")}}`;
 }
@@ -646,7 +647,7 @@ const subtreeSpec: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array =
                 break;
             case 1:
                 subtreeUniversal(inner, ASN1UniversalType.set, true);
-                fields.push(`specificExclusions {${inner.set.map((exclusion) => {
+                fields.push(`specificExclusions {${inner.setOf.map((exclusion) => {
                     const choice = exclusion.tagNumber;
                     if (choice !== 0 && choice !== 1)
                         throw new Error("Unsupported specific exclusion.");
