@@ -449,7 +449,6 @@ function *occurrencesWithinYear(
     startInstant?: Date,
 ): IterableIterator<[Date, Date]> {
     const weeksIsFinestResolution = (p.weeks && !p.days && !p.timesOfDay);
-    // FIXME: I don't think you should need this if statement entirely.
     if (!p.months) {
         if (weeksIsFinestResolution) {
             // Weeks of the year.

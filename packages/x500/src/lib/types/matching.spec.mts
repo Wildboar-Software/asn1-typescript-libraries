@@ -263,7 +263,6 @@ function substringsConverter(substrs: FilterSubstring[]): AssertedSubstring<stri
 
 function assertionConverter(assertion: ASN1Element): AssertedSubstring<string>[] {
     const decoded = _decode_SubstringAssertion(assertion);
-    // TODO: This code is very similar to code above. Refactor might be possible.
     return decoded.map((s) => {
         if ("any_" in s) {
             const ds = s.any_;

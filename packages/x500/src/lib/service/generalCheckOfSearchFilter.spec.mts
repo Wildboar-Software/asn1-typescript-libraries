@@ -28,7 +28,6 @@ import { BER } from "@wildboar/asn1/functional";
 
 const rule_oid = ObjectIdentifier.fromString("1.2.3.4");
 
-// TODO: Change this API to only return the parents, not the child too?
 function getAttributeParentTypes(attributeType: AttributeType): IterableIterator<AttributeType> {
     return [attributeType].values();
 }
@@ -356,7 +355,6 @@ describe("generalCheckOfSearchFilter", () => {
         expect(step).toBe(16102);
     });
 
-    // TODO: "If a matched entry or compound entry does not contain any of the attributes defined in this component, it is not included in the result."
     it("is not impacted by outputAttributeTypes", () => {
         const search = new SearchArgumentData(
             {
@@ -389,9 +387,6 @@ describe("generalCheckOfSearchFilter", () => {
         const [failed_step1] = generalCheckOfSearchFilter(search, rule1, getAttributeParentTypes);
         expect(failed_step1).toBe(0);
     });
-
-    // TODO: filter contexts
-    // TODO: "If an empty set of attribute values is given, this attribute type can only be effectively present in..."
 
     // This is skipped (forever) because this procedure does not check for
     // selected values. There is a separate procedure that does this.

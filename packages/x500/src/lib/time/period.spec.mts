@@ -626,7 +626,6 @@ describe("occurrences", () => {
             [ new Date(2024, 10, 30, 16, 0, 0), new Date(2024, 10, 30, 18, 0, 0) ],
         ]);
     });
-    // TODO: contiguous timespan tests
 
     describe("optional field combinations (timesOfDay, days, weeks, months, years)", () => {
         // When weeks is present, intDay is Sunday = 1. With no weeks, intDay 15

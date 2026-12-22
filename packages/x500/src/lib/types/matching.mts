@@ -634,8 +634,6 @@ function createEqualityMatcher<A>(
                     if (matchedValues) {
                         matchedValues.values.push(value);
                     } else if (constantTime) {
-                        // TODO: Review: is it a good idea to cycle through all values in constant time?
-                        // or should this just be per-value?
                         deferredResult = true;
                     } else {
                         return true;
@@ -679,8 +677,6 @@ function createEqualityMatcher<A>(
                             matchedValues.values.push(value);
                         }
                     } else if (constantTime) {
-                        // TODO: Review: is it a good idea to cycle through all values in constant time?
-                        // or should this just be per-value?
                         deferredResult = true;
                     } else {
                         return true;

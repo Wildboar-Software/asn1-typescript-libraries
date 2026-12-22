@@ -90,7 +90,7 @@ export interface SearchRuleGeneralCheckState {
  * @param ctx The context object
  * @param search The unsigned search argument data
  * @param rule The governing search rule
- * @param getAttributeParentTypes The attribute's ancestors, nearest first;
+ * @param getAttributeTypeChainOIDs The attribute's ancestors, nearest first;
  *  the iterator may also include the asserted attribute type itself
  * @returns A tuple containing the step this function failed on, followed by the
  *  function's internal state, in that order. The first value will be 0 if no
@@ -105,7 +105,7 @@ export interface SearchRuleGeneralCheckState {
 export function generalCheckOfSearchFilter(
     search: SearchArgumentData,
     rule: SearchRule,
-    getAttributeParentTypes: (oid: ObjectIdentifier) => IterableIterator<AttributeType>,
+    getAttributeTypeChainOIDs: (oid: ObjectIdentifier) => IterableIterator<AttributeType>,
 ): [number, SearchRuleGeneralCheckState] {
     const state: SearchRuleGeneralCheckState = {
         searchAttributeViolations: [],
@@ -179,7 +179,7 @@ export function generalCheckOfSearchFilter(
     // Steps 1 and 2
     for (const [attr, [was_non_negated, was_negated]] of negation_by_attr_type.entries()) {
         const oid = ObjectIdentifier.fromString(attr);
-        const profile = getRequestAttributeProfile(oid, permitted_attrs, getAttributeParentTypes);
+        const profile = getRequestAttributeProfile(oid, permitted_attrs, getAttributeTypeChainOIDs);
         if (!profile) {
             state.searchAttributeViolations.push(oid);
             continue;
