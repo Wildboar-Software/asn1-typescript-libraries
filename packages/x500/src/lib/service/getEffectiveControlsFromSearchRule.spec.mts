@@ -11,7 +11,6 @@ import {
 } from "@wildboar/x500/DirectoryAbstractService";
 import { ControlOptions } from "@wildboar/x500/ServiceAdministration";
 import { type EffectiveControls, getEffectiveControlsFromSearchRule } from "./getEffectiveControlsFromSearchRule.mjs";
-import { SearchArgumentData, ServiceControls } from "@wildboar/x500/DirectoryAbstractService";
 import { checkOfControlsAndHierarchySelections } from "./checkOfControlsAndHierarchySelections.mjs";
 
 const rule_oid = ObjectIdentifier.fromString("1.2.3.4");
@@ -107,14 +106,7 @@ describe("getEffectiveControlsFromSearchRule", () => {
             const effective = getEffectiveControlsFromSearchRule(rule, hs, search, service);
             expect(effective).toEqual(expected);
 
-            const argument = SearchArgumentData._from_object({
-                baseObject: { rdnSequence: [] },
-                hierarchySelections: hs,
-                searchControlOptions: search,
-                serviceControls: new ServiceControls(service),
-                _unrecognizedExtensionsList: [],
-            });
-            const checked = checkOfControlsAndHierarchySelections(argument, rule);
+            const checked = checkOfControlsAndHierarchySelections(rule, hs, search, service);
             expect(checked.step_failed).toBeUndefined();
             expect(effective).toEqual({
                 hs: checked.hierarchySelectList,
