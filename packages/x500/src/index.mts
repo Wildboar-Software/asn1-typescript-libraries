@@ -257,6 +257,8 @@ export {
 } from "./lib/service/checkForDisallowedSearchValues.mjs";
 export {
     checkOfControlsAndHierarchySelections,
+    type CheckControlsAndHSReturn,
+    type SearchRuleControlsOperation,
 } from "./lib/service/checkOfControlsAndHierarchySelections.mjs";
 export {
     checkOfMatchingUse,

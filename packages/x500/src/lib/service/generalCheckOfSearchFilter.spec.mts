@@ -322,14 +322,23 @@ describe("generalCheckOfSearchFilter", () => {
     it.each([
         ["omitted filter", undefined],
         ["and:{}", { and: [] } as Filter],
-        ["and{and:{}}", { and: [{ and: [] }] } as Filter],
-        ["or{and:{}}", { or: [{ and: [] }] } as Filter],
-        ["not{or:{}}", { not: { or: [] } } as Filter],
-    ] as const)("accepts a filter equivalent to the default and:{} when inputAttributeTypes is empty (%s)", (_label, filter) => {
+    ] as const)("accepts the syntactic default filter when inputAttributeTypes is empty (%s)", (_label, filter) => {
         const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, []);
         const [step] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
         expect(step).toBe(0);
+    });
+
+    it.each([
+        ["and{and:{}}", { and: [{ and: [] }] } as Filter],
+        ["or{and:{}}", { or: [{ and: [] }] } as Filter],
+        ["not{or:{}}", { not: { or: [] } } as Filter],
+        ["not{not{and:{}}}", { not: { not: { and: [] } } } as Filter],
+    ] as const)("does not treat a tautological default as and:{} when inputAttributeTypes is empty (%s)", (_label, filter) => {
+        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const rule = new SearchRule(1, rule_oid, undefined, undefined, []);
+        const [step] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
+        expect(step).toBe(16102);
     });
 
     // TODO: "If a matched entry or compound entry does not contain any of the attributes defined in this component, it is not included in the result."

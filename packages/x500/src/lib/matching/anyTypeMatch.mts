@@ -18,7 +18,6 @@ function anyTypeMatchInner (
 
 anyTypeMatchInner satisfies TypedEquationFunction<ASN1Element>;
 
-// TODO: Document this more.
 /**
  * @summary fallback matching rule to use if the proper matching is not known
  * @description

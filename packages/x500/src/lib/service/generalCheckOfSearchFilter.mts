@@ -75,10 +75,10 @@ export interface SearchRuleGeneralCheckState {
  *
  * This function is an implementation of the procedure described in
  * [ITU Recommendation X.511 (2019)](https://www.itu.int/rec/T-REC-X.511/en),
- * Section 15.1. The filter is first rewritten with the safe equivalences from
+ * Section 15.1. After the X.501 §16.10.2 default-filter check, later steps
+ * run on a filter rewritten with the safe equivalences from
  * [ITU Recommendation X.501 (2019)](https://www.itu.int/rec/T-REC-X.501/en)
- * Annex Q (see {@link normalizeFilter}) so default-filter detection and the
- * later steps apply to a semantically equivalent form.
+ * Annex Q (see {@link normalizeFilter}).
  *
  * @param ctx The context object
  * @param search The unsigned search argument data
@@ -88,7 +88,7 @@ export interface SearchRuleGeneralCheckState {
  * @returns A tuple containing the step this function failed on, followed by the
  *  function's internal state, in that order. The first value will be 0 if no
  *  steps failed. It will be 16102 if requested attribute types are empty and
- *  the filter is not equivalent to the default `and:{}`, per ITU-T
+ *  the filter is not the default `and:{}` (or omitted), per ITU-T
  *  Recommendation X.501, Section 16.10.2.
  *
  * @function
@@ -127,17 +127,18 @@ export function generalCheckOfSearchFilter(
         return [subset_is_disallowed ? 6 : 0, state];
     }
     const raw_filter = search.extendedFilter ?? search.filter;
-    // X.501 §16.5 / Annex Q: search-rule checks apply to the filter after it
-    // is rewritten to a semantically equivalent form (push NOTs to the leaves,
-    // flatten nested AND/OR, treat and:{} as TRUE). That also identifies
-    // filters equivalent to the default `and:{}` for §16.10.2.
-    const filter = raw_filter ? normalizeFilter(raw_filter) : undefined;
-    const isDefaultFilter = !filter
-        || (("and" in filter) && (filter.and.length === 0)); // and:{}
+    // In the interest of virtuous intolerance, do not normalize this filter
+    // just to check if it is a tautological representation of the default
+    // filter (e.g. `not:not:and:{}`).
+    const isDefaultFilter = !raw_filter
+        || (("and" in raw_filter) && (raw_filter.and.length === 0)); // and:{}
     // This behavior is specified in X.501, Section 16.10.2.
     if ((rule.inputAttributeTypes.length === 0) && !isDefaultFilter) {
         return [16102, state];
     }
+    // X.501 §16.5 / Annex Q: remaining search-rule checks apply to the filter
+    // after safe rewrites (push NOTs to the leaves, flatten nested AND/OR).
+    const filter = raw_filter ? normalizeFilter(raw_filter) : undefined;
     const permitted_attrs: Map<DotDelimitedOidString, RequestAttribute> = new Map();
     for (const attr of rule.inputAttributeTypes) {
         permitted_attrs.set(attr.attributeType.toString(), attr);
