@@ -43,7 +43,6 @@ import {
     rdnSequenceFromStringX520,
     _encode_DistinguishedName,
 } from "@wildboar/dn";
-import type { DescInfo } from "../index.mjs";
 
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_HYPHEN = 0x2d;

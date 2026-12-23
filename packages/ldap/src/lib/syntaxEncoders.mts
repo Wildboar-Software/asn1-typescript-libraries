@@ -1,8 +1,15 @@
 import type LDAPSyntaxEncoder from "./types/LDAPSyntaxEncoder.mjs";
 import type { LDAPSyntaxEncoderOptions } from "./types/LDAPSyntaxEncoderOptions.mjs";
 import { _decodeSequence } from "@wildboar/asn1/functional";
-import { ASN1Construction, ASN1Element, ASN1TagClass, ASN1UniversalType, BERElement, CERElement, DERElement } from "@wildboar/asn1";
-import encodeLDAPOID from "./encodeLDAPOID.mjs";
+import {
+    ASN1Construction,
+    ASN1Element,
+    ASN1TagClass,
+    ASN1UniversalType,
+    BERElement,
+    CERElement,
+    DERElement,
+} from "@wildboar/asn1";
 import { schemaOIDText } from "./identifiers.mjs";
 import {
     DEFAULT_GUIDE_SUBSET,
@@ -14,7 +21,13 @@ import { requireElement } from "./utils/requireElement.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
-import { _decode_AttributeTypeAndValue, _decode_RDNSequence, _decode_RelativeDistinguishedName, rdnSequenceToString, rdnToString } from "@wildboar/dn";
+import {
+    _decode_AttributeTypeAndValue,
+    _decode_RDNSequence,
+    _decode_RelativeDistinguishedName,
+    rdnSequenceToString,
+    rdnToString,
+} from "@wildboar/dn";
 
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_HYPHEN = 0x2d;
@@ -905,17 +918,3 @@ const subtreeSpec: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array =
     }
     return Buffer.from(fields.length ? `{ ${fields.join(", ")} }` : "{}", "utf-8");
 };
-
-// TODO: JPEG
-
-// function isJPEG(bytes: Uint8Array): boolean {
-//     const n = bytes.length;
-//     return (
-//         n >= 4 &&
-//         bytes[0] === 0xff &&
-//         bytes[1] === 0xd8 &&
-//         bytes[2] === 0xff &&
-//         bytes[n - 2] === 0xff &&
-//         bytes[n - 1] === 0xd9
-//     );
-// }
