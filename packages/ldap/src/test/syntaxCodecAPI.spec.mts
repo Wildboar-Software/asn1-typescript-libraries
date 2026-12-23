@@ -33,6 +33,7 @@ const codecs: { name: string; decode: LDAPSyntaxDecoder; encode: LDAPSyntaxEncod
     { name: "Country String", decode: syntaxDecoders.countryString, encode: syntaxEncoders.countryString, input: "US" },
     { name: "Delivery Method", decode: syntaxDecoders.deliveryMethod, encode: syntaxEncoders.deliveryMethod, input: "mhs $ physical" },
     { name: "Directory String", decode: syntaxDecoders.directoryString, encode: syntaxEncoders.directoryString, input: "\uFEFFé😀" },
+    { name: "Facsimile Telephone Number", decode: syntaxDecoders.facsimileTelephoneNumber, encode: syntaxEncoders.facsimileTelephoneNumber, input: "+1 234$twoDimensional$fineResolution" },
     { name: "Generalized Time", decode: syntaxDecoders.generalizedTime, encode: syntaxEncoders.generalizedTime, input: "20260102030405Z" },
     { name: "IA5 String", decode: syntaxDecoders.ia5String, encode: syntaxEncoders.ia5String, input: "A\0B" },
     { name: "Integer", decode: syntaxDecoders.integer, encode: syntaxEncoders.integer, input: "-9007199254740993" },

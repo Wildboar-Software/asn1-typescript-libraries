@@ -361,7 +361,88 @@ const enhancedGuide: LDAPSyntaxDecoder = (_desc, value, options = {}): ASN1Eleme
     ]);
 };
 
-// 3.3.11. Facsimile Telephone Number ........................12
+/**
+ * RFC 4517 facsimile parameters and their G3FacsimileNonBasicParameters bits.
+ * Names are matched case-insensitively.
+ */
+const FAX_PARAMETER_BIT: Record<string, number> = {
+    twodimensional: 8,
+    fineresolution: 9,
+    unlimitedlength: 20,
+    b4length: 21,
+    a3width: 22,
+    b4width: 23,
+    uncompressed: 30,
+};
+
+/**
+ * @summary Decode the Facsimile Telephone Number syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.11),
+ * Section 3.3.11.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * +1 512 315 0280$twoDimensional$fineResolution
+ * ```
+ *
+ * The telephone number uses the Telephone Number syntax. Each `$`-separated
+ * parameter name sets the corresponding `G3FacsimileNonBasicParameters` bit.
+ * Other G3 bits cannot be represented in this syntax.
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
+ * is:
+ *
+ * ```asn1
+ * FacsimileTelephoneNumber ::= SEQUENCE {
+ *   telephoneNumber  TelephoneNumber,
+ *   parameters       G3FacsimileNonBasicParameters OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const facsimileTelephoneNumber: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
+    const separator = str.indexOf("$");
+    const number = separator === -1 ? str : str.slice(0, separator);
+    const tel = telephoneNumber(desc, number, options);
+    if (separator === -1) {
+        return BERElement.fromSequence([ tel ]);
+    }
+    let highest = -1;
+    const bits = new Uint8ClampedArray(31);
+    let start = separator + 1;
+    while (start <= str.length) {
+        const next = str.indexOf("$", start);
+        const end = next === -1 ? str.length : next;
+        if (end === start) {
+            throw new Error("Invalid LDAP Facsimile Telephone Number parameter.");
+        }
+        const bit = FAX_PARAMETER_BIT[str.slice(start, end).toLowerCase()];
+        if (bit === undefined) {
+            throw new Error("Unknown LDAP Facsimile Telephone Number parameter.");
+        }
+        bits[bit] = 1;
+        if (bit > highest) {
+            highest = bit;
+        }
+        if (next === -1) {
+            break;
+        }
+        start = next + 1;
+    }
+    const parameters = new BERElement(
+        ASN1TagClass.universal,
+        ASN1Construction.primitive,
+        ASN1UniversalType.bitString,
+        new Uint8ClampedArray(bits.subarray(0, highest + 1)),
+    );
+    return BERElement.fromSequence([ tel, parameters ]);
+};
+
 // 3.3.12. Fax ...............................................12
 
 export
