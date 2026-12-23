@@ -71,10 +71,10 @@ let _cached_encoder_for_ActivationCodeRetrievalInfo: $.ASN1Encoder<ActivationCod
 export
 function _encode_ActivationCodeRetrievalInfo (value: ActivationCodeRetrievalInfo, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ActivationCodeRetrievalInfo) { _cached_encoder_for_ActivationCodeRetrievalInfo = $._encode_choice<ActivationCodeRetrievalInfo>({
-    "activationCodeForProfileRedownload": $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.BER),
-    "activationCodeRetrievalAvailable": $._encode_implicit(_TagClass.context, 2, () => $._encodeBoolean, $.BER),
-    "retryDelay": $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.BER),
-}, $.BER); }
+    "activationCodeForProfileRedownload": $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.DER),
+    "activationCodeRetrievalAvailable": $._encode_implicit(_TagClass.context, 2, () => $._encodeBoolean, $.DER),
+    "retryDelay": $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.DER),
+}, $.DER); }
     return _cached_encoder_for_ActivationCodeRetrievalInfo(value, elGetter);
 }
 

@@ -66,7 +66,7 @@ function _encode_GetCertsResponse (value: GetCertsResponse, elGetter: $.ASN1Enco
     if (!_cached_encoder_for_GetCertsResponse) { _cached_encoder_for_GetCertsResponse = $._encode_explicit(_TagClass.context, 86, () => $._encode_choice<GetCertsResponse>({
     "certs": _encode_GetCertsResponse_certs,
     "getCertsError": _encode_GetCertsResponse_getCertsError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_GetCertsResponse(value, elGetter);
 }
 

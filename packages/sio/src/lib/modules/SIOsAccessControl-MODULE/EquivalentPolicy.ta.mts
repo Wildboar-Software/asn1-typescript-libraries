@@ -189,17 +189,17 @@ export function _encode_EquivalentPolicy(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.securityPolicyId,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.securityPolicyName === undefined
                             ? undefined
                             : _encode_SecurityPolicyName(
                                   value.securityPolicyName,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -91,14 +91,14 @@ let _cached_encoder_for_TransferEimPackageResponse: $.ASN1Encoder<TransferEimPac
 export
 function _encode_TransferEimPackageResponse (value: TransferEimPackageResponse, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_TransferEimPackageResponse) { _cached_encoder_for_TransferEimPackageResponse = $._encode_explicit(_TagClass.context, 78, () => $._encode_choice<TransferEimPackageResponse>({
-    "euiccPackageResult": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.BER),
+    "euiccPackageResult": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.DER),
     "ePRAndNotifications": _encode_TransferEimPackageResponse_ePRAndNotifications,
-    "ipaEuiccDataResponse": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataResponse, $.BER),
+    "ipaEuiccDataResponse": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataResponse, $.DER),
     "eimPackageReceived": $._encodeNull,
-    "eimPackageReceivedWithCid": $._encode_implicit(_TagClass.context, 96, () => _encode_EimPackageReceivedWithCid, $.BER),
+    "eimPackageReceivedWithCid": $._encode_implicit(_TagClass.context, 96, () => _encode_EimPackageReceivedWithCid, $.DER),
     "eimPackageError": _encode_TransferEimPackageResponse_eimPackageError,
-    "eimPackageErrorWithCid": $._encode_implicit(_TagClass.context, 97, () => _encode_EimPackageErrorWithCid, $.BER),
-}, $.BER), $.BER); }
+    "eimPackageErrorWithCid": $._encode_implicit(_TagClass.context, 97, () => _encode_EimPackageErrorWithCid, $.DER),
+}, $.DER), $.DER); }
     return _cached_encoder_for_TransferEimPackageResponse(value, elGetter);
 }
 

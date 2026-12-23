@@ -386,26 +386,26 @@ function _encode_CommonCriteriaMeasures (value: CommonCriteriaMeasures, elGetter
     const _unrecognized = value._unrecognizedExtensionsList;
     const _components: _Element[] = new Array(9 + (_unrecognized ? _unrecognized.length : 0));
     let _components_i = 0;
-    _components[_components_i++] = /* REQUIRED   */ $._encodeIA5String(value.version, $.BER);
-    _components[_components_i++] = /* REQUIRED   */ _encode_EvaluationAssuranceLevel(value.assurancelevel, $.BER);
-    _components[_components_i++] = /* REQUIRED   */ _encode_EvaluationStatus(value.evaluationStatus, $.BER);
+    _components[_components_i++] = /* REQUIRED   */ $._encodeIA5String(value.version, $.DER);
+    _components[_components_i++] = /* REQUIRED   */ _encode_EvaluationAssuranceLevel(value.assurancelevel, $.DER);
+    _components[_components_i++] = /* REQUIRED   */ _encode_EvaluationStatus(value.evaluationStatus, $.DER);
     if (value.plus !== undefined && !$.deepEq(value.plus, CommonCriteriaMeasures._default_value_for_plus)) {
-        _components[_components_i++] = /* IF_DEFAULT */ $._encodeBoolean(value.plus, $.BER);
+        _components[_components_i++] = /* IF_DEFAULT */ $._encodeBoolean(value.plus, $.DER);
     }
     if (value.strengthOfFunction !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_StrengthOfFunction, $.BER)(value.strengthOfFunction, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_StrengthOfFunction, $.DER)(value.strengthOfFunction, $.DER);
     }
     if (value.profileOid !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeObjectIdentifier, $.BER)(value.profileOid, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeObjectIdentifier, $.DER)(value.profileOid, $.DER);
     }
     if (value.profileUri !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => _encode_URIReference, $.BER)(value.profileUri, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => _encode_URIReference, $.DER)(value.profileUri, $.DER);
     }
     if (value.targetOid !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => $._encodeObjectIdentifier, $.BER)(value.targetOid, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => $._encodeObjectIdentifier, $.DER)(value.targetOid, $.DER);
     }
     if (value.targetUri !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 4, () => _encode_URIReference, $.BER)(value.targetUri, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 4, () => _encode_URIReference, $.DER)(value.targetUri, $.DER);
     }
     if (_unrecognized) {
         for (let _unrecognized_i = 0; _unrecognized_i < _unrecognized.length; _unrecognized_i++) {
@@ -413,7 +413,7 @@ function _encode_CommonCriteriaMeasures (value: CommonCriteriaMeasures, elGetter
         }
     }
     _components.length = _components_i;
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_CommonCriteriaMeasures(value, elGetter);
 }

@@ -55,7 +55,7 @@ let _cached_encoder_for_PlatformConfigUri_v3: $.ASN1Encoder<PlatformConfigUri_v3
  */
 export
 function _encode_PlatformConfigUri_v3 (value: PlatformConfigUri_v3, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_PlatformConfigUri_v3) { _cached_encoder_for_PlatformConfigUri_v3 = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_PlatformConfigUri_v3) { _cached_encoder_for_PlatformConfigUri_v3 = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_PlatformConfigUri_v3(value, elGetter);
 }
 

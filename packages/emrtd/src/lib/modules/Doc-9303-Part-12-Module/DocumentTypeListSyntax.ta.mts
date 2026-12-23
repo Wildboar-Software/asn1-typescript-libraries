@@ -168,10 +168,10 @@ function _encode_DocumentTypeListSyntax (value: DocumentTypeListSyntax, elGetter
     if (!_cached_encoder_for_DocumentTypeListSyntax) { _cached_encoder_for_DocumentTypeListSyntax = function (value: DocumentTypeListSyntax, elGetter: $.ASN1Encoder<DocumentTypeListSyntax>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_DocumentTypeListVersion(value.version, $.BER),
-            /* REQUIRED   */ $._encodeSetOf<DocumentType>(() => _encode_DocumentType, $.BER)(value.docTypeList, $.BER)
+            /* REQUIRED   */ _encode_DocumentTypeListVersion(value.version, $.DER),
+            /* REQUIRED   */ $._encodeSetOf<DocumentType>(() => _encode_DocumentType, $.DER)(value.docTypeList, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DocumentTypeListSyntax(value, elGetter);
 }

@@ -70,7 +70,7 @@ export function _encode_DSAPublicKeyChoice(
                 raw: $._encodeBigInt,
                 spki: _encode_SubjectPublicKeyInfo,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_DSAPublicKeyChoice(value, elGetter);

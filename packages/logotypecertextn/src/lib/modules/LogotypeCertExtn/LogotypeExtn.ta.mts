@@ -240,12 +240,12 @@ function _encode_LogotypeExtn (value: LogotypeExtn, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_LogotypeExtn) { _cached_encoder_for_LogotypeExtn = function (value: LogotypeExtn): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.communityLogos === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => $._encodeSequenceOf<LogotypeInfo>(() => _encode_LogotypeInfo, $.BER), $.BER)(value.communityLogos, $.BER)),
-            /* IF_ABSENT  */ ((value.issuerLogo === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_LogotypeInfo, $.BER)(value.issuerLogo, $.BER)),
-            /* IF_ABSENT  */ ((value.subjectLogo === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_LogotypeInfo, $.BER)(value.subjectLogo, $.BER)),
-            /* IF_ABSENT  */ ((value.otherLogos === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeSequenceOf<OtherLogotypeInfo>(() => _encode_OtherLogotypeInfo, $.BER), $.BER)(value.otherLogos, $.BER))
+            /* IF_ABSENT  */ ((value.communityLogos === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => $._encodeSequenceOf<LogotypeInfo>(() => _encode_LogotypeInfo, $.DER), $.DER)(value.communityLogos, $.DER)),
+            /* IF_ABSENT  */ ((value.issuerLogo === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_LogotypeInfo, $.DER)(value.issuerLogo, $.DER)),
+            /* IF_ABSENT  */ ((value.subjectLogo === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_LogotypeInfo, $.DER)(value.subjectLogo, $.DER)),
+            /* IF_ABSENT  */ ((value.otherLogos === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeSequenceOf<OtherLogotypeInfo>(() => _encode_OtherLogotypeInfo, $.DER), $.DER)(value.otherLogos, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeExtn(value, elGetter);
 }

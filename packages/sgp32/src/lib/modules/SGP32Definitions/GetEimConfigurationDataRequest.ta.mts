@@ -146,10 +146,10 @@ function _encode_GetEimConfigurationDataRequest (value: GetEimConfigurationDataR
     if (!_cached_encoder_for_GetEimConfigurationDataRequest) { _cached_encoder_for_GetEimConfigurationDataRequest = $._encode_implicit(_TagClass.context, 85, () => function (value: GetEimConfigurationDataRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.searchCriteria === undefined) ? undefined : _encode_GetEimConfigurationDataRequest_searchCriteria(value.searchCriteria, $.BER))
+            /* IF_ABSENT  */ ((value.searchCriteria === undefined) ? undefined : _encode_GetEimConfigurationDataRequest_searchCriteria(value.searchCriteria, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_GetEimConfigurationDataRequest(value, elGetter);
 }
 

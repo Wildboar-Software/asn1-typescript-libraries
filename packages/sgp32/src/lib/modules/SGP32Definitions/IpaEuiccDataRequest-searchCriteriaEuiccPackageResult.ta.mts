@@ -56,8 +56,8 @@ let _cached_encoder_for_IpaEuiccDataRequest_searchCriteriaEuiccPackageResult: $.
 export
 function _encode_IpaEuiccDataRequest_searchCriteriaEuiccPackageResult (value: IpaEuiccDataRequest_searchCriteriaEuiccPackageResult, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_IpaEuiccDataRequest_searchCriteriaEuiccPackageResult) { _cached_encoder_for_IpaEuiccDataRequest_searchCriteriaEuiccPackageResult = $._encode_choice<IpaEuiccDataRequest_searchCriteriaEuiccPackageResult>({
-    "seqNumber": $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.BER),
-}, $.BER); }
+    "seqNumber": $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.DER),
+}, $.DER); }
     return _cached_encoder_for_IpaEuiccDataRequest_searchCriteriaEuiccPackageResult(value, elGetter);
 }
 

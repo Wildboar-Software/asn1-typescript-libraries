@@ -222,12 +222,12 @@ function _encode_TBSDataBA (value: TBSDataBA, elGetter: $.ASN1Encoder<TBSDataBA>
     if (!_cached_encoder_for_TBSDataBA) { _cached_encoder_for_TBSDataBA = function (value: TBSDataBA): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_RandomNumber(value.randomB, $.BER),
-            /* REQUIRED   */ _encode_RandomNumber(value.randomA, $.BER),
-            /* REQUIRED   */ _encode_RandomNumber(value.randomC, $.BER),
-            /* IF_ABSENT  */ ((value.entityA === undefined) ? undefined : _encode_GeneralNames(value.entityA, $.BER))
+            /* REQUIRED   */ _encode_RandomNumber(value.randomB, $.DER),
+            /* REQUIRED   */ _encode_RandomNumber(value.randomA, $.DER),
+            /* REQUIRED   */ _encode_RandomNumber(value.randomC, $.DER),
+            /* IF_ABSENT  */ ((value.entityA === undefined) ? undefined : _encode_GeneralNames(value.entityA, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TBSDataBA(value, elGetter);
 }

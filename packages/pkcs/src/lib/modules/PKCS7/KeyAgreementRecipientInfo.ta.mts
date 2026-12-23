@@ -258,32 +258,32 @@ export function _encode_KeyAgreementRecipientInfo(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ $._encode_explicit(
                             _TagClass.context,
                             0,
                             () => _encode_OriginatorIdentifierOrKey,
-                            $.BER
-                        )(value.originator, $.BER),
+                            $.DER
+                        )(value.originator, $.DER),
                         /* IF_ABSENT  */ value.userKeyingMaterial === undefined
                             ? undefined
                             : $._encode_explicit(
                                   _TagClass.context,
                                   1,
                                   () => $._encodeOctetString,
-                                  $.BER
-                              )(value.userKeyingMaterial, $.BER),
+                                  $.DER
+                              )(value.userKeyingMaterial, $.DER),
                         /* REQUIRED   */ _encode_KeyEncryptionAlgorithmIdentifier(
                             value.keyEncryptionAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_RecipientEncryptedKeys(
                             value.recipientEncryptedKeys,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

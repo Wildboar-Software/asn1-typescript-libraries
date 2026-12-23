@@ -64,7 +64,7 @@ function _encode_GetConnectivityParametersResponse (value: GetConnectivityParame
     if (!_cached_encoder_for_GetConnectivityParametersResponse) { _cached_encoder_for_GetConnectivityParametersResponse = $._encode_explicit(_TagClass.context, 95, () => $._encode_choice<GetConnectivityParametersResponse>({
     "connectivityParameters": _encode_ConnectivityParameters,
     "connectivityParametersError": _encode_ConnectivityParametersError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_GetConnectivityParametersResponse(value, elGetter);
 }
 

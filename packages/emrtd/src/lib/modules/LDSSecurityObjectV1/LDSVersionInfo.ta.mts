@@ -148,10 +148,10 @@ function _encode_LDSVersionInfo (value: LDSVersionInfo, elGetter: $.ASN1Encoder<
     if (!_cached_encoder_for_LDSVersionInfo) { _cached_encoder_for_LDSVersionInfo = function (value: LDSVersionInfo, elGetter: $.ASN1Encoder<LDSVersionInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodePrintableString(value.ldsVersion, $.BER),
-            /* REQUIRED   */ $._encodePrintableString(value.unicodeVersion, $.BER)
+            /* REQUIRED   */ $._encodePrintableString(value.ldsVersion, $.DER),
+            /* REQUIRED   */ $._encodePrintableString(value.unicodeVersion, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LDSVersionInfo(value, elGetter);
 }

@@ -161,10 +161,10 @@ function _encode_CancelSessionResponseOk (value: CancelSessionResponseOk, elGett
     if (!_cached_encoder_for_CancelSessionResponseOk) { _cached_encoder_for_CancelSessionResponseOk = function (value: CancelSessionResponseOk): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_EuiccCancelSessionSigned(value.euiccCancelSessionSigned, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccCancelSessionSignature, $.BER)
+            /* REQUIRED   */ _encode_EuiccCancelSessionSigned(value.euiccCancelSessionSigned, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccCancelSessionSignature, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CancelSessionResponseOk(value, elGetter);
 }

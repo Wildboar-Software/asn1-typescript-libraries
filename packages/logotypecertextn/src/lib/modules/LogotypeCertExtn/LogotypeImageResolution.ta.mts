@@ -60,9 +60,9 @@ let _cached_encoder_for_LogotypeImageResolution: $.ASN1Encoder<LogotypeImageReso
 export
 function _encode_LogotypeImageResolution (value: LogotypeImageResolution, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_LogotypeImageResolution) { _cached_encoder_for_LogotypeImageResolution = $._encode_choice<LogotypeImageResolution>({
-    "numBits": $._encode_implicit(_TagClass.context, 1, () => $._encodeInteger, $.BER),
-    "tableSize": $._encode_implicit(_TagClass.context, 2, () => $._encodeInteger, $.BER),
-}, $.BER); }
+    "numBits": $._encode_implicit(_TagClass.context, 1, () => $._encodeInteger, $.DER),
+    "tableSize": $._encode_implicit(_TagClass.context, 2, () => $._encodeInteger, $.DER),
+}, $.DER); }
     return _cached_encoder_for_LogotypeImageResolution(value, elGetter);
 }
 

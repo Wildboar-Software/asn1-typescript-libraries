@@ -188,14 +188,14 @@ export function _encode_DHParameter(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ $._encodeBigInt(value.prime, $.BER),
-                        /* REQUIRED   */ $._encodeBigInt(value.base, $.BER),
+                        /* REQUIRED   */ $._encodeBigInt(value.prime, $.DER),
+                        /* REQUIRED   */ $._encodeBigInt(value.base, $.DER),
                         /* IF_ABSENT  */ value.privateValueLength === undefined
                             ? undefined
-                            : $._encodeInteger(value.privateValueLength, $.BER),
+                            : $._encodeInteger(value.privateValueLength, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

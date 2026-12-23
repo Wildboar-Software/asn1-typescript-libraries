@@ -101,16 +101,16 @@ export function _encode_RecipientInfo(
                     _TagClass.context,
                     1,
                     () => _encode_KeyAgreementRecipientInfo,
-                    $.BER
+                    $.DER
                 ),
                 keyEncryptionKeyRecipientInfo: $._encode_implicit(
                     _TagClass.context,
                     2,
                     () => _encode_KeyEncryptionKeyRecipientInfo,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_RecipientInfo(value, elGetter);

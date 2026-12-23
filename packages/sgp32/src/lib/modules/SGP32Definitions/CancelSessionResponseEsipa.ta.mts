@@ -70,7 +70,7 @@ function _encode_CancelSessionResponseEsipa (value: CancelSessionResponseEsipa, 
     if (!_cached_encoder_for_CancelSessionResponseEsipa) { _cached_encoder_for_CancelSessionResponseEsipa = $._encode_explicit(_TagClass.context, 65, () => $._encode_choice<CancelSessionResponseEsipa>({
     "cancelSessionOk": _encode_CancelSessionOk,
     "cancelSessionError": _encode_CancelSessionResponseEsipa_cancelSessionError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_CancelSessionResponseEsipa(value, elGetter);
 }
 

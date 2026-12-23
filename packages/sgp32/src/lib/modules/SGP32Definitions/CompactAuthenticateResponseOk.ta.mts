@@ -216,12 +216,12 @@ function _encode_CompactAuthenticateResponseOk (value: CompactAuthenticateRespon
     if (!_cached_encoder_for_CompactAuthenticateResponseOk) { _cached_encoder_for_CompactAuthenticateResponseOk = function (value: CompactAuthenticateResponseOk): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_CompactAuthenticateResponseOk_signedData(value.signedData, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccSignature1, $.BER),
-            /* IF_ABSENT  */ ((value.euiccCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_Certificate, $.BER)(value.euiccCertificate, $.BER)),
-            /* IF_ABSENT  */ ((value.eumCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_Certificate, $.BER)(value.eumCertificate, $.BER))
+            /* REQUIRED   */ _encode_CompactAuthenticateResponseOk_signedData(value.signedData, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccSignature1, $.DER),
+            /* IF_ABSENT  */ ((value.euiccCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_Certificate, $.DER)(value.euiccCertificate, $.DER)),
+            /* IF_ABSENT  */ ((value.eumCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_Certificate, $.DER)(value.eumCertificate, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactAuthenticateResponseOk(value, elGetter);
 }

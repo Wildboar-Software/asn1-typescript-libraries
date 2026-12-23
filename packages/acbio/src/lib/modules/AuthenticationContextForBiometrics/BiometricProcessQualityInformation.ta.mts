@@ -83,7 +83,7 @@ export function _encode_BiometricProcessQualityInformation(
                 biometricProcessQuality: _encode_BiometricProcessQuality,
                 biometricProcessQualityReferrer: _encode_URI,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BiometricProcessQualityInformation(

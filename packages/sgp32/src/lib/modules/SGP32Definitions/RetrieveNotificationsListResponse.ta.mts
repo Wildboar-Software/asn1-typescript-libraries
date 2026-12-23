@@ -70,7 +70,7 @@ function _encode_RetrieveNotificationsListResponse (value: RetrieveNotifications
     "notificationList": _encode_PendingNotificationList,
     "notificationsListResultError": _encode_RetrieveNotificationsListResponse_notificationsListResultError,
     "euiccPackageResultList": _encode_EuiccPackageResultList,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_RetrieveNotificationsListResponse(value, elGetter);
 }
 

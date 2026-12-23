@@ -173,10 +173,10 @@ function _encode_LogotypeReference (value: LogotypeReference, elGetter: $.ASN1En
     if (!_cached_encoder_for_LogotypeReference) { _cached_encoder_for_LogotypeReference = function (value: LogotypeReference): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeSequenceOf<HashAlgAndValue>(() => _encode_HashAlgAndValue, $.BER)(value.refStructHash, $.BER),
-            /* REQUIRED   */ $._encodeSequenceOf<IA5String>(() => $._encodeIA5String, $.BER)(value.refStructURI, $.BER)
+            /* REQUIRED   */ $._encodeSequenceOf<HashAlgAndValue>(() => _encode_HashAlgAndValue, $.DER)(value.refStructHash, $.DER),
+            /* REQUIRED   */ $._encodeSequenceOf<IA5String>(() => $._encodeIA5String, $.DER)(value.refStructURI, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeReference(value, elGetter);
 }

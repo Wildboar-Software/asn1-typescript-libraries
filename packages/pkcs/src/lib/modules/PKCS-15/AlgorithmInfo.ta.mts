@@ -256,26 +256,26 @@ export function _encode_AlgorithmInfo(
                     .concat([
                         /* REQUIRED   */ _encode_Reference(
                             value.reference,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeInteger(
                             value.algorithm,
-                            $.BER
+                            $.DER
                         ),
-                        /* REQUIRED   */ $._encodeAny(value.parameters, $.BER),
+                        /* REQUIRED   */ $._encodeAny(value.parameters, $.DER),
                         /* REQUIRED   */ $._encodeAny(
                             value.supportedOperations,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.algId === undefined
                             ? undefined
-                            : $._encodeObjectIdentifier(value.algId, $.BER),
+                            : $._encodeObjectIdentifier(value.algId, $.DER),
                         /* IF_ABSENT  */ value.algRef === undefined
                             ? undefined
-                            : _encode_Reference(value.algRef, $.BER),
+                            : _encode_Reference(value.algRef, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

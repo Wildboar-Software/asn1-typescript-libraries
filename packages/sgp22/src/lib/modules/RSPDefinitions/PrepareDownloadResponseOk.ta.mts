@@ -164,10 +164,10 @@ function _encode_PrepareDownloadResponseOk (value: PrepareDownloadResponseOk, el
     if (!_cached_encoder_for_PrepareDownloadResponseOk) { _cached_encoder_for_PrepareDownloadResponseOk = function (value: PrepareDownloadResponseOk): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_EUICCSigned2(value.euiccSigned2, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccSignature2, $.BER)
+            /* REQUIRED   */ _encode_EUICCSigned2(value.euiccSigned2, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccSignature2, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PrepareDownloadResponseOk(value, elGetter);
 }

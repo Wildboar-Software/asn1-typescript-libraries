@@ -168,11 +168,11 @@ function _encode_CancelSessionRequest (value: CancelSessionRequest, elGetter: $.
     if (!_cached_encoder_for_CancelSessionRequest) { _cached_encoder_for_CancelSessionRequest = $._encode_implicit(_TagClass.context, 65, () => function (value: CancelSessionRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_TransactionId(value.transactionId, $.BER),
-            /* REQUIRED   */ _encode_CancelSessionReason(value.reason, $.BER)
+            /* REQUIRED   */ _encode_TransactionId(value.transactionId, $.DER),
+            /* REQUIRED   */ _encode_CancelSessionReason(value.reason, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_CancelSessionRequest(value, elGetter);
 }
 

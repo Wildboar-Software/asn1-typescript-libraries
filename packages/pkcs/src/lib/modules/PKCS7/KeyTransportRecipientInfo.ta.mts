@@ -225,22 +225,22 @@ export function _encode_KeyTransportRecipientInfo(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ _encode_RecipientIdentifier(
                             value.recipientIdentifier,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_KeyEncryptionAlgorithmIdentifier(
                             value.keyEncryptionAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_EncryptedKey(
                             value.encryptedKey,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

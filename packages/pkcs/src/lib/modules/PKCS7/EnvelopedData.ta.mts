@@ -256,22 +256,22 @@ export function _encode_EnvelopedData(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* IF_ABSENT  */ value.originatorInfo === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   0,
                                   () => _encode_OriginatorInfo,
-                                  $.BER
-                              )(value.originatorInfo, $.BER),
+                                  $.DER
+                              )(value.originatorInfo, $.DER),
                         /* REQUIRED   */ _encode_RecipientInfos(
                             value.recipientInfos,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_EncryptedContentInfo(
                             value.encryptedContentInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.unprotectedAttributes ===
                         undefined
@@ -280,11 +280,11 @@ export function _encode_EnvelopedData(
                                   _TagClass.context,
                                   1,
                                   () => _encode_Attributes,
-                                  $.BER
-                              )(value.unprotectedAttributes, $.BER),
+                                  $.DER
+                              )(value.unprotectedAttributes, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

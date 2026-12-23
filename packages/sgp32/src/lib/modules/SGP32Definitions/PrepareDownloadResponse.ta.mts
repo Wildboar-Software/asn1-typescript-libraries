@@ -73,7 +73,7 @@ function _encode_PrepareDownloadResponse (value: PrepareDownloadResponse, elGett
     "downloadResponseOk": _encode_PrepareDownloadResponseOk,
     "downloadResponseError": _encode_PrepareDownloadResponseError,
     "compactDownloadResponseOk": _encode_CompactPrepareDownloadResponseOk,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_PrepareDownloadResponse(value, elGetter);
 }
 

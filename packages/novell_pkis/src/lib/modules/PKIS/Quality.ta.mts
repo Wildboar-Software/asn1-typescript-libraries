@@ -310,12 +310,12 @@ function _encode_Quality (value: Quality, elGetter: $.ASN1Encoder<any>): _Elemen
     if (!_cached_encoder_for_Quality) { _cached_encoder_for_Quality = function (value: Quality): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeBoolean(value.enforceQuality, $.BER),
-            /* REQUIRED   */ _encode_CompusecQuality(value.compusecQuality, $.BER),
-            /* REQUIRED   */ _encode_CryptoQuality(value.cryptoQuality, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.keyStorageQuality, $.BER)
+            /* REQUIRED   */ $._encodeBoolean(value.enforceQuality, $.DER),
+            /* REQUIRED   */ _encode_CompusecQuality(value.compusecQuality, $.DER),
+            /* REQUIRED   */ _encode_CryptoQuality(value.cryptoQuality, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.keyStorageQuality, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_Quality(value, elGetter);
 }

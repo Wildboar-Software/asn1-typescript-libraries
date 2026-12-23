@@ -78,10 +78,10 @@ export function _encode_KeyManagementInfo_Item_keyInfo(
                     _TagClass.context,
                     0,
                     () => _encode_PasswordInfo,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_KeyManagementInfo_Item_keyInfo(value, elGetter);

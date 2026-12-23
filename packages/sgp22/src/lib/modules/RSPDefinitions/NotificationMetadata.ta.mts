@@ -205,13 +205,13 @@ function _encode_NotificationMetadata (value: NotificationMetadata, elGetter: $.
     if (!_cached_encoder_for_NotificationMetadata) { _cached_encoder_for_NotificationMetadata = $._encode_implicit(_TagClass.context, 47, () => function (value: NotificationMetadata): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.BER)(value.seqNumber, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_NotificationEvent, $.BER)(value.profileManagementOperation, $.BER),
-            /* REQUIRED   */ $._encodeUTF8String(value.notificationAddress, $.BER),
-            /* IF_ABSENT  */ ((value.iccid === undefined) ? undefined : _encode_Iccid(value.iccid, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.DER)(value.seqNumber, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_NotificationEvent, $.DER)(value.profileManagementOperation, $.DER),
+            /* REQUIRED   */ $._encodeUTF8String(value.notificationAddress, $.DER),
+            /* IF_ABSENT  */ ((value.iccid === undefined) ? undefined : _encode_Iccid(value.iccid, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_NotificationMetadata(value, elGetter);
 }
 

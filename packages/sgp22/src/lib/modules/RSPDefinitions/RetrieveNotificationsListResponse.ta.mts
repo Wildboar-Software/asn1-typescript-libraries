@@ -59,9 +59,9 @@ let _cached_encoder_for_RetrieveNotificationsListResponse: $.ASN1Encoder<Retriev
 export
 function _encode_RetrieveNotificationsListResponse (value: RetrieveNotificationsListResponse, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_RetrieveNotificationsListResponse) { _cached_encoder_for_RetrieveNotificationsListResponse = $._encode_explicit(_TagClass.context, 43, () => $._encode_choice<RetrieveNotificationsListResponse>({
-    "notificationList": $._encodeSequenceOf<PendingNotification>(() => _encode_PendingNotification, $.BER),
+    "notificationList": $._encodeSequenceOf<PendingNotification>(() => _encode_PendingNotification, $.DER),
     "notificationsListResultError": _encode_RetrieveNotificationsListResponse_notificationsListResultError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_RetrieveNotificationsListResponse(value, elGetter);
 }
 

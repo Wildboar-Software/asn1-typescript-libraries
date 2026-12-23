@@ -194,13 +194,13 @@ export function _encode_MarkingData(
                     .concat([
                         /* IF_ABSENT  */ value.markingPhrase === undefined
                             ? undefined
-                            : _encode_MarkingPhrase(value.markingPhrase, $.BER),
+                            : _encode_MarkingPhrase(value.markingPhrase, $.DER),
                         /* IF_ABSENT  */ value.markingCodes === undefined
                             ? undefined
-                            : _encode_MarkingCodes(value.markingCodes, $.BER),
+                            : _encode_MarkingCodes(value.markingCodes, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -194,10 +194,10 @@ export function _decode_Attribute_valuesWithContext_Item(el: _Element): Attribut
 export function _encode_Attribute_valuesWithContext_Item(value: Attribute_valuesWithContext_Item, elGetter: $.ASN1Encoder<Attribute_valuesWithContext_Item>): _Element {
     const components: _Element[] = [
         value.value,
-        $._encodeSetOf<Context>(() => _encode_Context, $.BER)(value.contextList, $.BER),
+        $._encodeSetOf<Context>(() => _encode_Context, $.DER)(value.contextList, $.DER),
         ...value._unrecognizedExtensionsList ?? [],
     ];
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

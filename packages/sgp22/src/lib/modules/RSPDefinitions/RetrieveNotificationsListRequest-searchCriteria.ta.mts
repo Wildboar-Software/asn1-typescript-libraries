@@ -58,9 +58,9 @@ let _cached_encoder_for_RetrieveNotificationsListRequest_searchCriteria: $.ASN1E
 export
 function _encode_RetrieveNotificationsListRequest_searchCriteria (value: RetrieveNotificationsListRequest_searchCriteria, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_RetrieveNotificationsListRequest_searchCriteria) { _cached_encoder_for_RetrieveNotificationsListRequest_searchCriteria = $._encode_choice<RetrieveNotificationsListRequest_searchCriteria>({
-    "seqNumber": $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.BER),
-    "profileManagementOperation": $._encode_implicit(_TagClass.context, 1, () => _encode_NotificationEvent, $.BER),
-}, $.BER); }
+    "seqNumber": $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.DER),
+    "profileManagementOperation": $._encode_implicit(_TagClass.context, 1, () => _encode_NotificationEvent, $.DER),
+}, $.DER); }
     return _cached_encoder_for_RetrieveNotificationsListRequest_searchCriteria(value, elGetter);
 }
 

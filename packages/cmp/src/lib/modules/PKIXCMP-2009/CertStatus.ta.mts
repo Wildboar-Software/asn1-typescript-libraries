@@ -219,14 +219,14 @@ export function _encode_CertStatus(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ $._encodeOctetString(value.certHash, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.certReqId, $.BER),
+            /* REQUIRED   */ $._encodeOctetString(value.certHash, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.certReqId, $.DER),
             /* IF_ABSENT  */ value.statusInfo === undefined
               ? undefined
-              : _encode_PKIStatusInfo(value.statusInfo, $.BER),
+              : _encode_PKIStatusInfo(value.statusInfo, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

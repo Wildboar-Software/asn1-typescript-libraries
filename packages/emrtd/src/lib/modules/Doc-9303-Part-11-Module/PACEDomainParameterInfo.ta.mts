@@ -208,11 +208,11 @@ function _encode_PACEDomainParameterInfo (value: PACEDomainParameterInfo, elGett
     if (!_cached_encoder_for_PACEDomainParameterInfo) { _cached_encoder_for_PACEDomainParameterInfo = function (value: PACEDomainParameterInfo, elGetter: $.ASN1Encoder<PACEDomainParameterInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.BER),
-            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.domainParameter, $.BER),
-            /* IF_ABSENT  */ ((value.parameterId === undefined) ? undefined : $._encodeInteger(value.parameterId, $.BER))
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.DER),
+            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.domainParameter, $.DER),
+            /* IF_ABSENT  */ ((value.parameterId === undefined) ? undefined : $._encodeInteger(value.parameterId, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PACEDomainParameterInfo(value, elGetter);
 }

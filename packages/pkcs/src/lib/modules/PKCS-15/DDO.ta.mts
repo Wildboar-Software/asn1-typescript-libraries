@@ -227,34 +227,34 @@ export function _encode_DDO(value: DDO, elGetter: $.ASN1Encoder<DDO>): _Element 
                         [
                             /* REQUIRED   */ $._encodeObjectIdentifier(
                                 value.oid,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_ABSENT  */ value.odfPath === undefined
                                 ? undefined
-                                : _encode_Path(value.odfPath, $.BER),
+                                : _encode_Path(value.odfPath, $.DER),
                             /* IF_ABSENT  */ value.tokenInfoPath === undefined
                                 ? undefined
                                 : $._encode_implicit(
                                       _TagClass.context,
                                       0,
                                       () => _encode_Path,
-                                      $.BER
-                                  )(value.tokenInfoPath, $.BER),
+                                      $.DER
+                                  )(value.tokenInfoPath, $.DER),
                             /* IF_ABSENT  */ value.unusedPath === undefined
                                 ? undefined
                                 : $._encode_implicit(
                                       _TagClass.context,
                                       1,
                                       () => _encode_Path,
-                                      $.BER
-                                  )(value.unusedPath, $.BER),
+                                      $.DER
+                                  )(value.unusedPath, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

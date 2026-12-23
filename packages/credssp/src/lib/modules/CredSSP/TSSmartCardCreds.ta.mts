@@ -204,12 +204,12 @@ function _encode_TSSmartCardCreds (value: TSSmartCardCreds, elGetter: $.ASN1Enco
     if (!_cached_encoder_for_TSSmartCardCreds) { _cached_encoder_for_TSSmartCardCreds = function (value: TSSmartCardCreds): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeOctetString, $.BER)(value.pin, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_TSCspDataDetail, $.BER)(value.cspData, $.BER),
-            /* IF_ABSENT  */ ((value.userHint === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.userHint, $.BER)),
-            /* IF_ABSENT  */ ((value.domainHint === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.BER)(value.domainHint, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeOctetString, $.DER)(value.pin, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_TSCspDataDetail, $.DER)(value.cspData, $.DER),
+            /* IF_ABSENT  */ ((value.userHint === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.userHint, $.DER)),
+            /* IF_ABSENT  */ ((value.domainHint === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.DER)(value.domainHint, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TSSmartCardCreds(value, elGetter);
 }

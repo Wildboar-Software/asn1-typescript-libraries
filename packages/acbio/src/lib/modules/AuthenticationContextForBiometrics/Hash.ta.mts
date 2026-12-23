@@ -166,15 +166,15 @@ export function _encode_Hash(value: Hash, elGetter: $.ASN1Encoder<Hash>): _Eleme
                     .concat([
                         /* REQUIRED   */ _encode_AlgorithmIdentifier(
                             value.algorithmIdentifier,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeOctetString(
                             value.hashValue,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

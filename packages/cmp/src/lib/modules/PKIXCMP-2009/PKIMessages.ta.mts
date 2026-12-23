@@ -70,7 +70,7 @@ export function _encode_PKIMessages(
   if (!_cached_encoder_for_PKIMessages) {
     _cached_encoder_for_PKIMessages = $._encodeSequenceOf<PKIMessage>(
       () => _encode_PKIMessage,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_PKIMessages(value, elGetter);

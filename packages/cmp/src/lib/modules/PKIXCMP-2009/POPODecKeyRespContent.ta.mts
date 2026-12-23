@@ -66,7 +66,7 @@ export function _encode_POPODecKeyRespContent(
   if (!_cached_encoder_for_POPODecKeyRespContent) {
     _cached_encoder_for_POPODecKeyRespContent = $._encodeSequenceOf<INTEGER>(
       () => $._encodeInteger,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_POPODecKeyRespContent(value, elGetter);

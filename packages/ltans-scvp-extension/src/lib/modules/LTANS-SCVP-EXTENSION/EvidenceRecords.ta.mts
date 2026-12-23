@@ -69,7 +69,7 @@ let _cached_encoder_for_EvidenceRecords: $.ASN1Encoder<EvidenceRecords> | null =
  */
 export
 function _encode_EvidenceRecords (value: EvidenceRecords, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_EvidenceRecords) { _cached_encoder_for_EvidenceRecords = $._encodeSequenceOf<EvidenceRecord>(() => _encode_EvidenceRecord, $.BER); }
+    if (!_cached_encoder_for_EvidenceRecords) { _cached_encoder_for_EvidenceRecords = $._encodeSequenceOf<EvidenceRecord>(() => _encode_EvidenceRecord, $.DER); }
     return _cached_encoder_for_EvidenceRecords(value, elGetter);
 }
 

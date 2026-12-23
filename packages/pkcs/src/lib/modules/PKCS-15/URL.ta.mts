@@ -76,10 +76,10 @@ export function _encode_URL(value: URL, elGetter: $.ASN1Encoder<URL>): _Element 
                     _TagClass.context,
                     3,
                     () => _encode_URL_urlWithDigest,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_URL(value, elGetter);

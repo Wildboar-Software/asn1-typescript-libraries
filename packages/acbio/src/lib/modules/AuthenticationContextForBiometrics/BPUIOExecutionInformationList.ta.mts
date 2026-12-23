@@ -65,7 +65,7 @@ export function _encode_BPUIOExecutionInformationList(
     if (!_cached_encoder_for_BPUIOExecutionInformationList) {
         _cached_encoder_for_BPUIOExecutionInformationList = $._encodeSequenceOf<BPUIOExecutionInformation>(
             () => _encode_BPUIOExecutionInformation,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BPUIOExecutionInformationList(value, elGetter);

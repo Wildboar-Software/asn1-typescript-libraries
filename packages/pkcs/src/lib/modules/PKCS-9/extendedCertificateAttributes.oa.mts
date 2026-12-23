@@ -36,7 +36,7 @@ export const extendedCertificateAttributes: ATTRIBUTE<Attribute[]> = {
         "&Type": $._decodeSetOf<Attribute>(() => _decode_Attribute),
     },
     encoderFor: {
-        "&Type": $._encodeSetOf<Attribute>(() => _encode_Attribute, $.BER),
+        "&Type": $._encodeSetOf<Attribute>(() => _encode_Attribute, $.DER),
     },
     "&single-valued": false /* OBJECT_FIELD_SETTING */,
     "&id": pkcs_9_at_extendedCertificateAttributes /* OBJECT_FIELD_SETTING */ /* UNIQUE_OBJECT_FIELD_SETTING */,

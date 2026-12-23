@@ -61,7 +61,7 @@ export function _encode_EquivalentClassifications(
     if (!_cached_encoder_for_EquivalentClassifications) {
         _cached_encoder_for_EquivalentClassifications = $._encodeSequenceOf<EquivalentClassification>(
             () => _encode_EquivalentClassification,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_EquivalentClassifications(value, elGetter);

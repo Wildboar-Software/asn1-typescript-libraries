@@ -83,7 +83,7 @@ export function _encode_CryptoModuleSecurityInformation(
                 cryptoModuleSecurity: _encode_CryptoModuleSecurity,
                 cryptoModuleSecurityReferrer: _encode_URI,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_CryptoModuleSecurityInformation(value, elGetter);

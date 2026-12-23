@@ -224,12 +224,12 @@ function _encode_URIReference (value: URIReference, elGetter: $.ASN1Encoder<any>
     const _unrecognized = value._unrecognizedExtensionsList;
     const _components: _Element[] = new Array(3 + (_unrecognized ? _unrecognized.length : 0));
     let _components_i = 0;
-    _components[_components_i++] = /* REQUIRED   */ $._encodeIA5String(value.uniformResourceIdentifier, $.BER);
+    _components[_components_i++] = /* REQUIRED   */ $._encodeIA5String(value.uniformResourceIdentifier, $.DER);
     if (value.hashAlgorithm !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ _encode_AlgorithmIdentifier(value.hashAlgorithm, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ _encode_AlgorithmIdentifier(value.hashAlgorithm, $.DER);
     }
     if (value.hashValue !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encodeBitString(value.hashValue, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encodeBitString(value.hashValue, $.DER);
     }
     if (_unrecognized) {
         for (let _unrecognized_i = 0; _unrecognized_i < _unrecognized.length; _unrecognized_i++) {
@@ -237,7 +237,7 @@ function _encode_URIReference (value: URIReference, elGetter: $.ASN1Encoder<any>
         }
     }
     _components.length = _components_i;
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_URIReference(value, elGetter);
 }

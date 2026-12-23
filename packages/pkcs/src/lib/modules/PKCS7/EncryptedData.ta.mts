@@ -204,10 +204,10 @@ export function _encode_EncryptedData(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ _encode_EncryptedContentInfo(
                             value.encryptedContentInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.unprotectedAttributes ===
                         undefined
@@ -216,11 +216,11 @@ export function _encode_EncryptedData(
                                   _TagClass.context,
                                   1,
                                   () => _encode_Attributes,
-                                  $.BER
-                              )(value.unprotectedAttributes, $.BER),
+                                  $.DER
+                              )(value.unprotectedAttributes, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

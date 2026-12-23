@@ -62,10 +62,10 @@ let _cached_encoder_for_ProfileInfoListRequest_searchCriteria: $.ASN1Encoder<Pro
 export
 function _encode_ProfileInfoListRequest_searchCriteria (value: ProfileInfoListRequest_searchCriteria, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ProfileInfoListRequest_searchCriteria) { _cached_encoder_for_ProfileInfoListRequest_searchCriteria = $._encode_choice<ProfileInfoListRequest_searchCriteria>({
-    "isdpAid": $._encode_implicit(_TagClass.application, 15, () => _encode_OctetTo16, $.BER),
+    "isdpAid": $._encode_implicit(_TagClass.application, 15, () => _encode_OctetTo16, $.DER),
     "iccid": _encode_Iccid,
-    "profileClass": $._encode_implicit(_TagClass.context, 21, () => _encode_ProfileClass, $.BER),
-}, $.BER); }
+    "profileClass": $._encode_implicit(_TagClass.context, 21, () => _encode_ProfileClass, $.DER),
+}, $.DER); }
     return _cached_encoder_for_ProfileInfoListRequest_searchCriteria(value, elGetter);
 }
 

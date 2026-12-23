@@ -162,10 +162,10 @@ function _encode_PrepareDownloadResponseError (value: PrepareDownloadResponseErr
     if (!_cached_encoder_for_PrepareDownloadResponseError) { _cached_encoder_for_PrepareDownloadResponseError = function (value: PrepareDownloadResponseError): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ _encode_DownloadErrorCode(value.downloadErrorCode, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ _encode_DownloadErrorCode(value.downloadErrorCode, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PrepareDownloadResponseError(value, elGetter);
 }

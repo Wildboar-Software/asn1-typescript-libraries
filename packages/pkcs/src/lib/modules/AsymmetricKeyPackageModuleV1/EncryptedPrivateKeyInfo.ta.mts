@@ -182,15 +182,15 @@ export function _encode_EncryptedPrivateKeyInfo(
                     .concat([
                         /* REQUIRED   */ _encode_EncryptionAlgorithmIdentifier(
                             value.encryptionAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_EncryptedData(
                             value.encryptedData,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

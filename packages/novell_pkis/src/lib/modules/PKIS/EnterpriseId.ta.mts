@@ -314,11 +314,11 @@ function _encode_EnterpriseId (value: EnterpriseId, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_EnterpriseId) { _cached_encoder_for_EnterpriseId = function (value: EnterpriseId): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_SecurityLabelType1, $.BER)(value.rootLabel, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_SecurityLabelType1, $.BER)(value.registryLabel, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => $._encodeSequenceOf<SecurityLabelType1>(() => _encode_SecurityLabelType1, $.BER), $.BER)(value.enterpriseLabel, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_SecurityLabelType1, $.DER)(value.rootLabel, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_SecurityLabelType1, $.DER)(value.registryLabel, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => $._encodeSequenceOf<SecurityLabelType1>(() => _encode_SecurityLabelType1, $.DER), $.DER)(value.enterpriseLabel, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EnterpriseId(value, elGetter);
 }

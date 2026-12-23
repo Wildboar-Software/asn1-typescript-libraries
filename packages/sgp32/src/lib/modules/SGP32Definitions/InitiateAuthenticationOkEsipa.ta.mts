@@ -266,15 +266,15 @@ function _encode_InitiateAuthenticationOkEsipa (value: InitiateAuthenticationOkE
     if (!_cached_encoder_for_InitiateAuthenticationOkEsipa) { _cached_encoder_for_InitiateAuthenticationOkEsipa = function (value: InitiateAuthenticationOkEsipa): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.transactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER)),
-            /* REQUIRED   */ _encode_ServerSigned1(value.serverSigned1, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.serverSignature1, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.euiccCiPKIdentifierToBeUsed, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.serverCertificate, $.BER),
-            /* IF_ABSENT  */ ((value.matchingId === undefined) ? undefined : $._encodeUTF8String(value.matchingId, $.BER)),
-            /* IF_ABSENT  */ ((value.ctxParams1 === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_CtxParams1, $.BER)(value.ctxParams1, $.BER))
+            /* IF_ABSENT  */ ((value.transactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER)),
+            /* REQUIRED   */ _encode_ServerSigned1(value.serverSigned1, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.serverSignature1, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.euiccCiPKIdentifierToBeUsed, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.serverCertificate, $.DER),
+            /* IF_ABSENT  */ ((value.matchingId === undefined) ? undefined : $._encodeUTF8String(value.matchingId, $.DER)),
+            /* IF_ABSENT  */ ((value.ctxParams1 === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_CtxParams1, $.DER)(value.ctxParams1, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_InitiateAuthenticationOkEsipa(value, elGetter);
 }

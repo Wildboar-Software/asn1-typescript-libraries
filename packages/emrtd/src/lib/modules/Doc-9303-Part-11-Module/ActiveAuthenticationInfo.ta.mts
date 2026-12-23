@@ -186,11 +186,11 @@ function _encode_ActiveAuthenticationInfo (value: ActiveAuthenticationInfo, elGe
     if (!_cached_encoder_for_ActiveAuthenticationInfo) { _cached_encoder_for_ActiveAuthenticationInfo = function (value: ActiveAuthenticationInfo, elGetter: $.ASN1Encoder<ActiveAuthenticationInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.version, $.BER),
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.signatureAlgorithm, $.BER)
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.version, $.DER),
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.signatureAlgorithm, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ActiveAuthenticationInfo(value, elGetter);
 }

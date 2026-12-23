@@ -254,15 +254,15 @@ export function _encode_X509AttributeCertificateAttributes(
                         [
                             /* REQUIRED   */ _get_encoder_for_ObjectValue<AttributeCertificate>(
                                 _encode_AttributeCertificate
-                            )(value.value, $.BER),
+                            )(value.value, $.DER),
                             /* IF_ABSENT  */ value.issuer === undefined
                                 ? undefined
-                                : _encode_GeneralNames(value.issuer, $.BER),
+                                : _encode_GeneralNames(value.issuer, $.DER),
                             /* IF_ABSENT  */ value.serialNumber === undefined
                                 ? undefined
                                 : _encode_CertificateSerialNumber(
                                       value.serialNumber,
-                                      $.BER
+                                      $.DER
                                   ),
                             /* IF_ABSENT  */ value.attrTypes === undefined
                                 ? undefined
@@ -272,17 +272,17 @@ export function _encode_X509AttributeCertificateAttributes(
                                       () =>
                                           $._encodeSequenceOf<OBJECT_IDENTIFIER>(
                                               () => $._encodeObjectIdentifier,
-                                              $.BER
+                                              $.DER
                                           ),
-                                      $.BER
-                                  )(value.attrTypes, $.BER),
+                                      $.DER
+                                  )(value.attrTypes, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

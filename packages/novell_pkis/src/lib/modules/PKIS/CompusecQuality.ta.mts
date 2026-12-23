@@ -54,7 +54,7 @@ let _cached_encoder_for_CompusecQuality: $.ASN1Encoder<CompusecQuality> | null =
  */
 export
 function _encode_CompusecQuality (value: CompusecQuality, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_CompusecQuality) { _cached_encoder_for_CompusecQuality = $._encodeSequenceOf<CompusecQualityPair>(() => _encode_CompusecQualityPair, $.BER); }
+    if (!_cached_encoder_for_CompusecQuality) { _cached_encoder_for_CompusecQuality = $._encodeSequenceOf<CompusecQualityPair>(() => _encode_CompusecQualityPair, $.DER); }
     return _cached_encoder_for_CompusecQuality(value, elGetter);
 }
 

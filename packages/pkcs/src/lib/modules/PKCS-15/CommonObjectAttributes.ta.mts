@@ -270,32 +270,32 @@ export function _encode_CommonObjectAttributes(
                         [
                             /* IF_ABSENT  */ value.label === undefined
                                 ? undefined
-                                : _encode_Label(value.label, $.BER),
+                                : _encode_Label(value.label, $.DER),
                             /* IF_ABSENT  */ value.flags === undefined
                                 ? undefined
-                                : _encode_CommonObjectFlags(value.flags, $.BER),
+                                : _encode_CommonObjectFlags(value.flags, $.DER),
                             /* IF_ABSENT  */ value.authId === undefined
                                 ? undefined
-                                : _encode_Identifier(value.authId, $.BER),
+                                : _encode_Identifier(value.authId, $.DER),
                         ],
                         [
                             /* IF_ABSENT  */ value.userConsent === undefined
                                 ? undefined
-                                : $._encodeInteger(value.userConsent, $.BER),
+                                : $._encodeInteger(value.userConsent, $.DER),
                             /* IF_ABSENT  */ value.accessControlRules ===
                             undefined
                                 ? undefined
                                 : $._encodeSequenceOf<AccessControlRule>(
                                       () => _encode_AccessControlRule,
-                                      $.BER
-                                  )(value.accessControlRules, $.BER),
+                                      $.DER
+                                  )(value.accessControlRules, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

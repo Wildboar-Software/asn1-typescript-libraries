@@ -192,11 +192,11 @@ function _encode_OperatorId (value: OperatorId, elGetter: $.ASN1Encoder<any>): _
     if (!_cached_encoder_for_OperatorId) { _cached_encoder_for_OperatorId = function (value: OperatorId): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeOctetString(value.mccMnc, $.BER),
-            /* IF_ABSENT  */ ((value.gid1 === undefined) ? undefined : $._encodeOctetString(value.gid1, $.BER)),
-            /* IF_ABSENT  */ ((value.gid2 === undefined) ? undefined : $._encodeOctetString(value.gid2, $.BER))
+            /* REQUIRED   */ $._encodeOctetString(value.mccMnc, $.DER),
+            /* IF_ABSENT  */ ((value.gid1 === undefined) ? undefined : $._encodeOctetString(value.gid1, $.DER)),
+            /* IF_ABSENT  */ ((value.gid2 === undefined) ? undefined : $._encodeOctetString(value.gid2, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_OperatorId(value, elGetter);
 }

@@ -217,13 +217,13 @@ function _encode_TSCspDataDetail (value: TSCspDataDetail, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_TSCspDataDetail) { _cached_encoder_for_TSCspDataDetail = function (value: TSCspDataDetail): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.BER)(value.keySpec, $.BER),
-            /* IF_ABSENT  */ ((value.cardName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.BER)(value.cardName, $.BER)),
-            /* IF_ABSENT  */ ((value.readerName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.readerName, $.BER)),
-            /* IF_ABSENT  */ ((value.containerName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.BER)(value.containerName, $.BER)),
-            /* IF_ABSENT  */ ((value.cspName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeOctetString, $.BER)(value.cspName, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.DER)(value.keySpec, $.DER),
+            /* IF_ABSENT  */ ((value.cardName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.DER)(value.cardName, $.DER)),
+            /* IF_ABSENT  */ ((value.readerName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.readerName, $.DER)),
+            /* IF_ABSENT  */ ((value.containerName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.DER)(value.containerName, $.DER)),
+            /* IF_ABSENT  */ ((value.cspName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeOctetString, $.DER)(value.cspName, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TSCspDataDetail(value, elGetter);
 }

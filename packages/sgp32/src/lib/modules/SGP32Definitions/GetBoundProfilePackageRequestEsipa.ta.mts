@@ -165,11 +165,11 @@ function _encode_GetBoundProfilePackageRequestEsipa (value: GetBoundProfilePacka
     if (!_cached_encoder_for_GetBoundProfilePackageRequestEsipa) { _cached_encoder_for_GetBoundProfilePackageRequestEsipa = $._encode_implicit(_TagClass.context, 58, () => function (value: GetBoundProfilePackageRequestEsipa): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 33, () => _encode_PrepareDownloadResponse, $.BER)(value.prepareDownloadResponse, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 33, () => _encode_PrepareDownloadResponse, $.DER)(value.prepareDownloadResponse, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_GetBoundProfilePackageRequestEsipa(value, elGetter);
 }
 

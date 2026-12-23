@@ -146,9 +146,9 @@ function _encode_ProfileDownloadData_contactSmds (value: ProfileDownloadData_con
     if (!_cached_encoder_for_ProfileDownloadData_contactSmds) { _cached_encoder_for_ProfileDownloadData_contactSmds = function (value: ProfileDownloadData_contactSmds): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.smdsAddress === undefined) ? undefined : $._encodeUTF8String(value.smdsAddress, $.BER))
+            /* IF_ABSENT  */ ((value.smdsAddress === undefined) ? undefined : $._encodeUTF8String(value.smdsAddress, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ProfileDownloadData_contactSmds(value, elGetter);
 }

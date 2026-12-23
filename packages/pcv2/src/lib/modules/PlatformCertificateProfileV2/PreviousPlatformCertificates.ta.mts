@@ -61,7 +61,7 @@ let _cached_encoder_for_PreviousPlatformCertificates: $.ASN1Encoder<PreviousPlat
  */
 export
 function _encode_PreviousPlatformCertificates (value: PreviousPlatformCertificates, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_PreviousPlatformCertificates) { _cached_encoder_for_PreviousPlatformCertificates = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_PreviousPlatformCertificates) { _cached_encoder_for_PreviousPlatformCertificates = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_PreviousPlatformCertificates(value, elGetter);
 }
 

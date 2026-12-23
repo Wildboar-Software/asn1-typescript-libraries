@@ -190,17 +190,17 @@ export function _encode_BPUSubprocessInformation(
                     .concat([
                         /* REQUIRED   */ _encode_FunctionDefinition(
                             value.functionDefinition,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.qualityEvaluation === undefined
                             ? undefined
                             : _encode_QualityEvaluation(
                                   value.qualityEvaluation,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

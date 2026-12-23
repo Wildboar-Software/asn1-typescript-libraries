@@ -364,20 +364,20 @@ function _encode_IpaEuiccData (value: IpaEuiccData, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_IpaEuiccData) { _cached_encoder_for_IpaEuiccData = function (value: IpaEuiccData): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.notificationsList === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_PendingNotificationList, $.BER)(value.notificationsList, $.BER)),
-            /* IF_ABSENT  */ ((value.defaultSmdpAddress === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.BER)(value.defaultSmdpAddress, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccPackageResultList === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_EuiccPackageResultList, $.BER)(value.euiccPackageResultList, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccInfo1 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 32, () => _encode_EUICCInfo1, $.BER)(value.euiccInfo1, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccInfo2 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 34, () => _encode_EUICCInfo2, $.BER)(value.euiccInfo2, $.BER)),
-            /* IF_ABSENT  */ ((value.rootSmdsAddress === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeUTF8String, $.BER)(value.rootSmdsAddress, $.BER)),
-            /* IF_ABSENT  */ ((value.associationToken === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.BER)(value.associationToken, $.BER)),
-            /* IF_ABSENT  */ ((value.eumCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 5, () => _encode_Certificate, $.BER)(value.eumCertificate, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 6, () => _encode_Certificate, $.BER)(value.euiccCertificate, $.BER)),
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 7, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER)),
-            /* IF_ABSENT  */ ((value.ipaCapabilities === undefined) ? undefined : $._encode_implicit(_TagClass.context, 8, () => _encode_IpaCapabilities, $.BER)(value.ipaCapabilities, $.BER)),
-            /* IF_ABSENT  */ ((value.deviceInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 9, () => _encode_DeviceInfo, $.BER)(value.deviceInfo, $.BER))
+            /* IF_ABSENT  */ ((value.notificationsList === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_PendingNotificationList, $.DER)(value.notificationsList, $.DER)),
+            /* IF_ABSENT  */ ((value.defaultSmdpAddress === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.DER)(value.defaultSmdpAddress, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccPackageResultList === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_EuiccPackageResultList, $.DER)(value.euiccPackageResultList, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccInfo1 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 32, () => _encode_EUICCInfo1, $.DER)(value.euiccInfo1, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccInfo2 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 34, () => _encode_EUICCInfo2, $.DER)(value.euiccInfo2, $.DER)),
+            /* IF_ABSENT  */ ((value.rootSmdsAddress === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeUTF8String, $.DER)(value.rootSmdsAddress, $.DER)),
+            /* IF_ABSENT  */ ((value.associationToken === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.DER)(value.associationToken, $.DER)),
+            /* IF_ABSENT  */ ((value.eumCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 5, () => _encode_Certificate, $.DER)(value.eumCertificate, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccCertificate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 6, () => _encode_Certificate, $.DER)(value.euiccCertificate, $.DER)),
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 7, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER)),
+            /* IF_ABSENT  */ ((value.ipaCapabilities === undefined) ? undefined : $._encode_implicit(_TagClass.context, 8, () => _encode_IpaCapabilities, $.DER)(value.ipaCapabilities, $.DER)),
+            /* IF_ABSENT  */ ((value.deviceInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 9, () => _encode_DeviceInfo, $.DER)(value.deviceInfo, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_IpaEuiccData(value, elGetter);
 }

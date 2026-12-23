@@ -146,10 +146,10 @@ function _encode_ListNotificationRequest (value: ListNotificationRequest, elGett
     if (!_cached_encoder_for_ListNotificationRequest) { _cached_encoder_for_ListNotificationRequest = $._encode_implicit(_TagClass.context, 40, () => function (value: ListNotificationRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.profileManagementOperation === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_NotificationEvent, $.BER)(value.profileManagementOperation, $.BER))
+            /* IF_ABSENT  */ ((value.profileManagementOperation === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_NotificationEvent, $.DER)(value.profileManagementOperation, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ListNotificationRequest(value, elGetter);
 }
 

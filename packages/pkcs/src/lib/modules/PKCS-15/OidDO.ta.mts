@@ -160,14 +160,14 @@ export function _encode_OidDO(value: OidDO, elGetter: $.ASN1Encoder<OidDO>): _El
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.id,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _get_encoder_for_ObjectValue<_Element>(
                             $._encodeAny
-                        )(value.value, $.BER),
+                        )(value.value, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

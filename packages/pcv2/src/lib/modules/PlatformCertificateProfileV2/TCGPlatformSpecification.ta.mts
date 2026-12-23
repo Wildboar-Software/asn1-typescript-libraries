@@ -182,9 +182,9 @@ export
 function _encode_TCGPlatformSpecification (value: TCGPlatformSpecification, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_TCGPlatformSpecification) { _cached_encoder_for_TCGPlatformSpecification = function (value: TCGPlatformSpecification): _Element {
     return $._encodeSequence([
-        /* REQUIRED   */ _encode_TCGSpecificationVersion(value.version, $.BER),
-        /* REQUIRED   */ $._encodeOctetString(value.platformClass, $.BER)
-    ], $.BER);
+        /* REQUIRED   */ _encode_TCGSpecificationVersion(value.version, $.DER),
+        /* REQUIRED   */ $._encodeOctetString(value.platformClass, $.DER)
+    ], $.DER);
 }; }
     return _cached_encoder_for_TCGPlatformSpecification(value, elGetter);
 }

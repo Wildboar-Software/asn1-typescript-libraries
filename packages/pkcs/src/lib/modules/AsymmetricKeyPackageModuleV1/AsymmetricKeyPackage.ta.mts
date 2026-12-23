@@ -56,7 +56,7 @@ export function _encode_AsymmetricKeyPackage(
     if (!_cached_encoder_for_AsymmetricKeyPackage) {
         _cached_encoder_for_AsymmetricKeyPackage = $._encodeSequenceOf<OneAsymmetricKey>(
             () => _encode_OneAsymmetricKey,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_AsymmetricKeyPackage(value, elGetter);

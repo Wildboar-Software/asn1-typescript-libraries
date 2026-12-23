@@ -67,7 +67,7 @@ export const _encode_UnboundedDirectoryString: $.ASN1Encoder<UnboundedDirectoryS
         universalString: $._encodeUniversalString,
         uTF8String: $._encodeUTF8String,
     },
-    $.BER
+    $.DER
 );
 
 

@@ -163,10 +163,10 @@ function _encode_HashAlgAndValue (value: HashAlgAndValue, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_HashAlgAndValue) { _cached_encoder_for_HashAlgAndValue = function (value: HashAlgAndValue): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.hashAlg, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.hashValue, $.BER)
+            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.hashAlg, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.hashValue, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_HashAlgAndValue(value, elGetter);
 }

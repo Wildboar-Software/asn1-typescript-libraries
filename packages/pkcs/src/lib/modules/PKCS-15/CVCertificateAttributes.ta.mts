@@ -163,14 +163,14 @@ export function _encode_CVCertificateAttributes(
                         [
                             /* REQUIRED   */ _get_encoder_for_ObjectValue<_Element>(
                                 $._encodeAny
-                            )(value.value, $.BER),
+                            )(value.value, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

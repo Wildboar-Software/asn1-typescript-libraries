@@ -177,9 +177,9 @@ export
 function _encode_ComponentAddress (value: ComponentAddress, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ComponentAddress) { _cached_encoder_for_ComponentAddress = function (value: ComponentAddress): _Element {
     return $._encodeSequence([
-        /* REQUIRED   */ _encode_AddressType(value.addressType, $.BER),
-        /* REQUIRED   */ $._encodeUTF8String(value.addressValue, $.BER)
-    ], $.BER);
+        /* REQUIRED   */ _encode_AddressType(value.addressType, $.DER),
+        /* REQUIRED   */ $._encodeUTF8String(value.addressValue, $.DER)
+    ], $.DER);
 }; }
     return _cached_encoder_for_ComponentAddress(value, elGetter);
 }

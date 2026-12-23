@@ -363,28 +363,28 @@ export function _encode_TBSCertAVL(value: TBSCertAVL): _Element {
             _TagClass.context,
             0,
             () => _encode_Version,
-            $.BER
-        )(value.version, $.BER);
+            $.DER
+        )(value.version, $.DER);
         components.push(c);
     }
     if (value.serialNumber !== undefined) {
-        const c = _encode_AvlSerialNumber(value.serialNumber, $.BER);
+        const c = _encode_AvlSerialNumber(value.serialNumber, $.DER);
         components.push(c);
     }
-    components.push(_encode_AlgorithmIdentifier(value.signature, $.BER));
-    components.push(_encode_Name(value.issuer, $.BER));
-    components.push($._encodeBoolean(value.constrained, $.BER));
+    components.push(_encode_AlgorithmIdentifier(value.signature, $.DER));
+    components.push(_encode_Name(value.issuer, $.DER));
+    components.push($._encodeBoolean(value.constrained, $.DER));
     components.push($._encodeSequenceOf<TBSCertAVL_entries_Item>(
         () => _encode_TBSCertAVL_entries_Item,
-        $.BER
-    )(value.entries, $.BER));
+        $.DER
+    )(value.entries, $.DER));
     for (const extension of value._unrecognizedExtensionsList ?? []) {
         components.push(extension);
     }
     if (value.avlExtensions?.length) {
-        components.push(_encode_Extensions(value.avlExtensions, $.BER));
+        components.push(_encode_Extensions(value.avlExtensions, $.DER));
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

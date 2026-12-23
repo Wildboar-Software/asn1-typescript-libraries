@@ -163,10 +163,10 @@ function _encode_TransferEimPackageResponse_ePRAndNotifications (value: Transfer
     if (!_cached_encoder_for_TransferEimPackageResponse_ePRAndNotifications) { _cached_encoder_for_TransferEimPackageResponse_ePRAndNotifications = function (value: TransferEimPackageResponse_ePRAndNotifications): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.BER)(value.euiccPackageResult, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_PendingNotificationList, $.BER)(value.notificationList, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.DER)(value.euiccPackageResult, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_PendingNotificationList, $.DER)(value.notificationList, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TransferEimPackageResponse_ePRAndNotifications(value, elGetter);
 }

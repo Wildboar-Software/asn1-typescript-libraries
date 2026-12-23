@@ -236,25 +236,25 @@ export function _encode_PBKDF2_params(
                     .concat([
                         /* REQUIRED   */ _encode_PBKDF2_params_salt(
                             value.salt,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeInteger(
                             value.iterationCount,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.keyLength === undefined
                             ? undefined
-                            : $._encodeInteger(value.keyLength, $.BER),
+                            : $._encodeInteger(value.keyLength, $.DER),
                         /* IF_DEFAULT */ value.prf === undefined ||
                         $.deepEq(
                             value.prf,
                             PBKDF2_params._default_value_for_prf
                         )
                             ? undefined
-                            : _encode_AlgorithmIdentifier(value.prf, $.BER),
+                            : _encode_AlgorithmIdentifier(value.prf, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

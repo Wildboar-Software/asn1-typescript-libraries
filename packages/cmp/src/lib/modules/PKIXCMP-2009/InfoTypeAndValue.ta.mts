@@ -179,11 +179,11 @@ export function _encode_InfoTypeAndValue(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.infoType, $.BER),
-            /* REQUIRED   */ $._encodeAny(value.infoValue, $.BER),
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.infoType, $.DER),
+            /* REQUIRED   */ $._encodeAny(value.infoValue, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

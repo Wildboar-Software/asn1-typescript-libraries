@@ -228,13 +228,13 @@ function _encode_EuiccPackageResultDataSigned (value: EuiccPackageResultDataSign
     if (!_cached_encoder_for_EuiccPackageResultDataSigned) { _cached_encoder_for_EuiccPackageResultDataSigned = function (value: EuiccPackageResultDataSigned): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.eimId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeInteger, $.BER)(value.counterValue, $.BER),
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER)),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.BER)(value.seqNumber, $.BER),
-            /* REQUIRED   */ $._encodeSequenceOf<EuiccResultData>(() => _encode_EuiccResultData, $.BER)(value.euiccResult, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.eimId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeInteger, $.DER)(value.counterValue, $.DER),
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER)),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.DER)(value.seqNumber, $.DER),
+            /* REQUIRED   */ $._encodeSequenceOf<EuiccResultData>(() => _encode_EuiccResultData, $.DER)(value.euiccResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EuiccPackageResultDataSigned(value, elGetter);
 }

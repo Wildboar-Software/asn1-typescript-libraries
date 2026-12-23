@@ -52,7 +52,7 @@ export function _get_encoder_for_ReferencedValue<Type>(
             path: _encode_Path,
             url: _encode_URL,
         },
-        $.BER
+        $.DER
     );
 }
 

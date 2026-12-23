@@ -72,12 +72,12 @@ let _cached_encoder_for_RemoteProfileProvisioningRequest: $.ASN1Encoder<RemotePr
 export
 function _encode_RemoteProfileProvisioningRequest (value: RemoteProfileProvisioningRequest, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_RemoteProfileProvisioningRequest) { _cached_encoder_for_RemoteProfileProvisioningRequest = $._encode_explicit(_TagClass.context, 2, () => $._encode_choice<RemoteProfileProvisioningRequest>({
-    "initiateAuthenticationRequest": $._encode_implicit(_TagClass.context, 57, () => _encode_InitiateAuthenticationRequest, $.BER),
-    "authenticateClientRequest": $._encode_implicit(_TagClass.context, 59, () => _encode_AuthenticateClientRequest, $.BER),
-    "getBoundProfilePackageRequest": $._encode_implicit(_TagClass.context, 58, () => _encode_GetBoundProfilePackageRequest, $.BER),
-    "cancelSessionRequestEs9": $._encode_implicit(_TagClass.context, 65, () => _encode_CancelSessionRequestEs9, $.BER),
-    "handleNotification": $._encode_implicit(_TagClass.context, 61, () => _encode_HandleNotification, $.BER),
-}, $.BER), $.BER); }
+    "initiateAuthenticationRequest": $._encode_implicit(_TagClass.context, 57, () => _encode_InitiateAuthenticationRequest, $.DER),
+    "authenticateClientRequest": $._encode_implicit(_TagClass.context, 59, () => _encode_AuthenticateClientRequest, $.DER),
+    "getBoundProfilePackageRequest": $._encode_implicit(_TagClass.context, 58, () => _encode_GetBoundProfilePackageRequest, $.DER),
+    "cancelSessionRequestEs9": $._encode_implicit(_TagClass.context, 65, () => _encode_CancelSessionRequestEs9, $.DER),
+    "handleNotification": $._encode_implicit(_TagClass.context, 61, () => _encode_HandleNotification, $.DER),
+}, $.DER), $.DER); }
     return _cached_encoder_for_RemoteProfileProvisioningRequest(value, elGetter);
 }
 

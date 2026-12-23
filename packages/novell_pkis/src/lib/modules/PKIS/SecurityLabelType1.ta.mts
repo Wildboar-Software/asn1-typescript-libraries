@@ -351,15 +351,15 @@ function _encode_SecurityLabelType1 (value: SecurityLabelType1, elGetter: $.ASN1
     if (!_cached_encoder_for_SecurityLabelType1) { _cached_encoder_for_SecurityLabelType1 = function (value: SecurityLabelType1): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeInteger(value.labelType1, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.secrecyLevel1, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.integrityLevel1, $.BER),
-            /* REQUIRED   */ $._encodeBitString(value.secrecyCategories1, $.BER),
-            /* REQUIRED   */ $._encodeBitString(value.integrityCategories1, $.BER),
-            /* REQUIRED   */ _encode_Singletons(value.secrecySingletons1, $.BER),
-            /* REQUIRED   */ _encode_Singletons(value.integritySingletons1, $.BER)
+            /* REQUIRED   */ $._encodeInteger(value.labelType1, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.secrecyLevel1, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.integrityLevel1, $.DER),
+            /* REQUIRED   */ $._encodeBitString(value.secrecyCategories1, $.DER),
+            /* REQUIRED   */ $._encodeBitString(value.integrityCategories1, $.DER),
+            /* REQUIRED   */ _encode_Singletons(value.secrecySingletons1, $.DER),
+            /* REQUIRED   */ _encode_Singletons(value.integritySingletons1, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SecurityLabelType1(value, elGetter);
 }

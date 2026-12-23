@@ -70,7 +70,7 @@ function _encode_BiometricInformationTemplateorPointer (value: BiometricInformat
     if (!_cached_encoder_for_BiometricInformationTemplateorPointer) { _cached_encoder_for_BiometricInformationTemplateorPointer = $._encode_choice<BiometricInformationTemplateorPointer>({
     "bcBiometricInformationTemplate": _encode_BCBiometricInformationTemplate,
     "referenceToBCBiometricInformationTemplate": _encode_URI,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_BiometricInformationTemplateorPointer(value, elGetter);
 }
 

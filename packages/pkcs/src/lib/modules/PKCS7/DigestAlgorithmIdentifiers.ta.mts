@@ -56,7 +56,7 @@ export function _encode_DigestAlgorithmIdentifiers(
     if (!_cached_encoder_for_DigestAlgorithmIdentifiers) {
         _cached_encoder_for_DigestAlgorithmIdentifiers = $._encodeSetOf<DigestAlgorithmIdentifier>(
             () => _encode_DigestAlgorithmIdentifier,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_DigestAlgorithmIdentifiers(value, elGetter);

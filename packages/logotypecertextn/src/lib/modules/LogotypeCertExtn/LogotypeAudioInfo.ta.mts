@@ -206,13 +206,13 @@ function _encode_LogotypeAudioInfo (value: LogotypeAudioInfo, elGetter: $.ASN1En
     if (!_cached_encoder_for_LogotypeAudioInfo) { _cached_encoder_for_LogotypeAudioInfo = function (value: LogotypeAudioInfo): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeInteger(value.fileSize, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.playTime, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.channels, $.BER),
-            /* IF_ABSENT  */ ((value.sampleRate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.BER)(value.sampleRate, $.BER)),
-            /* IF_ABSENT  */ ((value.language === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeIA5String, $.BER)(value.language, $.BER))
+            /* REQUIRED   */ $._encodeInteger(value.fileSize, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.playTime, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.channels, $.DER),
+            /* IF_ABSENT  */ ((value.sampleRate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.DER)(value.sampleRate, $.DER)),
+            /* IF_ABSENT  */ ((value.language === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeIA5String, $.DER)(value.language, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeAudioInfo(value, elGetter);
 }

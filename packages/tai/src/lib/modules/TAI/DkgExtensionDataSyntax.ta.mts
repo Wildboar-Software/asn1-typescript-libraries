@@ -169,10 +169,10 @@ function _encode_DkgExtensionDataSyntax (value: DkgExtensionDataSyntax, elGetter
     if (!_cached_encoder_for_DkgExtensionDataSyntax) { _cached_encoder_for_DkgExtensionDataSyntax = function (value: DkgExtensionDataSyntax): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeOctetString(value.alignmentHelpData, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.biometricKeyBindingData, $.BER)
+            /* REQUIRED   */ $._encodeOctetString(value.alignmentHelpData, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.biometricKeyBindingData, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DkgExtensionDataSyntax(value, elGetter);
 }

@@ -352,45 +352,45 @@ export function _encode_BDBForBRTC(
                             BDBForBRTC._default_value_for_version
                         )
                             ? undefined
-                            : _encode_Version(value.version, $.BER),
+                            : _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ _encode_HashList(
                             value.originalBDBHashList,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.originalBIRReferrer === undefined
                             ? undefined
-                            : _encode_URI(value.originalBIRReferrer, $.BER),
+                            : _encode_URI(value.originalBIRReferrer, $.DER),
                         /* REQUIRED   */ _encode_PatronFormat(
                             value.originalBIRPatronFormat,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeInteger(
                             value.originalBDBPosition,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.userInformation === undefined
                             ? undefined
                             : _encode_UserInformation(
                                   value.userInformation,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.pkiCertificateInformation ===
                         undefined
                             ? undefined
                             : _encode_PKICertificateInformation(
                                   value.pkiCertificateInformation,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.enrolmentACBioInstances ===
                         undefined
                             ? undefined
                             : _encode_SequenceOfACBioInstances(
                                   value.enrolmentACBioInstances,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

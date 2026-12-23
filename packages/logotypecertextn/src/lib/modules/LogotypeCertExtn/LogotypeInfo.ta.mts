@@ -68,9 +68,9 @@ let _cached_encoder_for_LogotypeInfo: $.ASN1Encoder<LogotypeInfo> | null = null;
 export
 function _encode_LogotypeInfo (value: LogotypeInfo, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_LogotypeInfo) { _cached_encoder_for_LogotypeInfo = $._encode_choice<LogotypeInfo>({
-    "direct": $._encode_implicit(_TagClass.context, 0, () => _encode_LogotypeData, $.BER),
-    "indirect": $._encode_implicit(_TagClass.context, 1, () => _encode_LogotypeReference, $.BER),
-}, $.BER); }
+    "direct": $._encode_implicit(_TagClass.context, 0, () => _encode_LogotypeData, $.DER),
+    "indirect": $._encode_implicit(_TagClass.context, 1, () => _encode_LogotypeReference, $.DER),
+}, $.DER); }
     return _cached_encoder_for_LogotypeInfo(value, elGetter);
 }
 

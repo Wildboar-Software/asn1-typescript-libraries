@@ -59,9 +59,9 @@ let _cached_encoder_for_ListNotificationResponse: $.ASN1Encoder<ListNotification
 export
 function _encode_ListNotificationResponse (value: ListNotificationResponse, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ListNotificationResponse) { _cached_encoder_for_ListNotificationResponse = $._encode_explicit(_TagClass.context, 40, () => $._encode_choice<ListNotificationResponse>({
-    "notificationMetadataList": $._encodeSequenceOf<NotificationMetadata>(() => _encode_NotificationMetadata, $.BER),
+    "notificationMetadataList": $._encodeSequenceOf<NotificationMetadata>(() => _encode_NotificationMetadata, $.DER),
     "listNotificationsResultError": _encode_ListNotificationResponse_listNotificationsResultError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_ListNotificationResponse(value, elGetter);
 }
 

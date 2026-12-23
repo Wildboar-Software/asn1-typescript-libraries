@@ -259,17 +259,17 @@ export function _encode_CertResponse(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ $._encodeInteger(value.certReqId, $.BER),
-            /* REQUIRED   */ _encode_PKIStatusInfo(value.status, $.BER),
+            /* REQUIRED   */ $._encodeInteger(value.certReqId, $.DER),
+            /* REQUIRED   */ _encode_PKIStatusInfo(value.status, $.DER),
             /* IF_ABSENT  */ value.certifiedKeyPair === undefined
               ? undefined
-              : _encode_CertifiedKeyPair(value.certifiedKeyPair, $.BER),
+              : _encode_CertifiedKeyPair(value.certifiedKeyPair, $.DER),
             /* IF_ABSENT  */ value.rspInfo === undefined
               ? undefined
-              : $._encodeOctetString(value.rspInfo, $.BER),
+              : $._encodeOctetString(value.rspInfo, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

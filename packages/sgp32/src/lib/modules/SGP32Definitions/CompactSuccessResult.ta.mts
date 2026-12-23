@@ -171,10 +171,10 @@ function _encode_CompactSuccessResult (value: CompactSuccessResult, elGetter: $.
     if (!_cached_encoder_for_CompactSuccessResult) { _cached_encoder_for_CompactSuccessResult = function (value: CompactSuccessResult): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 15, () => $._encodeOctetString, $.BER)(value.compactAid, $.BER),
-            /* IF_ABSENT  */ ((value.simaResponse === undefined) ? undefined : $._encodeOctetString(value.simaResponse, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 15, () => $._encodeOctetString, $.DER)(value.compactAid, $.DER),
+            /* IF_ABSENT  */ ((value.simaResponse === undefined) ? undefined : $._encodeOctetString(value.simaResponse, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactSuccessResult(value, elGetter);
 }

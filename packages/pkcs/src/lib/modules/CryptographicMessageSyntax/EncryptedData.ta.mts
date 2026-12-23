@@ -210,11 +210,11 @@ export function _encode_EncryptedData(
                     .concat([
                         /* REQUIRED   */ _encode_CMSVersion(
                             value.version,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_EncryptedContentInfo(
                             value.encryptedContentInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.unprotectedAttrs === undefined
                             ? undefined
@@ -222,11 +222,11 @@ export function _encode_EncryptedData(
                                   _TagClass.context,
                                   1,
                                   () => _encode_UnprotectedAttributes,
-                                  $.BER
-                              )(value.unprotectedAttrs, $.BER),
+                                  $.DER
+                              )(value.unprotectedAttrs, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

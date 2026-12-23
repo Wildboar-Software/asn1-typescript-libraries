@@ -180,11 +180,11 @@ export function _encode_ProtectedPart(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_PKIHeader(value.header, $.BER),
-            /* REQUIRED   */ _encode_PKIBody(value.body, $.BER),
+            /* REQUIRED   */ _encode_PKIHeader(value.header, $.DER),
+            /* REQUIRED   */ _encode_PKIBody(value.body, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

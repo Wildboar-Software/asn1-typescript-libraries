@@ -112,16 +112,16 @@ let _cached_encoder_for_Psmo: $.ASN1Encoder<Psmo> | null = null;
 export
 function _encode_Psmo (value: Psmo, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_Psmo) { _cached_encoder_for_Psmo = $._encode_choice<Psmo>({
-    "enable": $._encode_implicit(_TagClass.context, 3, () => _encode_Psmo_enable, $.BER),
-    "disable": $._encode_implicit(_TagClass.context, 4, () => _encode_Psmo_disable, $.BER),
-    "delete_": $._encode_implicit(_TagClass.context, 5, () => _encode_Psmo_delete, $.BER),
-    "listProfileInfo": $._encode_implicit(_TagClass.context, 45, () => _encode_ProfileInfoListRequest, $.BER),
-    "getRAT": $._encode_implicit(_TagClass.context, 6, () => _encode_Psmo_getRAT, $.BER),
-    "configureImmediateEnable": $._encode_implicit(_TagClass.context, 7, () => _encode_Psmo_configureImmediateEnable, $.BER),
-    "setFallbackAttribute": $._encode_implicit(_TagClass.context, 8, () => _encode_Psmo_setFallbackAttribute, $.BER),
-    "unsetFallbackAttribute": $._encode_implicit(_TagClass.context, 9, () => _encode_Psmo_unsetFallbackAttribute, $.BER),
-    "setDefaultDpAddress": $._encode_implicit(_TagClass.context, 101, () => _encode_SetDefaultDpAddressRequest, $.BER),
-}, $.BER); }
+    "enable": $._encode_implicit(_TagClass.context, 3, () => _encode_Psmo_enable, $.DER),
+    "disable": $._encode_implicit(_TagClass.context, 4, () => _encode_Psmo_disable, $.DER),
+    "delete_": $._encode_implicit(_TagClass.context, 5, () => _encode_Psmo_delete, $.DER),
+    "listProfileInfo": $._encode_implicit(_TagClass.context, 45, () => _encode_ProfileInfoListRequest, $.DER),
+    "getRAT": $._encode_implicit(_TagClass.context, 6, () => _encode_Psmo_getRAT, $.DER),
+    "configureImmediateEnable": $._encode_implicit(_TagClass.context, 7, () => _encode_Psmo_configureImmediateEnable, $.DER),
+    "setFallbackAttribute": $._encode_implicit(_TagClass.context, 8, () => _encode_Psmo_setFallbackAttribute, $.DER),
+    "unsetFallbackAttribute": $._encode_implicit(_TagClass.context, 9, () => _encode_Psmo_unsetFallbackAttribute, $.DER),
+    "setDefaultDpAddress": $._encode_implicit(_TagClass.context, 101, () => _encode_SetDefaultDpAddressRequest, $.DER),
+}, $.DER); }
     return _cached_encoder_for_Psmo(value, elGetter);
 }
 

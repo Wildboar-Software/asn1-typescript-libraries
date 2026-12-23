@@ -151,9 +151,9 @@ function _encode_SecurityLevelofPrivilege (value: SecurityLevelofPrivilege, elGe
     if (!_cached_encoder_for_SecurityLevelofPrivilege) { _cached_encoder_for_SecurityLevelofPrivilege = function (value: SecurityLevelofPrivilege): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_SecurityLevelofPrivilege_bioSecLevel(value.bioSecLevel, $.BER)
+            /* REQUIRED   */ _encode_SecurityLevelofPrivilege_bioSecLevel(value.bioSecLevel, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SecurityLevelofPrivilege(value, elGetter);
 }

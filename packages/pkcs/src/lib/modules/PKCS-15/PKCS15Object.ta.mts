@@ -237,11 +237,11 @@ export function _get_encoder_for_PKCS15Object<
                 .concat([
                     /* REQUIRED   */ _encode_CommonObjectAttributes(
                         value.commonObjectAttributes,
-                        $.BER
+                        $.DER
                     ),
                     /* REQUIRED   */ _encode_ClassAttributes(
                         value.classAttributes,
-                        $.BER
+                        $.DER
                     ),
                     /* IF_ABSENT  */ value.subClassAttributes === undefined
                         ? undefined
@@ -249,17 +249,17 @@ export function _get_encoder_for_PKCS15Object<
                               _TagClass.context,
                               0,
                               () => _encode_SubClassAttributes,
-                              $.BER
-                          )(value.subClassAttributes, $.BER),
+                              $.DER
+                          )(value.subClassAttributes, $.DER),
                     /* REQUIRED   */ $._encode_implicit(
                         _TagClass.context,
                         1,
                         () => _encode_TypeAttributes,
-                        $.BER
-                    )(value.typeAttributes, $.BER),
+                        $.DER
+                    )(value.typeAttributes, $.DER),
                 ])
                 .filter((c: _Element | undefined): c is _Element => !!c),
-            $.BER
+            $.DER
         );
     };
 }

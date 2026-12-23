@@ -155,10 +155,10 @@ function _encode_ConfigureImmediateProfileEnablingResponse (value: ConfigureImme
     if (!_cached_encoder_for_ConfigureImmediateProfileEnablingResponse) { _cached_encoder_for_ConfigureImmediateProfileEnablingResponse = $._encode_implicit(_TagClass.context, 89, () => function (value: ConfigureImmediateProfileEnablingResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ConfigureImmediateProfileEnablingResponse_configImmediateEnableResult, $.BER)(value.configImmediateEnableResult, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ConfigureImmediateProfileEnablingResponse_configImmediateEnableResult, $.DER)(value.configImmediateEnableResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ConfigureImmediateProfileEnablingResponse(value, elGetter);
 }
 

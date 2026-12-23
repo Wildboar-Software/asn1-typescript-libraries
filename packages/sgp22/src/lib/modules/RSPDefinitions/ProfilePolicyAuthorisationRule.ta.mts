@@ -186,11 +186,11 @@ function _encode_ProfilePolicyAuthorisationRule (value: ProfilePolicyAuthorisati
     if (!_cached_encoder_for_ProfilePolicyAuthorisationRule) { _cached_encoder_for_ProfilePolicyAuthorisationRule = function (value: ProfilePolicyAuthorisationRule): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_PprIds(value.pprIds, $.BER),
-            /* REQUIRED   */ $._encodeSequenceOf<OperatorId>(() => _encode_OperatorId, $.BER)(value.allowedOperators, $.BER),
-            /* REQUIRED   */ _encode_ProfilePolicyAuthorisationRule_pprFlags(value.pprFlags, $.BER)
+            /* REQUIRED   */ _encode_PprIds(value.pprIds, $.DER),
+            /* REQUIRED   */ $._encodeSequenceOf<OperatorId>(() => _encode_OperatorId, $.DER)(value.allowedOperators, $.DER),
+            /* REQUIRED   */ _encode_ProfilePolicyAuthorisationRule_pprFlags(value.pprFlags, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ProfilePolicyAuthorisationRule(value, elGetter);
 }

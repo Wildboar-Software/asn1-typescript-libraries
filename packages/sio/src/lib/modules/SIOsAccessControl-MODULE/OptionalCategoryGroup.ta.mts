@@ -189,15 +189,15 @@ export function _encode_OptionalCategoryGroup(
                     .concat([
                         /* REQUIRED   */ _encode_Operation(
                             value.operation,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_CategoryGroup(
                             value.categoryGroup,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

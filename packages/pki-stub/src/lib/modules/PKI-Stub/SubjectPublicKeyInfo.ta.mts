@@ -143,7 +143,7 @@ export class SubjectPublicKeyInfo {
      * @public
      */
     public toString(): string {
-        const der: Uint8Array = _encode_SubjectPublicKeyInfo(this, $.BER).toBytes();
+        const der: Uint8Array = _encode_SubjectPublicKeyInfo(this, $.DER).toBytes();
         const b64: string = Buffer.from(
             der.buffer,
             der.byteOffset,
@@ -242,15 +242,15 @@ export function _encode_SubjectPublicKeyInfo(value: SubjectPublicKeyInfo,
     const components: _Element[] = [
         /* REQUIRED   */ _encode_AlgorithmIdentifier(
             value.algorithm,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_PublicKey(
             value.subjectPublicKey,
-            $.BER
+            $.DER
         ),
         ...value._unrecognizedExtensionsList ?? [],
     ];
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

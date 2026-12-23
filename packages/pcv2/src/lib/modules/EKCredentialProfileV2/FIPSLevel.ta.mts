@@ -230,10 +230,10 @@ function _encode_FIPSLevel (value: FIPSLevel, elGetter: $.ASN1Encoder<any>): _El
     const _unrecognized = value._unrecognizedExtensionsList;
     const _components: _Element[] = new Array(3 + (_unrecognized ? _unrecognized.length : 0));
     let _components_i = 0;
-    _components[_components_i++] = /* REQUIRED   */ $._encodeIA5String(value.version, $.BER);
-    _components[_components_i++] = /* REQUIRED   */ _encode_SecurityLevel(value.level, $.BER);
+    _components[_components_i++] = /* REQUIRED   */ $._encodeIA5String(value.version, $.DER);
+    _components[_components_i++] = /* REQUIRED   */ _encode_SecurityLevel(value.level, $.DER);
     if (value.plus !== undefined && !$.deepEq(value.plus, FIPSLevel._default_value_for_plus)) {
-        _components[_components_i++] = /* IF_DEFAULT */ $._encodeBoolean(value.plus, $.BER);
+        _components[_components_i++] = /* IF_DEFAULT */ $._encodeBoolean(value.plus, $.DER);
     }
     if (_unrecognized) {
         for (let _unrecognized_i = 0; _unrecognized_i < _unrecognized.length; _unrecognized_i++) {
@@ -241,7 +241,7 @@ function _encode_FIPSLevel (value: FIPSLevel, elGetter: $.ASN1Encoder<any>): _El
         }
     }
     _components.length = _components_i;
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_FIPSLevel(value, elGetter);
 }

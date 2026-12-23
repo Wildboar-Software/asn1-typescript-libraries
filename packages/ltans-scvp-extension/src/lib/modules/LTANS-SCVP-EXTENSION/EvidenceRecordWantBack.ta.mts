@@ -175,12 +175,12 @@ function _encode_EvidenceRecordWantBack (value: EvidenceRecordWantBack, elGetter
     if (!_cached_encoder_for_EvidenceRecordWantBack) { _cached_encoder_for_EvidenceRecordWantBack = function (value: EvidenceRecordWantBack, elGetter: $.ASN1Encoder<EvidenceRecordWantBack>): _Element {
     const _components: _Element[] = new Array(2);
     let _components_i = 0;
-    _components[_components_i++] = /* REQUIRED   */ $._encodeObjectIdentifier(value.targetWantBack, $.BER);
+    _components[_components_i++] = /* REQUIRED   */ $._encodeObjectIdentifier(value.targetWantBack, $.DER);
     if (value.evidenceRecord !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ _encode_EvidenceRecord(value.evidenceRecord, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ _encode_EvidenceRecord(value.evidenceRecord, $.DER);
     }
     _components.length = _components_i;
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_EvidenceRecordWantBack(value, elGetter);
 }

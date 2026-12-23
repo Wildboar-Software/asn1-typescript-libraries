@@ -176,18 +176,18 @@ export function _encode_EncapsulatedContentInfoBPUReport(
                     .concat([
                         /* REQUIRED   */ $._encodeAny(
                             /* COULD_NOT_RESOLVE_OBJECT_CLASS_DEF */ value.eContentType,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encode_implicit(
                             _TagClass.context,
                             0,
                             () =>
                                 $._encodeAny /* COULD_NOT_RESOLVE_OBJECT_CLASS_DEF */,
-                            $.BER
-                        )(value.eContent, $.BER),
+                            $.DER
+                        )(value.eContent, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

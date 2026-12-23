@@ -228,14 +228,14 @@ function _encode_BoundProfilePackage (value: BoundProfilePackage, elGetter: $.AS
     if (!_cached_encoder_for_BoundProfilePackage) { _cached_encoder_for_BoundProfilePackage = $._encode_implicit(_TagClass.context, 54, () => function (value: BoundProfilePackage): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 35, () => _encode_InitialiseSecureChannelRequest, $.BER)(value.initialiseSecureChannelRequest, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 7, () => $._encodeOctetString, $.BER), $.BER), $.BER)(value.firstSequenceOf87, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 8, () => $._encodeOctetString, $.BER), $.BER), $.BER)(value.sequenceOf88, $.BER),
-            /* IF_ABSENT  */ ((value.secondSequenceOf87 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 7, () => $._encodeOctetString, $.BER), $.BER), $.BER)(value.secondSequenceOf87, $.BER)),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 6, () => $._encodeOctetString, $.BER), $.BER), $.BER)(value.sequenceOf86, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 35, () => _encode_InitialiseSecureChannelRequest, $.DER)(value.initialiseSecureChannelRequest, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 7, () => $._encodeOctetString, $.DER), $.DER), $.DER)(value.firstSequenceOf87, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 8, () => $._encodeOctetString, $.DER), $.DER), $.DER)(value.sequenceOf88, $.DER),
+            /* IF_ABSENT  */ ((value.secondSequenceOf87 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 7, () => $._encodeOctetString, $.DER), $.DER), $.DER)(value.secondSequenceOf87, $.DER)),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeSequenceOf<OCTET_STRING>(() => $._encode_implicit(_TagClass.context, 6, () => $._encodeOctetString, $.DER), $.DER), $.DER)(value.sequenceOf86, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_BoundProfilePackage(value, elGetter);
 }
 

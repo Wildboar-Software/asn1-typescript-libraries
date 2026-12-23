@@ -167,10 +167,10 @@ function _encode_CompactCancelSessionResponseOk (value: CompactCancelSessionResp
     if (!_cached_encoder_for_CompactCancelSessionResponseOk) { _cached_encoder_for_CompactCancelSessionResponseOk = function (value: CompactCancelSessionResponseOk): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_CompactEuiccCancelSessionSigned(value.compactEuiccCancelSessionSigned, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccCancelSessionSignature, $.BER)
+            /* REQUIRED   */ _encode_CompactEuiccCancelSessionSigned(value.compactEuiccCancelSessionSigned, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccCancelSessionSignature, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactCancelSessionResponseOk(value, elGetter);
 }

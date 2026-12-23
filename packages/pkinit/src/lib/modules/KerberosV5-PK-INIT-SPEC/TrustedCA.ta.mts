@@ -62,9 +62,9 @@ let _cached_encoder_for_TrustedCA: $.ASN1Encoder<TrustedCA> | null = null;
 export
 function _encode_TrustedCA (value: TrustedCA, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_TrustedCA) { _cached_encoder_for_TrustedCA = $._encode_choice<TrustedCA>({
-    "caName": $._encode_explicit(_TagClass.context, 0, () => _encode_Name, $.BER),
-    "issuerAndSerial": $._encode_implicit(_TagClass.context, 2, () => _encode_IssuerAndSerialNumber, $.BER),
-}, $.BER); }
+    "caName": $._encode_explicit(_TagClass.context, 0, () => _encode_Name, $.DER),
+    "issuerAndSerial": $._encode_implicit(_TagClass.context, 2, () => _encode_IssuerAndSerialNumber, $.DER),
+}, $.DER); }
     return _cached_encoder_for_TrustedCA(value, elGetter);
 }
 

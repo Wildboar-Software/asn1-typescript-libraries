@@ -78,7 +78,7 @@ function _encode_EuiccPackageResult (value: EuiccPackageResult, elGetter: $.ASN1
     "euiccPackageResultSigned": _encode_EuiccPackageResultSigned,
     "euiccPackageErrorSigned": _encode_EuiccPackageErrorSigned,
     "euiccPackageErrorUnsigned": _encode_EuiccPackageErrorUnsigned,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_EuiccPackageResult(value, elGetter);
 }
 

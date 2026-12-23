@@ -192,12 +192,12 @@ function _encode_LDSSecurityObject (value: LDSSecurityObject, elGetter: $.ASN1En
     if (!_cached_encoder_for_LDSSecurityObject) { _cached_encoder_for_LDSSecurityObject = function (value: LDSSecurityObject, elGetter: $.ASN1Encoder<LDSSecurityObject>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_LDSSecurityObjectVersion(value.version, $.BER),
-            /* REQUIRED   */ _encode_DigestAlgorithmIdentifier(value.hashAlgorithm, $.BER),
-            /* REQUIRED   */ $._encodeSequenceOf<DataGroupHash>(() => _encode_DataGroupHash, $.BER)(value.dataGroupHashValues, $.BER),
-            /* IF_ABSENT  */ ((value.ldsVersionInfo === undefined) ? undefined : _encode_LDSVersionInfo(value.ldsVersionInfo, $.BER))
+            /* REQUIRED   */ _encode_LDSSecurityObjectVersion(value.version, $.DER),
+            /* REQUIRED   */ _encode_DigestAlgorithmIdentifier(value.hashAlgorithm, $.DER),
+            /* REQUIRED   */ $._encodeSequenceOf<DataGroupHash>(() => _encode_DataGroupHash, $.DER)(value.dataGroupHashValues, $.DER),
+            /* IF_ABSENT  */ ((value.ldsVersionInfo === undefined) ? undefined : _encode_LDSVersionInfo(value.ldsVersionInfo, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LDSSecurityObject(value, elGetter);
 }

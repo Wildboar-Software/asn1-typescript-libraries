@@ -58,9 +58,9 @@ let _cached_encoder_for_EimPackageReceivedWithCid_correlationId: $.ASN1Encoder<E
 export
 function _encode_EimPackageReceivedWithCid_correlationId (value: EimPackageReceivedWithCid_correlationId, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_EimPackageReceivedWithCid_correlationId) { _cached_encoder_for_EimPackageReceivedWithCid_correlationId = $._encode_choice<EimPackageReceivedWithCid_correlationId>({
-    "eimTransactionId": $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER),
-    "eidValue": $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.BER),
-}, $.BER); }
+    "eimTransactionId": $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER),
+    "eidValue": $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.DER),
+}, $.DER); }
     return _cached_encoder_for_EimPackageReceivedWithCid_correlationId(value, elGetter);
 }
 

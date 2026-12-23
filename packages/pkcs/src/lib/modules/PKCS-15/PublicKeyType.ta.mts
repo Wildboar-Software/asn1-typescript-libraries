@@ -157,7 +157,7 @@ export function _encode_PublicKeyType(
                         _get_encoder_for_PublicKeyObject<PublicECKeyAttributes>(
                             _encode_PublicECKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 publicDHKey: $._encode_implicit(
                     _TagClass.context,
@@ -166,7 +166,7 @@ export function _encode_PublicKeyType(
                         _get_encoder_for_PublicKeyObject<PublicDHKeyAttributes>(
                             _encode_PublicDHKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 publicDSAKey: $._encode_implicit(
                     _TagClass.context,
@@ -175,7 +175,7 @@ export function _encode_PublicKeyType(
                         _get_encoder_for_PublicKeyObject<PublicDSAKeyAttributes>(
                             _encode_PublicDSAKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 publicKEAKey: $._encode_implicit(
                     _TagClass.context,
@@ -184,10 +184,10 @@ export function _encode_PublicKeyType(
                         _get_encoder_for_PublicKeyObject<PublicKEAKeyAttributes>(
                             _encode_PublicKEAKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_PublicKeyType(value, elGetter);

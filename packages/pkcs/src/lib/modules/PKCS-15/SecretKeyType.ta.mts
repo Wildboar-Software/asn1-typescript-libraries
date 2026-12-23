@@ -292,7 +292,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 rc4key: $._encode_implicit(
                     _TagClass.context,
@@ -301,7 +301,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 desKey: $._encode_implicit(
                     _TagClass.context,
@@ -310,7 +310,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 des2Key: $._encode_implicit(
                     _TagClass.context,
@@ -319,7 +319,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 des3Key: $._encode_implicit(
                     _TagClass.context,
@@ -328,7 +328,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 castKey: $._encode_implicit(
                     _TagClass.context,
@@ -337,7 +337,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 cast3Key: $._encode_implicit(
                     _TagClass.context,
@@ -346,7 +346,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 cast128Key: $._encode_implicit(
                     _TagClass.context,
@@ -355,7 +355,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 rc5Key: $._encode_implicit(
                     _TagClass.context,
@@ -364,7 +364,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 ideaKey: $._encode_implicit(
                     _TagClass.context,
@@ -373,7 +373,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 skipjackKey: $._encode_implicit(
                     _TagClass.context,
@@ -382,7 +382,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 batonKey: $._encode_implicit(
                     _TagClass.context,
@@ -391,7 +391,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 juniperKey: $._encode_implicit(
                     _TagClass.context,
@@ -400,7 +400,7 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 rc6Key: $._encode_implicit(
                     _TagClass.context,
@@ -409,16 +409,16 @@ export function _encode_SecretKeyType(
                         _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 otherKey: $._encode_implicit(
                     _TagClass.context,
                     14,
                     () => _encode_OtherKey,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_SecretKeyType(value, elGetter);

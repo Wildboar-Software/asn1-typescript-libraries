@@ -196,11 +196,11 @@ export function _get_encoder_for_EncryptedContentInfo<Type>(
                 .concat([
                     /* REQUIRED   */ $._encodeObjectIdentifier(
                         value.contentType,
-                        $.BER
+                        $.DER
                     ),
                     /* REQUIRED   */ _encode_AlgorithmIdentifier(
                         value.contentEncryptionAlgorithm,
-                        $.BER
+                        $.DER
                     ),
                     /* IF_ABSENT  */ value.encryptedContent === undefined
                         ? undefined
@@ -208,11 +208,11 @@ export function _get_encoder_for_EncryptedContentInfo<Type>(
                               _TagClass.context,
                               0,
                               () => $._encodeOctetString,
-                              $.BER
-                          )(value.encryptedContent, $.BER),
+                              $.DER
+                          )(value.encryptedContent, $.DER),
                 ])
                 .filter((c: _Element | undefined): c is _Element => !!c),
-            $.BER
+            $.DER
         );
     };
 }

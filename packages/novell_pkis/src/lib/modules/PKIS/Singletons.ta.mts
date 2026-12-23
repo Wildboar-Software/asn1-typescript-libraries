@@ -57,7 +57,7 @@ let _cached_encoder_for_Singletons: $.ASN1Encoder<Singletons> | null = null;
  */
 export
 function _encode_Singletons (value: Singletons, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_Singletons) { _cached_encoder_for_Singletons = $._encodeSequenceOf<SingletonChoice>(() => _encode_SingletonChoice, $.BER); }
+    if (!_cached_encoder_for_Singletons) { _cached_encoder_for_Singletons = $._encodeSequenceOf<SingletonChoice>(() => _encode_SingletonChoice, $.DER); }
     return _cached_encoder_for_Singletons(value, elGetter);
 }
 

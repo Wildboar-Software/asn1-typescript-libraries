@@ -65,7 +65,7 @@ export function _encode_BPUSubprocessInformationList(
     if (!_cached_encoder_for_BPUSubprocessInformationList) {
         _cached_encoder_for_BPUSubprocessInformationList = $._encodeSequenceOf<BPUSubprocessInformation>(
             () => _encode_BPUSubprocessInformation,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BPUSubprocessInformationList(value, elGetter);

@@ -60,7 +60,7 @@ let _cached_encoder_for_PlatformIdentifier: $.ASN1Encoder<PlatformIdentifier> | 
  */
 export
 function _encode_PlatformIdentifier (value: PlatformIdentifier, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_PlatformIdentifier) { _cached_encoder_for_PlatformIdentifier = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_PlatformIdentifier) { _cached_encoder_for_PlatformIdentifier = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_PlatformIdentifier(value, elGetter);
 }
 

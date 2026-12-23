@@ -65,7 +65,7 @@ export function _encode_HashList(
     if (!_cached_encoder_for_HashList) {
         _cached_encoder_for_HashList = $._encodeSequenceOf<Hash>(
             () => _encode_Hash,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_HashList(value, elGetter);

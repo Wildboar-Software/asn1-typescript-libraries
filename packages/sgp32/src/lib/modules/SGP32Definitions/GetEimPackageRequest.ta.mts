@@ -214,13 +214,13 @@ function _encode_GetEimPackageRequest (value: GetEimPackageRequest, elGetter: $.
     if (!_cached_encoder_for_GetEimPackageRequest) { _cached_encoder_for_GetEimPackageRequest = $._encode_implicit(_TagClass.context, 79, () => function (value: GetEimPackageRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.BER)(value.eidValue, $.BER),
-            /* IF_ABSENT  */ ((value.notifyStateChange === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodeNull, $.BER)(value.notifyStateChange, $.BER)),
-            /* IF_ABSENT  */ ((value.stateChangeCause === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_StateChangeCause, $.BER)(value.stateChangeCause, $.BER)),
-            /* IF_ABSENT  */ ((value.rPLMN === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.rPLMN, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.DER)(value.eidValue, $.DER),
+            /* IF_ABSENT  */ ((value.notifyStateChange === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodeNull, $.DER)(value.notifyStateChange, $.DER)),
+            /* IF_ABSENT  */ ((value.stateChangeCause === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_StateChangeCause, $.DER)(value.stateChangeCause, $.DER)),
+            /* IF_ABSENT  */ ((value.rPLMN === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.rPLMN, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_GetEimPackageRequest(value, elGetter);
 }
 

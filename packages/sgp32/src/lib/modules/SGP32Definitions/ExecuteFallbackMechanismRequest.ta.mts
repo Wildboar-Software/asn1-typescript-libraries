@@ -161,10 +161,10 @@ function _encode_ExecuteFallbackMechanismRequest (value: ExecuteFallbackMechanis
     if (!_cached_encoder_for_ExecuteFallbackMechanismRequest) { _cached_encoder_for_ExecuteFallbackMechanismRequest = $._encode_implicit(_TagClass.context, 93, () => function (value: ExecuteFallbackMechanismRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.BER)
+            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ExecuteFallbackMechanismRequest(value, elGetter);
 }
 

@@ -55,7 +55,7 @@ let _cached_encoder_for_SequenceNumber: $.ASN1Encoder<SequenceNumber> | null = n
  */
 export
 function _encode_SequenceNumber (value: SequenceNumber, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_SequenceNumber) { _cached_encoder_for_SequenceNumber = $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.BER); }
+    if (!_cached_encoder_for_SequenceNumber) { _cached_encoder_for_SequenceNumber = $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.DER); }
     return _cached_encoder_for_SequenceNumber(value, elGetter);
 }
 

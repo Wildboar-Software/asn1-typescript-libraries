@@ -212,25 +212,25 @@ export function _encode_BiometricProcess(
                     .concat([
                         /* REQUIRED   */ _encode_SubprocessIndexList(
                             value.subprocessIndexList,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.bpuInputExecutionInformationList ===
                         undefined
                             ? undefined
                             : _encode_BPUIOExecutionInformationList(
                                   value.bpuInputExecutionInformationList,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.bpuOuputExecutionInformationList ===
                         undefined
                             ? undefined
                             : _encode_BPUIOExecutionInformationList(
                                   value.bpuOuputExecutionInformationList,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

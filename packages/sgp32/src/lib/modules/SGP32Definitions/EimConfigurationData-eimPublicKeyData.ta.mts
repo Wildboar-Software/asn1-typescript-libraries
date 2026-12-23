@@ -63,7 +63,7 @@ function _encode_EimConfigurationData_eimPublicKeyData (value: EimConfigurationD
     if (!_cached_encoder_for_EimConfigurationData_eimPublicKeyData) { _cached_encoder_for_EimConfigurationData_eimPublicKeyData = $._encode_choice<EimConfigurationData_eimPublicKeyData>({
     "eimPublicKey": _encode_SubjectPublicKeyInfo,
     "eimCertificate": _encode_Certificate,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_EimConfigurationData_eimPublicKeyData(value, elGetter);
 }
 

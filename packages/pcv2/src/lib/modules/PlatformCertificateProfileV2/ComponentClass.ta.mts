@@ -176,9 +176,9 @@ export
 function _encode_ComponentClass (value: ComponentClass, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ComponentClass) { _cached_encoder_for_ComponentClass = function (value: ComponentClass): _Element {
     return $._encodeSequence([
-        /* REQUIRED   */ _encode_ComponentClassRegistry(value.componentClassRegistry, $.BER),
-        /* REQUIRED   */ $._encodeOctetString(value.componentClassValue, $.BER)
-    ], $.BER);
+        /* REQUIRED   */ _encode_ComponentClassRegistry(value.componentClassRegistry, $.DER),
+        /* REQUIRED   */ $._encodeOctetString(value.componentClassValue, $.DER)
+    ], $.DER);
 }; }
     return _cached_encoder_for_ComponentClass(value, elGetter);
 }

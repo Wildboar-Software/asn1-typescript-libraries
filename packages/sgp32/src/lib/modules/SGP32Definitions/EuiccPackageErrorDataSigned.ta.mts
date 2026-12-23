@@ -209,12 +209,12 @@ function _encode_EuiccPackageErrorDataSigned (value: EuiccPackageErrorDataSigned
     if (!_cached_encoder_for_EuiccPackageErrorDataSigned) { _cached_encoder_for_EuiccPackageErrorDataSigned = function (value: EuiccPackageErrorDataSigned): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.eimId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeInteger, $.BER)(value.counterValue, $.BER),
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER)),
-            /* REQUIRED   */ _encode_EuiccPackageErrorCode(value.euiccPackageErrorCode, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.eimId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeInteger, $.DER)(value.counterValue, $.DER),
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER)),
+            /* REQUIRED   */ _encode_EuiccPackageErrorCode(value.euiccPackageErrorCode, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EuiccPackageErrorDataSigned(value, elGetter);
 }

@@ -162,10 +162,10 @@ function _encode_OtherLogotypeInfo (value: OtherLogotypeInfo, elGetter: $.ASN1En
     if (!_cached_encoder_for_OtherLogotypeInfo) { _cached_encoder_for_OtherLogotypeInfo = function (value: OtherLogotypeInfo): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.logotypeType, $.BER),
-            /* REQUIRED   */ _encode_LogotypeInfo(value.info, $.BER)
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.logotypeType, $.DER),
+            /* REQUIRED   */ _encode_LogotypeInfo(value.info, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_OtherLogotypeInfo(value, elGetter);
 }

@@ -222,13 +222,13 @@ function _encode_AuthenticateClientOk (value: AuthenticateClientOk, elGetter: $.
     if (!_cached_encoder_for_AuthenticateClientOk) { _cached_encoder_for_AuthenticateClientOk = function (value: AuthenticateClientOk): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 37, () => _encode_StoreMetadataRequest, $.BER)(value.profileMetaData, $.BER),
-            /* REQUIRED   */ _encode_SmdpSigned2(value.smdpSigned2, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.smdpSignature2, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.smdpCertificate, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 37, () => _encode_StoreMetadataRequest, $.DER)(value.profileMetaData, $.DER),
+            /* REQUIRED   */ _encode_SmdpSigned2(value.smdpSigned2, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.smdpSignature2, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.smdpCertificate, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_AuthenticateClientOk(value, elGetter);
 }

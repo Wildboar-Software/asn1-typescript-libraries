@@ -435,41 +435,41 @@ export function _encode_TokenInfo(
                         [
                             /* REQUIRED   */ _encode_TokenInfo_version(
                                 value.version,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ $._encodeOctetString(
                                 value.serialNumber,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_ABSENT  */ value.manufacturerID === undefined
                                 ? undefined
-                                : _encode_Label(value.manufacturerID, $.BER),
+                                : _encode_Label(value.manufacturerID, $.DER),
                             /* IF_ABSENT  */ value.label === undefined
                                 ? undefined
                                 : $._encode_implicit(
                                       _TagClass.context,
                                       0,
                                       () => _encode_Label,
-                                      $.BER
-                                  )(value.label, $.BER),
+                                      $.DER
+                                  )(value.label, $.DER),
                             /* REQUIRED   */ _encode_TokenFlags(
                                 value.tokenflags,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_ABSENT  */ value.seInfo === undefined
                                 ? undefined
                                 : $._encodeSequenceOf<SecurityEnvironmentInfo>(
                                       () => _encode_SecurityEnvironmentInfo,
-                                      $.BER
-                                  )(value.seInfo, $.BER),
+                                      $.DER
+                                  )(value.seInfo, $.DER),
                             /* IF_ABSENT  */ value.recordInfo === undefined
                                 ? undefined
                                 : $._encode_implicit(
                                       _TagClass.context,
                                       1,
                                       () => _encode_RecordInfo,
-                                      $.BER
-                                  )(value.recordInfo, $.BER),
+                                      $.DER
+                                  )(value.recordInfo, $.DER),
                             /* IF_ABSENT  */ value.supportedAlgorithms ===
                             undefined
                                 ? undefined
@@ -479,10 +479,10 @@ export function _encode_TokenInfo(
                                       () =>
                                           $._encodeSequenceOf<AlgorithmInfo>(
                                               () => _encode_AlgorithmInfo,
-                                              $.BER
+                                              $.DER
                                           ),
-                                      $.BER
-                                  )(value.supportedAlgorithms, $.BER),
+                                      $.DER
+                                  )(value.supportedAlgorithms, $.DER),
                         ],
                         [
                             /* IF_ABSENT  */ value.issuerId === undefined
@@ -491,30 +491,30 @@ export function _encode_TokenInfo(
                                       _TagClass.context,
                                       3,
                                       () => _encode_Label,
-                                      $.BER
-                                  )(value.issuerId, $.BER),
+                                      $.DER
+                                  )(value.issuerId, $.DER),
                             /* IF_ABSENT  */ value.holderId === undefined
                                 ? undefined
                                 : $._encode_implicit(
                                       _TagClass.context,
                                       4,
                                       () => _encode_Label,
-                                      $.BER
-                                  )(value.holderId, $.BER),
+                                      $.DER
+                                  )(value.holderId, $.DER),
                             /* IF_ABSENT  */ value.lastUpdate === undefined
                                 ? undefined
                                 : $._encode_explicit(
                                       _TagClass.context,
                                       5,
                                       () => _encode_LastUpdate,
-                                      $.BER
-                                  )(value.lastUpdate, $.BER),
+                                      $.DER
+                                  )(value.lastUpdate, $.DER),
                             /* IF_ABSENT  */ value.preferredLanguage ===
                             undefined
                                 ? undefined
                                 : $._encodePrintableString(
                                       value.preferredLanguage,
-                                      $.BER
+                                      $.DER
                                   ),
                         ],
                         value._unrecognizedExtensionsList
@@ -522,7 +522,7 @@ export function _encode_TokenInfo(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

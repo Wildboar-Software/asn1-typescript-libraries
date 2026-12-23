@@ -196,7 +196,7 @@ export function _encode_CommonPublicKeyAttributes(
                         [
                             /* IF_ABSENT  */ value.subjectName === undefined
                                 ? undefined
-                                : _encode_Name(value.subjectName, $.BER),
+                                : _encode_Name(value.subjectName, $.DER),
                         ],
                         [
                             /* IF_ABSENT  */ value.trustedUsage === undefined
@@ -205,15 +205,15 @@ export function _encode_CommonPublicKeyAttributes(
                                       _TagClass.context,
                                       0,
                                       () => _encode_Usage,
-                                      $.BER
-                                  )(value.trustedUsage, $.BER),
+                                      $.DER
+                                  )(value.trustedUsage, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -209,19 +209,19 @@ export function _encode_UserInformation(
                     .concat([
                         /* REQUIRED   */ $._encodeOctetString(
                             value.userIdentifier,
-                            $.BER
+                            $.DER
                         ),
-                        /* REQUIRED   */ _encode_Name(value.userName, $.BER),
+                        /* REQUIRED   */ _encode_Name(value.userName, $.DER),
                         /* IF_ABSENT  */ value.userUniqueIdentifier ===
                         undefined
                             ? undefined
                             : _encode_UniqueIdentifier(
                                   value.userUniqueIdentifier,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

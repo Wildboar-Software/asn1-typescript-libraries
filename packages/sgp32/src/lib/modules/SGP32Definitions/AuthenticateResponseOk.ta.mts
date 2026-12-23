@@ -205,12 +205,12 @@ function _encode_AuthenticateResponseOk (value: AuthenticateResponseOk, elGetter
     if (!_cached_encoder_for_AuthenticateResponseOk) { _cached_encoder_for_AuthenticateResponseOk = function (value: AuthenticateResponseOk): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_EuiccSigned1(value.euiccSigned1, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccSignature1, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.euiccCertificate, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.eumCertificate, $.BER)
+            /* REQUIRED   */ _encode_EuiccSigned1(value.euiccSigned1, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccSignature1, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.euiccCertificate, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.eumCertificate, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_AuthenticateResponseOk(value, elGetter);
 }

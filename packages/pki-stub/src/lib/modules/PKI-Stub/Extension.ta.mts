@@ -296,17 +296,17 @@ export function _encode_Extension(value: Extension): _Element {
     const components: _Element[] = [
         /* REQUIRED   */ $._encodeObjectIdentifier(
             value.extnId,
-            $.BER
+            $.DER
         ),
     ];
     if (value.critical) {
-        components.push($._encodeBoolean(value.critical, $.BER));
+        components.push($._encodeBoolean(value.critical, $.DER));
     }
-    components.push($._encodeOctetString(value.extnValue, $.BER));
+    components.push($._encodeOctetString(value.extnValue, $.DER));
     for (const extension of value._unrecognizedExtensionsList) {
         components.push(extension);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

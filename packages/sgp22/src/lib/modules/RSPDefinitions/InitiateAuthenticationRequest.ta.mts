@@ -188,12 +188,12 @@ function _encode_InitiateAuthenticationRequest (value: InitiateAuthenticationReq
     if (!_cached_encoder_for_InitiateAuthenticationRequest) { _cached_encoder_for_InitiateAuthenticationRequest = $._encode_implicit(_TagClass.context, 57, () => function (value: InitiateAuthenticationRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_Octet16, $.BER)(value.euiccChallenge, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeUTF8String, $.BER)(value.smdpAddress, $.BER),
-            /* REQUIRED   */ _encode_EUICCInfo1(value.euiccInfo1, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_Octet16, $.DER)(value.euiccChallenge, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeUTF8String, $.DER)(value.smdpAddress, $.DER),
+            /* REQUIRED   */ _encode_EUICCInfo1(value.euiccInfo1, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_InitiateAuthenticationRequest(value, elGetter);
 }
 

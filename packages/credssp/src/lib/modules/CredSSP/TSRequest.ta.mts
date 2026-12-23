@@ -333,14 +333,14 @@ function _encode_TSRequest (value: TSRequest, elGetter: $.ASN1Encoder<any>): _El
     if (!_cached_encoder_for_TSRequest) { _cached_encoder_for_TSRequest = function (value: TSRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.BER)(value.version, $.BER),
-            /* IF_ABSENT  */ ((value.negoTokens === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_NegoData, $.BER)(value.negoTokens, $.BER)),
-            /* IF_ABSENT  */ ((value.authInfo === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.authInfo, $.BER)),
-            /* IF_ABSENT  */ ((value.pubKeyAuth === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.BER)(value.pubKeyAuth, $.BER)),
-            /* IF_ABSENT  */ ((value.errorCode === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeInteger, $.BER)(value.errorCode, $.BER)),
-            /* IF_ABSENT  */ ((value.clientNonce === undefined) ? undefined : $._encode_explicit(_TagClass.context, 5, () => $._encodeOctetString, $.BER)(value.clientNonce, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.DER)(value.version, $.DER),
+            /* IF_ABSENT  */ ((value.negoTokens === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_NegoData, $.DER)(value.negoTokens, $.DER)),
+            /* IF_ABSENT  */ ((value.authInfo === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.authInfo, $.DER)),
+            /* IF_ABSENT  */ ((value.pubKeyAuth === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.DER)(value.pubKeyAuth, $.DER)),
+            /* IF_ABSENT  */ ((value.errorCode === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeInteger, $.DER)(value.errorCode, $.DER)),
+            /* IF_ABSENT  */ ((value.clientNonce === undefined) ? undefined : $._encode_explicit(_TagClass.context, 5, () => $._encodeOctetString, $.DER)(value.clientNonce, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TSRequest(value, elGetter);
 }

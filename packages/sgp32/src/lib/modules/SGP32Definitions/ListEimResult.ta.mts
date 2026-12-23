@@ -65,9 +65,9 @@ let _cached_encoder_for_ListEimResult: $.ASN1Encoder<ListEimResult> | null = nul
 export
 function _encode_ListEimResult (value: ListEimResult, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ListEimResult) { _cached_encoder_for_ListEimResult = $._encode_choice<ListEimResult>({
-    "eimIdList": $._encodeSequenceOf<EimIdInfo>(() => _encode_EimIdInfo, $.BER),
+    "eimIdList": $._encodeSequenceOf<EimIdInfo>(() => _encode_EimIdInfo, $.DER),
     "listEimError": _encode_ListEimResult_listEimError,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_ListEimResult(value, elGetter);
 }
 

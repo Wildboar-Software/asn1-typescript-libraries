@@ -162,10 +162,10 @@ function _encode_IpaEuiccDataResponseError (value: IpaEuiccDataResponseError, el
     if (!_cached_encoder_for_IpaEuiccDataResponseError) { _cached_encoder_for_IpaEuiccDataResponseError = function (value: IpaEuiccDataResponseError): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER)),
-            /* REQUIRED   */ _encode_IpaEuiccDataErrorCode(value.ipaEuiccDataErrorCode, $.BER)
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER)),
+            /* REQUIRED   */ _encode_IpaEuiccDataErrorCode(value.ipaEuiccDataErrorCode, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_IpaEuiccDataResponseError(value, elGetter);
 }

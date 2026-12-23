@@ -220,12 +220,12 @@ function _encode_TBSDataAB (value: TBSDataAB, elGetter: $.ASN1Encoder<TBSDataAB>
     if (!_cached_encoder_for_TBSDataAB) { _cached_encoder_for_TBSDataAB = function (value: TBSDataAB): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_RandomNumber(value.randomA, $.BER),
-            /* REQUIRED   */ _encode_RandomNumber(value.randomB, $.BER),
-            /* IF_ABSENT  */ ((value.entityB === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_GeneralNames, $.BER)(value.entityB, $.BER)),
-            /* IF_ABSENT  */ ((value.authID === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_GeneralNames, $.BER)(value.authID, $.BER))
+            /* REQUIRED   */ _encode_RandomNumber(value.randomA, $.DER),
+            /* REQUIRED   */ _encode_RandomNumber(value.randomB, $.DER),
+            /* IF_ABSENT  */ ((value.entityB === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_GeneralNames, $.DER)(value.entityB, $.DER)),
+            /* IF_ABSENT  */ ((value.authID === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_GeneralNames, $.DER)(value.authID, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TBSDataAB(value, elGetter);
 }

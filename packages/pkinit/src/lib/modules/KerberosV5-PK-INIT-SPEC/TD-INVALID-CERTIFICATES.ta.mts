@@ -61,7 +61,7 @@ let _cached_encoder_for_TD_INVALID_CERTIFICATES: $.ASN1Encoder<TD_INVALID_CERTIF
  */
 export
 function _encode_TD_INVALID_CERTIFICATES (value: TD_INVALID_CERTIFICATES, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_TD_INVALID_CERTIFICATES) { _cached_encoder_for_TD_INVALID_CERTIFICATES = $._encodeSequenceOf<ExternalPrincipalIdentifier>(() => _encode_ExternalPrincipalIdentifier, $.BER); }
+    if (!_cached_encoder_for_TD_INVALID_CERTIFICATES) { _cached_encoder_for_TD_INVALID_CERTIFICATES = $._encodeSequenceOf<ExternalPrincipalIdentifier>(() => _encode_ExternalPrincipalIdentifier, $.DER); }
     return _cached_encoder_for_TD_INVALID_CERTIFICATES(value, elGetter);
 }
 

@@ -65,7 +65,7 @@ export function _encode_BRTCertificateList(
     if (!_cached_encoder_for_BRTCertificateList) {
         _cached_encoder_for_BRTCertificateList = $._encodeSequenceOf<BRTCertificate>(
             () => _encode_BRTCertificate,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BRTCertificateList(value, elGetter);

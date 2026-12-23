@@ -205,13 +205,13 @@ function _encode_PA_PK_AS_REQ_Win2k (value: PA_PK_AS_REQ_Win2k, elGetter: $.ASN1
     if (!_cached_encoder_for_PA_PK_AS_REQ_Win2k) { _cached_encoder_for_PA_PK_AS_REQ_Win2k = function (value: PA_PK_AS_REQ_Win2k): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_ContentInfo, $.BER)(value.signed_auth_pack, $.BER),
-            /* IF_ABSENT  */ ((value.trusted_certifiers === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeSequenceOf<TrustedCA>(() => _encode_TrustedCA, $.BER), $.BER)(value.trusted_certifiers, $.BER)),
-            /* IF_ABSENT  */ ((value.kdc_cert === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeOctetString, $.BER)(value.kdc_cert, $.BER)),
-            /* IF_ABSENT  */ ((value.encryption_cert === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeOctetString, $.BER)(value.encryption_cert, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_ContentInfo, $.DER)(value.signed_auth_pack, $.DER),
+            /* IF_ABSENT  */ ((value.trusted_certifiers === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeSequenceOf<TrustedCA>(() => _encode_TrustedCA, $.DER), $.DER)(value.trusted_certifiers, $.DER)),
+            /* IF_ABSENT  */ ((value.kdc_cert === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeOctetString, $.DER)(value.kdc_cert, $.DER)),
+            /* IF_ABSENT  */ ((value.encryption_cert === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeOctetString, $.DER)(value.encryption_cert, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PA_PK_AS_REQ_Win2k(value, elGetter);
 }

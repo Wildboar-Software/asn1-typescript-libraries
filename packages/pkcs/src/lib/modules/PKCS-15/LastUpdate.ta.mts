@@ -88,7 +88,7 @@ export function _encode_LastUpdate(
                     $._encodeGeneralizedTime
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_LastUpdate(value, elGetter);

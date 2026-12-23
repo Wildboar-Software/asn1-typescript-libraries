@@ -165,10 +165,10 @@ function _encode_NotificationConfigurationInformation (value: NotificationConfig
     if (!_cached_encoder_for_NotificationConfigurationInformation) { _cached_encoder_for_NotificationConfigurationInformation = function (value: NotificationConfigurationInformation): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_NotificationEvent(value.profileManagementOperation, $.BER),
-            /* REQUIRED   */ $._encodeUTF8String(value.notificationAddress, $.BER)
+            /* REQUIRED   */ _encode_NotificationEvent(value.profileManagementOperation, $.DER),
+            /* REQUIRED   */ $._encodeUTF8String(value.notificationAddress, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_NotificationConfigurationInformation(value, elGetter);
 }

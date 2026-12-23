@@ -56,7 +56,7 @@ export function _encode_UnprotectedAttributes(
     if (!_cached_encoder_for_UnprotectedAttributes) {
         _cached_encoder_for_UnprotectedAttributes = $._encodeSetOf<Attribute>(
             () => _encode_Attribute,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_UnprotectedAttributes(value, elGetter);

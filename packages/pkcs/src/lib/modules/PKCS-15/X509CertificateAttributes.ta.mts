@@ -245,23 +245,23 @@ export function _encode_X509CertificateAttributes(
                         [
                             /* REQUIRED   */ _get_encoder_for_ObjectValue<Certificate>(
                                 _encode_Certificate
-                            )(value.value, $.BER),
+                            )(value.value, $.DER),
                             /* IF_ABSENT  */ value.subject === undefined
                                 ? undefined
-                                : _encode_Name(value.subject, $.BER),
+                                : _encode_Name(value.subject, $.DER),
                             /* IF_ABSENT  */ value.issuer === undefined
                                 ? undefined
                                 : $._encode_explicit(
                                       _TagClass.context,
                                       0,
                                       () => _encode_Name,
-                                      $.BER
-                                  )(value.issuer, $.BER),
+                                      $.DER
+                                  )(value.issuer, $.DER),
                             /* IF_ABSENT  */ value.serialNumber === undefined
                                 ? undefined
                                 : _encode_CertificateSerialNumber(
                                       value.serialNumber,
-                                      $.BER
+                                      $.DER
                                   ),
                         ],
                         value._unrecognizedExtensionsList
@@ -269,7 +269,7 @@ export function _encode_X509CertificateAttributes(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

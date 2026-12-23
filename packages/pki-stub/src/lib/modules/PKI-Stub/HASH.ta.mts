@@ -212,11 +212,11 @@ export function _get_encoder_for_HASH<ToBeHashed>(
         const components: _Element[] = [
             /* REQUIRED   */ _encode_AlgorithmIdentifier(
                 value.algorithmIdentifier,
-                $.BER
+                $.DER
             ),
             /* REQUIRED   */ $._encodeBitString(
                 value.hashValue,
-                $.BER
+                $.DER
             ),
             ...value._unrecognizedExtensionsList ?? [],
         ];

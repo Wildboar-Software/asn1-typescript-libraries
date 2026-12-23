@@ -158,10 +158,10 @@ function _encode_LogotypeImage (value: LogotypeImage, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_LogotypeImage) { _cached_encoder_for_LogotypeImage = function (value: LogotypeImage): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_LogotypeDetails(value.imageDetails, $.BER),
-            /* IF_ABSENT  */ ((value.imageInfo === undefined) ? undefined : _encode_LogotypeImageInfo(value.imageInfo, $.BER))
+            /* REQUIRED   */ _encode_LogotypeDetails(value.imageDetails, $.DER),
+            /* IF_ABSENT  */ ((value.imageInfo === undefined) ? undefined : _encode_LogotypeImageInfo(value.imageInfo, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeImage(value, elGetter);
 }

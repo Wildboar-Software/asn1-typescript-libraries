@@ -50,7 +50,7 @@ let _cached_encoder_for_RulesAuthorisationTable: $.ASN1Encoder<RulesAuthorisatio
  */
 export
 function _encode_RulesAuthorisationTable (value: RulesAuthorisationTable, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_RulesAuthorisationTable) { _cached_encoder_for_RulesAuthorisationTable = $._encodeSequenceOf<ProfilePolicyAuthorisationRule>(() => _encode_ProfilePolicyAuthorisationRule, $.BER); }
+    if (!_cached_encoder_for_RulesAuthorisationTable) { _cached_encoder_for_RulesAuthorisationTable = $._encodeSequenceOf<ProfilePolicyAuthorisationRule>(() => _encode_ProfilePolicyAuthorisationRule, $.DER); }
     return _cached_encoder_for_RulesAuthorisationTable(value, elGetter);
 }
 

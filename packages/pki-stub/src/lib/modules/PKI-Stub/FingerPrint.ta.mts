@@ -214,11 +214,11 @@ export function _get_encoder_for_FingerPrint<ToBeFingerprinted>(
         const components: _Element[] = [
             /* REQUIRED   */ _encode_AlgorithmIdentifier(
                 value.algorithmIdentifier,
-                $.BER
+                $.DER
             ),
             /* REQUIRED   */ $._encodeBitString(
                 value.fingerprint,
-                $.BER
+                $.DER
             ),
             ...value._unrecognizedExtensionsList ?? [],
         ];

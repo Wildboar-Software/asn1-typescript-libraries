@@ -65,7 +65,7 @@ function _encode_CompactProfileInstallationResultData_compactFinalResult (value:
     if (!_cached_encoder_for_CompactProfileInstallationResultData_compactFinalResult) { _cached_encoder_for_CompactProfileInstallationResultData_compactFinalResult = $._encode_choice<CompactProfileInstallationResultData_compactFinalResult>({
     "compactSuccessResult": _encode_CompactSuccessResult,
     "errorResult": _encode_ErrorResult,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_CompactProfileInstallationResultData_compactFinalResult(value, elGetter);
 }
 

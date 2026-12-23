@@ -93,16 +93,16 @@ export function _encode_CertOrEncCert(
           _TagClass.context,
           0,
           () => _encode_CMPCertificate,
-          $.BER
+          $.DER
         ),
         encryptedCert: $._encode_implicit(
           _TagClass.context,
           1,
           () => _encode_EncryptedValue,
-          $.BER
+          $.DER
         ),
       },
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_CertOrEncCert(value, elGetter);

@@ -75,7 +75,7 @@ export function _encode_DHPublicKeyChoice(
                 raw: _encode_DiffieHellmanPublicNumber,
                 spki: _encode_SubjectPublicKeyInfo,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_DHPublicKeyChoice(value, elGetter);

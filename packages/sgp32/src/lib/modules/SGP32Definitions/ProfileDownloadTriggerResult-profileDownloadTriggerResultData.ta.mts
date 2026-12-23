@@ -67,9 +67,9 @@ let _cached_encoder_for_ProfileDownloadTriggerResult_profileDownloadTriggerResul
 export
 function _encode_ProfileDownloadTriggerResult_profileDownloadTriggerResultData (value: ProfileDownloadTriggerResult_profileDownloadTriggerResultData, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ProfileDownloadTriggerResult_profileDownloadTriggerResultData) { _cached_encoder_for_ProfileDownloadTriggerResult_profileDownloadTriggerResultData = $._encode_choice<ProfileDownloadTriggerResult_profileDownloadTriggerResultData>({
-    "profileInstallationResult": $._encode_implicit(_TagClass.context, 55, () => _encode_ProfileInstallationResult, $.BER),
+    "profileInstallationResult": $._encode_implicit(_TagClass.context, 55, () => _encode_ProfileInstallationResult, $.DER),
     "profileDownloadError": _encode_ProfileDownloadTriggerResult_profileDownloadTriggerResultData_profileDownloadError,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_ProfileDownloadTriggerResult_profileDownloadTriggerResultData(value, elGetter);
 }
 

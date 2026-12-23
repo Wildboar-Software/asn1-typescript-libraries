@@ -598,33 +598,33 @@ function _encode_EUICCInfo2 (value: EUICCInfo2, elGetter: $.ASN1Encoder<any>): _
     if (!_cached_encoder_for_EUICCInfo2) { _cached_encoder_for_EUICCInfo2 = $._encode_implicit(_TagClass.context, 34, () => function (value: EUICCInfo2): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_VersionType, $.BER)(value.profileVersion, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => _encode_VersionType, $.BER)(value.svn, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => _encode_VersionType, $.BER)(value.euiccFirmwareVer, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 4, () => $._encodeOctetString, $.BER)(value.extCardResource, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 5, () => _encode_UICCCapability, $.BER)(value.uiccCapability, $.BER),
-            /* IF_ABSENT  */ ((value.ts102241Version === undefined) ? undefined : $._encode_implicit(_TagClass.context, 6, () => _encode_VersionType, $.BER)(value.ts102241Version, $.BER)),
-            /* IF_ABSENT  */ ((value.globalplatformVersion === undefined) ? undefined : $._encode_implicit(_TagClass.context, 7, () => _encode_VersionType, $.BER)(value.globalplatformVersion, $.BER)),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 8, () => _encode_RspCapability, $.BER)(value.rspCapability, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 9, () => $._encodeSequenceOf<SubjectKeyIdentifier>(() => _encode_SubjectKeyIdentifier, $.BER), $.BER)(value.euiccCiPKIdListForVerification, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 10, () => $._encodeSequenceOf<SubjectKeyIdentifier>(() => _encode_SubjectKeyIdentifier, $.BER), $.BER)(value.euiccCiPKIdListForSigning, $.BER),
-            /* IF_ABSENT  */ ((value.euiccCategory === undefined) ? undefined : $._encode_implicit(_TagClass.context, 11, () => _encode_EUICCInfo2_euiccCategory, $.BER)(value.euiccCategory, $.BER)),
-            /* IF_ABSENT  */ ((value.forbiddenProfilePolicyRules === undefined) ? undefined : $._encode_implicit(_TagClass.context, 25, () => _encode_PprIds, $.BER)(value.forbiddenProfilePolicyRules, $.BER)),
-            /* REQUIRED   */ _encode_VersionType(value.ppVersion, $.BER),
-            /* REQUIRED   */ $._encodeUTF8String(value.sasAcreditationNumber, $.BER),
-            /* IF_ABSENT  */ ((value.certificationDataObject === undefined) ? undefined : $._encode_implicit(_TagClass.context, 12, () => _encode_CertificationDataObject, $.BER)(value.certificationDataObject, $.BER)),
-            /* IF_ABSENT  */ ((value.treProperties === undefined) ? undefined : $._encode_implicit(_TagClass.context, 13, () => _encode_EUICCInfo2_treProperties, $.BER)(value.treProperties, $.BER)),
-            /* IF_ABSENT  */ ((value.treProductReference === undefined) ? undefined : $._encode_implicit(_TagClass.context, 14, () => $._encodeUTF8String, $.BER)(value.treProductReference, $.BER)),
-            /* IF_ABSENT  */ ((value.additionalEuiccProfilePackageVersions === undefined) ? undefined : $._encode_implicit(_TagClass.context, 15, () => $._encodeSequenceOf<VersionType>(() => _encode_VersionType, $.BER), $.BER)(value.additionalEuiccProfilePackageVersions, $.BER)),
-            /* IF_ABSENT  */ ((value.ipaMode === undefined) ? undefined : $._encode_implicit(_TagClass.context, 16, () => _encode_IpaMode, $.BER)(value.ipaMode, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccCiPKIdListForSigningV3 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 17, () => $._encodeSequenceOf<SubjectKeyIdentifier>(() => _encode_SubjectKeyIdentifier, $.BER), $.BER)(value.euiccCiPKIdListForSigningV3, $.BER)),
-            /* IF_ABSENT  */ ((value.additionalEuiccInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 18, () => $._encodeOctetString, $.BER)(value.additionalEuiccInfo, $.BER)),
-            /* IF_ABSENT  */ ((value.highestSvn === undefined) ? undefined : $._encode_implicit(_TagClass.context, 19, () => _encode_VersionType, $.BER)(value.highestSvn, $.BER)),
-            /* IF_ABSENT  */ ((value.iotSpecificInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 20, () => _encode_IoTSpecificInfo, $.BER)(value.iotSpecificInfo, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccMinimumSecurityLevel === undefined) ? undefined : $._encode_implicit(_TagClass.context, 21, () => $._encodeOctetString, $.BER)(value.euiccMinimumSecurityLevel, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_VersionType, $.DER)(value.profileVersion, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => _encode_VersionType, $.DER)(value.svn, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => _encode_VersionType, $.DER)(value.euiccFirmwareVer, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 4, () => $._encodeOctetString, $.DER)(value.extCardResource, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 5, () => _encode_UICCCapability, $.DER)(value.uiccCapability, $.DER),
+            /* IF_ABSENT  */ ((value.ts102241Version === undefined) ? undefined : $._encode_implicit(_TagClass.context, 6, () => _encode_VersionType, $.DER)(value.ts102241Version, $.DER)),
+            /* IF_ABSENT  */ ((value.globalplatformVersion === undefined) ? undefined : $._encode_implicit(_TagClass.context, 7, () => _encode_VersionType, $.DER)(value.globalplatformVersion, $.DER)),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 8, () => _encode_RspCapability, $.DER)(value.rspCapability, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 9, () => $._encodeSequenceOf<SubjectKeyIdentifier>(() => _encode_SubjectKeyIdentifier, $.DER), $.DER)(value.euiccCiPKIdListForVerification, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 10, () => $._encodeSequenceOf<SubjectKeyIdentifier>(() => _encode_SubjectKeyIdentifier, $.DER), $.DER)(value.euiccCiPKIdListForSigning, $.DER),
+            /* IF_ABSENT  */ ((value.euiccCategory === undefined) ? undefined : $._encode_implicit(_TagClass.context, 11, () => _encode_EUICCInfo2_euiccCategory, $.DER)(value.euiccCategory, $.DER)),
+            /* IF_ABSENT  */ ((value.forbiddenProfilePolicyRules === undefined) ? undefined : $._encode_implicit(_TagClass.context, 25, () => _encode_PprIds, $.DER)(value.forbiddenProfilePolicyRules, $.DER)),
+            /* REQUIRED   */ _encode_VersionType(value.ppVersion, $.DER),
+            /* REQUIRED   */ $._encodeUTF8String(value.sasAcreditationNumber, $.DER),
+            /* IF_ABSENT  */ ((value.certificationDataObject === undefined) ? undefined : $._encode_implicit(_TagClass.context, 12, () => _encode_CertificationDataObject, $.DER)(value.certificationDataObject, $.DER)),
+            /* IF_ABSENT  */ ((value.treProperties === undefined) ? undefined : $._encode_implicit(_TagClass.context, 13, () => _encode_EUICCInfo2_treProperties, $.DER)(value.treProperties, $.DER)),
+            /* IF_ABSENT  */ ((value.treProductReference === undefined) ? undefined : $._encode_implicit(_TagClass.context, 14, () => $._encodeUTF8String, $.DER)(value.treProductReference, $.DER)),
+            /* IF_ABSENT  */ ((value.additionalEuiccProfilePackageVersions === undefined) ? undefined : $._encode_implicit(_TagClass.context, 15, () => $._encodeSequenceOf<VersionType>(() => _encode_VersionType, $.DER), $.DER)(value.additionalEuiccProfilePackageVersions, $.DER)),
+            /* IF_ABSENT  */ ((value.ipaMode === undefined) ? undefined : $._encode_implicit(_TagClass.context, 16, () => _encode_IpaMode, $.DER)(value.ipaMode, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccCiPKIdListForSigningV3 === undefined) ? undefined : $._encode_implicit(_TagClass.context, 17, () => $._encodeSequenceOf<SubjectKeyIdentifier>(() => _encode_SubjectKeyIdentifier, $.DER), $.DER)(value.euiccCiPKIdListForSigningV3, $.DER)),
+            /* IF_ABSENT  */ ((value.additionalEuiccInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 18, () => $._encodeOctetString, $.DER)(value.additionalEuiccInfo, $.DER)),
+            /* IF_ABSENT  */ ((value.highestSvn === undefined) ? undefined : $._encode_implicit(_TagClass.context, 19, () => _encode_VersionType, $.DER)(value.highestSvn, $.DER)),
+            /* IF_ABSENT  */ ((value.iotSpecificInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 20, () => _encode_IoTSpecificInfo, $.DER)(value.iotSpecificInfo, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccMinimumSecurityLevel === undefined) ? undefined : $._encode_implicit(_TagClass.context, 21, () => $._encodeOctetString, $.DER)(value.euiccMinimumSecurityLevel, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_EUICCInfo2(value, elGetter);
 }
 

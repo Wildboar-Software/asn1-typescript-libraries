@@ -199,7 +199,7 @@ export function _encode_CertificateType(
                         _get_encoder_for_CertificateObject<X509AttributeCertificateAttributes>(
                             _encode_X509AttributeCertificateAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 spkiCertificate: $._encode_implicit(
                     _TagClass.context,
@@ -208,7 +208,7 @@ export function _encode_CertificateType(
                         _get_encoder_for_CertificateObject<SPKICertificateAttributes>(
                             _encode_SPKICertificateAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 pgpCertificate: $._encode_implicit(
                     _TagClass.context,
@@ -217,7 +217,7 @@ export function _encode_CertificateType(
                         _get_encoder_for_CertificateObject<PGPCertificateAttributes>(
                             _encode_PGPCertificateAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 wtlsCertificate: $._encode_implicit(
                     _TagClass.context,
@@ -226,7 +226,7 @@ export function _encode_CertificateType(
                         _get_encoder_for_CertificateObject<WTLSCertificateAttributes>(
                             _encode_WTLSCertificateAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 x9_68Certificate: $._encode_implicit(
                     _TagClass.context,
@@ -235,7 +235,7 @@ export function _encode_CertificateType(
                         _get_encoder_for_CertificateObject<X9_68CertificateAttributes>(
                             _encode_X9_68CertificateAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 cvCertificate: $._encode_implicit(
                     _TagClass.context,
@@ -244,10 +244,10 @@ export function _encode_CertificateType(
                         _get_encoder_for_CertificateObject<CVCertificateAttributes>(
                             _encode_CVCertificateAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_CertificateType(value, elGetter);

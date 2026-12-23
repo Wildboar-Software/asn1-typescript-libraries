@@ -86,9 +86,9 @@ let _cached_encoder_for_CertData: $.ASN1Encoder<CertData> | null = null;
 export
 function _encode_CertData (value: CertData, elGetter: $.ASN1Encoder<CertData>): _Element {
     if (!_cached_encoder_for_CertData) { _cached_encoder_for_CertData = $._encode_choice<CertData>({
-    "certificateSet": $._encodeSetOf<Certificate>(() => _encode_Certificate, $.BER),
+    "certificateSet": $._encodeSetOf<Certificate>(() => _encode_Certificate, $.DER),
     "certURL": $._encodeIA5String,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_CertData(value, elGetter);
 }
 

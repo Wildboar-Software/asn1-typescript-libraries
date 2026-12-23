@@ -280,17 +280,17 @@ export
 function _encode_Trait (value: Trait, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_Trait) { _cached_encoder_for_Trait = function (value: Trait): _Element {
     const _components: _Element[] = [];
-    _components.push(/* REQUIRED   */ $._encodeObjectIdentifier(value.traitId, $.BER));
-    _components.push(/* REQUIRED   */ $._encodeObjectIdentifier(value.traitCategory, $.BER));
-    _components.push(/* REQUIRED   */ $._encodeObjectIdentifier(value.traitRegistry, $.BER));
+    _components.push(/* REQUIRED   */ $._encodeObjectIdentifier(value.traitId, $.DER));
+    _components.push(/* REQUIRED   */ $._encodeObjectIdentifier(value.traitCategory, $.DER));
+    _components.push(/* REQUIRED   */ $._encodeObjectIdentifier(value.traitRegistry, $.DER));
     if (value.description !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.description, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.description, $.DER));
     }
     if (value.descriptionURI !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeIA5String, $.BER)(value.descriptionURI, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeIA5String, $.DER)(value.descriptionURI, $.DER));
     }
-    _components.push(/* REQUIRED   */ $._encodeOctetString(value.traitValue, $.BER));
-    return $._encodeSequence(_components, $.BER);
+    _components.push(/* REQUIRED   */ $._encodeOctetString(value.traitValue, $.DER));
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_Trait(value, elGetter);
 }

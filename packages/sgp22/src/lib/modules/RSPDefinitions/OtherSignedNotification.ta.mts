@@ -203,12 +203,12 @@ function _encode_OtherSignedNotification (value: OtherSignedNotification, elGett
     if (!_cached_encoder_for_OtherSignedNotification) { _cached_encoder_for_OtherSignedNotification = function (value: OtherSignedNotification): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_NotificationMetadata(value.tbsOtherNotification, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccNotificationSignature, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.euiccCertificate, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.eumCertificate, $.BER)
+            /* REQUIRED   */ _encode_NotificationMetadata(value.tbsOtherNotification, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccNotificationSignature, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.euiccCertificate, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.eumCertificate, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_OtherSignedNotification(value, elGetter);
 }

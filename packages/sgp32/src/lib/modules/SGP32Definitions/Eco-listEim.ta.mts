@@ -130,7 +130,7 @@ export
 function _encode_Eco_listEim (value: Eco_listEim, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_Eco_listEim) { _cached_encoder_for_Eco_listEim = function (): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_Eco_listEim(value, elGetter);
 }

@@ -176,11 +176,11 @@ function _encode_EuiccPackageRequest (value: EuiccPackageRequest, elGetter: $.AS
     if (!_cached_encoder_for_EuiccPackageRequest) { _cached_encoder_for_EuiccPackageRequest = $._encode_implicit(_TagClass.context, 81, () => function (value: EuiccPackageRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_EuiccPackageSigned(value.euiccPackageSigned, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.eimSignature, $.BER)
+            /* REQUIRED   */ _encode_EuiccPackageSigned(value.euiccPackageSigned, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.eimSignature, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_EuiccPackageRequest(value, elGetter);
 }
 

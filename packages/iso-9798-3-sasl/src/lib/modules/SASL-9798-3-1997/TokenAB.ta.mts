@@ -263,13 +263,13 @@ function _encode_TokenAB (value: TokenAB, elGetter: $.ASN1Encoder<TokenAB>): _El
     if (!_cached_encoder_for_TokenAB) { _cached_encoder_for_TokenAB = function (value: TokenAB): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_RandomNumber(value.randomA, $.BER),
-            /* IF_ABSENT  */ ((value.entityB === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_GeneralNames, $.BER)(value.entityB, $.BER)),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_CertData, $.BER)(value.certA, $.BER),
-            /* IF_ABSENT  */ ((value.authID === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_GeneralNames, $.BER)(value.authID, $.BER)),
-            /* REQUIRED   */ _encode_SIGNATURE(value.signature, $.BER)
+            /* REQUIRED   */ _encode_RandomNumber(value.randomA, $.DER),
+            /* IF_ABSENT  */ ((value.entityB === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_GeneralNames, $.DER)(value.entityB, $.DER)),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_CertData, $.DER)(value.certA, $.DER),
+            /* IF_ABSENT  */ ((value.authID === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_GeneralNames, $.DER)(value.authID, $.DER)),
+            /* REQUIRED   */ _encode_SIGNATURE(value.signature, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TokenAB(value, elGetter);
 }

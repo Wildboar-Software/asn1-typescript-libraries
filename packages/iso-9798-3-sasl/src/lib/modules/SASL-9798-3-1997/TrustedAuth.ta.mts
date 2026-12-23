@@ -96,12 +96,12 @@ let _cached_encoder_for_TrustedAuth: $.ASN1Encoder<TrustedAuth> | null = null;
 export
 function _encode_TrustedAuth (value: TrustedAuth, elGetter: $.ASN1Encoder<TrustedAuth>): _Element {
     if (!_cached_encoder_for_TrustedAuth) { _cached_encoder_for_TrustedAuth = $._encode_choice<TrustedAuth>({
-    "authorityName": $._encode_implicit(_TagClass.context, 0, () => _encode_Name, $.BER),
-    "issuerNameHash": $._encode_implicit(_TagClass.context, 1, () => $._encodeOctetString, $.BER),
-    "issuerKeyHash": $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER),
-    "authorityCertificate": $._encode_implicit(_TagClass.context, 3, () => _encode_Certificate, $.BER),
-    "pkcs15KeyHash": $._encode_implicit(_TagClass.context, 4, () => $._encodeOctetString, $.BER),
-}, $.BER); }
+    "authorityName": $._encode_implicit(_TagClass.context, 0, () => _encode_Name, $.DER),
+    "issuerNameHash": $._encode_implicit(_TagClass.context, 1, () => $._encodeOctetString, $.DER),
+    "issuerKeyHash": $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER),
+    "authorityCertificate": $._encode_implicit(_TagClass.context, 3, () => _encode_Certificate, $.DER),
+    "pkcs15KeyHash": $._encode_implicit(_TagClass.context, 4, () => $._encodeOctetString, $.DER),
+}, $.DER); }
     return _cached_encoder_for_TrustedAuth(value, elGetter);
 }
 

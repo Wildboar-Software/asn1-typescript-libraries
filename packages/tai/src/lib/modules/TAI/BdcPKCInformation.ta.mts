@@ -69,7 +69,7 @@ function _encode_BdcPKCInformation (value: BdcPKCInformation, elGetter: $.ASN1En
     if (!_cached_encoder_for_BdcPKCInformation) { _cached_encoder_for_BdcPKCInformation = $._encode_choice<BdcPKCInformation>({
     "bdcPublicKeyCertificate": _encode_Certificate,
     "bpuCertificateReference": _encode_URI,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_BdcPKCInformation(value, elGetter);
 }
 

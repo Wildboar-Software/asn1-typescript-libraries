@@ -177,10 +177,10 @@ function _encode_RelianceLimits (value: RelianceLimits, elGetter: $.ASN1Encoder<
     if (!_cached_encoder_for_RelianceLimits) { _cached_encoder_for_RelianceLimits = function (value: RelianceLimits): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_MonetaryValue(value.perTransactionLimit, $.BER),
-            /* REQUIRED   */ _encode_MonetaryValue(value.perCertificateLimit, $.BER)
+            /* REQUIRED   */ _encode_MonetaryValue(value.perTransactionLimit, $.DER),
+            /* REQUIRED   */ _encode_MonetaryValue(value.perCertificateLimit, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_RelianceLimits(value, elGetter);
 }

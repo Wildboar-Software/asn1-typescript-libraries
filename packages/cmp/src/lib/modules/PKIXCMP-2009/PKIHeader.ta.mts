@@ -519,73 +519,73 @@ export function _encode_PKIHeader(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_PKIHeader_pvno(value.pvno, $.BER),
-            /* REQUIRED   */ _encode_GeneralName(value.sender, $.BER),
-            /* REQUIRED   */ _encode_GeneralName(value.recipient, $.BER),
+            /* REQUIRED   */ _encode_PKIHeader_pvno(value.pvno, $.DER),
+            /* REQUIRED   */ _encode_GeneralName(value.sender, $.DER),
+            /* REQUIRED   */ _encode_GeneralName(value.recipient, $.DER),
             /* IF_ABSENT  */ value.messageTime === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   0,
                   () => $._encodeGeneralizedTime,
-                  $.BER
-                )(value.messageTime, $.BER),
+                  $.DER
+                )(value.messageTime, $.DER),
             /* IF_ABSENT  */ value.protectionAlg === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   1,
                   () => _encode_AlgorithmIdentifier,
-                  $.BER
-                )(value.protectionAlg, $.BER),
+                  $.DER
+                )(value.protectionAlg, $.DER),
             /* IF_ABSENT  */ value.senderKID === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   2,
                   () => _encode_KeyIdentifier,
-                  $.BER
-                )(value.senderKID, $.BER),
+                  $.DER
+                )(value.senderKID, $.DER),
             /* IF_ABSENT  */ value.recipKID === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   3,
                   () => _encode_KeyIdentifier,
-                  $.BER
-                )(value.recipKID, $.BER),
+                  $.DER
+                )(value.recipKID, $.DER),
             /* IF_ABSENT  */ value.transactionID === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   4,
                   () => $._encodeOctetString,
-                  $.BER
-                )(value.transactionID, $.BER),
+                  $.DER
+                )(value.transactionID, $.DER),
             /* IF_ABSENT  */ value.senderNonce === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   5,
                   () => $._encodeOctetString,
-                  $.BER
-                )(value.senderNonce, $.BER),
+                  $.DER
+                )(value.senderNonce, $.DER),
             /* IF_ABSENT  */ value.recipNonce === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   6,
                   () => $._encodeOctetString,
-                  $.BER
-                )(value.recipNonce, $.BER),
+                  $.DER
+                )(value.recipNonce, $.DER),
             /* IF_ABSENT  */ value.freeText === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   7,
                   () => _encode_PKIFreeText,
-                  $.BER
-                )(value.freeText, $.BER),
+                  $.DER
+                )(value.freeText, $.DER),
             /* IF_ABSENT  */ value.generalInfo === undefined
               ? undefined
               : $._encode_explicit(
@@ -594,13 +594,13 @@ export function _encode_PKIHeader(
                   () =>
                     $._encodeSequenceOf<InfoTypeAndValue>(
                       () => _encode_InfoTypeAndValue,
-                      $.BER
+                      $.DER
                     ),
-                  $.BER
-                )(value.generalInfo, $.BER),
+                  $.DER
+                )(value.generalInfo, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

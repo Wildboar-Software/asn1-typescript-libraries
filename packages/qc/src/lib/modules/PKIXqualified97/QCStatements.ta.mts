@@ -60,7 +60,7 @@ export function _encode_QCStatements(
     if (!_cached_encoder_for_QCStatements) {
         _cached_encoder_for_QCStatements = $._encodeSequenceOf<QCStatement>(
             () => _encode_QCStatement,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_QCStatements(value, elGetter);

@@ -168,15 +168,15 @@ export function _encode_PBES2_params(
                     .concat([
                         /* REQUIRED   */ _encode_AlgorithmIdentifier(
                             value.keyDerivationFunc,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_AlgorithmIdentifier(
                             value.encryptionScheme,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

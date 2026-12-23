@@ -315,13 +315,13 @@ function _encode_SecurityAttributes (value: SecurityAttributes, elGetter: $.ASN1
     if (!_cached_encoder_for_SecurityAttributes) { _cached_encoder_for_SecurityAttributes = function (value: SecurityAttributes): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeOctetString(value.versionNumber, $.BER),
-            /* REQUIRED   */ $._encodeBoolean(value.nSI, $.BER),
-            /* REQUIRED   */ $._encodePrintableString(value.securityTM, $.BER),
-            /* REQUIRED   */ $._encodeIA5String(value.uriReference, $.BER),
-            /* REQUIRED   */ _encode_GLBExtensions(value.gLBExtensions, $.BER)
+            /* REQUIRED   */ $._encodeOctetString(value.versionNumber, $.DER),
+            /* REQUIRED   */ $._encodeBoolean(value.nSI, $.DER),
+            /* REQUIRED   */ $._encodePrintableString(value.securityTM, $.DER),
+            /* REQUIRED   */ $._encodeIA5String(value.uriReference, $.DER),
+            /* REQUIRED   */ _encode_GLBExtensions(value.gLBExtensions, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SecurityAttributes(value, elGetter);
 }

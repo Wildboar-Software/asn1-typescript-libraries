@@ -68,7 +68,7 @@ function _encode_EimConfigurationData_trustedPublicKeyDataTls (value: EimConfigu
     if (!_cached_encoder_for_EimConfigurationData_trustedPublicKeyDataTls) { _cached_encoder_for_EimConfigurationData_trustedPublicKeyDataTls = $._encode_choice<EimConfigurationData_trustedPublicKeyDataTls>({
     "trustedEimPkTls": _encode_SubjectPublicKeyInfo,
     "trustedCertificateTls": _encode_Certificate,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_EimConfigurationData_trustedPublicKeyDataTls(value, elGetter);
 }
 

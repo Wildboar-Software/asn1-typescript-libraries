@@ -153,9 +153,9 @@ function _encode_Psmo_delete (value: Psmo_delete, elGetter: $.ASN1Encoder<any>):
     if (!_cached_encoder_for_Psmo_delete) { _cached_encoder_for_Psmo_delete = function (value: Psmo_delete): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 26, () => _encode_Iccid, $.BER)(value.iccid, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 26, () => _encode_Iccid, $.DER)(value.iccid, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_Psmo_delete(value, elGetter);
 }

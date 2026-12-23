@@ -143,10 +143,10 @@ function _encode_GetRatResponse (value: GetRatResponse, elGetter: $.ASN1Encoder<
     if (!_cached_encoder_for_GetRatResponse) { _cached_encoder_for_GetRatResponse = $._encode_implicit(_TagClass.context, 67, () => function (value: GetRatResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_RulesAuthorisationTable(value.rat, $.BER)
+            /* REQUIRED   */ _encode_RulesAuthorisationTable(value.rat, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_GetRatResponse(value, elGetter);
 }
 

@@ -86,11 +86,11 @@ let _cached_encoder_for_Eco: $.ASN1Encoder<Eco> | null = null;
 export
 function _encode_Eco (value: Eco, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_Eco) { _cached_encoder_for_Eco = $._encode_choice<Eco>({
-    "addEim": $._encode_implicit(_TagClass.context, 8, () => _encode_EimConfigurationData, $.BER),
-    "deleteEim": $._encode_implicit(_TagClass.context, 9, () => _encode_Eco_deleteEim, $.BER),
-    "updateEim": $._encode_implicit(_TagClass.context, 10, () => _encode_EimConfigurationData, $.BER),
-    "listEim": $._encode_implicit(_TagClass.context, 11, () => _encode_Eco_listEim, $.BER),
-}, $.BER); }
+    "addEim": $._encode_implicit(_TagClass.context, 8, () => _encode_EimConfigurationData, $.DER),
+    "deleteEim": $._encode_implicit(_TagClass.context, 9, () => _encode_Eco_deleteEim, $.DER),
+    "updateEim": $._encode_implicit(_TagClass.context, 10, () => _encode_EimConfigurationData, $.DER),
+    "listEim": $._encode_implicit(_TagClass.context, 11, () => _encode_Eco_listEim, $.DER),
+}, $.DER); }
     return _cached_encoder_for_Eco(value, elGetter);
 }
 

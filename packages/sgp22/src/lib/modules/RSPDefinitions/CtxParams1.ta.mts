@@ -56,7 +56,7 @@ export
 function _encode_CtxParams1 (value: CtxParams1, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_CtxParams1) { _cached_encoder_for_CtxParams1 = $._encode_choice<CtxParams1>({
     "ctxParamsForCommonAuthentication": _encode_CtxParamsForCommonAuthentication,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_CtxParams1(value, elGetter);
 }
 

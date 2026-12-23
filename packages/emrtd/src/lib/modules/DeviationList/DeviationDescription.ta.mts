@@ -196,12 +196,12 @@ function _encode_DeviationDescription (value: DeviationDescription, elGetter: $.
     if (!_cached_encoder_for_DeviationDescription) { _cached_encoder_for_DeviationDescription = function (value: DeviationDescription, elGetter: $.ASN1Encoder<DeviationDescription>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.description === undefined) ? undefined : $._encodePrintableString(value.description, $.BER)),
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.deviationType, $.BER),
-            /* IF_ABSENT  */ ((value.parameters === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodeAny, $.BER)(value.parameters, $.BER)),
-            /* IF_ABSENT  */ ((value.nationalUse === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeAny, $.BER)(value.nationalUse, $.BER))
+            /* IF_ABSENT  */ ((value.description === undefined) ? undefined : $._encodePrintableString(value.description, $.DER)),
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.deviationType, $.DER),
+            /* IF_ABSENT  */ ((value.parameters === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodeAny, $.DER)(value.parameters, $.DER)),
+            /* IF_ABSENT  */ ((value.nationalUse === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeAny, $.DER)(value.nationalUse, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DeviationDescription(value, elGetter);
 }

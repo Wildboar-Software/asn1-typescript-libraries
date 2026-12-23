@@ -237,26 +237,26 @@ export function _encode_CertifiedKeyPair(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_CertOrEncCert(value.certOrEncCert, $.BER),
+            /* REQUIRED   */ _encode_CertOrEncCert(value.certOrEncCert, $.DER),
             /* IF_ABSENT  */ value.privateKey === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   0,
                   () => _encode_EncryptedValue,
-                  $.BER
-                )(value.privateKey, $.BER),
+                  $.DER
+                )(value.privateKey, $.DER),
             /* IF_ABSENT  */ value.publicationInfo === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   1,
                   () => _encode_PKIPublicationInfo,
-                  $.BER
-                )(value.publicationInfo, $.BER),
+                  $.DER
+                )(value.publicationInfo, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

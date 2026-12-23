@@ -170,10 +170,10 @@ function _encode_AuthenticateClientOkDSEsipa (value: AuthenticateClientOkDSEsipa
     if (!_cached_encoder_for_AuthenticateClientOkDSEsipa) { _cached_encoder_for_AuthenticateClientOkDSEsipa = function (value: AuthenticateClientOkDSEsipa): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* IF_ABSENT  */ ((value.profileDownloadTrigger === undefined) ? undefined : $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerRequest, $.BER)(value.profileDownloadTrigger, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* IF_ABSENT  */ ((value.profileDownloadTrigger === undefined) ? undefined : $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerRequest, $.DER)(value.profileDownloadTrigger, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_AuthenticateClientOkDSEsipa(value, elGetter);
 }

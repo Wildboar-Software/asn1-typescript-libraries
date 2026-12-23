@@ -202,13 +202,13 @@ export function _encode_RevDetails(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_CertTemplate(value.certDetails, $.BER),
+            /* REQUIRED   */ _encode_CertTemplate(value.certDetails, $.DER),
             /* IF_ABSENT  */ value.crlEntryDetails === undefined
               ? undefined
-              : _encode_Extensions(value.crlEntryDetails, $.BER),
+              : _encode_Extensions(value.crlEntryDetails, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

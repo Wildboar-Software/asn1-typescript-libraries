@@ -246,12 +246,12 @@ function _encode_TokenBA2 (value: TokenBA2, elGetter: $.ASN1Encoder<TokenBA2>): 
     if (!_cached_encoder_for_TokenBA2) { _cached_encoder_for_TokenBA2 = function (value: TokenBA2): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_RandomNumber(value.randomC, $.BER),
-            /* IF_ABSENT  */ ((value.entityA === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_GeneralNames, $.BER)(value.entityA, $.BER)),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_CertData, $.BER)(value.certB, $.BER),
-            /* REQUIRED   */ _encode_SIGNATURE(value.signature, $.BER)
+            /* REQUIRED   */ _encode_RandomNumber(value.randomC, $.DER),
+            /* IF_ABSENT  */ ((value.entityA === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_GeneralNames, $.DER)(value.entityA, $.DER)),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_CertData, $.DER)(value.certB, $.DER),
+            /* REQUIRED   */ _encode_SIGNATURE(value.signature, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TokenBA2(value, elGetter);
 }

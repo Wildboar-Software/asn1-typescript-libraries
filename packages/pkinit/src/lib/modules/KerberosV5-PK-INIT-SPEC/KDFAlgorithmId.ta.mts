@@ -155,10 +155,10 @@ function _encode_KDFAlgorithmId (value: KDFAlgorithmId, elGetter: $.ASN1Encoder<
     if (!_cached_encoder_for_KDFAlgorithmId) { _cached_encoder_for_KDFAlgorithmId = function (value: KDFAlgorithmId): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeObjectIdentifier, $.BER)(value.kdf_id, $.BER)
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeObjectIdentifier, $.DER)(value.kdf_id, $.DER)
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_KDFAlgorithmId(value, elGetter);
 }

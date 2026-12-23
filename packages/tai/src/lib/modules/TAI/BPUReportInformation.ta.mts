@@ -69,7 +69,7 @@ function _encode_BPUReportInformation (value: BPUReportInformation, elGetter: $.
     if (!_cached_encoder_for_BPUReportInformation) { _cached_encoder_for_BPUReportInformation = $._encode_choice<BPUReportInformation>({
     "bpuReport": _encode_BPUReport,
     "bpuReportReferrer": _encode_URI,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_BPUReportInformation(value, elGetter);
 }
 

@@ -403,43 +403,43 @@ export function _encode_TBSAttributeCertificate(value: TBSAttributeCertificate):
     const components: _Element[] = [
         /* REQUIRED   */ _encode_AttCertVersion(
             value.version,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_Holder(
             value.holder,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_AttCertIssuer(
             value.issuer,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_AlgorithmIdentifier(
             value.signature,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_CertificateSerialNumber(
             value.serialNumber,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_AttCertValidityPeriod(
             value.attrCertValidityPeriod,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ $._encodeSequenceOf<Attribute>(
             () => _encode_Attribute,
-            $.BER
-        )(value.attributes, $.BER),
+            $.DER
+        )(value.attributes, $.DER),
     ];
     if (value.issuerUniqueID) {
-        components.push(_encode_UniqueIdentifier(value.issuerUniqueID, $.BER));
+        components.push(_encode_UniqueIdentifier(value.issuerUniqueID, $.DER));
     }
     for (const extension of value._unrecognizedExtensionsList ?? []) {
         components.push(extension);
     }
     if (value.extensions?.length) {
-        components.push(_encode_Extensions(value.extensions, $.BER));
+        components.push(_encode_Extensions(value.extensions, $.DER));
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

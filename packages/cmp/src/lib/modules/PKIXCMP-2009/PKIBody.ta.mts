@@ -345,166 +345,166 @@ export function _encode_PKIBody(
           _TagClass.context,
           0,
           () => _encode_CertReqMessages,
-          $.BER
+          $.DER
         ),
         ip: $._encode_implicit(
           _TagClass.context,
           1,
           () => _encode_CertRepMessage,
-          $.BER
+          $.DER
         ),
         cr: $._encode_implicit(
           _TagClass.context,
           2,
           () => _encode_CertReqMessages,
-          $.BER
+          $.DER
         ),
         cp: $._encode_implicit(
           _TagClass.context,
           3,
           () => _encode_CertRepMessage,
-          $.BER
+          $.DER
         ),
         p10cr: $._encode_implicit(
           _TagClass.context,
           4,
           () => _encode_CertificationRequest,
-          $.BER
+          $.DER
         ),
         popdecc: $._encode_implicit(
           _TagClass.context,
           5,
           () => _encode_POPODecKeyChallContent,
-          $.BER
+          $.DER
         ),
         popdecr: $._encode_implicit(
           _TagClass.context,
           6,
           () => _encode_POPODecKeyRespContent,
-          $.BER
+          $.DER
         ),
         kur: $._encode_implicit(
           _TagClass.context,
           7,
           () => _encode_CertReqMessages,
-          $.BER
+          $.DER
         ),
         kup: $._encode_implicit(
           _TagClass.context,
           8,
           () => _encode_CertRepMessage,
-          $.BER
+          $.DER
         ),
         krr: $._encode_implicit(
           _TagClass.context,
           9,
           () => _encode_CertReqMessages,
-          $.BER
+          $.DER
         ),
         krp: $._encode_implicit(
           _TagClass.context,
           10,
           () => _encode_KeyRecRepContent,
-          $.BER
+          $.DER
         ),
         rr: $._encode_implicit(
           _TagClass.context,
           11,
           () => _encode_RevReqContent,
-          $.BER
+          $.DER
         ),
         rp: $._encode_implicit(
           _TagClass.context,
           12,
           () => _encode_RevRepContent,
-          $.BER
+          $.DER
         ),
         ccr: $._encode_implicit(
           _TagClass.context,
           13,
           () => _encode_CertReqMessages,
-          $.BER
+          $.DER
         ),
         ccp: $._encode_implicit(
           _TagClass.context,
           14,
           () => _encode_CertRepMessage,
-          $.BER
+          $.DER
         ),
         ckuann: $._encode_implicit(
           _TagClass.context,
           15,
           () => _encode_CAKeyUpdAnnContent,
-          $.BER
+          $.DER
         ),
         cann: $._encode_explicit(
           _TagClass.context,
           16,
           () => _encode_CertAnnContent,
-          $.BER
+          $.DER
         ),
         rann: $._encode_implicit(
           _TagClass.context,
           17,
           () => _encode_RevAnnContent,
-          $.BER
+          $.DER
         ),
         crlann: $._encode_implicit(
           _TagClass.context,
           18,
           () => _encode_CRLAnnContent,
-          $.BER
+          $.DER
         ),
         pkiconf: $._encode_implicit(
           _TagClass.context,
           19,
           () => _encode_PKIConfirmContent,
-          $.BER
+          $.DER
         ),
         nested: $._encode_implicit(
           _TagClass.context,
           20,
           () => _encode_NestedMessageContent,
-          $.BER
+          $.DER
         ),
         genm: $._encode_implicit(
           _TagClass.context,
           21,
           () => _encode_GenMsgContent,
-          $.BER
+          $.DER
         ),
         genp: $._encode_implicit(
           _TagClass.context,
           22,
           () => _encode_GenRepContent,
-          $.BER
+          $.DER
         ),
         error: $._encode_implicit(
           _TagClass.context,
           23,
           () => _encode_ErrorMsgContent,
-          $.BER
+          $.DER
         ),
         certConf: $._encode_implicit(
           _TagClass.context,
           24,
           () => _encode_CertConfirmContent,
-          $.BER
+          $.DER
         ),
         pollReq: $._encode_implicit(
           _TagClass.context,
           25,
           () => _encode_PollReqContent,
-          $.BER
+          $.DER
         ),
         pollRep: $._encode_implicit(
           _TagClass.context,
           26,
           () => _encode_PollRepContent,
-          $.BER
+          $.DER
         ),
       },
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_PKIBody(value, elGetter);

@@ -70,7 +70,7 @@ export
 function _encode_BiometricTemplateInfo (value: BiometricTemplateInfo, elGetter: $.ASN1Encoder<BiometricTemplateInfo>): _Element {
     if (!_cached_encoder_for_BiometricTemplateInfo) { _cached_encoder_for_BiometricTemplateInfo = $._encode_choice<BiometricTemplateInfo>({
     "biometricTemplateInfo19785": _encode_BiometricInformationTemplate,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_BiometricTemplateInfo(value, elGetter);
 }
 

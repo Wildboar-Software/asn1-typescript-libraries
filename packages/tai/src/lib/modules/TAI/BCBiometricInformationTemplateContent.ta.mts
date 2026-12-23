@@ -209,12 +209,12 @@ function _encode_BCBiometricInformationTemplateContent (value: BCBiometricInform
     if (!_cached_encoder_for_BCBiometricInformationTemplateContent) { _cached_encoder_for_BCBiometricInformationTemplateContent = function (value: BCBiometricInformationTemplateContent): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_BiometricTemplateVersion(value.biometricTemplateVersion, $.BER),
-            /* REQUIRED   */ _encode_BiometricTemplateInfo(value.biometricTemplateInfo, $.BER),
-            /* IF_ABSENT  */ ((value.issuerDigitalSignatureAlgorithm === undefined) ? undefined : _encode_AlgorithmIdentifier(value.issuerDigitalSignatureAlgorithm, $.BER)),
-            /* IF_ABSENT  */ ((value.bioTempIssuer === undefined) ? undefined : _encode_BioTempIssuer(value.bioTempIssuer, $.BER))
+            /* REQUIRED   */ _encode_BiometricTemplateVersion(value.biometricTemplateVersion, $.DER),
+            /* REQUIRED   */ _encode_BiometricTemplateInfo(value.biometricTemplateInfo, $.DER),
+            /* IF_ABSENT  */ ((value.issuerDigitalSignatureAlgorithm === undefined) ? undefined : _encode_AlgorithmIdentifier(value.issuerDigitalSignatureAlgorithm, $.DER)),
+            /* IF_ABSENT  */ ((value.bioTempIssuer === undefined) ? undefined : _encode_BioTempIssuer(value.bioTempIssuer, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_BCBiometricInformationTemplateContent(value, elGetter);
 }

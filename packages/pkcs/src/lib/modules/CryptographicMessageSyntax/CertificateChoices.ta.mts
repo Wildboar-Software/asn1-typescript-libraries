@@ -93,16 +93,16 @@ export function _encode_CertificateChoices(
                     _TagClass.context,
                     0,
                     () => _encode_ExtendedCertificate,
-                    $.BER
+                    $.DER
                 ),
                 attrCert: $._encode_implicit(
                     _TagClass.context,
                     1,
                     () => _encode_AttributeCertificate,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_CertificateChoices(value, elGetter);

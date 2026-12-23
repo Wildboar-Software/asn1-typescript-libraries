@@ -169,7 +169,7 @@ export function _encode_CommonAuthenticationObjectAttributes(
                         [
                             /* REQUIRED   */ _encode_Identifier(
                                 value.authId,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -177,7 +177,7 @@ export function _encode_CommonAuthenticationObjectAttributes(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

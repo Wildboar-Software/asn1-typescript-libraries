@@ -184,15 +184,15 @@ export function _encode_ObjectIdData(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.objectId,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_ObjectIdName(
                             value.objectIdName,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

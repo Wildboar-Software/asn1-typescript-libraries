@@ -77,7 +77,7 @@ let _cached_encoder_for_SecurityInfos: $.ASN1Encoder<SecurityInfos> | null = nul
  */
 export
 function _encode_SecurityInfos (value: SecurityInfos, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_SecurityInfos) { _cached_encoder_for_SecurityInfos = $._encodeSetOf<SecurityInfo>(() => _encode_SecurityInfo, $.BER); }
+    if (!_cached_encoder_for_SecurityInfos) { _cached_encoder_for_SecurityInfos = $._encodeSetOf<SecurityInfo>(() => _encode_SecurityInfo, $.DER); }
     return _cached_encoder_for_SecurityInfos(value, elGetter);
 }
 

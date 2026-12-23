@@ -188,11 +188,11 @@ function _encode_SmdpSigned2 (value: SmdpSigned2, elGetter: $.ASN1Encoder<any>):
     if (!_cached_encoder_for_SmdpSigned2) { _cached_encoder_for_SmdpSigned2 = function (value: SmdpSigned2): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encodeBoolean(value.ccRequiredFlag, $.BER),
-            /* IF_ABSENT  */ ((value.bppEuiccOtpk === undefined) ? undefined : $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.BER)(value.bppEuiccOtpk, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encodeBoolean(value.ccRequiredFlag, $.DER),
+            /* IF_ABSENT  */ ((value.bppEuiccOtpk === undefined) ? undefined : $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.DER)(value.bppEuiccOtpk, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SmdpSigned2(value, elGetter);
 }

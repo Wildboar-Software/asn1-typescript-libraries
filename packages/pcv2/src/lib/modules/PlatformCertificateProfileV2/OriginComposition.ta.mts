@@ -183,11 +183,11 @@ export
 function _encode_OriginComposition (value: OriginComposition, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_OriginComposition) { _cached_encoder_for_OriginComposition = function (value: OriginComposition): _Element {
     const _components: _Element[] = [];
-    _components.push(/* REQUIRED   */ _encode_EntityGeoLocation(value.location, $.BER));
+    _components.push(/* REQUIRED   */ _encode_EntityGeoLocation(value.location, $.DER));
     if (value.hasComponents !== undefined && !$.deepEq(value.hasComponents, OriginComposition._default_value_for_hasComponents)) {
-        _components.push(/* IF_DEFAULT */ $._encode_explicit(_TagClass.context, 0, () => $._encodeBoolean, $.BER)(value.hasComponents, $.BER));
+        _components.push(/* IF_DEFAULT */ $._encode_explicit(_TagClass.context, 0, () => $._encodeBoolean, $.DER)(value.hasComponents, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_OriginComposition(value, elGetter);
 }

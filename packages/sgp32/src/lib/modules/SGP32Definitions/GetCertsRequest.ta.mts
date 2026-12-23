@@ -145,10 +145,10 @@ function _encode_GetCertsRequest (value: GetCertsRequest, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_GetCertsRequest) { _cached_encoder_for_GetCertsRequest = $._encode_implicit(_TagClass.context, 86, () => function (value: GetCertsRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.euiccCiPKId === undefined) ? undefined : _encode_SubjectKeyIdentifier(value.euiccCiPKId, $.BER))
+            /* IF_ABSENT  */ ((value.euiccCiPKId === undefined) ? undefined : _encode_SubjectKeyIdentifier(value.euiccCiPKId, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_GetCertsRequest(value, elGetter);
 }
 

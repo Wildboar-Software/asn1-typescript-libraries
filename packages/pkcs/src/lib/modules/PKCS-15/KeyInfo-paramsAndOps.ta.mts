@@ -162,17 +162,17 @@ export function _get_encoder_for_KeyInfo_paramsAndOps<
                 .concat([
                     /* REQUIRED   */ _encode_ParameterType(
                         value.parameters,
-                        $.BER
+                        $.DER
                     ),
                     /* IF_ABSENT  */ value.supportedOperations === undefined
                         ? undefined
                         : _encode_OperationsType(
                               value.supportedOperations,
-                              $.BER
+                              $.DER
                           ),
                 ])
                 .filter((c: _Element | undefined): c is _Element => !!c),
-            $.BER
+            $.DER
         );
     };
 }

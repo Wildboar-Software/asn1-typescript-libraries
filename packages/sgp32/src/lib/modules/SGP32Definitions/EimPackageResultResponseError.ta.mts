@@ -163,10 +163,10 @@ function _encode_EimPackageResultResponseError (value: EimPackageResultResponseE
     if (!_cached_encoder_for_EimPackageResultResponseError) { _cached_encoder_for_EimPackageResultResponseError = function (value: EimPackageResultResponseError): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER)),
-            /* REQUIRED   */ _encode_EimPackageResultErrorCode(value.eimPackageResultErrorCode, $.BER)
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER)),
+            /* REQUIRED   */ _encode_EimPackageResultErrorCode(value.eimPackageResultErrorCode, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EimPackageResultResponseError(value, elGetter);
 }

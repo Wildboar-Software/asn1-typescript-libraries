@@ -270,14 +270,14 @@ export function _get_encoder_for_SIGNEDDATA<EncapsulatedContentInfo>(
         return $._encodeSequence(
             ([] as (_Element | undefined)[])
                 .concat([
-                    /* REQUIRED   */ _encode_CMSVersion(value.version, $.BER),
+                    /* REQUIRED   */ _encode_CMSVersion(value.version, $.DER),
                     /* REQUIRED   */ $._encodeSetOf<DigestAlgorithmIdentifier>(
                         () => _encode_DigestAlgorithmIdentifier,
-                        $.BER
-                    )(value.digestAlgorithms, $.BER),
+                        $.DER
+                    )(value.digestAlgorithms, $.DER),
                     /* REQUIRED   */ _encode_EncapsulatedContentInfo(
                         value.encapContentInfo,
-                        $.BER
+                        $.DER
                     ),
                     /* IF_ABSENT  */ value.certificates === undefined
                         ? undefined
@@ -285,23 +285,23 @@ export function _get_encoder_for_SIGNEDDATA<EncapsulatedContentInfo>(
                               _TagClass.context,
                               0,
                               () => _encode_CertificateSet,
-                              $.BER
-                          )(value.certificates, $.BER),
+                              $.DER
+                          )(value.certificates, $.DER),
                     /* IF_ABSENT  */ value.crls === undefined
                         ? undefined
                         : $._encode_implicit(
                               _TagClass.context,
                               1,
                               () => _encode_RevocationInfoChoices,
-                              $.BER
-                          )(value.crls, $.BER),
+                              $.DER
+                          )(value.crls, $.DER),
                     /* REQUIRED   */ _encode_SignerInfos(
                         value.signerInfos,
-                        $.BER
+                        $.DER
                     ),
                 ])
                 .filter((c: _Element | undefined): c is _Element => !!c),
-            $.BER
+            $.DER
         );
     };
 }

@@ -68,7 +68,7 @@ export function _encode_RevReqContent(
   if (!_cached_encoder_for_RevReqContent) {
     _cached_encoder_for_RevReqContent = $._encodeSequenceOf<RevDetails>(
       () => _encode_RevDetails,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_RevReqContent(value, elGetter);

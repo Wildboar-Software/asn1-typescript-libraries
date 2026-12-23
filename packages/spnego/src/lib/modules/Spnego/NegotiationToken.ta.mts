@@ -54,9 +54,9 @@ let _cached_encoder_for_NegotiationToken: $.ASN1Encoder<NegotiationToken> | null
 export
 function _encode_NegotiationToken (value: NegotiationToken, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_NegotiationToken) { _cached_encoder_for_NegotiationToken = $._encode_choice<NegotiationToken>({
-    "negTokenInit": $._encode_explicit(_TagClass.context, 0, () => _encode_NegTokenInit, $.BER),
-    "negTokenTarg": $._encode_explicit(_TagClass.context, 1, () => _encode_NegTokenTarg, $.BER),
-}, $.BER); }
+    "negTokenInit": $._encode_explicit(_TagClass.context, 0, () => _encode_NegTokenInit, $.DER),
+    "negTokenTarg": $._encode_explicit(_TagClass.context, 1, () => _encode_NegTokenTarg, $.DER),
+}, $.DER); }
     return _cached_encoder_for_NegotiationToken(value, elGetter);
 }
 

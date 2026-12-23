@@ -190,12 +190,12 @@ function _encode_ReplaceSessionKeysRequest (value: ReplaceSessionKeysRequest, el
     if (!_cached_encoder_for_ReplaceSessionKeysRequest) { _cached_encoder_for_ReplaceSessionKeysRequest = $._encode_implicit(_TagClass.context, 38, () => function (value: ReplaceSessionKeysRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeOctetString(value.initialMacChainingValue, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.ppkEnc, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.ppkCmac, $.BER)
+            /* REQUIRED   */ $._encodeOctetString(value.initialMacChainingValue, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.ppkEnc, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.ppkCmac, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ReplaceSessionKeysRequest(value, elGetter);
 }
 

@@ -56,7 +56,7 @@ export function _encode_OtherPrimeInfos(
     if (!_cached_encoder_for_OtherPrimeInfos) {
         _cached_encoder_for_OtherPrimeInfos = $._encodeSequenceOf<OtherPrimeInfo>(
             () => _encode_OtherPrimeInfo,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_OtherPrimeInfos(value, elGetter);

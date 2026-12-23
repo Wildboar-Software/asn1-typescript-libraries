@@ -100,9 +100,9 @@ export function _get_encoder_for_PathOrObjects<ObjectType>(
                 () =>
                     $._encodeSequenceOf<ObjectType>(
                         () => _encode_ObjectType,
-                        $.BER
+                        $.DER
                     ),
-                $.BER
+                $.DER
             ),
             indirect_protected: $._encode_explicit(
                 _TagClass.context,
@@ -114,11 +114,11 @@ export function _get_encoder_for_PathOrObjects<ObjectType>(
                         _get_encoder_for_EnvelopedData<ObjectType[]>(
                             $._encodeSequenceOf<ObjectType>(
                                 () => _encode_ObjectType,
-                                $.BER
+                                $.DER
                             )
                         )
                     ),
-                $.BER
+                $.DER
             ),
             direct_protected: $._encode_implicit(
                 _TagClass.context,
@@ -127,13 +127,13 @@ export function _get_encoder_for_PathOrObjects<ObjectType>(
                     _get_encoder_for_EnvelopedData<ObjectType[]>(
                         $._encodeSequenceOf<ObjectType>(
                             () => _encode_ObjectType,
-                            $.BER
+                            $.DER
                         )
                     ),
-                $.BER
+                $.DER
             ),
         },
-        $.BER
+        $.DER
     );
 }
 

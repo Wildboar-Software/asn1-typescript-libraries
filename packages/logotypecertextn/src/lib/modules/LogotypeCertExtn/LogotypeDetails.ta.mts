@@ -202,11 +202,11 @@ function _encode_LogotypeDetails (value: LogotypeDetails, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_LogotypeDetails) { _cached_encoder_for_LogotypeDetails = function (value: LogotypeDetails): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeIA5String(value.mediaType, $.BER),
-            /* REQUIRED   */ $._encodeSequenceOf<HashAlgAndValue>(() => _encode_HashAlgAndValue, $.BER)(value.logotypeHash, $.BER),
-            /* REQUIRED   */ $._encodeSequenceOf<IA5String>(() => $._encodeIA5String, $.BER)(value.logotypeURI, $.BER)
+            /* REQUIRED   */ $._encodeIA5String(value.mediaType, $.DER),
+            /* REQUIRED   */ $._encodeSequenceOf<HashAlgAndValue>(() => _encode_HashAlgAndValue, $.DER)(value.logotypeHash, $.DER),
+            /* REQUIRED   */ $._encodeSequenceOf<IA5String>(() => $._encodeIA5String, $.DER)(value.logotypeURI, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeDetails(value, elGetter);
 }

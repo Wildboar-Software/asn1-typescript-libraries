@@ -96,7 +96,7 @@ export function _encode_SecurityCondition(
                     _TagClass.context,
                     0,
                     () => _encode_SecurityCondition,
-                    $.BER
+                    $.DER
                 ),
                 and: $._encode_implicit(
                     _TagClass.context,
@@ -104,9 +104,9 @@ export function _encode_SecurityCondition(
                     () =>
                         $._encodeSequenceOf<SecurityCondition>(
                             () => _encode_SecurityCondition,
-                            $.BER
+                            $.DER
                         ),
-                    $.BER
+                    $.DER
                 ),
                 or: $._encode_implicit(
                     _TagClass.context,
@@ -114,12 +114,12 @@ export function _encode_SecurityCondition(
                     () =>
                         $._encodeSequenceOf<SecurityCondition>(
                             () => _encode_SecurityCondition,
-                            $.BER
+                            $.DER
                         ),
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_SecurityCondition(value, elGetter);

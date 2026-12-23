@@ -274,15 +274,15 @@ function _encode_PKAuthenticator (value: PKAuthenticator, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_PKAuthenticator) { _cached_encoder_for_PKAuthenticator = function (value: PKAuthenticator): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.BER)(value.cusec, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_KerberosTime, $.BER)(value.ctime, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => $._encodeInteger, $.BER)(value.nonce, $.BER),
-            /* IF_ABSENT  */ ((value.paChecksum === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.BER)(value.paChecksum, $.BER)),
-            /* IF_ABSENT  */ ((value.freshnessToken === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeOctetString, $.BER)(value.freshnessToken, $.BER)),
-            /* IF_ABSENT  */ ((value.paChecksum2 === undefined) ? undefined : $._encode_explicit(_TagClass.context, 5, () => _encode_PAChecksum2, $.BER)(value.paChecksum2, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.DER)(value.cusec, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_KerberosTime, $.DER)(value.ctime, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => $._encodeInteger, $.DER)(value.nonce, $.DER),
+            /* IF_ABSENT  */ ((value.paChecksum === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.DER)(value.paChecksum, $.DER)),
+            /* IF_ABSENT  */ ((value.freshnessToken === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeOctetString, $.DER)(value.freshnessToken, $.DER)),
+            /* IF_ABSENT  */ ((value.paChecksum2 === undefined) ? undefined : $._encode_explicit(_TagClass.context, 5, () => _encode_PAChecksum2, $.DER)(value.paChecksum2, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PKAuthenticator(value, elGetter);
 }

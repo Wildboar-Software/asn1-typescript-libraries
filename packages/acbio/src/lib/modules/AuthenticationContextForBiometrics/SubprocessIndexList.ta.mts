@@ -65,7 +65,7 @@ export function _encode_SubprocessIndexList(
     if (!_cached_encoder_for_SubprocessIndexList) {
         _cached_encoder_for_SubprocessIndexList = $._encodeSequenceOf<SubprocessIndex>(
             () => _encode_SubprocessIndex,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_SubprocessIndexList(value, elGetter);

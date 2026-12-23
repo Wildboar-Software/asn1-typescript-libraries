@@ -174,11 +174,11 @@ function _encode_ProvideEimPackageResult (value: ProvideEimPackageResult, elGett
     if (!_cached_encoder_for_ProvideEimPackageResult) { _cached_encoder_for_ProvideEimPackageResult = $._encode_implicit(_TagClass.context, 80, () => function (value: ProvideEimPackageResult): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.eidValue === undefined) ? undefined : $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.BER)(value.eidValue, $.BER)),
-            /* REQUIRED   */ _encode_EimPackageResult(value.eimPackageResult, $.BER)
+            /* IF_ABSENT  */ ((value.eidValue === undefined) ? undefined : $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.DER)(value.eidValue, $.DER)),
+            /* REQUIRED   */ _encode_EimPackageResult(value.eimPackageResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ProvideEimPackageResult(value, elGetter);
 }
 

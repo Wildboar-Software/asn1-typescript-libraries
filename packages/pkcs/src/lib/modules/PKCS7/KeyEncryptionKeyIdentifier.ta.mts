@@ -202,20 +202,20 @@ export function _encode_KeyEncryptionKeyIdentifier(
                     .concat([
                         /* REQUIRED   */ $._encodeOctetString(
                             value.keyIdentifier,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.date === undefined
                             ? undefined
-                            : $._encodeGeneralizedTime(value.date, $.BER),
+                            : $._encodeGeneralizedTime(value.date, $.DER),
                         /* IF_ABSENT  */ value.otherKeyAttribute === undefined
                             ? undefined
                             : _encode_OtherKeyAttribute(
                                   value.otherKeyAttribute,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

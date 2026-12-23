@@ -153,9 +153,9 @@ function _encode_ConnectivityParameters (value: ConnectivityParameters, elGetter
     if (!_cached_encoder_for_ConnectivityParameters) { _cached_encoder_for_ConnectivityParameters = function (value: ConnectivityParameters): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.httpParams === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeOctetString, $.BER)(value.httpParams, $.BER))
+            /* IF_ABSENT  */ ((value.httpParams === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeOctetString, $.DER)(value.httpParams, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ConnectivityParameters(value, elGetter);
 }

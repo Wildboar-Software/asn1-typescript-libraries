@@ -234,12 +234,12 @@ function _encode_GLBExtensions (value: GLBExtensions, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_GLBExtensions) { _cached_encoder_for_GLBExtensions = function (value: GLBExtensions): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_KeyQuality, $.BER)(value.keyQuality, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_CryptoProcessQuality, $.BER)(value.cryptoProcessQuality, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => _encode_CertificateClass, $.BER)(value.certificateClass, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => _encode_EnterpriseId, $.BER)(value.enterpriseId, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_KeyQuality, $.DER)(value.keyQuality, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_CryptoProcessQuality, $.DER)(value.cryptoProcessQuality, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => _encode_CertificateClass, $.DER)(value.certificateClass, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => _encode_EnterpriseId, $.DER)(value.enterpriseId, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_GLBExtensions(value, elGetter);
 }

@@ -164,14 +164,14 @@ export function _encode_KeyManagementInfo_Item(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Identifier(value.keyId, $.BER),
+                        /* REQUIRED   */ _encode_Identifier(value.keyId, $.DER),
                         /* REQUIRED   */ _encode_KeyManagementInfo_Item_keyInfo(
                             value.keyInfo,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

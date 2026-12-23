@@ -171,11 +171,11 @@ function _encode_ProfileRollbackResponse (value: ProfileRollbackResponse, elGett
     if (!_cached_encoder_for_ProfileRollbackResponse) { _cached_encoder_for_ProfileRollbackResponse = $._encode_implicit(_TagClass.context, 88, () => function (value: ProfileRollbackResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_ProfileRollbackResponse_cmdResult(value.cmdResult, $.BER),
-            /* IF_ABSENT  */ ((value.eUICCPackageResult === undefined) ? undefined : $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.BER)(value.eUICCPackageResult, $.BER))
+            /* REQUIRED   */ _encode_ProfileRollbackResponse_cmdResult(value.cmdResult, $.DER),
+            /* IF_ABSENT  */ ((value.eUICCPackageResult === undefined) ? undefined : $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.DER)(value.eUICCPackageResult, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ProfileRollbackResponse(value, elGetter);
 }
 

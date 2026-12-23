@@ -320,18 +320,18 @@ export function _encode_SignedAndEnvelopedData(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ $._encodeSetOf<KeyTransportRecipientInfo>(
                             () => _encode_KeyTransportRecipientInfo,
-                            $.BER
-                        )(value.recipientInfos, $.BER),
+                            $.DER
+                        )(value.recipientInfos, $.DER),
                         /* REQUIRED   */ _encode_DigestAlgorithmIdentifiers(
                             value.digestAlgorithms,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_EncryptedContentInfo(
                             value.encryptedContentInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.certificates === undefined
                             ? undefined
@@ -339,23 +339,23 @@ export function _encode_SignedAndEnvelopedData(
                                   _TagClass.context,
                                   0,
                                   () => _encode_CertificateSet,
-                                  $.BER
-                              )(value.certificates, $.BER),
+                                  $.DER
+                              )(value.certificates, $.DER),
                         /* IF_ABSENT  */ value.crls === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   1,
                                   () => _encode_CertificateRevocationLists,
-                                  $.BER
-                              )(value.crls, $.BER),
+                                  $.DER
+                              )(value.crls, $.DER),
                         /* REQUIRED   */ $._encodeSetOf<SignerInfo>(
                             () => _encode_SignerInfo,
-                            $.BER
-                        )(value.signerInfos, $.BER),
+                            $.DER
+                        )(value.signerInfos, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

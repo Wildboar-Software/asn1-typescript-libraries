@@ -239,14 +239,14 @@ function _encode_IpaEuiccDataRequest (value: IpaEuiccDataRequest, elGetter: $.AS
     if (!_cached_encoder_for_IpaEuiccDataRequest) { _cached_encoder_for_IpaEuiccDataRequest = $._encode_implicit(_TagClass.context, 82, () => function (value: IpaEuiccDataRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 28, () => $._encodeOctetString, $.BER)(value.tagList, $.BER),
-            /* IF_ABSENT  */ ((value.euiccCiPKIdentifierToBeUsed === undefined) ? undefined : $._encodeOctetString(value.euiccCiPKIdentifierToBeUsed, $.BER)),
-            /* IF_ABSENT  */ ((value.searchCriteriaNotification === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_IpaEuiccDataRequest_searchCriteriaNotification, $.BER)(value.searchCriteriaNotification, $.BER)),
-            /* IF_ABSENT  */ ((value.searchCriteriaEuiccPackageResult === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_IpaEuiccDataRequest_searchCriteriaEuiccPackageResult, $.BER)(value.searchCriteriaEuiccPackageResult, $.BER)),
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 28, () => $._encodeOctetString, $.DER)(value.tagList, $.DER),
+            /* IF_ABSENT  */ ((value.euiccCiPKIdentifierToBeUsed === undefined) ? undefined : $._encodeOctetString(value.euiccCiPKIdentifierToBeUsed, $.DER)),
+            /* IF_ABSENT  */ ((value.searchCriteriaNotification === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_IpaEuiccDataRequest_searchCriteriaNotification, $.DER)(value.searchCriteriaNotification, $.DER)),
+            /* IF_ABSENT  */ ((value.searchCriteriaEuiccPackageResult === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_IpaEuiccDataRequest_searchCriteriaEuiccPackageResult, $.DER)(value.searchCriteriaEuiccPackageResult, $.DER)),
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_IpaEuiccDataRequest(value, elGetter);
 }
 

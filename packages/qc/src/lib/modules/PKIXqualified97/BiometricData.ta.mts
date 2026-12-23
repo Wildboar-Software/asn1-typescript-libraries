@@ -272,21 +272,21 @@ export function _encode_BiometricData(
                         [
                             /* REQUIRED   */ _encode_TypeOfBiometricData(
                                 value.typeOfBiometricData,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_AlgorithmIdentifier(
                                 value.hashAlgorithm,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ $._encodeOctetString(
                                 value.biometricDataHash,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_ABSENT  */ value.sourceDataUri === undefined
                                 ? undefined
                                 : $._encodeIA5String(
                                       value.sourceDataUri,
-                                      $.BER
+                                      $.DER
                                   ),
                         ],
                         value._unrecognizedExtensionsList
@@ -294,7 +294,7 @@ export function _encode_BiometricData(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

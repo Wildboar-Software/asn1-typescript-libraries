@@ -54,7 +54,7 @@ let _cached_encoder_for_VendorSpecificExtension: $.ASN1Encoder<VendorSpecificExt
  */
 export
 function _encode_VendorSpecificExtension (value: VendorSpecificExtension, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_VendorSpecificExtension) { _cached_encoder_for_VendorSpecificExtension = $._encodeSequenceOf<VendorSpecificExtension_Item>(() => _encode_VendorSpecificExtension_Item, $.BER); }
+    if (!_cached_encoder_for_VendorSpecificExtension) { _cached_encoder_for_VendorSpecificExtension = $._encodeSequenceOf<VendorSpecificExtension_Item>(() => _encode_VendorSpecificExtension_Item, $.DER); }
     return _cached_encoder_for_VendorSpecificExtension(value, elGetter);
 }
 

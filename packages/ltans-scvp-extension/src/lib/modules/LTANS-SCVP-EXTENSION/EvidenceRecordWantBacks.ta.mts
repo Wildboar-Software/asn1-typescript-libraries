@@ -60,7 +60,7 @@ let _cached_encoder_for_EvidenceRecordWantBacks: $.ASN1Encoder<EvidenceRecordWan
  */
 export
 function _encode_EvidenceRecordWantBacks (value: EvidenceRecordWantBacks, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_EvidenceRecordWantBacks) { _cached_encoder_for_EvidenceRecordWantBacks = $._encodeSequenceOf<EvidenceRecordWantBack>(() => _encode_EvidenceRecordWantBack, $.BER); }
+    if (!_cached_encoder_for_EvidenceRecordWantBacks) { _cached_encoder_for_EvidenceRecordWantBacks = $._encodeSequenceOf<EvidenceRecordWantBack>(() => _encode_EvidenceRecordWantBack, $.DER); }
     return _cached_encoder_for_EvidenceRecordWantBacks(value, elGetter);
 }
 

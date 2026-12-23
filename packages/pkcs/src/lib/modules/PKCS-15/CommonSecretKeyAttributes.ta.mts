@@ -172,14 +172,14 @@ export function _encode_CommonSecretKeyAttributes(
                         [
                             /* IF_ABSENT  */ value.keyLen === undefined
                                 ? undefined
-                                : $._encodeInteger(value.keyLen, $.BER),
+                                : $._encodeInteger(value.keyLen, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

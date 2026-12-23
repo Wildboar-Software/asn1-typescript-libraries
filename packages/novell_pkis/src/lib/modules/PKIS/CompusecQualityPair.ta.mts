@@ -257,10 +257,10 @@ function _encode_CompusecQualityPair (value: CompusecQualityPair, elGetter: $.AS
     if (!_cached_encoder_for_CompusecQualityPair) { _cached_encoder_for_CompusecQualityPair = function (value: CompusecQualityPair): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeInteger(value.compusecCriteria, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.compusecRating, $.BER)
+            /* REQUIRED   */ $._encodeInteger(value.compusecCriteria, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.compusecRating, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompusecQualityPair(value, elGetter);
 }

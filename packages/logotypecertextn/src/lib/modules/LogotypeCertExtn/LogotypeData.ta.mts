@@ -182,10 +182,10 @@ function _encode_LogotypeData (value: LogotypeData, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_LogotypeData) { _cached_encoder_for_LogotypeData = function (value: LogotypeData): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.image === undefined) ? undefined : $._encodeSequenceOf<LogotypeImage>(() => _encode_LogotypeImage, $.BER)(value.image, $.BER)),
-            /* IF_ABSENT  */ ((value.audio === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeSequenceOf<LogotypeAudio>(() => _encode_LogotypeAudio, $.BER), $.BER)(value.audio, $.BER))
+            /* IF_ABSENT  */ ((value.image === undefined) ? undefined : $._encodeSequenceOf<LogotypeImage>(() => _encode_LogotypeImage, $.DER)(value.image, $.DER)),
+            /* IF_ABSENT  */ ((value.audio === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeSequenceOf<LogotypeAudio>(() => _encode_LogotypeAudio, $.DER), $.DER)(value.audio, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeData(value, elGetter);
 }

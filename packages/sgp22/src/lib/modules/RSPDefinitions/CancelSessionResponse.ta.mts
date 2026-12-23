@@ -61,7 +61,7 @@ function _encode_CancelSessionResponse (value: CancelSessionResponse, elGetter: 
     if (!_cached_encoder_for_CancelSessionResponse) { _cached_encoder_for_CancelSessionResponse = $._encode_explicit(_TagClass.context, 65, () => $._encode_choice<CancelSessionResponse>({
     "cancelSessionResponseOk": _encode_CancelSessionResponseOk,
     "cancelSessionResponseError": _encode_CancelSessionResponse_cancelSessionResponseError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_CancelSessionResponse(value, elGetter);
 }
 

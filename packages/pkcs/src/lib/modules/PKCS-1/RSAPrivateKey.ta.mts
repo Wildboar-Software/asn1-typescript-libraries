@@ -342,39 +342,39 @@ export function _encode_RSAPrivateKey(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
-                        /* REQUIRED   */ $._encodeBigInt(value.modulus, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
+                        /* REQUIRED   */ $._encodeBigInt(value.modulus, $.DER),
                         /* REQUIRED   */ $._encodeBigInt(
                             value.publicExponent,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeBigInt(
                             value.privateExponent,
-                            $.BER
+                            $.DER
                         ),
-                        /* REQUIRED   */ $._encodeBigInt(value.prime1, $.BER),
-                        /* REQUIRED   */ $._encodeBigInt(value.prime2, $.BER),
+                        /* REQUIRED   */ $._encodeBigInt(value.prime1, $.DER),
+                        /* REQUIRED   */ $._encodeBigInt(value.prime2, $.DER),
                         /* REQUIRED   */ $._encodeBigInt(
                             value.exponent1,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeBigInt(
                             value.exponent2,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeBigInt(
                             value.coefficient,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.otherPrimeInfos === undefined
                             ? undefined
                             : _encode_OtherPrimeInfos(
                                   value.otherPrimeInfos,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

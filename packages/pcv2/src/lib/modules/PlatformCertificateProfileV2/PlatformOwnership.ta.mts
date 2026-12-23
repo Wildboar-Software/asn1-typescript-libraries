@@ -55,7 +55,7 @@ let _cached_encoder_for_PlatformOwnership: $.ASN1Encoder<PlatformOwnership> | nu
  */
 export
 function _encode_PlatformOwnership (value: PlatformOwnership, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_PlatformOwnership) { _cached_encoder_for_PlatformOwnership = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_PlatformOwnership) { _cached_encoder_for_PlatformOwnership = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_PlatformOwnership(value, elGetter);
 }
 

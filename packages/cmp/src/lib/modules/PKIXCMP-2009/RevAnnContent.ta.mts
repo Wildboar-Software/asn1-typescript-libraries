@@ -278,22 +278,22 @@ export function _encode_RevAnnContent(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_PKIStatus(value.status, $.BER),
-            /* REQUIRED   */ _encode_CertId(value.certId, $.BER),
+            /* REQUIRED   */ _encode_PKIStatus(value.status, $.DER),
+            /* REQUIRED   */ _encode_CertId(value.certId, $.DER),
             /* REQUIRED   */ $._encodeGeneralizedTime(
               value.willBeRevokedAt,
-              $.BER
+              $.DER
             ),
             /* REQUIRED   */ $._encodeGeneralizedTime(
               value.badSinceDate,
-              $.BER
+              $.DER
             ),
             /* IF_ABSENT  */ value.crlDetails === undefined
               ? undefined
-              : _encode_Extensions(value.crlDetails, $.BER),
+              : _encode_Extensions(value.crlDetails, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

@@ -48,7 +48,7 @@ let _cached_encoder_for_SegmentedCrlList: $.ASN1Encoder<SegmentedCrlList> | null
  */
 export
 function _encode_SegmentedCrlList (value: SegmentedCrlList, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_SegmentedCrlList) { _cached_encoder_for_SegmentedCrlList = $._encodeSequenceOf<_Element>(() => $._encodeAny, $.BER); }
+    if (!_cached_encoder_for_SegmentedCrlList) { _cached_encoder_for_SegmentedCrlList = $._encodeSequenceOf<_Element>(() => $._encodeAny, $.DER); }
     return _cached_encoder_for_SegmentedCrlList(value, elGetter);
 }
 

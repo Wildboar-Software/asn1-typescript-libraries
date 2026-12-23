@@ -122,9 +122,9 @@ let _cached_encoder_for_PA_PK_AS_REP: $.ASN1Encoder<PA_PK_AS_REP> | null = null;
 export
 function _encode_PA_PK_AS_REP (value: PA_PK_AS_REP, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_PA_PK_AS_REP) { _cached_encoder_for_PA_PK_AS_REP = $._encode_choice<PA_PK_AS_REP>({
-    "dhInfo": $._encode_implicit(_TagClass.context, 0, () => _encode_DHRepInfo, $.BER),
-    "encKeyPack": $._encode_implicit(_TagClass.context, 1, () => _encode_ContentInfo, $.BER),
-}, $.BER); }
+    "dhInfo": $._encode_implicit(_TagClass.context, 0, () => _encode_DHRepInfo, $.DER),
+    "encKeyPack": $._encode_implicit(_TagClass.context, 1, () => _encode_ContentInfo, $.DER),
+}, $.DER); }
     return _cached_encoder_for_PA_PK_AS_REP(value, elGetter);
 }
 

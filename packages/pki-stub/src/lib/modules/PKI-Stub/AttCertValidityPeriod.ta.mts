@@ -382,15 +382,15 @@ export function _encode_AttCertValidityPeriod(value: AttCertValidityPeriod,
     const components: _Element[] = [
         /* REQUIRED   */ $._encodeGeneralizedTime(
             value.notBeforeTime,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ $._encodeGeneralizedTime(
             value.notAfterTime,
-            $.BER
+            $.DER
         ),
         ...value._unrecognizedExtensionsList ?? [],
     ];
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

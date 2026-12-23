@@ -85,12 +85,12 @@ let _cached_encoder_for_EimPackageResult: $.ASN1Encoder<EimPackageResult> | null
 export
 function _encode_EimPackageResult (value: EimPackageResult, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_EimPackageResult) { _cached_encoder_for_EimPackageResult = $._encode_choice<EimPackageResult>({
-    "euiccPackageResult": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.BER),
+    "euiccPackageResult": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageResult, $.DER),
     "ePRAndNotifications": _encode_EimPackageResult_ePRAndNotifications,
-    "ipaEuiccDataResponse": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataResponse, $.BER),
-    "profileDownloadTriggerResult": $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerResult, $.BER),
-    "eimPackageResultResponseError": $._encode_implicit(_TagClass.context, 0, () => _encode_EimPackageResultResponseError, $.BER),
-}, $.BER); }
+    "ipaEuiccDataResponse": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataResponse, $.DER),
+    "profileDownloadTriggerResult": $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerResult, $.DER),
+    "eimPackageResultResponseError": $._encode_implicit(_TagClass.context, 0, () => _encode_EimPackageResultResponseError, $.DER),
+}, $.DER); }
     return _cached_encoder_for_EimPackageResult(value, elGetter);
 }
 

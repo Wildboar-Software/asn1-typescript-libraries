@@ -214,12 +214,12 @@ function _encode_CompactProfileInstallationResultData (value: CompactProfileInst
     if (!_cached_encoder_for_CompactProfileInstallationResultData) { _cached_encoder_for_CompactProfileInstallationResultData = function (value: CompactProfileInstallationResultData): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.seqNumber, $.BER),
-            /* IF_DEFAULT */ (value.iccidPresent === undefined || $.deepEq(value.iccidPresent, CompactProfileInstallationResultData._default_value_for_iccidPresent) ? undefined : $._encodeBoolean(value.iccidPresent, $.BER)),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => _encode_CompactProfileInstallationResultData_compactFinalResult, $.BER)(value.compactFinalResult, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.seqNumber, $.DER),
+            /* IF_DEFAULT */ (value.iccidPresent === undefined || $.deepEq(value.iccidPresent, CompactProfileInstallationResultData._default_value_for_iccidPresent) ? undefined : $._encodeBoolean(value.iccidPresent, $.DER)),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => _encode_CompactProfileInstallationResultData_compactFinalResult, $.DER)(value.compactFinalResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactProfileInstallationResultData(value, elGetter);
 }

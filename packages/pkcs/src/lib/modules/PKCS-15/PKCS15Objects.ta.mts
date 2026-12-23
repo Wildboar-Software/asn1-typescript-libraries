@@ -149,58 +149,58 @@ export function _encode_PKCS15Objects(
                     _TagClass.context,
                     0,
                     () => _encode_PrivateKeys,
-                    $.BER
+                    $.DER
                 ),
                 publicKeys: $._encode_explicit(
                     _TagClass.context,
                     1,
                     () => _encode_PublicKeys,
-                    $.BER
+                    $.DER
                 ),
                 trustedPublicKeys: $._encode_explicit(
                     _TagClass.context,
                     2,
                     () => _encode_PublicKeys,
-                    $.BER
+                    $.DER
                 ),
                 secretKeys: $._encode_explicit(
                     _TagClass.context,
                     3,
                     () => _encode_SecretKeys,
-                    $.BER
+                    $.DER
                 ),
                 certificates: $._encode_explicit(
                     _TagClass.context,
                     4,
                     () => _encode_Certificates,
-                    $.BER
+                    $.DER
                 ),
                 trustedCertificates: $._encode_explicit(
                     _TagClass.context,
                     5,
                     () => _encode_Certificates,
-                    $.BER
+                    $.DER
                 ),
                 usefulCertificates: $._encode_explicit(
                     _TagClass.context,
                     6,
                     () => _encode_Certificates,
-                    $.BER
+                    $.DER
                 ),
                 dataObjects: $._encode_explicit(
                     _TagClass.context,
                     7,
                     () => _encode_DataObjects,
-                    $.BER
+                    $.DER
                 ),
                 authObjects: $._encode_explicit(
                     _TagClass.context,
                     8,
                     () => _encode_AuthObjects,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_PKCS15Objects(value, elGetter);

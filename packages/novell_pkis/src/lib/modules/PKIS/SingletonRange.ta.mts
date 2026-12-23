@@ -212,11 +212,11 @@ function _encode_SingletonRange (value: SingletonRange, elGetter: $.ASN1Encoder<
     if (!_cached_encoder_for_SingletonRange) { _cached_encoder_for_SingletonRange = function (value: SingletonRange): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeInteger(value.singletonLowerBound, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.singletonUpperBound, $.BER),
-            /* REQUIRED   */ $._encodeBoolean(value.singletonValue, $.BER)
+            /* REQUIRED   */ $._encodeInteger(value.singletonLowerBound, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.singletonUpperBound, $.DER),
+            /* REQUIRED   */ $._encodeBoolean(value.singletonValue, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SingletonRange(value, elGetter);
 }

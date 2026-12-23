@@ -149,10 +149,10 @@ function _encode_DataGroupHash (value: DataGroupHash, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_DataGroupHash) { _cached_encoder_for_DataGroupHash = function (value: DataGroupHash, elGetter: $.ASN1Encoder<DataGroupHash>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_DataGroupNumber(value.dataGroupNumber, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.dataGroupHashValue, $.BER)
+            /* REQUIRED   */ _encode_DataGroupNumber(value.dataGroupNumber, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.dataGroupHashValue, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DataGroupHash(value, elGetter);
 }

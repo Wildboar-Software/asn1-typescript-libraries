@@ -272,23 +272,23 @@ export
 function _encode_EntityGeoLocation (value: EntityGeoLocation, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_EntityGeoLocation) { _cached_encoder_for_EntityGeoLocation = function (value: EntityGeoLocation): _Element {
     const _components: _Element[] = [];
-    _components.push(/* REQUIRED   */ _encode_ISO3166CountryCode(value.countryCode, $.BER));
+    _components.push(/* REQUIRED   */ _encode_ISO3166CountryCode(value.countryCode, $.DER));
     if (value.stateOrProvince !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_ISO3166AdminSubdivisionCode, $.BER)(value.stateOrProvince, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_ISO3166AdminSubdivisionCode, $.DER)(value.stateOrProvince, $.DER));
     }
     if (value.localityName !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.BER)(value.localityName, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.DER)(value.localityName, $.DER));
     }
     if (value.streetAddress !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => $._encodeUTF8String, $.BER)(value.streetAddress, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => $._encodeUTF8String, $.DER)(value.streetAddress, $.DER));
     }
     if (value.locationCoords !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => _encode_OpenLocationCode, $.BER)(value.locationCoords, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => _encode_OpenLocationCode, $.DER)(value.locationCoords, $.DER));
     }
     if (value.postalCode !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 5, () => $._encodeUTF8String, $.BER)(value.postalCode, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 5, () => $._encodeUTF8String, $.DER)(value.postalCode, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_EntityGeoLocation(value, elGetter);
 }

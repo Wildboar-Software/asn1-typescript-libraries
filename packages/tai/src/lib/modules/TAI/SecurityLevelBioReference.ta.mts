@@ -173,10 +173,10 @@ function _encode_SecurityLevelBioReference (value: SecurityLevelBioReference, el
     if (!_cached_encoder_for_SecurityLevelBioReference) { _cached_encoder_for_SecurityLevelBioReference = function (value: SecurityLevelBioReference): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeInteger(value.securityLevelNum, $.BER),
-            /* REQUIRED   */ _encode_SecurityLevelBioRef(value.securityLevelBioRef, $.BER)
+            /* REQUIRED   */ $._encodeInteger(value.securityLevelNum, $.DER),
+            /* REQUIRED   */ _encode_SecurityLevelBioRef(value.securityLevelBioRef, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SecurityLevelBioReference(value, elGetter);
 }

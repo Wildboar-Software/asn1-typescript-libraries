@@ -73,7 +73,7 @@ export function _encode_CertConfirmContent(
   if (!_cached_encoder_for_CertConfirmContent) {
     _cached_encoder_for_CertConfirmContent = $._encodeSequenceOf<CertStatus>(
       () => _encode_CertStatus,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_CertConfirmContent(value, elGetter);

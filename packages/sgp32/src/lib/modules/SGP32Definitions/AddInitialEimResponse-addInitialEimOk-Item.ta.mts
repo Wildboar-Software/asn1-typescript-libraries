@@ -65,9 +65,9 @@ let _cached_encoder_for_AddInitialEimResponse_addInitialEimOk_Item: $.ASN1Encode
 export
 function _encode_AddInitialEimResponse_addInitialEimOk_Item (value: AddInitialEimResponse_addInitialEimOk_Item, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_AddInitialEimResponse_addInitialEimOk_Item) { _cached_encoder_for_AddInitialEimResponse_addInitialEimOk_Item = $._encode_choice<AddInitialEimResponse_addInitialEimOk_Item>({
-    "associationToken": $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.BER),
+    "associationToken": $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.DER),
     "addOk": $._encodeNull,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_AddInitialEimResponse_addInitialEimOk_Item(value, elGetter);
 }
 

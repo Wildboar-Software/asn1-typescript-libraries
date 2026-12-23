@@ -276,19 +276,19 @@ export
 function _encode_CommonCriteriaEvaluation (value: CommonCriteriaEvaluation, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_CommonCriteriaEvaluation) { _cached_encoder_for_CommonCriteriaEvaluation = function (value: CommonCriteriaEvaluation): _Element {
     const _components: _Element[] = [];
-    _components.push(/* REQUIRED   */ _encode_CommonCriteriaMeasures(value.cCMeasures, $.BER));
-    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.cCCertificateNumber, $.BER));
-    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.cCCertificateAuthority, $.BER));
+    _components.push(/* REQUIRED   */ _encode_CommonCriteriaMeasures(value.cCMeasures, $.DER));
+    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.cCCertificateNumber, $.DER));
+    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.cCCertificateAuthority, $.DER));
     if (value.evaluationScheme !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.evaluationScheme, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.evaluationScheme, $.DER));
     }
     if (value.cCCertificateIssuanceDate !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeGeneralizedTime, $.BER)(value.cCCertificateIssuanceDate, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeGeneralizedTime, $.DER)(value.cCCertificateIssuanceDate, $.DER));
     }
     if (value.cCCertificateExpiryDate !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => $._encodeGeneralizedTime, $.BER)(value.cCCertificateExpiryDate, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => $._encodeGeneralizedTime, $.DER)(value.cCCertificateExpiryDate, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_CommonCriteriaEvaluation(value, elGetter);
 }

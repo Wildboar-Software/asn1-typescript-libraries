@@ -146,10 +146,10 @@ function _encode_EnableProfileResponse (value: EnableProfileResponse, elGetter: 
     if (!_cached_encoder_for_EnableProfileResponse) { _cached_encoder_for_EnableProfileResponse = $._encode_implicit(_TagClass.context, 49, () => function (value: EnableProfileResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_EnableProfileResponse_enableResult(value.enableResult, $.BER)
+            /* REQUIRED   */ _encode_EnableProfileResponse_enableResult(value.enableResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_EnableProfileResponse(value, elGetter);
 }
 

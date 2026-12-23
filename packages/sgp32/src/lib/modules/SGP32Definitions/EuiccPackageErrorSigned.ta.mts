@@ -165,10 +165,10 @@ function _encode_EuiccPackageErrorSigned (value: EuiccPackageErrorSigned, elGett
     if (!_cached_encoder_for_EuiccPackageErrorSigned) { _cached_encoder_for_EuiccPackageErrorSigned = function (value: EuiccPackageErrorSigned): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_EuiccPackageErrorDataSigned(value.euiccPackageErrorDataSigned, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccSignEPE, $.BER)
+            /* REQUIRED   */ _encode_EuiccPackageErrorDataSigned(value.euiccPackageErrorDataSigned, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccSignEPE, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EuiccPackageErrorSigned(value, elGetter);
 }

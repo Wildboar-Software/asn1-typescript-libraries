@@ -61,7 +61,7 @@ function _encode_AuthenticateServerResponse (value: AuthenticateServerResponse, 
     if (!_cached_encoder_for_AuthenticateServerResponse) { _cached_encoder_for_AuthenticateServerResponse = $._encode_explicit(_TagClass.context, 56, () => $._encode_choice<AuthenticateServerResponse>({
     "authenticateResponseOk": _encode_AuthenticateResponseOk,
     "authenticateResponseError": _encode_AuthenticateResponseError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_AuthenticateServerResponse(value, elGetter);
 }
 

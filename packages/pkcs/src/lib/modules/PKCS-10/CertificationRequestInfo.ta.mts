@@ -228,22 +228,22 @@ export function _encode_CertificationRequestInfo(
                     .concat([
                         /* REQUIRED   */ _encode_CertificationRequestInfo_version(
                             value.version,
-                            $.BER
+                            $.DER
                         ),
-                        /* REQUIRED   */ _encode_Name(value.subject, $.BER),
+                        /* REQUIRED   */ _encode_Name(value.subject, $.DER),
                         /* REQUIRED   */ _encode_SubjectPublicKeyInfo(
                             value.subjectPKInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encode_implicit(
                             _TagClass.context,
                             0,
                             () => _encode_Attributes,
-                            $.BER
-                        )(value.attributes, $.BER),
+                            $.DER
+                        )(value.attributes, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

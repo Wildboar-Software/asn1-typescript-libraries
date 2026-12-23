@@ -90,14 +90,14 @@ let _cached_encoder_for_EsipaMessageFromEimToIpa: $.ASN1Encoder<EsipaMessageFrom
 export
 function _encode_EsipaMessageFromEimToIpa (value: EsipaMessageFromEimToIpa, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_EsipaMessageFromEimToIpa) { _cached_encoder_for_EsipaMessageFromEimToIpa = $._encode_choice<EsipaMessageFromEimToIpa>({
-    "initiateAuthenticationResponseEsipa": $._encode_implicit(_TagClass.context, 57, () => _encode_InitiateAuthenticationResponseEsipa, $.BER),
-    "authenticateClientResponseEsipa": $._encode_implicit(_TagClass.context, 59, () => _encode_AuthenticateClientResponseEsipa, $.BER),
-    "getBoundProfilePackageResponseEsipa": $._encode_implicit(_TagClass.context, 58, () => _encode_GetBoundProfilePackageResponseEsipa, $.BER),
-    "cancelSessionResponseEsipa": $._encode_implicit(_TagClass.context, 65, () => _encode_CancelSessionResponseEsipa, $.BER),
-    "transferEimPackageRequest": $._encode_implicit(_TagClass.context, 78, () => _encode_TransferEimPackageRequest, $.BER),
-    "getEimPackageResponse": $._encode_implicit(_TagClass.context, 79, () => _encode_GetEimPackageResponse, $.BER),
-    "provideEimPackageResultResponse": $._encode_implicit(_TagClass.context, 80, () => _encode_ProvideEimPackageResultResponse, $.BER),
-}, $.BER); }
+    "initiateAuthenticationResponseEsipa": $._encode_implicit(_TagClass.context, 57, () => _encode_InitiateAuthenticationResponseEsipa, $.DER),
+    "authenticateClientResponseEsipa": $._encode_implicit(_TagClass.context, 59, () => _encode_AuthenticateClientResponseEsipa, $.DER),
+    "getBoundProfilePackageResponseEsipa": $._encode_implicit(_TagClass.context, 58, () => _encode_GetBoundProfilePackageResponseEsipa, $.DER),
+    "cancelSessionResponseEsipa": $._encode_implicit(_TagClass.context, 65, () => _encode_CancelSessionResponseEsipa, $.DER),
+    "transferEimPackageRequest": $._encode_implicit(_TagClass.context, 78, () => _encode_TransferEimPackageRequest, $.DER),
+    "getEimPackageResponse": $._encode_implicit(_TagClass.context, 79, () => _encode_GetEimPackageResponse, $.DER),
+    "provideEimPackageResultResponse": $._encode_implicit(_TagClass.context, 80, () => _encode_ProvideEimPackageResultResponse, $.DER),
+}, $.DER); }
     return _cached_encoder_for_EsipaMessageFromEimToIpa(value, elGetter);
 }
 

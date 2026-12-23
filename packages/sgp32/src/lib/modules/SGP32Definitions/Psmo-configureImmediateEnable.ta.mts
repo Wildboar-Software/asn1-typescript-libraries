@@ -186,11 +186,11 @@ function _encode_Psmo_configureImmediateEnable (value: Psmo_configureImmediateEn
     if (!_cached_encoder_for_Psmo_configureImmediateEnable) { _cached_encoder_for_Psmo_configureImmediateEnable = function (value: Psmo_configureImmediateEnable): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.immediateEnableFlag === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodeNull, $.BER)(value.immediateEnableFlag, $.BER)),
-            /* IF_ABSENT  */ ((value.defaultSmdpOid === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeObjectIdentifier, $.BER)(value.defaultSmdpOid, $.BER)),
-            /* IF_ABSENT  */ ((value.defaultSmdpAddress === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeUTF8String, $.BER)(value.defaultSmdpAddress, $.BER))
+            /* IF_ABSENT  */ ((value.immediateEnableFlag === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodeNull, $.DER)(value.immediateEnableFlag, $.DER)),
+            /* IF_ABSENT  */ ((value.defaultSmdpOid === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeObjectIdentifier, $.DER)(value.defaultSmdpOid, $.DER)),
+            /* IF_ABSENT  */ ((value.defaultSmdpAddress === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeUTF8String, $.DER)(value.defaultSmdpAddress, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_Psmo_configureImmediateEnable(value, elGetter);
 }

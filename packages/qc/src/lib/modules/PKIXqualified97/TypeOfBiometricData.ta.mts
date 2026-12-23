@@ -74,7 +74,7 @@ export function _encode_TypeOfBiometricData(
                 predefinedBiometricType: _encode_PredefinedBiometricType,
                 biometricDataOid: $._encodeObjectIdentifier,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_TypeOfBiometricData(value, elGetter);

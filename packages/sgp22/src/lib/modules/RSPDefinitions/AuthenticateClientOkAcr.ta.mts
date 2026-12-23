@@ -164,10 +164,10 @@ function _encode_AuthenticateClientOkAcr (value: AuthenticateClientOkAcr, elGett
     if (!_cached_encoder_for_AuthenticateClientOkAcr) { _cached_encoder_for_AuthenticateClientOkAcr = function (value: AuthenticateClientOkAcr): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 37, () => _encode_StoreMetadataRequest, $.BER)(value.profileMetaData, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 37, () => _encode_StoreMetadataRequest, $.DER)(value.profileMetaData, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_AuthenticateClientOkAcr(value, elGetter);
 }

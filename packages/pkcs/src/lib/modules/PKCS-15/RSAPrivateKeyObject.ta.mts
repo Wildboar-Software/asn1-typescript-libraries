@@ -316,67 +316,67 @@ export function _encode_RSAPrivateKeyObject(
                                   _TagClass.context,
                                   0,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.modulus, $.BER),
+                                  $.DER
+                              )(value.modulus, $.DER),
                         /* IF_ABSENT  */ value.publicExponent === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   1,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.publicExponent, $.BER),
+                                  $.DER
+                              )(value.publicExponent, $.DER),
                         /* IF_ABSENT  */ value.privateExponent === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   2,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.privateExponent, $.BER),
+                                  $.DER
+                              )(value.privateExponent, $.DER),
                         /* IF_ABSENT  */ value.prime1 === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   3,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.prime1, $.BER),
+                                  $.DER
+                              )(value.prime1, $.DER),
                         /* IF_ABSENT  */ value.prime2 === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   4,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.prime2, $.BER),
+                                  $.DER
+                              )(value.prime2, $.DER),
                         /* IF_ABSENT  */ value.exponent1 === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   5,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.exponent1, $.BER),
+                                  $.DER
+                              )(value.exponent1, $.DER),
                         /* IF_ABSENT  */ value.exponent2 === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   6,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.exponent2, $.BER),
+                                  $.DER
+                              )(value.exponent2, $.DER),
                         /* IF_ABSENT  */ value.coefficient === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   7,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.coefficient, $.BER),
+                                  $.DER
+                              )(value.coefficient, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

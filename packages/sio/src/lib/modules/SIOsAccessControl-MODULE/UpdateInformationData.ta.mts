@@ -248,22 +248,22 @@ export function _encode_UpdateInformationData(
                     .concat([
                         /* REQUIRED   */ _encode_SPIFVersionNumber(
                             value.sPIFVersionNumber,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeGeneralizedTime(
                             value.creationDate,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_Name(
                             value.originatorDistinguishedName,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.keyIdentifier === undefined
                             ? undefined
-                            : $._encodeOctetString(value.keyIdentifier, $.BER),
+                            : $._encodeOctetString(value.keyIdentifier, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

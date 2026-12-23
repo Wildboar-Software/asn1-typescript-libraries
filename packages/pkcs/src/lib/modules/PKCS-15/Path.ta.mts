@@ -187,22 +187,22 @@ export function _encode_Path(value: Path, elGetter: $.ASN1Encoder<Path>): _Eleme
                     .concat([
                         /* REQUIRED   */ $._encodeOctetString(
                             value.path,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.index === undefined
                             ? undefined
-                            : $._encodeInteger(value.index, $.BER),
+                            : $._encodeInteger(value.index, $.DER),
                         /* IF_ABSENT  */ value.length === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   0,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.length, $.BER),
+                                  $.DER
+                              )(value.length, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -73,9 +73,9 @@ let _cached_encoder_for_AddInitialEimResponse: $.ASN1Encoder<AddInitialEimRespon
 export
 function _encode_AddInitialEimResponse (value: AddInitialEimResponse, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_AddInitialEimResponse) { _cached_encoder_for_AddInitialEimResponse = $._encode_explicit(_TagClass.context, 87, () => $._encode_choice<AddInitialEimResponse>({
-    "addInitialEimOk": $._encodeSequenceOf<AddInitialEimResponse_addInitialEimOk_Item>(() => _encode_AddInitialEimResponse_addInitialEimOk_Item, $.BER),
+    "addInitialEimOk": $._encodeSequenceOf<AddInitialEimResponse_addInitialEimOk_Item>(() => _encode_AddInitialEimResponse_addInitialEimOk_Item, $.DER),
     "addInitialEimError": _encode_AddInitialEimResponse_addInitialEimError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_AddInitialEimResponse(value, elGetter);
 }
 

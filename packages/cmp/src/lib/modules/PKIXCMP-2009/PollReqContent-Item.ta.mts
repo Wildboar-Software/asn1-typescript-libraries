@@ -155,9 +155,9 @@ export function _encode_PollReqContent_Item(
       value: PollReqContent_Item    ): _Element {
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
-          .concat([/* REQUIRED   */ $._encodeInteger(value.certReqId, $.BER)])
+          .concat([/* REQUIRED   */ $._encodeInteger(value.certReqId, $.DER)])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

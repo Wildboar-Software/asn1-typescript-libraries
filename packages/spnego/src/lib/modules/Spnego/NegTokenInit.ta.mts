@@ -178,12 +178,12 @@ function _encode_NegTokenInit (value: NegTokenInit, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_NegTokenInit) { _cached_encoder_for_NegTokenInit = function (value: NegTokenInit, elGetter: $.ASN1Encoder<NegTokenInit>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.mechTypes === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_MechTypeList, $.BER)(value.mechTypes, $.BER)),
-            /* IF_ABSENT  */ ((value.reqFlags === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_ContextFlags, $.BER)(value.reqFlags, $.BER)),
-            /* IF_ABSENT  */ ((value.mechToken === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.mechToken, $.BER)),
-            /* IF_ABSENT  */ ((value.mechListMIC === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.BER)(value.mechListMIC, $.BER))
+            /* IF_ABSENT  */ ((value.mechTypes === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_MechTypeList, $.DER)(value.mechTypes, $.DER)),
+            /* IF_ABSENT  */ ((value.reqFlags === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_ContextFlags, $.DER)(value.reqFlags, $.DER)),
+            /* IF_ABSENT  */ ((value.mechToken === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.mechToken, $.DER)),
+            /* IF_ABSENT  */ ((value.mechListMIC === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.DER)(value.mechListMIC, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_NegTokenInit(value, elGetter);
 }

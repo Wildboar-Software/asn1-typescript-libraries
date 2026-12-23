@@ -200,18 +200,18 @@ export function _encode_ExtendedCertificateInfo(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ _encode_Certificate(
                             value.certificate,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_Attributes(
                             value.attributes,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

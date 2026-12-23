@@ -75,11 +75,11 @@ let _cached_encoder_for_GetEimPackageResponse: $.ASN1Encoder<GetEimPackageRespon
 export
 function _encode_GetEimPackageResponse (value: GetEimPackageResponse, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_GetEimPackageResponse) { _cached_encoder_for_GetEimPackageResponse = $._encode_explicit(_TagClass.context, 79, () => $._encode_choice<GetEimPackageResponse>({
-    "euiccPackageRequest": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageRequest, $.BER),
-    "ipaEuiccDataRequest": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataRequest, $.BER),
-    "profileDownloadTriggerRequest": $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerRequest, $.BER),
+    "euiccPackageRequest": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageRequest, $.DER),
+    "ipaEuiccDataRequest": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataRequest, $.DER),
+    "profileDownloadTriggerRequest": $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerRequest, $.DER),
     "eimPackageError": _encode_GetEimPackageResponse_eimPackageError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_GetEimPackageResponse(value, elGetter);
 }
 

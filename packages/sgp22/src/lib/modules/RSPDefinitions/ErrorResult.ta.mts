@@ -187,11 +187,11 @@ function _encode_ErrorResult (value: ErrorResult, elGetter: $.ASN1Encoder<any>):
     if (!_cached_encoder_for_ErrorResult) { _cached_encoder_for_ErrorResult = function (value: ErrorResult): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_BppCommandId(value.bppCommandId, $.BER),
-            /* REQUIRED   */ _encode_ErrorReason(value.errorReason, $.BER),
-            /* IF_ABSENT  */ ((value.simaResponse === undefined) ? undefined : $._encodeOctetString(value.simaResponse, $.BER))
+            /* REQUIRED   */ _encode_BppCommandId(value.bppCommandId, $.DER),
+            /* REQUIRED   */ _encode_ErrorReason(value.errorReason, $.DER),
+            /* IF_ABSENT  */ ((value.simaResponse === undefined) ? undefined : $._encodeOctetString(value.simaResponse, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ErrorResult(value, elGetter);
 }

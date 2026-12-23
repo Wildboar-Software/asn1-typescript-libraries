@@ -209,13 +209,13 @@ function _encode_ProfileInstallationResultData (value: ProfileInstallationResult
     if (!_cached_encoder_for_ProfileInstallationResultData) { _cached_encoder_for_ProfileInstallationResultData = $._encode_implicit(_TagClass.context, 39, () => function (value: ProfileInstallationResultData): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 47, () => _encode_NotificationMetadata, $.BER)(value.notificationMetadata, $.BER),
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.smdpOid, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => _encode_ProfileInstallationResultData_finalResult, $.BER)(value.finalResult, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 47, () => _encode_NotificationMetadata, $.DER)(value.notificationMetadata, $.DER),
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.smdpOid, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => _encode_ProfileInstallationResultData_finalResult, $.DER)(value.finalResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ProfileInstallationResultData(value, elGetter);
 }
 

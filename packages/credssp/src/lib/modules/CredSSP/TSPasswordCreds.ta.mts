@@ -183,11 +183,11 @@ function _encode_TSPasswordCreds (value: TSPasswordCreds, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_TSPasswordCreds) { _cached_encoder_for_TSPasswordCreds = function (value: TSPasswordCreds): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeOctetString, $.BER)(value.domainName, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.BER)(value.userName, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.password, $.BER)
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeOctetString, $.DER)(value.domainName, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.DER)(value.userName, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.password, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TSPasswordCreds(value, elGetter);
 }

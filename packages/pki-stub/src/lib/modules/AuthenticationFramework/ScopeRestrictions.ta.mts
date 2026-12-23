@@ -53,7 +53,7 @@ export function _encode_ScopeRestrictions(value: ScopeRestrictions, elGetter: $.
         _cached_encoder_for_ScopeRestrictions =
             $._encodeSequenceOf<ScopeRestriction>(
                 () => _encode_ScopeRestriction,
-                $.BER
+                $.DER
             );
     }
     return _cached_encoder_for_ScopeRestrictions(value, elGetter);

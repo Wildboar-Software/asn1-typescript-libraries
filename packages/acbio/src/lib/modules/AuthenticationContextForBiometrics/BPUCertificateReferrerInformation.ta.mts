@@ -185,14 +185,14 @@ export function _encode_BPUCertificateReferrerInformation(
                     .concat([
                         /* REQUIRED   */ _encode_URI(
                             value.bpuCertificateReferrer,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.crlsReferrer === undefined
                             ? undefined
-                            : _encode_URI(value.crlsReferrer, $.BER),
+                            : _encode_URI(value.crlsReferrer, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

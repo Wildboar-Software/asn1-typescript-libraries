@@ -60,9 +60,9 @@ let _cached_encoder_for_DeleteProfileRequest: $.ASN1Encoder<DeleteProfileRequest
 export
 function _encode_DeleteProfileRequest (value: DeleteProfileRequest, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_DeleteProfileRequest) { _cached_encoder_for_DeleteProfileRequest = $._encode_explicit(_TagClass.context, 51, () => $._encode_choice<DeleteProfileRequest>({
-    "isdpAid": $._encode_implicit(_TagClass.application, 15, () => _encode_OctetTo16, $.BER),
+    "isdpAid": $._encode_implicit(_TagClass.application, 15, () => _encode_OctetTo16, $.DER),
     "iccid": _encode_Iccid,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_DeleteProfileRequest(value, elGetter);
 }
 

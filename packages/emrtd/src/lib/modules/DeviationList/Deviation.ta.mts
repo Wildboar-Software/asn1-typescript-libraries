@@ -156,10 +156,10 @@ function _encode_Deviation (value: Deviation, elGetter: $.ASN1Encoder<any>): _El
     if (!_cached_encoder_for_Deviation) { _cached_encoder_for_Deviation = function (value: Deviation, elGetter: $.ASN1Encoder<Deviation>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_DeviationDocuments(value.documents, $.BER),
-            /* REQUIRED   */ $._encodeSetOf<DeviationDescription>(() => _encode_DeviationDescription, $.BER)(value.descriptions, $.BER)
+            /* REQUIRED   */ _encode_DeviationDocuments(value.documents, $.DER),
+            /* REQUIRED   */ $._encodeSetOf<DeviationDescription>(() => _encode_DeviationDescription, $.DER)(value.descriptions, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_Deviation(value, elGetter);
 }

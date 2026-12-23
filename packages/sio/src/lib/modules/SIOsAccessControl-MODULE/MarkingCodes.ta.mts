@@ -60,7 +60,7 @@ export function _encode_MarkingCodes(
     if (!_cached_encoder_for_MarkingCodes) {
         _cached_encoder_for_MarkingCodes = $._encodeSequenceOf<MarkingCode>(
             () => _encode_MarkingCode,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_MarkingCodes(value, elGetter);

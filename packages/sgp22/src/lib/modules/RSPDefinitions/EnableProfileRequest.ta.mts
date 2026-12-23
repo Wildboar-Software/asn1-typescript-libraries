@@ -173,11 +173,11 @@ function _encode_EnableProfileRequest (value: EnableProfileRequest, elGetter: $.
     if (!_cached_encoder_for_EnableProfileRequest) { _cached_encoder_for_EnableProfileRequest = $._encode_implicit(_TagClass.context, 49, () => function (value: EnableProfileRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_EnableProfileRequest_profileIdentifier(value.profileIdentifier, $.BER),
-            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.BER)
+            /* REQUIRED   */ _encode_EnableProfileRequest_profileIdentifier(value.profileIdentifier, $.DER),
+            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_EnableProfileRequest(value, elGetter);
 }
 
