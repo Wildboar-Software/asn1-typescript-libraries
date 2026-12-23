@@ -29,6 +29,7 @@ import {
     rdnToString,
 } from "@wildboar/dn";
 
+const ASCII_HASH = 0x23;
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_HYPHEN = 0x2d;
 const ASCII_ZERO = 0x30;
@@ -442,7 +443,6 @@ const jpeg: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
 // 3.3.18. LDAP Syntax Description ...........................16
 // 3.3.19. Matching Rule Description .........................16
 // 3.3.20. Matching Rule Use Description .....................17
-// 3.3.21. Name and Optional UID .............................17
 // 3.3.22. Name Form Description .............................18
 
 export
@@ -825,6 +825,71 @@ const dn: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
     // types are displayed using textual names.
     const s = rdnSequenceToString(r, (atav) => atav.toLdapString());
     return Buffer.from(s, "utf-8");
+};
+
+/**
+ * @summary Encode the Name and Optional UID syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.21),
+ * Section 3.3.21.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * 1.3.6.1.4.1.1466.0=#04024869,O=Test,C=GB#'0101'B
+ * ```
+ *
+ * A `#` produced by the distinguished name is not escaped further. Unrecognized
+ * X.520 extension components cannot be represented and cause an error.
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
+ * is:
+ *
+ * ```asn1
+ * NameAndOptionalUID ::= SEQUENCE {
+ *   dn   DistinguishedName,
+ *   uid  UniqueIdentifier OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const nameAndOptionalUID: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "NameAndOptionalUID",
+    );
+    const components = _decodeSequence(value);
+    if (components.length < 1 || components.length > 2) {
+        throw new Error("Invalid LDAP NameAndOptionalUID.");
+    }
+    requireElement(
+        components[0],
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "NameAndOptionalUID dn",
+    );
+    const name = dn(desc, components[0], options);
+    if (components.length === 1) {
+        return name;
+    }
+    if (
+        components[1].tagClass !== ASN1TagClass.universal
+        || components[1].tagNumber !== ASN1UniversalType.bitString
+    ) {
+        throw new Error("Invalid LDAP NameAndOptionalUID uid.");
+    }
+    const uid = bitString(desc, components[1], options);
+    const encoded = new Uint8Array(name.length + 1 + uid.length);
+    encoded.set(name, 0);
+    encoded[name.length] = ASCII_HASH;
+    encoded.set(uid, name.length + 1);
+    return encoded;
 };
 
 function subtreeUniversal(value: ASN1Element, tag: number, constructed: boolean): void {

@@ -37,6 +37,7 @@ const codecs: { name: string; decode: LDAPSyntaxDecoder; encode: LDAPSyntaxEncod
     { name: "IA5 String", decode: syntaxDecoders.ia5String, encode: syntaxEncoders.ia5String, input: "A\0B" },
     { name: "Integer", decode: syntaxDecoders.integer, encode: syntaxEncoders.integer, input: "-9007199254740993" },
     { name: "JPEG", decode: syntaxDecoders.jpeg, encode: syntaxEncoders.jpeg, input: "jpeg" },
+    { name: "Name and Optional UID", decode: syntaxDecoders.nameAndOptionalUID, encode: syntaxEncoders.nameAndOptionalUID, input: "cn=Alice,o=Test,c=GB#'0101'B" },
     { name: "Numeric String", decode: syntaxDecoders.numericString, encode: syntaxEncoders.numericString, input: "12 34" },
     { name: "Octet String", decode: syntaxDecoders.octetString, encode: syntaxEncoders.octetString, input: "a\0b" },
     { name: "OID", decode: syntaxDecoders.oid, encode: syntaxEncoders.oid, input: "2.5.4.3" },
