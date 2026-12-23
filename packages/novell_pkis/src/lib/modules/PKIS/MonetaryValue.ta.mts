@@ -183,11 +183,11 @@ function _encode_MonetaryValue (value: MonetaryValue, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_MonetaryValue) { _cached_encoder_for_MonetaryValue = function (value: MonetaryValue): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_Currency(value.currency, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.amount, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.amtExp10, $.BER)
+            /* REQUIRED   */ _encode_Currency(value.currency, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.amount, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.amtExp10, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_MonetaryValue(value, elGetter);
 }

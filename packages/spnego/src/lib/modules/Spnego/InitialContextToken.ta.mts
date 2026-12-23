@@ -158,11 +158,11 @@ function _encode_InitialContextToken (value: InitialContextToken, elGetter: $.AS
     if (!_cached_encoder_for_InitialContextToken) { _cached_encoder_for_InitialContextToken = $._encode_implicit(_TagClass.application, 0, () => function (value: InitialContextToken, elGetter: $.ASN1Encoder<InitialContextToken>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_MechType(value.thisMech, $.BER),
-            /* REQUIRED   */ _encode_InnerContextToken(value.innerContextToken, $.BER)
+            /* REQUIRED   */ _encode_MechType(value.thisMech, $.DER),
+            /* REQUIRED   */ _encode_InnerContextToken(value.innerContextToken, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_InitialContextToken(value, elGetter);
 }
 

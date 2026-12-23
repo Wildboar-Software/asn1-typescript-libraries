@@ -228,20 +228,20 @@ export function _encode_BPUIOExecutionInformation(
                     .concat([
                         /* REQUIRED   */ _encode_DataType(
                             value.dataType,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_IOIndex(
                             value.bpuIOIndex,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_IOIndex(
                             value.subprocessIOIndex,
-                            $.BER
+                            $.DER
                         ),
-                        /* REQUIRED   */ _encode_Hash(value.hash, $.BER),
+                        /* REQUIRED   */ _encode_Hash(value.hash, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

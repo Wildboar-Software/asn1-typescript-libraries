@@ -167,11 +167,11 @@ export function _decode_IssuerSerialNumber(el: _Element): IssuerSerialNumber {
  */
 export function _encode_IssuerSerialNumber(value: IssuerSerialNumber): _Element {
     const components: _Element[] = [
-        _encode_Name(value.issuer, $.BER),
-        _encode_CertificateSerialNumber(value.serialNumber, $.BER),
+        _encode_Name(value.issuer, $.DER),
+        _encode_CertificateSerialNumber(value.serialNumber, $.DER),
         ...value._unrecognizedExtensionsList ?? [],
     ];
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

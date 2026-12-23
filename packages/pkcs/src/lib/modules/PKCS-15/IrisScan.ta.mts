@@ -168,7 +168,7 @@ export function _encode_IrisScan(
                         [
                             /* REQUIRED   */ _encode_IrisScan_eye(
                                 value.eye,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -176,7 +176,7 @@ export function _encode_IrisScan(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

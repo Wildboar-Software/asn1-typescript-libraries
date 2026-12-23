@@ -205,11 +205,11 @@ function _encode_BioCert (value: BioCert, elGetter: $.ASN1Encoder<BioCert>): _El
     if (!_cached_encoder_for_BioCert) { _cached_encoder_for_BioCert = function (value: BioCert): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.baseCertificateID === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_IssuerSerial, $.BER)(value.baseCertificateID, $.BER)),
-            /* IF_ABSENT  */ ((value.entityName === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_GeneralNames, $.BER)(value.entityName, $.BER)),
-            /* IF_ABSENT  */ ((value.objectDigestInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_ObjectDigestInfo, $.BER)(value.objectDigestInfo, $.BER))
+            /* IF_ABSENT  */ ((value.baseCertificateID === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_IssuerSerial, $.DER)(value.baseCertificateID, $.DER)),
+            /* IF_ABSENT  */ ((value.entityName === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_GeneralNames, $.DER)(value.entityName, $.DER)),
+            /* IF_ABSENT  */ ((value.objectDigestInfo === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_ObjectDigestInfo, $.DER)(value.objectDigestInfo, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_BioCert(value, elGetter);
 }

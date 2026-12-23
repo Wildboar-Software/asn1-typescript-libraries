@@ -75,10 +75,10 @@ let _cached_encoder_for_ProfileDownloadData: $.ASN1Encoder<ProfileDownloadData> 
 export
 function _encode_ProfileDownloadData (value: ProfileDownloadData, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ProfileDownloadData) { _cached_encoder_for_ProfileDownloadData = $._encode_choice<ProfileDownloadData>({
-    "activationCode": $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER),
-    "contactDefaultSmdp": $._encode_implicit(_TagClass.context, 1, () => $._encodeNull, $.BER),
-    "contactSmds": $._encode_implicit(_TagClass.context, 2, () => _encode_ProfileDownloadData_contactSmds, $.BER),
-}, $.BER); }
+    "activationCode": $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER),
+    "contactDefaultSmdp": $._encode_implicit(_TagClass.context, 1, () => $._encodeNull, $.DER),
+    "contactSmds": $._encode_implicit(_TagClass.context, 2, () => _encode_ProfileDownloadData_contactSmds, $.DER),
+}, $.DER); }
     return _cached_encoder_for_ProfileDownloadData(value, elGetter);
 }
 

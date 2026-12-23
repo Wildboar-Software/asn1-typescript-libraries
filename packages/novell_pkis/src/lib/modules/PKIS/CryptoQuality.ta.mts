@@ -54,7 +54,7 @@ let _cached_encoder_for_CryptoQuality: $.ASN1Encoder<CryptoQuality> | null = nul
  */
 export
 function _encode_CryptoQuality (value: CryptoQuality, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_CryptoQuality) { _cached_encoder_for_CryptoQuality = $._encodeSequenceOf<CryptoQualityPair>(() => _encode_CryptoQualityPair, $.BER); }
+    if (!_cached_encoder_for_CryptoQuality) { _cached_encoder_for_CryptoQuality = $._encodeSequenceOf<CryptoQualityPair>(() => _encode_CryptoQualityPair, $.DER); }
     return _cached_encoder_for_CryptoQuality(value, elGetter);
 }
 

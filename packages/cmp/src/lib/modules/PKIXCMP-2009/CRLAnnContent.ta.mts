@@ -69,7 +69,7 @@ export function _encode_CRLAnnContent(
   if (!_cached_encoder_for_CRLAnnContent) {
     _cached_encoder_for_CRLAnnContent = $._encodeSequenceOf<CertificateList>(
       () => _encode_CertificateList,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_CRLAnnContent(value, elGetter);

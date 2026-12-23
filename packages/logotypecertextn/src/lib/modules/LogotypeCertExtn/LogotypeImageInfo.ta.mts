@@ -228,14 +228,14 @@ function _encode_LogotypeImageInfo (value: LogotypeImageInfo, elGetter: $.ASN1En
     if (!_cached_encoder_for_LogotypeImageInfo) { _cached_encoder_for_LogotypeImageInfo = function (value: LogotypeImageInfo): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_DEFAULT */ (value.type_ === undefined || $.deepEq(value.type_, LogotypeImageInfo._default_value_for_type_) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_LogotypeImageType, $.BER)(value.type_, $.BER)),
-            /* REQUIRED   */ $._encodeInteger(value.fileSize, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.xSize, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.ySize, $.BER),
-            /* IF_ABSENT  */ ((value.resolution === undefined) ? undefined : _encode_LogotypeImageResolution(value.resolution, $.BER)),
-            /* IF_ABSENT  */ ((value.language === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeIA5String, $.BER)(value.language, $.BER))
+            /* IF_DEFAULT */ (value.type_ === undefined || $.deepEq(value.type_, LogotypeImageInfo._default_value_for_type_) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_LogotypeImageType, $.DER)(value.type_, $.DER)),
+            /* REQUIRED   */ $._encodeInteger(value.fileSize, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.xSize, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.ySize, $.DER),
+            /* IF_ABSENT  */ ((value.resolution === undefined) ? undefined : _encode_LogotypeImageResolution(value.resolution, $.DER)),
+            /* IF_ABSENT  */ ((value.language === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeIA5String, $.DER)(value.language, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeImageInfo(value, elGetter);
 }

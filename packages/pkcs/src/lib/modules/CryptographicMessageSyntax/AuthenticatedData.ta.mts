@@ -368,7 +368,7 @@ export function _encode_AuthenticatedData(
                     .concat([
                         /* REQUIRED   */ _encode_CMSVersion(
                             value.version,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.originatorInfo === undefined
                             ? undefined
@@ -376,15 +376,15 @@ export function _encode_AuthenticatedData(
                                   _TagClass.context,
                                   0,
                                   () => _encode_OriginatorInfo,
-                                  $.BER
-                              )(value.originatorInfo, $.BER),
+                                  $.DER
+                              )(value.originatorInfo, $.DER),
                         /* REQUIRED   */ _encode_RecipientInfos(
                             value.recipientInfos,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_MessageAuthenticationCodeAlgorithm(
                             value.macAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.digestAlgorithm === undefined
                             ? undefined
@@ -392,11 +392,11 @@ export function _encode_AuthenticatedData(
                                   _TagClass.context,
                                   1,
                                   () => _encode_DigestAlgorithmIdentifier,
-                                  $.BER
-                              )(value.digestAlgorithm, $.BER),
+                                  $.DER
+                              )(value.digestAlgorithm, $.DER),
                         /* REQUIRED   */ _encode_EncapsulatedContentInfo(
                             value.encapContentInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.authenticatedAttributes ===
                         undefined
@@ -405,11 +405,11 @@ export function _encode_AuthenticatedData(
                                   _TagClass.context,
                                   2,
                                   () => _encode_AuthAttributes,
-                                  $.BER
-                              )(value.authenticatedAttributes, $.BER),
+                                  $.DER
+                              )(value.authenticatedAttributes, $.DER),
                         /* REQUIRED   */ _encode_MessageAuthenticationCode(
                             value.mac,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.unauthenticatedAttributes ===
                         undefined
@@ -418,11 +418,11 @@ export function _encode_AuthenticatedData(
                                   _TagClass.context,
                                   3,
                                   () => _encode_UnauthAttributes,
-                                  $.BER
-                              )(value.unauthenticatedAttributes, $.BER),
+                                  $.DER
+                              )(value.unauthenticatedAttributes, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

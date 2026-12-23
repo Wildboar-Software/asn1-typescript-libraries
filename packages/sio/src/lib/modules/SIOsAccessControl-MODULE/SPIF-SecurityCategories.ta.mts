@@ -62,7 +62,7 @@ export function _encode_SPIF_SecurityCategories(
     if (!_cached_encoder_for_SPIF_SecurityCategories) {
         _cached_encoder_for_SPIF_SecurityCategories = $._encodeSequenceOf<SecurityCategory>(
             () => _encode_SecurityCategory,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_SPIF_SecurityCategories(value, elGetter);

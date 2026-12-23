@@ -291,59 +291,59 @@ export function _encode_RecordInfo(
                                   _TagClass.context,
                                   0,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.oDFRecordLength, $.BER),
+                                  $.DER
+                              )(value.oDFRecordLength, $.DER),
                         /* IF_ABSENT  */ value.prKDFRecordLength === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   1,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.prKDFRecordLength, $.BER),
+                                  $.DER
+                              )(value.prKDFRecordLength, $.DER),
                         /* IF_ABSENT  */ value.puKDFRecordLength === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   2,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.puKDFRecordLength, $.BER),
+                                  $.DER
+                              )(value.puKDFRecordLength, $.DER),
                         /* IF_ABSENT  */ value.sKDFRecordLength === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   3,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.sKDFRecordLength, $.BER),
+                                  $.DER
+                              )(value.sKDFRecordLength, $.DER),
                         /* IF_ABSENT  */ value.cDFRecordLength === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   4,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.cDFRecordLength, $.BER),
+                                  $.DER
+                              )(value.cDFRecordLength, $.DER),
                         /* IF_ABSENT  */ value.dODFRecordLength === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   5,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.dODFRecordLength, $.BER),
+                                  $.DER
+                              )(value.dODFRecordLength, $.DER),
                         /* IF_ABSENT  */ value.aODFRecordLength === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   6,
                                   () => $._encodeInteger,
-                                  $.BER
-                              )(value.aODFRecordLength, $.BER),
+                                  $.DER
+                              )(value.aODFRecordLength, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

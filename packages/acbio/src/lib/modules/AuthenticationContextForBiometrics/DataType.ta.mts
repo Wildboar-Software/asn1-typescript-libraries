@@ -200,14 +200,14 @@ export function _encode_DataType(
                     .concat([
                         /* REQUIRED   */ _encode_ProcessedLevel(
                             value.processedLevel,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.purpose === undefined
                             ? undefined
-                            : _encode_Purpose(value.purpose, $.BER),
+                            : _encode_Purpose(value.purpose, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

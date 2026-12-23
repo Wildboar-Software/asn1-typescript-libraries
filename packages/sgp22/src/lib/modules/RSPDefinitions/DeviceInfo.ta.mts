@@ -189,11 +189,11 @@ function _encode_DeviceInfo (value: DeviceInfo, elGetter: $.ASN1Encoder<any>): _
     if (!_cached_encoder_for_DeviceInfo) { _cached_encoder_for_DeviceInfo = function (value: DeviceInfo): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_Octet4(value.tac, $.BER),
-            /* REQUIRED   */ _encode_DeviceCapabilities(value.deviceCapabilities, $.BER),
-            /* IF_ABSENT  */ ((value.imei === undefined) ? undefined : _encode_Octet8(value.imei, $.BER))
+            /* REQUIRED   */ _encode_Octet4(value.tac, $.DER),
+            /* REQUIRED   */ _encode_DeviceCapabilities(value.deviceCapabilities, $.DER),
+            /* IF_ABSENT  */ ((value.imei === undefined) ? undefined : _encode_Octet8(value.imei, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DeviceInfo(value, elGetter);
 }

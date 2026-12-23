@@ -244,12 +244,12 @@ function _encode_DHRepInfo (value: DHRepInfo, elGetter: $.ASN1Encoder<any>): _El
     if (!_cached_encoder_for_DHRepInfo) { _cached_encoder_for_DHRepInfo = function (value: DHRepInfo): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_ContentInfo, $.BER)(value.dhSignedData, $.BER),
-            /* IF_ABSENT  */ ((value.serverDHNonce === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_DHNonce, $.BER)(value.serverDHNonce, $.BER)),
-            /* IF_ABSENT  */ ((value.kdf === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_KDFAlgorithmId, $.BER)(value.kdf, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_ContentInfo, $.DER)(value.dhSignedData, $.DER),
+            /* IF_ABSENT  */ ((value.serverDHNonce === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_DHNonce, $.DER)(value.serverDHNonce, $.DER)),
+            /* IF_ABSENT  */ ((value.kdf === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_KDFAlgorithmId, $.DER)(value.kdf, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DHRepInfo(value, elGetter);
 }

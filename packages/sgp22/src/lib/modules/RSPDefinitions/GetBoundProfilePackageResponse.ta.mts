@@ -71,7 +71,7 @@ function _encode_GetBoundProfilePackageResponse (value: GetBoundProfilePackageRe
     if (!_cached_encoder_for_GetBoundProfilePackageResponse) { _cached_encoder_for_GetBoundProfilePackageResponse = $._encode_explicit(_TagClass.context, 58, () => $._encode_choice<GetBoundProfilePackageResponse>({
     "getBoundProfilePackageOk": _encode_GetBoundProfilePackageOk,
     "getBoundProfilePackageError": _encode_GetBoundProfilePackageResponse_getBoundProfilePackageError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_GetBoundProfilePackageResponse(value, elGetter);
 }
 

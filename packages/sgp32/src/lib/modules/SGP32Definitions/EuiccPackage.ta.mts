@@ -65,9 +65,9 @@ let _cached_encoder_for_EuiccPackage: $.ASN1Encoder<EuiccPackage> | null = null;
 export
 function _encode_EuiccPackage (value: EuiccPackage, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_EuiccPackage) { _cached_encoder_for_EuiccPackage = $._encode_choice<EuiccPackage>({
-    "psmoList": $._encodeSequenceOf<Psmo>(() => _encode_Psmo, $.BER),
-    "ecoList": $._encodeSequenceOf<Eco>(() => _encode_Eco, $.BER),
-}, $.BER); }
+    "psmoList": $._encodeSequenceOf<Psmo>(() => _encode_Psmo, $.DER),
+    "ecoList": $._encodeSequenceOf<Eco>(() => _encode_Eco, $.DER),
+}, $.DER); }
     return _cached_encoder_for_EuiccPackage(value, elGetter);
 }
 

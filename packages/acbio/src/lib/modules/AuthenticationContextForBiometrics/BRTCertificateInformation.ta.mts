@@ -85,7 +85,7 @@ export function _encode_BRTCertificateInformation(
                 brtCertificateList: _encode_BRTCertificateList,
                 brtCertificateReferrerList: _encode_BRTCertificateReferrerList,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BRTCertificateInformation(value, elGetter);

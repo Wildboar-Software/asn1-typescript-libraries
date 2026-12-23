@@ -151,9 +151,9 @@ function _encode_Eco_deleteEim (value: Eco_deleteEim, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_Eco_deleteEim) { _cached_encoder_for_Eco_deleteEim = function (value: Eco_deleteEim): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.eimId, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.eimId, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_Eco_deleteEim(value, elGetter);
 }

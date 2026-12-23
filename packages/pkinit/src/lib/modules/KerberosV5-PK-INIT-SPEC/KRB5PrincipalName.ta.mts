@@ -181,10 +181,10 @@ function _encode_KRB5PrincipalName (value: KRB5PrincipalName, elGetter: $.ASN1En
     if (!_cached_encoder_for_KRB5PrincipalName) { _cached_encoder_for_KRB5PrincipalName = function (value: KRB5PrincipalName): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_Realm, $.BER)(value.realm, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_PrincipalName, $.BER)(value.principalName, $.BER)
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_Realm, $.DER)(value.realm, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_PrincipalName, $.DER)(value.principalName, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_KRB5PrincipalName(value, elGetter);
 }

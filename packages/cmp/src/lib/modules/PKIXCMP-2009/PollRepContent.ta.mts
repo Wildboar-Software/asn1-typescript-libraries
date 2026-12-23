@@ -73,7 +73,7 @@ export function _encode_PollRepContent(
   if (!_cached_encoder_for_PollRepContent) {
     _cached_encoder_for_PollRepContent = $._encodeSequenceOf<PollRepContent_Item>(
       () => _encode_PollRepContent_Item,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_PollRepContent(value, elGetter);

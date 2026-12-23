@@ -197,18 +197,18 @@ export function _encode_QualityEvaluation(
                             ? undefined
                             : _encode_BiometricProcessQualityInformation(
                                   value.biometricProcessQualityInformation,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.qualityEvaluationExtensionInformation ===
                         undefined
                             ? undefined
                             : _encode_QualityEvaluationExtensionInformation(
                                   value.qualityEvaluationExtensionInformation,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

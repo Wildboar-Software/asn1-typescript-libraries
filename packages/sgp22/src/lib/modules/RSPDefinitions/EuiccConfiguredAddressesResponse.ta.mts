@@ -165,11 +165,11 @@ function _encode_EuiccConfiguredAddressesResponse (value: EuiccConfiguredAddress
     if (!_cached_encoder_for_EuiccConfiguredAddressesResponse) { _cached_encoder_for_EuiccConfiguredAddressesResponse = $._encode_implicit(_TagClass.context, 60, () => function (value: EuiccConfiguredAddressesResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.defaultDpAddress === undefined) ? undefined : $._encodeUTF8String(value.defaultDpAddress, $.BER)),
-            /* REQUIRED   */ $._encodeUTF8String(value.rootDsAddress, $.BER)
+            /* IF_ABSENT  */ ((value.defaultDpAddress === undefined) ? undefined : $._encodeUTF8String(value.defaultDpAddress, $.DER)),
+            /* REQUIRED   */ $._encodeUTF8String(value.rootDsAddress, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_EuiccConfiguredAddressesResponse(value, elGetter);
 }
 

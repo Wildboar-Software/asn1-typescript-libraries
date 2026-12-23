@@ -194,10 +194,10 @@ export function _encode_PasswordInfo(
                         [
                             /* IF_ABSENT  */ value.hint === undefined
                                 ? undefined
-                                : _encode_Label(value.hint, $.BER),
+                                : _encode_Label(value.hint, $.DER),
                             /* REQUIRED   */ _encode_AlgorithmIdentifier(
                                 value.algId,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -205,7 +205,7 @@ export function _encode_PasswordInfo(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

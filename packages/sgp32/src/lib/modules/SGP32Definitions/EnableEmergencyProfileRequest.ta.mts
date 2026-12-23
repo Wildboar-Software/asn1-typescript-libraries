@@ -160,10 +160,10 @@ function _encode_EnableEmergencyProfileRequest (value: EnableEmergencyProfileReq
     if (!_cached_encoder_for_EnableEmergencyProfileRequest) { _cached_encoder_for_EnableEmergencyProfileRequest = $._encode_implicit(_TagClass.context, 91, () => function (value: EnableEmergencyProfileRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.BER)
+            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_EnableEmergencyProfileRequest(value, elGetter);
 }
 

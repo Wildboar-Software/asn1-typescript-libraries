@@ -156,10 +156,10 @@ function _encode_GetCertsResponse_certs (value: GetCertsResponse_certs, elGetter
     if (!_cached_encoder_for_GetCertsResponse_certs) { _cached_encoder_for_GetCertsResponse_certs = function (value: GetCertsResponse_certs): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 5, () => _encode_Certificate, $.BER)(value.eumCertificate, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 6, () => _encode_Certificate, $.BER)(value.euiccCertificate, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 5, () => _encode_Certificate, $.DER)(value.eumCertificate, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 6, () => _encode_Certificate, $.DER)(value.euiccCertificate, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_GetCertsResponse_certs(value, elGetter);
 }

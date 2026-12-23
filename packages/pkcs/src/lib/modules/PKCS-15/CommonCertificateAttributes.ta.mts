@@ -341,7 +341,7 @@ export function _encode_CommonCertificateAttributes(
                         [
                             /* REQUIRED   */ _encode_Identifier(
                                 value.iD,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_DEFAULT */ value.authority === undefined ||
                             $.deepEq(
@@ -349,12 +349,12 @@ export function _encode_CommonCertificateAttributes(
                                 CommonCertificateAttributes._default_value_for_authority
                             )
                                 ? undefined
-                                : $._encodeBoolean(value.authority, $.BER),
+                                : $._encodeBoolean(value.authority, $.DER),
                             /* IF_ABSENT  */ value.identifier === undefined
                                 ? undefined
                                 : _encode_CredentialIdentifier(
                                       value.identifier,
-                                      $.BER
+                                      $.DER
                                   ),
                             /* IF_ABSENT  */ value.certHash === undefined
                                 ? undefined
@@ -362,8 +362,8 @@ export function _encode_CommonCertificateAttributes(
                                       _TagClass.context,
                                       0,
                                       () => _encode_OOBCertHash,
-                                      $.BER
-                                  )(value.certHash, $.BER),
+                                      $.DER
+                                  )(value.certHash, $.DER),
                         ],
                         [
                             /* IF_ABSENT  */ value.trustedUsage === undefined
@@ -372,8 +372,8 @@ export function _encode_CommonCertificateAttributes(
                                       _TagClass.context,
                                       1,
                                       () => _encode_Usage,
-                                      $.BER
-                                  )(value.trustedUsage, $.BER),
+                                      $.DER
+                                  )(value.trustedUsage, $.DER),
                             /* IF_ABSENT  */ value.identifiers === undefined
                                 ? undefined
                                 : $._encode_implicit(
@@ -383,10 +383,10 @@ export function _encode_CommonCertificateAttributes(
                                           $._encodeSequenceOf<CredentialIdentifier>(
                                               () =>
                                                   _encode_CredentialIdentifier,
-                                              $.BER
+                                              $.DER
                                           ),
-                                      $.BER
-                                  )(value.identifiers, $.BER),
+                                      $.DER
+                                  )(value.identifiers, $.DER),
                             /* IF_DEFAULT */ value.implicitTrust ===
                                 undefined ||
                             $.deepEq(
@@ -398,15 +398,15 @@ export function _encode_CommonCertificateAttributes(
                                       _TagClass.context,
                                       3,
                                       () => $._encodeBoolean,
-                                      $.BER
-                                  )(value.implicitTrust, $.BER),
+                                      $.DER
+                                  )(value.implicitTrust, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -160,10 +160,10 @@ function _encode_PAChecksum2 (value: PAChecksum2, elGetter: $.ASN1Encoder<any>):
     if (!_cached_encoder_for_PAChecksum2) { _cached_encoder_for_PAChecksum2 = function (value: PAChecksum2): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeOctetString, $.BER)(value.checksum, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_AlgorithmIdentifier, $.BER)(value.algorithmIdentifier, $.BER)
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeOctetString, $.DER)(value.checksum, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_AlgorithmIdentifier, $.DER)(value.algorithmIdentifier, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PAChecksum2(value, elGetter);
 }

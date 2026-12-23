@@ -80,7 +80,7 @@ function _encode_AuthenticateServerResponse (value: AuthenticateServerResponse, 
     "authenticateResponseOk": _encode_AuthenticateResponseOk,
     "authenticateResponseError": _encode_AuthenticateResponseError,
     "compactAuthenticateResponseOk": _encode_CompactAuthenticateResponseOk,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_AuthenticateServerResponse(value, elGetter);
 }
 

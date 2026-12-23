@@ -70,7 +70,7 @@ export function _encode_GenMsgContent(
   if (!_cached_encoder_for_GenMsgContent) {
     _cached_encoder_for_GenMsgContent = $._encodeSequenceOf<InfoTypeAndValue>(
       () => _encode_InfoTypeAndValue,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_GenMsgContent(value, elGetter);

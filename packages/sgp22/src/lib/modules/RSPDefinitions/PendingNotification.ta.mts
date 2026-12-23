@@ -61,9 +61,9 @@ let _cached_encoder_for_PendingNotification: $.ASN1Encoder<PendingNotification> 
 export
 function _encode_PendingNotification (value: PendingNotification, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_PendingNotification) { _cached_encoder_for_PendingNotification = $._encode_choice<PendingNotification>({
-    "profileInstallationResult": $._encode_implicit(_TagClass.context, 55, () => _encode_ProfileInstallationResult, $.BER),
+    "profileInstallationResult": $._encode_implicit(_TagClass.context, 55, () => _encode_ProfileInstallationResult, $.DER),
     "otherSignedNotification": _encode_OtherSignedNotification,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_PendingNotification(value, elGetter);
 }
 

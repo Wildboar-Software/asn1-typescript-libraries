@@ -233,14 +233,14 @@ function _encode_AuthenticateServerRequest (value: AuthenticateServerRequest, el
     if (!_cached_encoder_for_AuthenticateServerRequest) { _cached_encoder_for_AuthenticateServerRequest = $._encode_implicit(_TagClass.context, 56, () => function (value: AuthenticateServerRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_ServerSigned1(value.serverSigned1, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.serverSignature1, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.euiccCiPKIdToBeUsed, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.serverCertificate, $.BER),
-            /* REQUIRED   */ _encode_CtxParams1(value.ctxParams1, $.BER)
+            /* REQUIRED   */ _encode_ServerSigned1(value.serverSigned1, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.serverSignature1, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.euiccCiPKIdToBeUsed, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.serverCertificate, $.DER),
+            /* REQUIRED   */ _encode_CtxParams1(value.ctxParams1, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_AuthenticateServerRequest(value, elGetter);
 }
 

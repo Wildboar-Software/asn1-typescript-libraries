@@ -78,11 +78,11 @@ let _cached_encoder_for_TransferEimPackageRequest: $.ASN1Encoder<TransferEimPack
 export
 function _encode_TransferEimPackageRequest (value: TransferEimPackageRequest, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_TransferEimPackageRequest) { _cached_encoder_for_TransferEimPackageRequest = $._encode_explicit(_TagClass.context, 78, () => $._encode_choice<TransferEimPackageRequest>({
-    "euiccPackageRequest": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageRequest, $.BER),
-    "ipaEuiccDataRequest": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataRequest, $.BER),
-    "eimAcknowledgements": $._encode_implicit(_TagClass.context, 83, () => _encode_EimAcknowledgements, $.BER),
-    "profileDownloadTriggerRequest": $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerRequest, $.BER),
-}, $.BER), $.BER); }
+    "euiccPackageRequest": $._encode_implicit(_TagClass.context, 81, () => _encode_EuiccPackageRequest, $.DER),
+    "ipaEuiccDataRequest": $._encode_implicit(_TagClass.context, 82, () => _encode_IpaEuiccDataRequest, $.DER),
+    "eimAcknowledgements": $._encode_implicit(_TagClass.context, 83, () => _encode_EimAcknowledgements, $.DER),
+    "profileDownloadTriggerRequest": $._encode_implicit(_TagClass.context, 84, () => _encode_ProfileDownloadTriggerRequest, $.DER),
+}, $.DER), $.DER); }
     return _cached_encoder_for_TransferEimPackageRequest(value, elGetter);
 }
 

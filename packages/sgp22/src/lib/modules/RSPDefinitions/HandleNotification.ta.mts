@@ -146,10 +146,10 @@ function _encode_HandleNotification (value: HandleNotification, elGetter: $.ASN1
     if (!_cached_encoder_for_HandleNotification) { _cached_encoder_for_HandleNotification = $._encode_implicit(_TagClass.context, 61, () => function (value: HandleNotification): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_PendingNotification(value.pendingNotification, $.BER)
+            /* REQUIRED   */ _encode_PendingNotification(value.pendingNotification, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_HandleNotification(value, elGetter);
 }
 

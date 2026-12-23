@@ -79,10 +79,10 @@ let _cached_encoder_for_AuthenticateClientResponseEs9: $.ASN1Encoder<Authenticat
 export
 function _encode_AuthenticateClientResponseEs9 (value: AuthenticateClientResponseEs9, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_AuthenticateClientResponseEs9) { _cached_encoder_for_AuthenticateClientResponseEs9 = $._encode_explicit(_TagClass.context, 59, () => $._encode_choice<AuthenticateClientResponseEs9>({
-    "authenticateClientOk": $._encode_implicit(_TagClass.context, 0, () => _encode_AuthenticateClientOk, $.BER),
-    "authenticateClientError": $._encode_implicit(_TagClass.context, 1, () => _encode_AuthenticateClientResponseEs9_authenticateClientError, $.BER),
-    "authenticateClientOkAcr": $._encode_implicit(_TagClass.context, 5, () => _encode_AuthenticateClientOkAcr, $.BER),
-}, $.BER), $.BER); }
+    "authenticateClientOk": $._encode_implicit(_TagClass.context, 0, () => _encode_AuthenticateClientOk, $.DER),
+    "authenticateClientError": $._encode_implicit(_TagClass.context, 1, () => _encode_AuthenticateClientResponseEs9_authenticateClientError, $.DER),
+    "authenticateClientOkAcr": $._encode_implicit(_TagClass.context, 5, () => _encode_AuthenticateClientOkAcr, $.DER),
+}, $.DER), $.DER); }
     return _cached_encoder_for_AuthenticateClientResponseEs9(value, elGetter);
 }
 

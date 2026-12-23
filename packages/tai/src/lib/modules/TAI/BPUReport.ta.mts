@@ -170,10 +170,10 @@ function _encode_BPUReport (value: BPUReport, elGetter: $.ASN1Encoder<BPUReport>
     if (!_cached_encoder_for_BPUReport) { _cached_encoder_for_BPUReport = function (value: BPUReport): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.contentType, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeAny, $.BER)(value.content, $.BER)
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.contentType, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeAny, $.DER)(value.content, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_BPUReport(value, elGetter);
 }

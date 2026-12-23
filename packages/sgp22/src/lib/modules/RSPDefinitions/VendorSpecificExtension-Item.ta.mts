@@ -162,10 +162,10 @@ function _encode_VendorSpecificExtension_Item (value: VendorSpecificExtension_It
     if (!_cached_encoder_for_VendorSpecificExtension_Item) { _cached_encoder_for_VendorSpecificExtension_Item = function (value: VendorSpecificExtension_Item): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeObjectIdentifier, $.BER)(value.vendorOid, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeAny, $.BER)(value.vendorSpecificData, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeObjectIdentifier, $.DER)(value.vendorOid, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => $._encodeAny, $.DER)(value.vendorSpecificData, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_VendorSpecificExtension_Item(value, elGetter);
 }

@@ -236,7 +236,7 @@ export function _encode_AlgorithmWithInvoke(value: AlgorithmWithInvoke,
     const components: _Element[] = [
         /* REQUIRED   */ $._encodeObjectIdentifier(
             value.algorithm,
-            $.BER
+            $.DER
         ),
     ];
     if (value.parameters) {
@@ -244,8 +244,8 @@ export function _encode_AlgorithmWithInvoke(value: AlgorithmWithInvoke,
             _TagClass.context,
             0,
             () => $._encodeAny,
-            $.BER
-        )(value.parameters, $.BER);
+            $.DER
+        )(value.parameters, $.DER);
         components.push(c);
     }
     if (value.dynamParms) {
@@ -253,8 +253,8 @@ export function _encode_AlgorithmWithInvoke(value: AlgorithmWithInvoke,
             _TagClass.context,
             1,
             () => $._encodeAny,
-            $.BER
-        )(value.dynamParms, $.BER);
+            $.DER
+        )(value.dynamParms, $.DER);
         components.push(c);
     }
     if (value._unrecognizedExtensionsList?.length) {
@@ -262,7 +262,7 @@ export function _encode_AlgorithmWithInvoke(value: AlgorithmWithInvoke,
             components.push(extension);
         }
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

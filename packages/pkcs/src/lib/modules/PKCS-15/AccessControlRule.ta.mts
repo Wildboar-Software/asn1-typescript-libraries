@@ -191,11 +191,11 @@ export function _encode_AccessControlRule(
                         [
                             /* REQUIRED   */ _encode_AccessMode(
                                 value.accessMode,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_SecurityCondition(
                                 value.securityCondition,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -203,7 +203,7 @@ export function _encode_AccessControlRule(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

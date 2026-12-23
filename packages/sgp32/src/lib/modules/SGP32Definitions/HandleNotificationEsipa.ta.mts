@@ -83,9 +83,9 @@ let _cached_encoder_for_HandleNotificationEsipa: $.ASN1Encoder<HandleNotificatio
 export
 function _encode_HandleNotificationEsipa (value: HandleNotificationEsipa, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_HandleNotificationEsipa) { _cached_encoder_for_HandleNotificationEsipa = $._encode_explicit(_TagClass.context, 61, () => $._encode_choice<HandleNotificationEsipa>({
-    "pendingNotification": $._encode_explicit(_TagClass.context, 0, () => _encode_PendingNotification, $.BER),
-    "provideEimPackageResult": $._encode_implicit(_TagClass.context, 80, () => _encode_ProvideEimPackageResult, $.BER),
-}, $.BER), $.BER); }
+    "pendingNotification": $._encode_explicit(_TagClass.context, 0, () => _encode_PendingNotification, $.DER),
+    "provideEimPackageResult": $._encode_implicit(_TagClass.context, 80, () => _encode_ProvideEimPackageResult, $.DER),
+}, $.DER), $.DER); }
     return _cached_encoder_for_HandleNotificationEsipa(value, elGetter);
 }
 

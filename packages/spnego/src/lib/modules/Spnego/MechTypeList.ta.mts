@@ -44,7 +44,7 @@ let _cached_encoder_for_MechTypeList: $.ASN1Encoder<MechTypeList> | null = null;
  */
 export
 function _encode_MechTypeList (value: MechTypeList, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_MechTypeList) { _cached_encoder_for_MechTypeList = $._encodeSequenceOf<MechType>(() => _encode_MechType, $.BER); }
+    if (!_cached_encoder_for_MechTypeList) { _cached_encoder_for_MechTypeList = $._encodeSequenceOf<MechType>(() => _encode_MechType, $.DER); }
     return _cached_encoder_for_MechTypeList(value, elGetter);
 }
 

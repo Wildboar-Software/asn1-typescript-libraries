@@ -127,22 +127,22 @@ let _cached_encoder_for_EuiccResultData: $.ASN1Encoder<EuiccResultData> | null =
 export
 function _encode_EuiccResultData (value: EuiccResultData, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_EuiccResultData) { _cached_encoder_for_EuiccResultData = $._encode_choice<EuiccResultData>({
-    "enableResult": $._encode_implicit(_TagClass.context, 3, () => _encode_EnableProfileResult, $.BER),
-    "disableResult": $._encode_implicit(_TagClass.context, 4, () => _encode_DisableProfileResult, $.BER),
-    "deleteResult": $._encode_implicit(_TagClass.context, 5, () => _encode_DeleteProfileResult, $.BER),
-    "listProfileInfoResult": $._encode_implicit(_TagClass.context, 45, () => _encode_ProfileInfoListResponse, $.BER),
-    "getRATResult": $._encode_implicit(_TagClass.context, 6, () => _encode_RulesAuthorisationTable, $.BER),
-    "configureImmediateEnableResult": $._encode_implicit(_TagClass.context, 7, () => _encode_ConfigureImmediateEnableResult, $.BER),
-    "addEimResult": $._encode_explicit(_TagClass.context, 8, () => _encode_AddEimResult, $.BER),
-    "deleteEimResult": $._encode_implicit(_TagClass.context, 9, () => _encode_DeleteEimResult, $.BER),
-    "updateEimResult": $._encode_implicit(_TagClass.context, 10, () => _encode_UpdateEimResult, $.BER),
-    "listEimResult": $._encode_explicit(_TagClass.context, 11, () => _encode_ListEimResult, $.BER),
-    "rollbackResult": $._encode_implicit(_TagClass.context, 12, () => _encode_RollbackProfileResult, $.BER),
-    "setFallbackAttributeResult": $._encode_implicit(_TagClass.context, 13, () => _encode_SetFallbackAttributeResult, $.BER),
-    "unsetFallbackAttributeResult": $._encode_implicit(_TagClass.context, 14, () => _encode_UnsetFallbackAttributeResult, $.BER),
+    "enableResult": $._encode_implicit(_TagClass.context, 3, () => _encode_EnableProfileResult, $.DER),
+    "disableResult": $._encode_implicit(_TagClass.context, 4, () => _encode_DisableProfileResult, $.DER),
+    "deleteResult": $._encode_implicit(_TagClass.context, 5, () => _encode_DeleteProfileResult, $.DER),
+    "listProfileInfoResult": $._encode_implicit(_TagClass.context, 45, () => _encode_ProfileInfoListResponse, $.DER),
+    "getRATResult": $._encode_implicit(_TagClass.context, 6, () => _encode_RulesAuthorisationTable, $.DER),
+    "configureImmediateEnableResult": $._encode_implicit(_TagClass.context, 7, () => _encode_ConfigureImmediateEnableResult, $.DER),
+    "addEimResult": $._encode_explicit(_TagClass.context, 8, () => _encode_AddEimResult, $.DER),
+    "deleteEimResult": $._encode_implicit(_TagClass.context, 9, () => _encode_DeleteEimResult, $.DER),
+    "updateEimResult": $._encode_implicit(_TagClass.context, 10, () => _encode_UpdateEimResult, $.DER),
+    "listEimResult": $._encode_explicit(_TagClass.context, 11, () => _encode_ListEimResult, $.DER),
+    "rollbackResult": $._encode_implicit(_TagClass.context, 12, () => _encode_RollbackProfileResult, $.DER),
+    "setFallbackAttributeResult": $._encode_implicit(_TagClass.context, 13, () => _encode_SetFallbackAttributeResult, $.DER),
+    "unsetFallbackAttributeResult": $._encode_implicit(_TagClass.context, 14, () => _encode_UnsetFallbackAttributeResult, $.DER),
     "processingTerminated": _encode_EuiccResultData_processingTerminated,
-    "setDefaultDpAddressResult": $._encode_implicit(_TagClass.context, 101, () => _encode_SetDefaultDpAddressResponse, $.BER),
-}, $.BER); }
+    "setDefaultDpAddressResult": $._encode_implicit(_TagClass.context, 101, () => _encode_SetDefaultDpAddressResponse, $.DER),
+}, $.DER); }
     return _cached_encoder_for_EuiccResultData(value, elGetter);
 }
 

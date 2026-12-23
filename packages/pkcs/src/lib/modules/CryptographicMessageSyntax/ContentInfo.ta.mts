@@ -164,17 +164,17 @@ export function _encode_ContentInfo(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.content_type,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encode_implicit(
                             _TagClass.context,
                             0,
                             () => $._encodeAny,
-                            $.BER
-                        )(value.pkcs7_content, $.BER),
+                            $.DER
+                        )(value.pkcs7_content, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

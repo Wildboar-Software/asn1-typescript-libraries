@@ -210,11 +210,11 @@ export function _encode_EncryptedContentInfo(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.contentType,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_ContentEncryptionAlgorithmIdentifier(
                             value.contentEncryptionAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.encryptedContent === undefined
                             ? undefined
@@ -225,11 +225,11 @@ export function _encode_EncryptedContentInfo(
                                       _get_encoder_for_ENCRYPTED<_Element>(
                                           $._encodeAny
                                       ),
-                                  $.BER
-                              )(value.encryptedContent, $.BER),
+                                  $.DER
+                              )(value.encryptedContent, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

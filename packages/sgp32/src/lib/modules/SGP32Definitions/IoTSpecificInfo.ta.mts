@@ -199,12 +199,12 @@ function _encode_IoTSpecificInfo (value: IoTSpecificInfo, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_IoTSpecificInfo) { _cached_encoder_for_IoTSpecificInfo = function (value: IoTSpecificInfo): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeSequenceOf<VersionType>(() => _encode_VersionType, $.BER), $.BER)(value.iotVersion, $.BER),
-            /* IF_ABSENT  */ ((value.ecallSupported === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeNull, $.BER)(value.ecallSupported, $.BER)),
-            /* IF_ABSENT  */ ((value.fallbackSupported === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeNull, $.BER)(value.fallbackSupported, $.BER)),
-            /* IF_ABSENT  */ ((value.fallbackAllowedUpdateSupported === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeNull, $.BER)(value.fallbackAllowedUpdateSupported, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeSequenceOf<VersionType>(() => _encode_VersionType, $.DER), $.DER)(value.iotVersion, $.DER),
+            /* IF_ABSENT  */ ((value.ecallSupported === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeNull, $.DER)(value.ecallSupported, $.DER)),
+            /* IF_ABSENT  */ ((value.fallbackSupported === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeNull, $.DER)(value.fallbackSupported, $.DER)),
+            /* IF_ABSENT  */ ((value.fallbackAllowedUpdateSupported === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeNull, $.DER)(value.fallbackAllowedUpdateSupported, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_IoTSpecificInfo(value, elGetter);
 }

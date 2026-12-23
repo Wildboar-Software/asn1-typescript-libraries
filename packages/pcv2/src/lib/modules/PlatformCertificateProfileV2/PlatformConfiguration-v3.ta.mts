@@ -186,12 +186,12 @@ function _encode_PlatformConfiguration_v3 (value: PlatformConfiguration_v3, elGe
     if (!_cached_encoder_for_PlatformConfiguration_v3) { _cached_encoder_for_PlatformConfiguration_v3 = function (value: PlatformConfiguration_v3): _Element {
     const _components: _Element[] = [];
     if (value.platformComponents !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeSequenceOf<ComponentIdentifier>(() => _encode_ComponentIdentifier, $.BER), $.BER)(value.platformComponents, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeSequenceOf<ComponentIdentifier>(() => _encode_ComponentIdentifier, $.DER), $.DER)(value.platformComponents, $.DER));
     }
     if (value.platformProperties !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeSequenceOf<Property>(() => _encode_Property, $.BER), $.BER)(value.platformProperties, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeSequenceOf<Property>(() => _encode_Property, $.DER), $.DER)(value.platformProperties, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_PlatformConfiguration_v3(value, elGetter);
 }

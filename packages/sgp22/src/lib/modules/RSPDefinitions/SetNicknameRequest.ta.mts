@@ -167,11 +167,11 @@ function _encode_SetNicknameRequest (value: SetNicknameRequest, elGetter: $.ASN1
     if (!_cached_encoder_for_SetNicknameRequest) { _cached_encoder_for_SetNicknameRequest = $._encode_implicit(_TagClass.context, 41, () => function (value: SetNicknameRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_Iccid(value.iccid, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 16, () => $._encodeUTF8String, $.BER)(value.profileNickname, $.BER)
+            /* REQUIRED   */ _encode_Iccid(value.iccid, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 16, () => $._encodeUTF8String, $.DER)(value.profileNickname, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_SetNicknameRequest(value, elGetter);
 }
 

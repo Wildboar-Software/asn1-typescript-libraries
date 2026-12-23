@@ -194,11 +194,11 @@ function _encode_IpaCapabilities (value: IpaCapabilities, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_IpaCapabilities) { _cached_encoder_for_IpaCapabilities = function (value: IpaCapabilities): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_IpaCapabilities_ipaFeatures, $.BER)(value.ipaFeatures, $.BER),
-            /* IF_ABSENT  */ ((value.ipaSupportedProtocols === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_IpaCapabilities_ipaSupportedProtocols, $.BER)(value.ipaSupportedProtocols, $.BER)),
-            /* IF_ABSENT  */ ((value.eSipaProprietaryProtocolInformation === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_VendorSpecificExtension, $.BER)(value.eSipaProprietaryProtocolInformation, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_IpaCapabilities_ipaFeatures, $.DER)(value.ipaFeatures, $.DER),
+            /* IF_ABSENT  */ ((value.ipaSupportedProtocols === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => _encode_IpaCapabilities_ipaSupportedProtocols, $.DER)(value.ipaSupportedProtocols, $.DER)),
+            /* IF_ABSENT  */ ((value.eSipaProprietaryProtocolInformation === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_VendorSpecificExtension, $.DER)(value.eSipaProprietaryProtocolInformation, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_IpaCapabilities(value, elGetter);
 }

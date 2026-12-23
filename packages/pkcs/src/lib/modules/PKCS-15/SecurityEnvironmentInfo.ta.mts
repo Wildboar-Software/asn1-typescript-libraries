@@ -180,10 +180,10 @@ export function _encode_SecurityEnvironmentInfo(
                 ([] as (_Element | undefined)[])
                     .concat(
                         [
-                            /* REQUIRED   */ $._encodeInteger(value.se, $.BER),
+                            /* REQUIRED   */ $._encodeInteger(value.se, $.DER),
                             /* REQUIRED   */ $._encodeObjectIdentifier(
                                 value.owner,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -191,7 +191,7 @@ export function _encode_SecurityEnvironmentInfo(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

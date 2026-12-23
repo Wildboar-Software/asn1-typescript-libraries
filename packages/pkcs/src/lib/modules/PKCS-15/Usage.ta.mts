@@ -172,16 +172,16 @@ export function _encode_Usage(value: Usage, elGetter: $.ASN1Encoder<Usage>): _El
                     .concat([
                         /* IF_ABSENT  */ value.keyUsage === undefined
                             ? undefined
-                            : _encode_KeyUsage(value.keyUsage, $.BER),
+                            : _encode_KeyUsage(value.keyUsage, $.DER),
                         /* IF_ABSENT  */ value.extKeyUsage === undefined
                             ? undefined
                             : $._encodeSequenceOf<OBJECT_IDENTIFIER>(
                                   () => $._encodeObjectIdentifier,
-                                  $.BER
-                              )(value.extKeyUsage, $.BER),
+                                  $.DER
+                              )(value.extKeyUsage, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

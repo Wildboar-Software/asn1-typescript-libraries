@@ -65,7 +65,7 @@ function _encode_SecurityLevelofPrivilege_bioSecLevel (value: SecurityLevelofPri
     if (!_cached_encoder_for_SecurityLevelofPrivilege_bioSecLevel) { _cached_encoder_for_SecurityLevelofPrivilege_bioSecLevel = $._encode_choice<SecurityLevelofPrivilege_bioSecLevel>({
     "x520identifier": _encode_UniqueIdentifierOfBioParaInfo,
     "simpleidentifier": $._encodeInteger,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_SecurityLevelofPrivilege_bioSecLevel(value, elGetter);
 }
 

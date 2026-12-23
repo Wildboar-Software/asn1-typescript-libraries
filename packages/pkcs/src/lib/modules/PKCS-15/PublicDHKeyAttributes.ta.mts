@@ -216,7 +216,7 @@ export function _encode_PublicDHKeyAttributes(
                         [
                             /* REQUIRED   */ _get_encoder_for_ObjectValue<DHPublicKeyChoice>(
                                 _encode_DHPublicKeyChoice
-                            )(value.value, $.BER),
+                            )(value.value, $.DER),
                             /* IF_ABSENT  */ value.keyInfo === undefined
                                 ? undefined
                                 : _get_encoder_for_KeyInfo<
@@ -225,14 +225,14 @@ export function _encode_PublicDHKeyAttributes(
                                   >(
                                       _encode_DomainParameters,
                                       _encode_PublicKeyOperations
-                                  )(value.keyInfo, $.BER),
+                                  )(value.keyInfo, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

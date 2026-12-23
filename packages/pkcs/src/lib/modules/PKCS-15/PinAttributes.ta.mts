@@ -368,23 +368,23 @@ export function _encode_PinAttributes(
                         [
                             /* REQUIRED   */ _encode_PinFlags(
                                 value.pinFlags,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_PinType(
                                 value.pinType,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ $._encodeInteger(
                                 value.minLength,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ $._encodeInteger(
                                 value.storedLength,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_ABSENT  */ value.maxLength === undefined
                                 ? undefined
-                                : $._encodeInteger(value.maxLength, $.BER),
+                                : $._encodeInteger(value.maxLength, $.DER),
                             /* IF_DEFAULT */ value.pinReference === undefined ||
                             $.deepEq(
                                 value.pinReference,
@@ -395,27 +395,27 @@ export function _encode_PinAttributes(
                                       _TagClass.context,
                                       0,
                                       () => _encode_Reference,
-                                      $.BER
-                                  )(value.pinReference, $.BER),
+                                      $.DER
+                                  )(value.pinReference, $.DER),
                             /* IF_ABSENT  */ value.padChar === undefined
                                 ? undefined
-                                : $._encodeOctetString(value.padChar, $.BER),
+                                : $._encodeOctetString(value.padChar, $.DER),
                             /* IF_ABSENT  */ value.lastPinChange === undefined
                                 ? undefined
                                 : $._encodeGeneralizedTime(
                                       value.lastPinChange,
-                                      $.BER
+                                      $.DER
                                   ),
                             /* IF_ABSENT  */ value.path === undefined
                                 ? undefined
-                                : _encode_Path(value.path, $.BER),
+                                : _encode_Path(value.path, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

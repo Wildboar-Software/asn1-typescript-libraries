@@ -54,7 +54,7 @@ let _cached_encoder_for_EuiccPackageResultList: $.ASN1Encoder<EuiccPackageResult
  */
 export
 function _encode_EuiccPackageResultList (value: EuiccPackageResultList, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_EuiccPackageResultList) { _cached_encoder_for_EuiccPackageResultList = $._encodeSequenceOf<EuiccPackageResult>(() => _encode_EuiccPackageResult, $.BER); }
+    if (!_cached_encoder_for_EuiccPackageResultList) { _cached_encoder_for_EuiccPackageResultList = $._encodeSequenceOf<EuiccPackageResult>(() => _encode_EuiccPackageResult, $.DER); }
     return _cached_encoder_for_EuiccPackageResultList(value, elGetter);
 }
 

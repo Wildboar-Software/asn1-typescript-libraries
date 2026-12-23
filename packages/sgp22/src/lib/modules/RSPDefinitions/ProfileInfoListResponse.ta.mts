@@ -60,9 +60,9 @@ let _cached_encoder_for_ProfileInfoListResponse: $.ASN1Encoder<ProfileInfoListRe
 export
 function _encode_ProfileInfoListResponse (value: ProfileInfoListResponse, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ProfileInfoListResponse) { _cached_encoder_for_ProfileInfoListResponse = $._encode_explicit(_TagClass.context, 45, () => $._encode_choice<ProfileInfoListResponse>({
-    "profileInfoListOk": $._encodeSequenceOf<ProfileInfo>(() => _encode_ProfileInfo, $.BER),
+    "profileInfoListOk": $._encodeSequenceOf<ProfileInfo>(() => _encode_ProfileInfo, $.DER),
     "profileInfoListError": _encode_ProfileInfoListError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_ProfileInfoListResponse(value, elGetter);
 }
 

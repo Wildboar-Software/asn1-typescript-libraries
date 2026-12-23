@@ -151,8 +151,8 @@ export
 function _encode_TCGCredentialType (value: TCGCredentialType, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_TCGCredentialType) { _cached_encoder_for_TCGCredentialType = function (value: TCGCredentialType): _Element {
     return $._encodeSequence([
-        /* REQUIRED   */ _encode_CredentialType(value.certificateType, $.BER)
-    ], $.BER);
+        /* REQUIRED   */ _encode_CredentialType(value.certificateType, $.DER)
+    ], $.DER);
 }; }
     return _cached_encoder_for_TCGCredentialType(value, elGetter);
 }

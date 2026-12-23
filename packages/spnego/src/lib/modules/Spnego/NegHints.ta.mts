@@ -152,10 +152,10 @@ function _encode_NegHints (value: NegHints, elGetter: $.ASN1Encoder<any>): _Elem
     if (!_cached_encoder_for_NegHints) { _cached_encoder_for_NegHints = function (value: NegHints, elGetter: $.ASN1Encoder<NegHints>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.hintName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => $._encodeGeneralString, $.BER)(value.hintName, $.BER)),
-            /* IF_ABSENT  */ ((value.hintAddress === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.BER)(value.hintAddress, $.BER))
+            /* IF_ABSENT  */ ((value.hintName === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => $._encodeGeneralString, $.DER)(value.hintName, $.DER)),
+            /* IF_ABSENT  */ ((value.hintAddress === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.DER)(value.hintAddress, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_NegHints(value, elGetter);
 }

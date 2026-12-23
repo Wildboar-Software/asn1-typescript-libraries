@@ -82,10 +82,10 @@ export function _encode_RSAPublicKeyChoice(
                     _TagClass.context,
                     1,
                     () => _encode_SubjectPublicKeyInfo,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_RSAPublicKeyChoice(value, elGetter);

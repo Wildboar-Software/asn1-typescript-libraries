@@ -224,12 +224,12 @@ function _encode_ExternalPrincipalIdentifier (value: ExternalPrincipalIdentifier
     if (!_cached_encoder_for_ExternalPrincipalIdentifier) { _cached_encoder_for_ExternalPrincipalIdentifier = function (value: ExternalPrincipalIdentifier): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_Name, $.BER)(value.subjectName, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_IssuerAndSerialNumber, $.BER)(value.issuerAndSerialNumber, $.BER),
-            /* IF_ABSENT  */ ((value.subjectKeyIdentifier === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.subjectKeyIdentifier, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_Name, $.DER)(value.subjectName, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_IssuerAndSerialNumber, $.DER)(value.issuerAndSerialNumber, $.DER),
+            /* IF_ABSENT  */ ((value.subjectKeyIdentifier === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.subjectKeyIdentifier, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ExternalPrincipalIdentifier(value, elGetter);
 }

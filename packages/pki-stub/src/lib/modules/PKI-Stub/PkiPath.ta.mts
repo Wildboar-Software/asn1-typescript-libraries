@@ -71,7 +71,7 @@ export function _encode_PkiPath(value: PkiPath, elGetter: $.ASN1Encoder<PkiPath>
     if (!_cached_encoder_for_PkiPath) {
         _cached_encoder_for_PkiPath = $._encodeSequenceOf<Certificate>(
             () => _encode_Certificate,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_PkiPath(value, elGetter);

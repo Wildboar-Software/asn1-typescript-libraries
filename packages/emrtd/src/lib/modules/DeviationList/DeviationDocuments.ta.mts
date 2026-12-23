@@ -202,12 +202,12 @@ function _encode_DeviationDocuments (value: DeviationDocuments, elGetter: $.ASN1
     if (!_cached_encoder_for_DeviationDocuments) { _cached_encoder_for_DeviationDocuments = function (value: DeviationDocuments, elGetter: $.ASN1Encoder<DeviationDocuments>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.documentType === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodePrintableString, $.BER)(value.documentType, $.BER)),
-            /* IF_ABSENT  */ ((value.dscIdentifier === undefined) ? undefined : _encode_DocumentSignerIdentifier(value.dscIdentifier, $.BER)),
-            /* IF_ABSENT  */ ((value.issuingDate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => _encode_IssuancePeriod, $.BER)(value.issuingDate, $.BER)),
-            /* IF_ABSENT  */ ((value.documentNumbers === undefined) ? undefined : $._encode_implicit(_TagClass.context, 5, () => $._encodeSetOf<PrintableString>(() => $._encodePrintableString, $.BER), $.BER)(value.documentNumbers, $.BER))
+            /* IF_ABSENT  */ ((value.documentType === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => $._encodePrintableString, $.DER)(value.documentType, $.DER)),
+            /* IF_ABSENT  */ ((value.dscIdentifier === undefined) ? undefined : _encode_DocumentSignerIdentifier(value.dscIdentifier, $.DER)),
+            /* IF_ABSENT  */ ((value.issuingDate === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => _encode_IssuancePeriod, $.DER)(value.issuingDate, $.DER)),
+            /* IF_ABSENT  */ ((value.documentNumbers === undefined) ? undefined : $._encode_implicit(_TagClass.context, 5, () => $._encodeSetOf<PrintableString>(() => $._encodePrintableString, $.DER), $.DER)(value.documentNumbers, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DeviationDocuments(value, elGetter);
 }

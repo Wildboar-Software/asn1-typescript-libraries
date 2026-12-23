@@ -232,14 +232,14 @@ function _encode_InitialiseSecureChannelRequest (value: InitialiseSecureChannelR
     if (!_cached_encoder_for_InitialiseSecureChannelRequest) { _cached_encoder_for_InitialiseSecureChannelRequest = $._encode_implicit(_TagClass.context, 35, () => function (value: InitialiseSecureChannelRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_RemoteOpId(value.remoteOpId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 6, () => _encode_ControlRefTemplate, $.BER)(value.controlRefTemplate, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.BER)(value.smdpOtpk, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.smdpSign, $.BER)
+            /* REQUIRED   */ _encode_RemoteOpId(value.remoteOpId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 6, () => _encode_ControlRefTemplate, $.DER)(value.controlRefTemplate, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.DER)(value.smdpOtpk, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.smdpSign, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_InitialiseSecureChannelRequest(value, elGetter);
 }
 

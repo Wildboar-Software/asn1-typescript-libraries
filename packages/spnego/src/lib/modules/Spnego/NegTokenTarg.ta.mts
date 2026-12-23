@@ -203,13 +203,13 @@ function _encode_NegTokenTarg (value: NegTokenTarg, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_NegTokenTarg) { _cached_encoder_for_NegTokenTarg = function (value: NegTokenTarg, elGetter: $.ASN1Encoder<NegTokenTarg>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.negResult === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_NegTokenTarg_negResult, $.BER)(value.negResult, $.BER)),
-            /* IF_ABSENT  */ ((value.supportedMech === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_MechType, $.BER)(value.supportedMech, $.BER)),
-            /* IF_ABSENT  */ ((value.responseToken === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.responseToken, $.BER)),
-            /* IF_ABSENT  */ ((value.mechListMIC === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.BER)(value.mechListMIC, $.BER)),
-            /* IF_ABSENT  */ ((value.mechTypes === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => _encode_MechTypeList, $.BER)(value.mechTypes, $.BER))
+            /* IF_ABSENT  */ ((value.negResult === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_NegTokenTarg_negResult, $.DER)(value.negResult, $.DER)),
+            /* IF_ABSENT  */ ((value.supportedMech === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_MechType, $.DER)(value.supportedMech, $.DER)),
+            /* IF_ABSENT  */ ((value.responseToken === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.responseToken, $.DER)),
+            /* IF_ABSENT  */ ((value.mechListMIC === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => $._encodeOctetString, $.DER)(value.mechListMIC, $.DER)),
+            /* IF_ABSENT  */ ((value.mechTypes === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => _encode_MechTypeList, $.DER)(value.mechTypes, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_NegTokenTarg(value, elGetter);
 }

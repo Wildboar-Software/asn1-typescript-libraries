@@ -176,10 +176,10 @@ function _encode_TSRemoteGuardCreds (value: TSRemoteGuardCreds, elGetter: $.ASN1
     if (!_cached_encoder_for_TSRemoteGuardCreds) { _cached_encoder_for_TSRemoteGuardCreds = function (value: TSRemoteGuardCreds): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_TSRemoteGuardPackageCred, $.BER)(value.logonCred, $.BER),
-            /* IF_ABSENT  */ ((value.supplementalCreds === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeSequenceOf<TSRemoteGuardPackageCred>(() => _encode_TSRemoteGuardPackageCred, $.BER), $.BER)(value.supplementalCreds, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_TSRemoteGuardPackageCred, $.DER)(value.logonCred, $.DER),
+            /* IF_ABSENT  */ ((value.supplementalCreds === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeSequenceOf<TSRemoteGuardPackageCred>(() => _encode_TSRemoteGuardPackageCred, $.DER), $.DER)(value.supplementalCreds, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TSRemoteGuardCreds(value, elGetter);
 }

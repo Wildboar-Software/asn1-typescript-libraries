@@ -192,12 +192,12 @@ export function _encode_CommonDataObjectAttributes(
                         [
                             /* IF_ABSENT  */ value.applicationName === undefined
                                 ? undefined
-                                : _encode_Label(value.applicationName, $.BER),
+                                : _encode_Label(value.applicationName, $.DER),
                             /* IF_ABSENT  */ value.applicationOID === undefined
                                 ? undefined
                                 : $._encodeObjectIdentifier(
                                       value.applicationOID,
-                                      $.BER
+                                      $.DER
                                   ),
                         ],
                         value._unrecognizedExtensionsList
@@ -205,7 +205,7 @@ export function _encode_CommonDataObjectAttributes(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

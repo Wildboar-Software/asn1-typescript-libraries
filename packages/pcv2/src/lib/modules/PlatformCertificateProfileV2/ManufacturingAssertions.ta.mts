@@ -54,7 +54,7 @@ let _cached_encoder_for_ManufacturingAssertions: $.ASN1Encoder<ManufacturingAsse
  */
 export
 function _encode_ManufacturingAssertions (value: ManufacturingAssertions, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_ManufacturingAssertions) { _cached_encoder_for_ManufacturingAssertions = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_ManufacturingAssertions) { _cached_encoder_for_ManufacturingAssertions = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_ManufacturingAssertions(value, elGetter);
 }
 

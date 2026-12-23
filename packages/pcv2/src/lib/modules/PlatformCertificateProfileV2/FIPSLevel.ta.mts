@@ -215,12 +215,12 @@ export
 function _encode_FIPSLevel (value: FIPSLevel, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_FIPSLevel) { _cached_encoder_for_FIPSLevel = function (value: FIPSLevel): _Element {
     const _components: _Element[] = [];
-    _components.push(/* REQUIRED   */ $._encodeIA5String(value.version, $.BER));
-    _components.push(/* REQUIRED   */ _encode_SecurityLevel(value.level, $.BER));
+    _components.push(/* REQUIRED   */ $._encodeIA5String(value.version, $.DER));
+    _components.push(/* REQUIRED   */ _encode_SecurityLevel(value.level, $.DER));
     if (value.plus !== undefined && !$.deepEq(value.plus, FIPSLevel._default_value_for_plus)) {
-        _components.push(/* IF_DEFAULT */ $._encodeBoolean(value.plus, $.BER));
+        _components.push(/* IF_DEFAULT */ $._encodeBoolean(value.plus, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_FIPSLevel(value, elGetter);
 }

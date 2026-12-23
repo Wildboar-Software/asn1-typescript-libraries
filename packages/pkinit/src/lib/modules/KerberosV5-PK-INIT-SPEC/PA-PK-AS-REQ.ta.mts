@@ -259,12 +259,12 @@ function _encode_PA_PK_AS_REQ (value: PA_PK_AS_REQ, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_PA_PK_AS_REQ) { _cached_encoder_for_PA_PK_AS_REQ = function (value: PA_PK_AS_REQ): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_ContentInfo, $.BER)(value.signedAuthPack, $.BER),
-            /* IF_ABSENT  */ ((value.trustedCertifiers === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeSequenceOf<ExternalPrincipalIdentifier>(() => _encode_ExternalPrincipalIdentifier, $.BER), $.BER)(value.trustedCertifiers, $.BER)),
-            /* IF_ABSENT  */ ((value.kdcPkId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.kdcPkId, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_ContentInfo, $.DER)(value.signedAuthPack, $.DER),
+            /* IF_ABSENT  */ ((value.trustedCertifiers === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => $._encodeSequenceOf<ExternalPrincipalIdentifier>(() => _encode_ExternalPrincipalIdentifier, $.DER), $.DER)(value.trustedCertifiers, $.DER)),
+            /* IF_ABSENT  */ ((value.kdcPkId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.kdcPkId, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PA_PK_AS_REQ(value, elGetter);
 }

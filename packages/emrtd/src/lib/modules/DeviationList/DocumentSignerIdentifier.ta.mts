@@ -68,10 +68,10 @@ let _cached_encoder_for_DocumentSignerIdentifier: $.ASN1Encoder<DocumentSignerId
 export
 function _encode_DocumentSignerIdentifier (value: DocumentSignerIdentifier, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_DocumentSignerIdentifier) { _cached_encoder_for_DocumentSignerIdentifier = $._encode_choice<DocumentSignerIdentifier>({
-    "issuerAndSerialNumber": $._encode_implicit(_TagClass.context, 1, () => _encode_IssuerAndSerialNumber, $.BER),
-    "subjectKeyIdentifier": $._encode_implicit(_TagClass.context, 2, () => _encode_SubjectKeyIdentifier, $.BER),
-    "certificateDigest": $._encode_implicit(_TagClass.context, 3, () => _encode_Digest, $.BER),
-}, $.BER); }
+    "issuerAndSerialNumber": $._encode_implicit(_TagClass.context, 1, () => _encode_IssuerAndSerialNumber, $.DER),
+    "subjectKeyIdentifier": $._encode_implicit(_TagClass.context, 2, () => _encode_SubjectKeyIdentifier, $.DER),
+    "certificateDigest": $._encode_implicit(_TagClass.context, 3, () => _encode_Digest, $.DER),
+}, $.DER); }
     return _cached_encoder_for_DocumentSignerIdentifier(value, elGetter);
 }
 

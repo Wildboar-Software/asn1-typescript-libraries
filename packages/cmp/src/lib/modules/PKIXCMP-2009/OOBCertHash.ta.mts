@@ -233,20 +233,20 @@ export function _encode_OOBCertHash(
                   _TagClass.context,
                   0,
                   () => _encode_AlgorithmIdentifier,
-                  $.BER
-                )(value.hashAlg, $.BER),
+                  $.DER
+                )(value.hashAlg, $.DER),
             /* IF_ABSENT  */ value.certId === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   1,
                   () => _encode_CertId,
-                  $.BER
-                )(value.certId, $.BER),
-            /* REQUIRED   */ $._encodeBitString(value.hashVal, $.BER),
+                  $.DER
+                )(value.certId, $.DER),
+            /* REQUIRED   */ $._encodeBitString(value.hashVal, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

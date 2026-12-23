@@ -58,9 +58,9 @@ let _cached_encoder_for_EnableProfileRequest_profileIdentifier: $.ASN1Encoder<En
 export
 function _encode_EnableProfileRequest_profileIdentifier (value: EnableProfileRequest_profileIdentifier, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_EnableProfileRequest_profileIdentifier) { _cached_encoder_for_EnableProfileRequest_profileIdentifier = $._encode_choice<EnableProfileRequest_profileIdentifier>({
-    "isdpAid": $._encode_implicit(_TagClass.application, 15, () => _encode_OctetTo16, $.BER),
+    "isdpAid": $._encode_implicit(_TagClass.application, 15, () => _encode_OctetTo16, $.DER),
     "iccid": _encode_Iccid,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_EnableProfileRequest_profileIdentifier(value, elGetter);
 }
 

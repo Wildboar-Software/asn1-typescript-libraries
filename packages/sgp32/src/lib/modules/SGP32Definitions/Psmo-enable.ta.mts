@@ -174,10 +174,10 @@ function _encode_Psmo_enable (value: Psmo_enable, elGetter: $.ASN1Encoder<any>):
     if (!_cached_encoder_for_Psmo_enable) { _cached_encoder_for_Psmo_enable = function (value: Psmo_enable): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 26, () => _encode_Iccid, $.BER)(value.iccid, $.BER),
-            /* IF_ABSENT  */ ((value.rollbackFlag === undefined) ? undefined : $._encodeNull(value.rollbackFlag, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 26, () => _encode_Iccid, $.DER)(value.iccid, $.DER),
+            /* IF_ABSENT  */ ((value.rollbackFlag === undefined) ? undefined : $._encodeNull(value.rollbackFlag, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_Psmo_enable(value, elGetter);
 }

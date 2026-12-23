@@ -218,15 +218,15 @@ function _encode_TPMSpecification (value: TPMSpecification, elGetter: $.ASN1Enco
     const _unrecognized = value._unrecognizedExtensionsList;
     const _components: _Element[] = new Array(3 + (_unrecognized ? _unrecognized.length : 0));
     let _components_i = 0;
-    _components[_components_i++] = /* REQUIRED   */ $._encodeUTF8String(value.family, $.BER);
-    _components[_components_i++] = /* REQUIRED   */ $._encodeInteger(value.level, $.BER);
-    _components[_components_i++] = /* REQUIRED   */ $._encodeInteger(value.revision, $.BER);
+    _components[_components_i++] = /* REQUIRED   */ $._encodeUTF8String(value.family, $.DER);
+    _components[_components_i++] = /* REQUIRED   */ $._encodeInteger(value.level, $.DER);
+    _components[_components_i++] = /* REQUIRED   */ $._encodeInteger(value.revision, $.DER);
     if (_unrecognized) {
         for (let _unrecognized_i = 0; _unrecognized_i < _unrecognized.length; _unrecognized_i++) {
             _components[_components_i++] = _unrecognized[_unrecognized_i];
         }
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_TPMSpecification(value, elGetter);
 }

@@ -187,11 +187,11 @@ function _encode_EUICCSigned2 (value: EUICCSigned2, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_EUICCSigned2) { _cached_encoder_for_EUICCSigned2 = function (value: EUICCSigned2): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.BER)(value.euiccOtpk, $.BER),
-            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.DER)(value.euiccOtpk, $.DER),
+            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EUICCSigned2(value, elGetter);
 }

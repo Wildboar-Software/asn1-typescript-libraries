@@ -149,10 +149,10 @@ function _encode_ExecuteFallbackMechanismResponse (value: ExecuteFallbackMechani
     if (!_cached_encoder_for_ExecuteFallbackMechanismResponse) { _cached_encoder_for_ExecuteFallbackMechanismResponse = $._encode_implicit(_TagClass.context, 93, () => function (value: ExecuteFallbackMechanismResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ExecuteFallbackMechanismResponse_executeFallbackMechanismResult, $.BER)(value.executeFallbackMechanismResult, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ExecuteFallbackMechanismResponse_executeFallbackMechanismResult, $.DER)(value.executeFallbackMechanismResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ExecuteFallbackMechanismResponse(value, elGetter);
 }
 

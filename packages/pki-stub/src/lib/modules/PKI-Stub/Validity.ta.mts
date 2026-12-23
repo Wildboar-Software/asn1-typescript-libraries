@@ -395,15 +395,15 @@ export function _encode_Validity(value: Validity,
     const components: _Element[] = [
         /* REQUIRED   */ _encode_Time(
             value.notBefore,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_Time(
             value.notAfter,
-            $.BER
+            $.DER
         ),
         ...value._unrecognizedExtensionsList ?? [],
     ];
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

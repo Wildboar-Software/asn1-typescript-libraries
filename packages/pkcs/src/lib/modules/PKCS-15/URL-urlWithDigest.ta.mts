@@ -164,14 +164,14 @@ export function _encode_URL_urlWithDigest(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ $._encodeIA5String(value.url, $.BER),
+                        /* REQUIRED   */ $._encodeIA5String(value.url, $.DER),
                         /* REQUIRED   */ _encode_DigestInfoWithDefault(
                             value.digest,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

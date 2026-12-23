@@ -212,12 +212,12 @@ function _encode_EuiccPackageErrorUnsigned (value: EuiccPackageErrorUnsigned, el
     if (!_cached_encoder_for_EuiccPackageErrorUnsigned) { _cached_encoder_for_EuiccPackageErrorUnsigned = function (value: EuiccPackageErrorUnsigned): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.eimId, $.BER),
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER)),
-            /* IF_ABSENT  */ ((value.associationToken === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.BER)(value.associationToken, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccPackageUnsignedErrorCode === undefined) ? undefined : $._encode_implicit(_TagClass.context, 15, () => _encode_EuiccPackageUnsignedErrorCode, $.BER)(value.euiccPackageUnsignedErrorCode, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.eimId, $.DER),
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER)),
+            /* IF_ABSENT  */ ((value.associationToken === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.DER)(value.associationToken, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccPackageUnsignedErrorCode === undefined) ? undefined : $._encode_implicit(_TagClass.context, 15, () => _encode_EuiccPackageUnsignedErrorCode, $.DER)(value.euiccPackageUnsignedErrorCode, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EuiccPackageErrorUnsigned(value, elGetter);
 }

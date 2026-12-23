@@ -74,9 +74,9 @@ let _cached_encoder_for_AddEimResult: $.ASN1Encoder<AddEimResult> | null = null;
 export
 function _encode_AddEimResult (value: AddEimResult, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_AddEimResult) { _cached_encoder_for_AddEimResult = $._encode_choice<AddEimResult>({
-    "associationToken": $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.BER),
+    "associationToken": $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.DER),
     "addEimResultCode": _encode_AddEimResult_addEimResultCode,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_AddEimResult(value, elGetter);
 }
 

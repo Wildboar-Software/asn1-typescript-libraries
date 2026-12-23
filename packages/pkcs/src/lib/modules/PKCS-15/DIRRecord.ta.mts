@@ -226,38 +226,38 @@ export function _encode_DIRRecord(
                                     _TagClass.application,
                                     15,
                                     () => $._encodeOctetString,
-                                    $.BER
-                                )(value.aid, $.BER),
+                                    $.DER
+                                )(value.aid, $.DER),
                                 /* IF_ABSENT  */ value.label === undefined
                                     ? undefined
                                     : $._encode_implicit(
                                           _TagClass.application,
                                           16,
                                           () => $._encodeUTF8String,
-                                          $.BER
-                                      )(value.label, $.BER),
+                                          $.DER
+                                      )(value.label, $.DER),
                                 /* REQUIRED   */ $._encode_implicit(
                                     _TagClass.application,
                                     17,
                                     () => $._encodeOctetString,
-                                    $.BER
-                                )(value.path, $.BER),
+                                    $.DER
+                                )(value.path, $.DER),
                                 /* IF_ABSENT  */ value.ddo === undefined
                                     ? undefined
                                     : $._encode_implicit(
                                           _TagClass.application,
                                           19,
                                           () => _encode_DDO,
-                                          $.BER
-                                      )(value.ddo, $.BER),
+                                          $.DER
+                                      )(value.ddo, $.DER),
                             ])
                             .filter(
                                 (c: _Element | undefined): c is _Element => !!c
                             ),
-                        $.BER
+                        $.DER
                     );
                 },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_DIRRecord(value, elGetter);

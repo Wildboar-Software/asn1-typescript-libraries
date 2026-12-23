@@ -153,10 +153,10 @@ function _encode_CFBParameters (value: CFBParameters, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_CFBParameters) { _cached_encoder_for_CFBParameters = function (value: CFBParameters): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_AES_IV(value.aes_IV, $.BER),
-            /* REQUIRED   */ _encode_NumberOfBits(value.numberOfBits, $.BER)
+            /* REQUIRED   */ _encode_AES_IV(value.aes_IV, $.DER),
+            /* REQUIRED   */ _encode_NumberOfBits(value.numberOfBits, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CFBParameters(value, elGetter);
 }

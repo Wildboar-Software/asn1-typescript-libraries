@@ -88,7 +88,7 @@ export function _encode_QualityEvaluationExtensionInformation(
                 qualityEvaluationExtension: _encode_QualityEvaluationExtension,
                 qualityEvaluationExtensionReferrer: _encode_URI,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_QualityEvaluationExtensionInformation(

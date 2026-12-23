@@ -156,10 +156,10 @@ function _encode_IssuancePeriod (value: IssuancePeriod, elGetter: $.ASN1Encoder<
     if (!_cached_encoder_for_IssuancePeriod) { _cached_encoder_for_IssuancePeriod = function (value: IssuancePeriod, elGetter: $.ASN1Encoder<IssuancePeriod>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeGeneralizedTime(value.firstIssued, $.BER),
-            /* REQUIRED   */ $._encodeGeneralizedTime(value.lastIssued, $.BER)
+            /* REQUIRED   */ $._encodeGeneralizedTime(value.firstIssued, $.DER),
+            /* REQUIRED   */ $._encodeGeneralizedTime(value.lastIssued, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_IssuancePeriod(value, elGetter);
 }

@@ -145,10 +145,10 @@ function _encode_NotificationSentRequest (value: NotificationSentRequest, elGett
     if (!_cached_encoder_for_NotificationSentRequest) { _cached_encoder_for_NotificationSentRequest = $._encode_implicit(_TagClass.context, 48, () => function (value: NotificationSentRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.BER)(value.seqNumber, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeInteger, $.DER)(value.seqNumber, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_NotificationSentRequest(value, elGetter);
 }
 

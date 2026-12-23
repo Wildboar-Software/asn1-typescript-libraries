@@ -77,7 +77,7 @@ export function _encode_CMPCertificate(
       {
         x509v3PKCert: _encode_Certificate,
       },
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_CMPCertificate(value, elGetter);

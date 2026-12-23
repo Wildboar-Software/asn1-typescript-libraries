@@ -219,22 +219,22 @@ export function _encode_PKICertificateInformation(
                     .concat([
                         /* REQUIRED   */ _encode_CertificateSerialNumber(
                             value.pkiCertificateSerialNumber,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_Name(
                             value.pkiCertificateIssuerName,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.pkiCertificateIssuerUniqueIdentifier ===
                         undefined
                             ? undefined
                             : _encode_UniqueIdentifier(
                                   value.pkiCertificateIssuerUniqueIdentifier,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -65,7 +65,7 @@ export function _encode_SequenceOfACBioInstances(
     if (!_cached_encoder_for_SequenceOfACBioInstances) {
         _cached_encoder_for_SequenceOfACBioInstances = $._encodeSequenceOf<ACBioInstance>(
             () => _encode_ACBioInstance,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_SequenceOfACBioInstances(value, elGetter);

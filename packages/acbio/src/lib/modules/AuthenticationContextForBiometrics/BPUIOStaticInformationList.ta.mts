@@ -65,7 +65,7 @@ export function _encode_BPUIOStaticInformationList(
     if (!_cached_encoder_for_BPUIOStaticInformationList) {
         _cached_encoder_for_BPUIOStaticInformationList = $._encodeSequenceOf<BPUIOStaticInformation>(
             () => _encode_BPUIOStaticInformation,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BPUIOStaticInformationList(value, elGetter);

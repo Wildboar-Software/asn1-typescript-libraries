@@ -95,7 +95,7 @@ export function _get_encoder_for_ObjectValue<Type>(
                 _TagClass.context,
                 0,
                 () => _encode_Type,
-                $.BER
+                $.DER
             ),
             indirect_protected: $._encode_explicit(
                 _TagClass.context,
@@ -104,16 +104,16 @@ export function _get_encoder_for_ObjectValue<Type>(
                     _get_encoder_for_ReferencedValue<EnvelopedData<Type>>(
                         _get_encoder_for_EnvelopedData<Type>(_encode_Type)
                     ),
-                $.BER
+                $.DER
             ),
             direct_protected: $._encode_implicit(
                 _TagClass.context,
                 2,
                 () => _get_encoder_for_EnvelopedData<Type>(_encode_Type),
-                $.BER
+                $.DER
             ),
         },
-        $.BER
+        $.DER
     );
 }
 

@@ -72,7 +72,7 @@ export function _encode_PKCS9String(
                 ia5String: $._encodeIA5String,
                 directoryString: _encode_DirectoryString,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_PKCS9String(value, elGetter);

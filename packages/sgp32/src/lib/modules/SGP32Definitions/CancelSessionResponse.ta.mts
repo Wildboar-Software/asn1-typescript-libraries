@@ -79,7 +79,7 @@ function _encode_CancelSessionResponse (value: CancelSessionResponse, elGetter: 
     "cancelSessionResponseOk": _encode_CancelSessionResponseOk,
     "cancelSessionResponseError": _encode_CancelSessionResponse_cancelSessionResponseError,
     "compactCancelSessionResponseOk": _encode_CompactCancelSessionResponseOk,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_CancelSessionResponse(value, elGetter);
 }
 

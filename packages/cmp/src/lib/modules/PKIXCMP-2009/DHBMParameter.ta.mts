@@ -188,11 +188,11 @@ export function _encode_DHBMParameter(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.owf, $.BER),
-            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.mac, $.BER),
+            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.owf, $.DER),
+            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.mac, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

@@ -65,7 +65,7 @@ export function _encode_BRTCertificateReferrerList(
     if (!_cached_encoder_for_BRTCertificateReferrerList) {
         _cached_encoder_for_BRTCertificateReferrerList = $._encodeSequenceOf<URI>(
             () => _encode_URI,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BRTCertificateReferrerList(value, elGetter);

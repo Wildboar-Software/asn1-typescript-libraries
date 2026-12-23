@@ -168,10 +168,10 @@ function _encode_DeviceAdditionalFeatureSupport (value: DeviceAdditionalFeatureS
     if (!_cached_encoder_for_DeviceAdditionalFeatureSupport) { _cached_encoder_for_DeviceAdditionalFeatureSupport = function (value: DeviceAdditionalFeatureSupport): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.naiSupport === undefined) ? undefined : _encode_VersionType(value.naiSupport, $.BER)),
-            /* IF_ABSENT  */ ((value.groupOfDeviceManufacturerOid === undefined) ? undefined : $._encodeObjectIdentifier(value.groupOfDeviceManufacturerOid, $.BER))
+            /* IF_ABSENT  */ ((value.naiSupport === undefined) ? undefined : _encode_VersionType(value.naiSupport, $.DER)),
+            /* IF_ABSENT  */ ((value.groupOfDeviceManufacturerOid === undefined) ? undefined : $._encodeObjectIdentifier(value.groupOfDeviceManufacturerOid, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DeviceAdditionalFeatureSupport(value, elGetter);
 }

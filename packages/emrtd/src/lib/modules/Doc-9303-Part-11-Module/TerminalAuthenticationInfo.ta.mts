@@ -168,10 +168,10 @@ function _encode_TerminalAuthenticationInfo (value: TerminalAuthenticationInfo, 
     if (!_cached_encoder_for_TerminalAuthenticationInfo) { _cached_encoder_for_TerminalAuthenticationInfo = function (value: TerminalAuthenticationInfo, elGetter: $.ASN1Encoder<TerminalAuthenticationInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.version, $.BER)
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.version, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TerminalAuthenticationInfo(value, elGetter);
 }

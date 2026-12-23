@@ -166,7 +166,7 @@ export function _encode_CertBasedAuthenticationAttributes(
                         [
                             /* REQUIRED   */ $._encodeOctetString(
                                 value.cha,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -174,7 +174,7 @@ export function _encode_CertBasedAuthenticationAttributes(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

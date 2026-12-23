@@ -157,9 +157,9 @@ function _encode_CompactEuiccCancelSessionSigned (value: CompactEuiccCancelSessi
     if (!_cached_encoder_for_CompactEuiccCancelSessionSigned) { _cached_encoder_for_CompactEuiccCancelSessionSigned = function (value: CompactEuiccCancelSessionSigned): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.reason === undefined) ? undefined : _encode_CancelSessionReason(value.reason, $.BER))
+            /* IF_ABSENT  */ ((value.reason === undefined) ? undefined : _encode_CancelSessionReason(value.reason, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactEuiccCancelSessionSigned(value, elGetter);
 }

@@ -284,15 +284,15 @@ export function _encode_OneAsymmetricKey(
                         [
                             /* REQUIRED   */ _encode_Version(
                                 value.version,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_PrivateKeyAlgorithmIdentifier(
                                 value.privateKeyAlgorithm,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_PrivateKey(
                                 value.privateKey,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_ABSENT  */ value.attributes === undefined
                                 ? undefined
@@ -300,8 +300,8 @@ export function _encode_OneAsymmetricKey(
                                       _TagClass.context,
                                       0,
                                       () => _encode_Attributes,
-                                      $.BER
-                                  )(value.attributes, $.BER),
+                                      $.DER
+                                  )(value.attributes, $.DER),
                         ],
                         [
                             /* IF_ABSENT  */ value.publicKey === undefined
@@ -310,15 +310,15 @@ export function _encode_OneAsymmetricKey(
                                   _TagClass.context,
                                   1,
                                   () => _encode_PublicKey,
-                                  $.BER
-                              )(value.publicKey, $.BER),
+                                  $.DER
+                              )(value.publicKey, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

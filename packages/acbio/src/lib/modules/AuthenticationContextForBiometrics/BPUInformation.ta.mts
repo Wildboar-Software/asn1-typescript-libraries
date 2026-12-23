@@ -193,15 +193,15 @@ export function _encode_BPUInformation(
                             ? undefined
                             : _encode_BPUCertificateReferrerInformation(
                                   value.bpuCertificateReferrerInformation,
-                                  $.BER
+                                  $.DER
                               ),
                         /* REQUIRED   */ _encode_BPUReportInformation(
                             value.bpuReportInformation,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

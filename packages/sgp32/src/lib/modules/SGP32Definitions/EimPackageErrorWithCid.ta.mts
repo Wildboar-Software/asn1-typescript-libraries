@@ -164,10 +164,10 @@ function _encode_EimPackageErrorWithCid (value: EimPackageErrorWithCid, elGetter
     if (!_cached_encoder_for_EimPackageErrorWithCid) { _cached_encoder_for_EimPackageErrorWithCid = function (value: EimPackageErrorWithCid): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.correlationId === undefined) ? undefined : _encode_EimPackageErrorWithCid_correlationId(value.correlationId, $.BER)),
-            /* REQUIRED   */ _encode_EimPackageResultErrorCode(value.eimPackageError, $.BER)
+            /* IF_ABSENT  */ ((value.correlationId === undefined) ? undefined : _encode_EimPackageErrorWithCid_correlationId(value.correlationId, $.DER)),
+            /* REQUIRED   */ _encode_EimPackageResultErrorCode(value.eimPackageError, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EimPackageErrorWithCid(value, elGetter);
 }

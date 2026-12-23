@@ -224,25 +224,25 @@ export function _encode_BPUSecurityReport(
                             ? undefined
                             : _encode_CryptoModuleSecurityInformation(
                                   value.cryptoModuleSecurityInformation,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.biometricProcessSecurityInformation ===
                         undefined
                             ? undefined
                             : _encode_BiometricProcessSecurityInformation(
                                   value.biometricProcessSecurityInformation,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.securityEvaluationExtensionInformation ===
                         undefined
                             ? undefined
                             : _encode_SecurityEvaluationExtensionInformation(
                                   value.securityEvaluationExtensionInformation,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

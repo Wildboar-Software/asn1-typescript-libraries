@@ -62,7 +62,7 @@ let _cached_encoder_for_TBBSecurityAssertions_v3: $.ASN1Encoder<TBBSecurityAsser
  */
 export
 function _encode_TBBSecurityAssertions_v3 (value: TBBSecurityAssertions_v3, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_TBBSecurityAssertions_v3) { _cached_encoder_for_TBBSecurityAssertions_v3 = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_TBBSecurityAssertions_v3) { _cached_encoder_for_TBBSecurityAssertions_v3 = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_TBBSecurityAssertions_v3(value, elGetter);
 }
 

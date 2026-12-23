@@ -170,10 +170,10 @@ function _encode_CtxParamsForCommonAuthentication (value: CtxParamsForCommonAuth
     if (!_cached_encoder_for_CtxParamsForCommonAuthentication) { _cached_encoder_for_CtxParamsForCommonAuthentication = function (value: CtxParamsForCommonAuthentication): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.matchingId === undefined) ? undefined : $._encodeUTF8String(value.matchingId, $.BER)),
-            /* REQUIRED   */ _encode_DeviceInfo(value.deviceInfo, $.BER)
+            /* IF_ABSENT  */ ((value.matchingId === undefined) ? undefined : $._encodeUTF8String(value.matchingId, $.DER)),
+            /* REQUIRED   */ _encode_DeviceInfo(value.deviceInfo, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CtxParamsForCommonAuthentication(value, elGetter);
 }

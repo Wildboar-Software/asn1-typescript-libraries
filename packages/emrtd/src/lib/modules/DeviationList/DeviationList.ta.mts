@@ -190,11 +190,11 @@ function _encode_DeviationList (value: DeviationList, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_DeviationList) { _cached_encoder_for_DeviationList = function (value: DeviationList, elGetter: $.ASN1Encoder<DeviationList>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_DeviationListVersion(value.version, $.BER),
-            /* IF_ABSENT  */ ((value.digestAlgorithm === undefined) ? undefined : _encode_AlgorithmIdentifier(value.digestAlgorithm, $.BER)),
-            /* REQUIRED   */ $._encodeSetOf<Deviation>(() => _encode_Deviation, $.BER)(value.deviations, $.BER)
+            /* REQUIRED   */ _encode_DeviationListVersion(value.version, $.DER),
+            /* IF_ABSENT  */ ((value.digestAlgorithm === undefined) ? undefined : _encode_AlgorithmIdentifier(value.digestAlgorithm, $.DER)),
+            /* REQUIRED   */ $._encodeSetOf<Deviation>(() => _encode_Deviation, $.DER)(value.deviations, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DeviationList(value, elGetter);
 }

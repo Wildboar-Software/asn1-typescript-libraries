@@ -70,7 +70,7 @@ export function _encode_POPODecKeyChallContent(
   if (!_cached_encoder_for_POPODecKeyChallContent) {
     _cached_encoder_for_POPODecKeyChallContent = $._encodeSequenceOf<Challenge>(
       () => _encode_Challenge,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_POPODecKeyChallContent(value, elGetter);

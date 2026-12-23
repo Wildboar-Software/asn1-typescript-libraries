@@ -149,9 +149,9 @@ function _encode_LoadCRLResponseOk (value: LoadCRLResponseOk, elGetter: $.ASN1En
     if (!_cached_encoder_for_LoadCRLResponseOk) { _cached_encoder_for_LoadCRLResponseOk = function (value: LoadCRLResponseOk): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.missingParts === undefined) ? undefined : $._encodeSequenceOf<INTEGER>(() => $._encodeInteger, $.BER)(value.missingParts, $.BER))
+            /* IF_ABSENT  */ ((value.missingParts === undefined) ? undefined : $._encodeSequenceOf<INTEGER>(() => $._encodeInteger, $.DER)(value.missingParts, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LoadCRLResponseOk(value, elGetter);
 }

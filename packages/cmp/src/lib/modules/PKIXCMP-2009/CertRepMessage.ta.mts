@@ -213,17 +213,17 @@ export function _encode_CertRepMessage(
                   () =>
                     $._encodeSequenceOf<CMPCertificate>(
                       () => _encode_CMPCertificate,
-                      $.BER
+                      $.DER
                     ),
-                  $.BER
-                )(value.caPubs, $.BER),
+                  $.DER
+                )(value.caPubs, $.DER),
             /* REQUIRED   */ $._encodeSequenceOf<CertResponse>(
               () => _encode_CertResponse,
-              $.BER
-            )(value.response, $.BER),
+              $.DER
+            )(value.response, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

@@ -72,7 +72,7 @@ function _encode_InitiateAuthenticationResponseEsipa (value: InitiateAuthenticat
     if (!_cached_encoder_for_InitiateAuthenticationResponseEsipa) { _cached_encoder_for_InitiateAuthenticationResponseEsipa = $._encode_explicit(_TagClass.context, 57, () => $._encode_choice<InitiateAuthenticationResponseEsipa>({
     "initiateAuthenticationOkEsipa": _encode_InitiateAuthenticationOkEsipa,
     "initiateAuthenticationErrorEsipa": _encode_InitiateAuthenticationResponseEsipa_initiateAuthenticationErrorEsipa,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_InitiateAuthenticationResponseEsipa(value, elGetter);
 }
 

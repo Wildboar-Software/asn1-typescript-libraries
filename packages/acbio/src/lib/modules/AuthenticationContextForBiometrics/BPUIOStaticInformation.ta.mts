@@ -237,24 +237,24 @@ export function _encode_BPUIOStaticInformation(
                     .concat([
                         /* IF_ABSENT  */ value.biometricType === undefined
                             ? undefined
-                            : _encode_BiometricType(value.biometricType, $.BER),
+                            : _encode_BiometricType(value.biometricType, $.DER),
                         /* IF_ABSENT  */ value.biometricSubtype === undefined
                             ? undefined
                             : _encode_BiometricSubtype(
                                   value.biometricSubtype,
-                                  $.BER
+                                  $.DER
                               ),
                         /* REQUIRED   */ _encode_DataType(
                             value.dataType,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_IOIndex(
                             value.subprocessIOIndex,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

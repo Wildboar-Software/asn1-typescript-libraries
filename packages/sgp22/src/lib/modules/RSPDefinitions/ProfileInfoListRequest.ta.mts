@@ -195,12 +195,12 @@ function _encode_ProfileInfoListRequest (value: ProfileInfoListRequest, elGetter
     if (!_cached_encoder_for_ProfileInfoListRequest) { _cached_encoder_for_ProfileInfoListRequest = $._encode_implicit(_TagClass.context, 45, () => function (value: ProfileInfoListRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.searchCriteria === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_ProfileInfoListRequest_searchCriteria, $.BER)(value.searchCriteria, $.BER)),
-            /* IF_ABSENT  */ ((value.tagList === undefined) ? undefined : $._encode_implicit(_TagClass.application, 28, () => $._encodeOctetString, $.BER)(value.tagList, $.BER)),
-            /* IF_ABSENT  */ ((value.iotSpecificTagList === undefined) ? undefined : $._encode_implicit(_TagClass.application, 29, () => $._encodeOctetString, $.BER)(value.iotSpecificTagList, $.BER))
+            /* IF_ABSENT  */ ((value.searchCriteria === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_ProfileInfoListRequest_searchCriteria, $.DER)(value.searchCriteria, $.DER)),
+            /* IF_ABSENT  */ ((value.tagList === undefined) ? undefined : $._encode_implicit(_TagClass.application, 28, () => $._encodeOctetString, $.DER)(value.tagList, $.DER)),
+            /* IF_ABSENT  */ ((value.iotSpecificTagList === undefined) ? undefined : $._encode_implicit(_TagClass.application, 29, () => $._encodeOctetString, $.DER)(value.iotSpecificTagList, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ProfileInfoListRequest(value, elGetter);
 }
 

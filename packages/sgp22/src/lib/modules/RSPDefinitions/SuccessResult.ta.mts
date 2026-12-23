@@ -169,10 +169,10 @@ function _encode_SuccessResult (value: SuccessResult, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_SuccessResult) { _cached_encoder_for_SuccessResult = function (value: SuccessResult): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 15, () => $._encodeOctetString, $.BER)(value.aid, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.simaResponse, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 15, () => $._encodeOctetString, $.DER)(value.aid, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.simaResponse, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SuccessResult(value, elGetter);
 }

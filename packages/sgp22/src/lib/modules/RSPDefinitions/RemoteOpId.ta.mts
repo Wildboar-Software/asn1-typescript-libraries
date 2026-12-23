@@ -77,7 +77,7 @@ let _cached_encoder_for_RemoteOpId: $.ASN1Encoder<RemoteOpId> | null = null;
  */
 export
 function _encode_RemoteOpId (value: RemoteOpId, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_RemoteOpId) { _cached_encoder_for_RemoteOpId = $._encode_implicit(_TagClass.context, 2, () => $._encodeInteger, $.BER); }
+    if (!_cached_encoder_for_RemoteOpId) { _cached_encoder_for_RemoteOpId = $._encode_implicit(_TagClass.context, 2, () => $._encodeInteger, $.DER); }
     return _cached_encoder_for_RemoteOpId(value, elGetter);
 }
 

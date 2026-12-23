@@ -72,7 +72,7 @@ function _encode_SingletonChoice (value: SingletonChoice, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_SingletonChoice) { _cached_encoder_for_SingletonChoice = $._encode_choice<SingletonChoice>({
     "uniqueSingleton": $._encodeInteger,
     "singletonRange": _encode_SingletonRange,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_SingletonChoice(value, elGetter);
 }
 

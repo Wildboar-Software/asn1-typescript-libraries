@@ -301,14 +301,14 @@ export function _encode_SignerInfo(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ _encode_SignerIdentifier(
                             value.signerIdentifier,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_DigestAlgorithmIdentifier(
                             value.digestAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.authenticatedAttributes ===
                         undefined
@@ -317,15 +317,15 @@ export function _encode_SignerInfo(
                                   _TagClass.context,
                                   0,
                                   () => _encode_Attributes,
-                                  $.BER
-                              )(value.authenticatedAttributes, $.BER),
+                                  $.DER
+                              )(value.authenticatedAttributes, $.DER),
                         /* REQUIRED   */ _encode_DigestEncryptionAlgorithmIdentifier(
                             value.digestEncryptionAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_EncryptedDigest(
                             value.encryptedDigest,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.unauthenticatedAttributes ===
                         undefined
@@ -334,11 +334,11 @@ export function _encode_SignerInfo(
                                   _TagClass.context,
                                   1,
                                   () => _encode_Attributes,
-                                  $.BER
-                              )(value.unauthenticatedAttributes, $.BER),
+                                  $.DER
+                              )(value.unauthenticatedAttributes, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

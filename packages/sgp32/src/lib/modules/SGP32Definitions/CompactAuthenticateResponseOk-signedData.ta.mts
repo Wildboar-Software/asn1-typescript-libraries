@@ -66,8 +66,8 @@ export
 function _encode_CompactAuthenticateResponseOk_signedData (value: CompactAuthenticateResponseOk_signedData, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_CompactAuthenticateResponseOk_signedData) { _cached_encoder_for_CompactAuthenticateResponseOk_signedData = $._encode_choice<CompactAuthenticateResponseOk_signedData>({
     "euiccSigned1": _encode_EuiccSigned1,
-    "compactEuiccSigned1": $._encode_implicit(_TagClass.context, 0, () => _encode_CompactEuiccSigned1, $.BER),
-}, $.BER); }
+    "compactEuiccSigned1": $._encode_implicit(_TagClass.context, 0, () => _encode_CompactEuiccSigned1, $.DER),
+}, $.DER); }
     return _cached_encoder_for_CompactAuthenticateResponseOk_signedData(value, elGetter);
 }
 

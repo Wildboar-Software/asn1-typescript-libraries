@@ -149,10 +149,10 @@ function _encode_EuiccMemoryResetRequest (value: EuiccMemoryResetRequest, elGett
     if (!_cached_encoder_for_EuiccMemoryResetRequest) { _cached_encoder_for_EuiccMemoryResetRequest = $._encode_implicit(_TagClass.context, 52, () => function (value: EuiccMemoryResetRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => _encode_EuiccMemoryResetRequest_resetOptions, $.BER)(value.resetOptions, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 2, () => _encode_EuiccMemoryResetRequest_resetOptions, $.DER)(value.resetOptions, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_EuiccMemoryResetRequest(value, elGetter);
 }
 

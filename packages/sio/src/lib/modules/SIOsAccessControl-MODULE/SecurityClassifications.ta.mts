@@ -60,7 +60,7 @@ export function _encode_SecurityClassifications(
     if (!_cached_encoder_for_SecurityClassifications) {
         _cached_encoder_for_SecurityClassifications = $._encodeSequenceOf<SecurityClassification>(
             () => _encode_SecurityClassification,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_SecurityClassifications(value, elGetter);

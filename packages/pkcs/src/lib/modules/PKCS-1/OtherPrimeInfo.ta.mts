@@ -180,15 +180,15 @@ export function _encode_OtherPrimeInfo(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ $._encodeBigInt(value.prime, $.BER),
-                        /* REQUIRED   */ $._encodeBigInt(value.exponent, $.BER),
+                        /* REQUIRED   */ $._encodeBigInt(value.prime, $.DER),
+                        /* REQUIRED   */ $._encodeBigInt(value.exponent, $.DER),
                         /* REQUIRED   */ $._encodeBigInt(
                             value.coefficient,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

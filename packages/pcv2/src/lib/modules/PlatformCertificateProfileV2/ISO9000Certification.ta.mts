@@ -188,12 +188,12 @@ function _encode_ISO9000Certification (value: ISO9000Certification, elGetter: $.
     if (!_cached_encoder_for_ISO9000Certification) { _cached_encoder_for_ISO9000Certification = function (value: ISO9000Certification): _Element {
     const _components: _Element[] = [];
     if (value.iso9000Certified !== undefined && !$.deepEq(value.iso9000Certified, ISO9000Certification._default_value_for_iso9000Certified)) {
-        _components.push(/* IF_DEFAULT */ $._encodeBoolean(value.iso9000Certified, $.BER));
+        _components.push(/* IF_DEFAULT */ $._encodeBoolean(value.iso9000Certified, $.DER));
     }
     if (value.iso9000Uri !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encodeIA5String(value.iso9000Uri, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encodeIA5String(value.iso9000Uri, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_ISO9000Certification(value, elGetter);
 }

@@ -250,14 +250,14 @@ function _encode_AuthenticateClientOkDPEsipa (value: AuthenticateClientOkDPEsipa
     if (!_cached_encoder_for_AuthenticateClientOkDPEsipa) { _cached_encoder_for_AuthenticateClientOkDPEsipa = function (value: AuthenticateClientOkDPEsipa): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.transactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER)),
-            /* IF_ABSENT  */ ((value.profileMetaData === undefined) ? undefined : $._encode_implicit(_TagClass.context, 37, () => _encode_StoreMetadataRequest, $.BER)(value.profileMetaData, $.BER)),
-            /* REQUIRED   */ _encode_SmdpSigned2(value.smdpSigned2, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.smdpSignature2, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.smdpCertificate, $.BER),
-            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.BER))
+            /* IF_ABSENT  */ ((value.transactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER)),
+            /* IF_ABSENT  */ ((value.profileMetaData === undefined) ? undefined : $._encode_implicit(_TagClass.context, 37, () => _encode_StoreMetadataRequest, $.DER)(value.profileMetaData, $.DER)),
+            /* REQUIRED   */ _encode_SmdpSigned2(value.smdpSigned2, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.smdpSignature2, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.smdpCertificate, $.DER),
+            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_AuthenticateClientOkDPEsipa(value, elGetter);
 }

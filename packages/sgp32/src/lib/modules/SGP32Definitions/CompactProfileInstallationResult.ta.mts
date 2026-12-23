@@ -172,10 +172,10 @@ function _encode_CompactProfileInstallationResult (value: CompactProfileInstalla
     if (!_cached_encoder_for_CompactProfileInstallationResult) { _cached_encoder_for_CompactProfileInstallationResult = function (value: CompactProfileInstallationResult): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_CompactProfileInstallationResultData, $.BER)(value.compactProfileInstallationResultData, $.BER),
-            /* REQUIRED   */ _encode_EuiccSignPIR(value.euiccSignPIR, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_CompactProfileInstallationResultData, $.DER)(value.compactProfileInstallationResultData, $.DER),
+            /* REQUIRED   */ _encode_EuiccSignPIR(value.euiccSignPIR, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactProfileInstallationResult(value, elGetter);
 }

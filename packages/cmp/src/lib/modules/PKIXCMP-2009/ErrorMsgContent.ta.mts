@@ -223,16 +223,16 @@ export function _encode_ErrorMsgContent(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_PKIStatusInfo(value.pKIStatusInfo, $.BER),
+            /* REQUIRED   */ _encode_PKIStatusInfo(value.pKIStatusInfo, $.DER),
             /* IF_ABSENT  */ value.errorCode === undefined
               ? undefined
-              : $._encodeInteger(value.errorCode, $.BER),
+              : $._encodeInteger(value.errorCode, $.DER),
             /* IF_ABSENT  */ value.errorDetails === undefined
               ? undefined
-              : _encode_PKIFreeText(value.errorDetails, $.BER),
+              : _encode_PKIFreeText(value.errorDetails, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

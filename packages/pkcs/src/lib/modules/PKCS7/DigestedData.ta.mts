@@ -222,21 +222,21 @@ export function _encode_DigestedData(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ _encode_Version(value.version, $.BER),
+                        /* REQUIRED   */ _encode_Version(value.version, $.DER),
                         /* REQUIRED   */ _encode_DigestAlgorithmIdentifier(
                             value.digestAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_ContentInfo(
                             value.contentInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _get_encoder_for_HASH<_Element>(
                             $._encodeAny
-                        )(value.digest, $.BER),
+                        )(value.digest, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

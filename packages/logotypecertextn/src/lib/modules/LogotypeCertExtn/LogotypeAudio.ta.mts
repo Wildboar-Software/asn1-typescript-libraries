@@ -159,10 +159,10 @@ function _encode_LogotypeAudio (value: LogotypeAudio, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_LogotypeAudio) { _cached_encoder_for_LogotypeAudio = function (value: LogotypeAudio): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_LogotypeDetails(value.audioDetails, $.BER),
-            /* IF_ABSENT  */ ((value.audioInfo === undefined) ? undefined : _encode_LogotypeAudioInfo(value.audioInfo, $.BER))
+            /* REQUIRED   */ _encode_LogotypeDetails(value.audioDetails, $.DER),
+            /* IF_ABSENT  */ ((value.audioInfo === undefined) ? undefined : _encode_LogotypeAudioInfo(value.audioInfo, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_LogotypeAudio(value, elGetter);
 }

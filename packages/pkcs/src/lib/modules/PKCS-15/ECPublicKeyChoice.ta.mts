@@ -75,7 +75,7 @@ export function _encode_ECPublicKeyChoice(
                 raw: _encode_ECPoint,
                 spki: _encode_SubjectPublicKeyInfo,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_ECPublicKeyChoice(value, elGetter);

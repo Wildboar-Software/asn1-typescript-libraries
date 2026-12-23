@@ -224,13 +224,13 @@ function _encode_InitiateAuthenticationOkEs9 (value: InitiateAuthenticationOkEs9
     if (!_cached_encoder_for_InitiateAuthenticationOkEs9) { _cached_encoder_for_InitiateAuthenticationOkEs9 = function (value: InitiateAuthenticationOkEs9): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ _encode_ServerSigned1(value.serverSigned1, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.serverSignature1, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.euiccCiPKIdToBeUsed, $.BER),
-            /* REQUIRED   */ _encode_Certificate(value.serverCertificate, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ _encode_ServerSigned1(value.serverSigned1, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.serverSignature1, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.euiccCiPKIdToBeUsed, $.DER),
+            /* REQUIRED   */ _encode_Certificate(value.serverCertificate, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_InitiateAuthenticationOkEs9(value, elGetter);
 }

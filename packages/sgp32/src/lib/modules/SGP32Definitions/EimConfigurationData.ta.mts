@@ -372,19 +372,19 @@ function _encode_EimConfigurationData (value: EimConfigurationData, elGetter: $.
     if (!_cached_encoder_for_EimConfigurationData) { _cached_encoder_for_EimConfigurationData = function (value: EimConfigurationData): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.eimId, $.BER),
-            /* IF_ABSENT  */ ((value.eimFqdn === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.BER)(value.eimFqdn, $.BER)),
-            /* IF_ABSENT  */ ((value.eimIdType === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_EimIdType, $.BER)(value.eimIdType, $.BER)),
-            /* IF_ABSENT  */ ((value.counterValue === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.BER)(value.counterValue, $.BER)),
-            /* IF_ABSENT  */ ((value.associationToken === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.BER)(value.associationToken, $.BER)),
-            /* IF_ABSENT  */ ((value.eimPublicKeyData === undefined) ? undefined : $._encode_explicit(_TagClass.context, 5, () => _encode_EimConfigurationData_eimPublicKeyData, $.BER)(value.eimPublicKeyData, $.BER)),
-            /* IF_ABSENT  */ ((value.trustedPublicKeyDataTls === undefined) ? undefined : $._encode_explicit(_TagClass.context, 6, () => _encode_EimConfigurationData_trustedPublicKeyDataTls, $.BER)(value.trustedPublicKeyDataTls, $.BER)),
-            /* IF_ABSENT  */ ((value.eimSupportedProtocol === undefined) ? undefined : $._encode_implicit(_TagClass.context, 7, () => _encode_EimSupportedProtocol, $.BER)(value.eimSupportedProtocol, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccCiPKId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 8, () => _encode_SubjectKeyIdentifier, $.BER)(value.euiccCiPKId, $.BER)),
-            /* IF_ABSENT  */ ((value.indirectProfileDownload === undefined) ? undefined : $._encode_implicit(_TagClass.context, 9, () => $._encodeNull, $.BER)(value.indirectProfileDownload, $.BER)),
-            /* IF_ABSENT  */ ((value.eSipaProprietaryProtocolInformation === undefined) ? undefined : $._encode_implicit(_TagClass.context, 10, () => _encode_VendorSpecificExtension, $.BER)(value.eSipaProprietaryProtocolInformation, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.eimId, $.DER),
+            /* IF_ABSENT  */ ((value.eimFqdn === undefined) ? undefined : $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.DER)(value.eimFqdn, $.DER)),
+            /* IF_ABSENT  */ ((value.eimIdType === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_EimIdType, $.DER)(value.eimIdType, $.DER)),
+            /* IF_ABSENT  */ ((value.counterValue === undefined) ? undefined : $._encode_implicit(_TagClass.context, 3, () => $._encodeInteger, $.DER)(value.counterValue, $.DER)),
+            /* IF_ABSENT  */ ((value.associationToken === undefined) ? undefined : $._encode_implicit(_TagClass.context, 4, () => $._encodeInteger, $.DER)(value.associationToken, $.DER)),
+            /* IF_ABSENT  */ ((value.eimPublicKeyData === undefined) ? undefined : $._encode_explicit(_TagClass.context, 5, () => _encode_EimConfigurationData_eimPublicKeyData, $.DER)(value.eimPublicKeyData, $.DER)),
+            /* IF_ABSENT  */ ((value.trustedPublicKeyDataTls === undefined) ? undefined : $._encode_explicit(_TagClass.context, 6, () => _encode_EimConfigurationData_trustedPublicKeyDataTls, $.DER)(value.trustedPublicKeyDataTls, $.DER)),
+            /* IF_ABSENT  */ ((value.eimSupportedProtocol === undefined) ? undefined : $._encode_implicit(_TagClass.context, 7, () => _encode_EimSupportedProtocol, $.DER)(value.eimSupportedProtocol, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccCiPKId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 8, () => _encode_SubjectKeyIdentifier, $.DER)(value.euiccCiPKId, $.DER)),
+            /* IF_ABSENT  */ ((value.indirectProfileDownload === undefined) ? undefined : $._encode_implicit(_TagClass.context, 9, () => $._encodeNull, $.DER)(value.indirectProfileDownload, $.DER)),
+            /* IF_ABSENT  */ ((value.eSipaProprietaryProtocolInformation === undefined) ? undefined : $._encode_implicit(_TagClass.context, 10, () => _encode_VendorSpecificExtension, $.DER)(value.eSipaProprietaryProtocolInformation, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EimConfigurationData(value, elGetter);
 }

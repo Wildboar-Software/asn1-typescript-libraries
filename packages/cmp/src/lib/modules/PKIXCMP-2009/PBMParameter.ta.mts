@@ -250,13 +250,13 @@ export function _encode_PBMParameter(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ $._encodeOctetString(value.salt, $.BER),
-            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.owf, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.iterationCount, $.BER),
-            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.mac, $.BER),
+            /* REQUIRED   */ $._encodeOctetString(value.salt, $.DER),
+            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.owf, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.iterationCount, $.DER),
+            /* REQUIRED   */ _encode_AlgorithmIdentifier(value.mac, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

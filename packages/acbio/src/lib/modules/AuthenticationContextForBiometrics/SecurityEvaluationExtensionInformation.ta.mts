@@ -88,7 +88,7 @@ export function _encode_SecurityEvaluationExtensionInformation(
                 securityEvaluationExtension: _encode_SecurityEvaluationExtension,
                 securityEvaluationExtensionReferrer: _encode_URI,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_SecurityEvaluationExtensionInformation(

@@ -62,7 +62,7 @@ export function _encode_KeyManagementInfo(
     if (!_cached_encoder_for_KeyManagementInfo) {
         _cached_encoder_for_KeyManagementInfo = $._encodeSequenceOf<KeyManagementInfo_Item>(
             () => _encode_KeyManagementInfo_Item,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_KeyManagementInfo(value, elGetter);

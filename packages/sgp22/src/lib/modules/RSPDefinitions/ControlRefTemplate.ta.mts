@@ -187,11 +187,11 @@ function _encode_ControlRefTemplate (value: ControlRefTemplate, elGetter: $.ASN1
     if (!_cached_encoder_for_ControlRefTemplate) { _cached_encoder_for_ControlRefTemplate = function (value: ControlRefTemplate): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_Octet1, $.BER)(value.keyType, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_Octet1, $.BER)(value.keyLen, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 4, () => _encode_OctetTo16, $.BER)(value.hostId, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_Octet1, $.DER)(value.keyType, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_Octet1, $.DER)(value.keyLen, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 4, () => _encode_OctetTo16, $.DER)(value.hostId, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ControlRefTemplate(value, elGetter);
 }

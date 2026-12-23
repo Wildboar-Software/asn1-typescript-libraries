@@ -152,10 +152,10 @@ function _encode_RetrieveNotificationsListRequest (value: RetrieveNotificationsL
     if (!_cached_encoder_for_RetrieveNotificationsListRequest) { _cached_encoder_for_RetrieveNotificationsListRequest = $._encode_implicit(_TagClass.context, 43, () => function (value: RetrieveNotificationsListRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.searchCriteria === undefined) ? undefined : _encode_RetrieveNotificationsListRequest_searchCriteria(value.searchCriteria, $.BER))
+            /* IF_ABSENT  */ ((value.searchCriteria === undefined) ? undefined : _encode_RetrieveNotificationsListRequest_searchCriteria(value.searchCriteria, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_RetrieveNotificationsListRequest(value, elGetter);
 }
 

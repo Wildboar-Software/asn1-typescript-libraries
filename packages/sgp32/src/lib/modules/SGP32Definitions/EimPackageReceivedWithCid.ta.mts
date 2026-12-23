@@ -146,9 +146,9 @@ function _encode_EimPackageReceivedWithCid (value: EimPackageReceivedWithCid, el
     if (!_cached_encoder_for_EimPackageReceivedWithCid) { _cached_encoder_for_EimPackageReceivedWithCid = function (value: EimPackageReceivedWithCid): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.correlationId === undefined) ? undefined : _encode_EimPackageReceivedWithCid_correlationId(value.correlationId, $.BER))
+            /* IF_ABSENT  */ ((value.correlationId === undefined) ? undefined : _encode_EimPackageReceivedWithCid_correlationId(value.correlationId, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EimPackageReceivedWithCid(value, elGetter);
 }

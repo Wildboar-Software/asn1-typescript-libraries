@@ -67,7 +67,7 @@ function _encode_InitiateAuthenticationResponse (value: InitiateAuthenticationRe
     if (!_cached_encoder_for_InitiateAuthenticationResponse) { _cached_encoder_for_InitiateAuthenticationResponse = $._encode_explicit(_TagClass.context, 57, () => $._encode_choice<InitiateAuthenticationResponse>({
     "initiateAuthenticationOk": _encode_InitiateAuthenticationOkEs9,
     "initiateAuthenticationError": _encode_InitiateAuthenticationResponse_initiateAuthenticationError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_InitiateAuthenticationResponse(value, elGetter);
 }
 

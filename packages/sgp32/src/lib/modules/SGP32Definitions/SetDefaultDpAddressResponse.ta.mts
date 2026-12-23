@@ -141,10 +141,10 @@ function _encode_SetDefaultDpAddressResponse (value: SetDefaultDpAddressResponse
     if (!_cached_encoder_for_SetDefaultDpAddressResponse) { _cached_encoder_for_SetDefaultDpAddressResponse = $._encode_implicit(_TagClass.context, 101, () => function (value: SetDefaultDpAddressResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_SetDefaultDpAddressResponse_setDefaultDpAddressResult(value.setDefaultDpAddressResult, $.BER)
+            /* REQUIRED   */ _encode_SetDefaultDpAddressResponse_setDefaultDpAddressResult(value.setDefaultDpAddressResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_SetDefaultDpAddressResponse(value, elGetter);
 }
 

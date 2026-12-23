@@ -60,7 +60,7 @@ export function _encode_OptionalCategoryGroups(
     if (!_cached_encoder_for_OptionalCategoryGroups) {
         _cached_encoder_for_OptionalCategoryGroups = $._encodeSequenceOf<OptionalCategoryGroup>(
             () => _encode_OptionalCategoryGroup,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_OptionalCategoryGroups(value, elGetter);

@@ -89,7 +89,7 @@ let _cached_encoder_for_EKCredentialAlgorithmList: $.ASN1Encoder<EKCredentialAlg
  */
 export
 function _encode_EKCredentialAlgorithmList (value: EKCredentialAlgorithmList, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_EKCredentialAlgorithmList) { _cached_encoder_for_EKCredentialAlgorithmList = $._encodeSequenceOf<OBJECT_IDENTIFIER>(() => $._encodeObjectIdentifier, $.BER); }
+    if (!_cached_encoder_for_EKCredentialAlgorithmList) { _cached_encoder_for_EKCredentialAlgorithmList = $._encodeSequenceOf<OBJECT_IDENTIFIER>(() => $._encodeObjectIdentifier, $.DER); }
     return _cached_encoder_for_EKCredentialAlgorithmList(value, elGetter);
 }
 

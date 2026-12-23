@@ -141,10 +141,10 @@ function _encode_NotificationSentResponse (value: NotificationSentResponse, elGe
     if (!_cached_encoder_for_NotificationSentResponse) { _cached_encoder_for_NotificationSentResponse = $._encode_implicit(_TagClass.context, 48, () => function (value: NotificationSentResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_NotificationSentResponse_deleteNotificationStatus(value.deleteNotificationStatus, $.BER)
+            /* REQUIRED   */ _encode_NotificationSentResponse_deleteNotificationStatus(value.deleteNotificationStatus, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_NotificationSentResponse(value, elGetter);
 }
 

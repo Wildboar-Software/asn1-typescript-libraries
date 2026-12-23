@@ -56,7 +56,7 @@ let _cached_encoder_for_Iccid: $.ASN1Encoder<Iccid> | null = null;
  */
 export
 function _encode_Iccid (value: Iccid, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_Iccid) { _cached_encoder_for_Iccid = $._encode_implicit(_TagClass.application, 26, () => $._encodeOctetString, $.BER); }
+    if (!_cached_encoder_for_Iccid) { _cached_encoder_for_Iccid = $._encode_implicit(_TagClass.application, 26, () => $._encodeOctetString, $.DER); }
     return _cached_encoder_for_Iccid(value, elGetter);
 }
 

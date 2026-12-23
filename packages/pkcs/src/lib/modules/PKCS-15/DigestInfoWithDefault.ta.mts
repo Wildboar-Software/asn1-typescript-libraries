@@ -195,15 +195,15 @@ export function _encode_DigestInfoWithDefault(
                             ? undefined
                             : _encode_AlgorithmIdentifier(
                                   value.digestAlg,
-                                  $.BER
+                                  $.DER
                               ),
                         /* REQUIRED   */ $._encodeOctetString(
                             value.digest,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

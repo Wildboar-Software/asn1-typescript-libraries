@@ -284,34 +284,34 @@ export function _encode_ACBioContentInformation(
                                     ACBioContentInformation._default_value_for_version
                                 )
                                     ? undefined
-                                    : _encode_Version(value.version, $.BER),
+                                    : _encode_Version(value.version, $.DER),
                                 /* REQUIRED   */ _encode_BPUInformation(
                                     value.bpuInformation,
-                                    $.BER
+                                    $.DER
                                 ),
                                 /* REQUIRED   */ $._encodeOctetString(
                                     value.controlValue,
-                                    $.BER
+                                    $.DER
                                 ),
                                 /* REQUIRED   */ _encode_BiometricProcess(
                                     value.biometricProcess,
-                                    $.BER
+                                    $.DER
                                 ),
                                 /* IF_ABSENT  */ value.brtCertificateInformation ===
                                 undefined
                                     ? undefined
                                     : _encode_BRTCertificateInformation(
                                           value.brtCertificateInformation,
-                                          $.BER
+                                          $.DER
                                       ),
                             ])
                             .filter(
                                 (c: _Element | undefined): c is _Element => !!c
                             ),
-                        $.BER
+                        $.DER
                     );
                 },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_ACBioContentInformation(value, elGetter);

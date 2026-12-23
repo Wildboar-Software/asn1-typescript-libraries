@@ -398,34 +398,34 @@ export
 function _encode_ComponentIdentifierV11 (value: ComponentIdentifierV11, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ComponentIdentifierV11) { _cached_encoder_for_ComponentIdentifierV11 = function (value: ComponentIdentifierV11): _Element {
     const _components: _Element[] = [];
-    _components.push(/* REQUIRED   */ _encode_ComponentClass(value.componentClass, $.BER));
-    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.componentManufacturer, $.BER));
-    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.componentModel, $.BER));
+    _components.push(/* REQUIRED   */ _encode_ComponentClass(value.componentClass, $.DER));
+    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.componentManufacturer, $.DER));
+    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.componentModel, $.DER));
     if (value.componentSerial !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER)(value.componentSerial, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER)(value.componentSerial, $.DER));
     }
     if (value.componentRevision !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.BER)(value.componentRevision, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => $._encodeUTF8String, $.DER)(value.componentRevision, $.DER));
     }
     if (value.componentManufacturerId !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => _encode_PrivateEnterpriseNumber, $.BER)(value.componentManufacturerId, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => _encode_PrivateEnterpriseNumber, $.DER)(value.componentManufacturerId, $.DER));
     }
     if (value.fieldReplaceable !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => $._encodeBoolean, $.BER)(value.fieldReplaceable, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => $._encodeBoolean, $.DER)(value.fieldReplaceable, $.DER));
     }
     if (value.componentAddresses !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 4, () => $._encodeSequenceOf<ComponentAddress>(() => _encode_ComponentAddress, $.BER), $.BER)(value.componentAddresses, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 4, () => $._encodeSequenceOf<ComponentAddress>(() => _encode_ComponentAddress, $.DER), $.DER)(value.componentAddresses, $.DER));
     }
     if (value.componentPlatformCert !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 5, () => _encode_CertificateIdentifier, $.BER)(value.componentPlatformCert, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 5, () => _encode_CertificateIdentifier, $.DER)(value.componentPlatformCert, $.DER));
     }
     if (value.componentPlatformCertUri !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 6, () => _encode_URIReference, $.BER)(value.componentPlatformCertUri, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 6, () => _encode_URIReference, $.DER)(value.componentPlatformCertUri, $.DER));
     }
     if (value.status !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 7, () => _encode_AttributeStatus, $.BER)(value.status, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 7, () => _encode_AttributeStatus, $.DER)(value.status, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_ComponentIdentifierV11(value, elGetter);
 }

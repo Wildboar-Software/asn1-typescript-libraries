@@ -214,25 +214,25 @@ export function _encode_BPUFunctionReport(
                     .concat([
                         /* REQUIRED   */ _encode_BPUSubprocessInformationList(
                             value.bpuSubprocessInformationList,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.bpuInputStaticInformationList ===
                         undefined
                             ? undefined
                             : _encode_BPUIOStaticInformationList(
                                   value.bpuInputStaticInformationList,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.bpuOutputStaticInformationList ===
                         undefined
                             ? undefined
                             : _encode_BPUIOStaticInformationList(
                                   value.bpuOutputStaticInformationList,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -174,11 +174,11 @@ function _encode_ProfileDownloadTriggerRequest (value: ProfileDownloadTriggerReq
     if (!_cached_encoder_for_ProfileDownloadTriggerRequest) { _cached_encoder_for_ProfileDownloadTriggerRequest = $._encode_implicit(_TagClass.context, 84, () => function (value: ProfileDownloadTriggerRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.profileDownloadData === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_ProfileDownloadData, $.BER)(value.profileDownloadData, $.BER)),
-            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.BER)(value.eimTransactionId, $.BER))
+            /* IF_ABSENT  */ ((value.profileDownloadData === undefined) ? undefined : $._encode_explicit(_TagClass.context, 0, () => _encode_ProfileDownloadData, $.DER)(value.profileDownloadData, $.DER)),
+            /* IF_ABSENT  */ ((value.eimTransactionId === undefined) ? undefined : $._encode_implicit(_TagClass.context, 2, () => _encode_TransactionId, $.DER)(value.eimTransactionId, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ProfileDownloadTriggerRequest(value, elGetter);
 }
 

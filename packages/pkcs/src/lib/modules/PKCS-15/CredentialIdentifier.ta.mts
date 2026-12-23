@@ -158,11 +158,11 @@ export function _encode_CredentialIdentifier(
             return $._encodeSequence(
                 ([] as (_Element | undefined)[])
                     .concat([
-                        /* REQUIRED   */ $._encodeInteger(value.idType, $.BER),
-                        /* REQUIRED   */ $._encodeAny(value.idValue, $.BER),
+                        /* REQUIRED   */ $._encodeInteger(value.idType, $.DER),
+                        /* REQUIRED   */ $._encodeAny(value.idValue, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

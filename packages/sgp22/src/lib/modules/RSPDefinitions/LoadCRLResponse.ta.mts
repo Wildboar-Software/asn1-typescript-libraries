@@ -60,7 +60,7 @@ function _encode_LoadCRLResponse (value: LoadCRLResponse, elGetter: $.ASN1Encode
     if (!_cached_encoder_for_LoadCRLResponse) { _cached_encoder_for_LoadCRLResponse = $._encode_explicit(_TagClass.context, 53, () => $._encode_choice<LoadCRLResponse>({
     "loadCRLResponseOk": _encode_LoadCRLResponseOk,
     "loadCRLResponseError": _encode_LoadCRLResponseError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_LoadCRLResponse(value, elGetter);
 }
 

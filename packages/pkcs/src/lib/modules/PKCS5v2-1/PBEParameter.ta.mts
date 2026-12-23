@@ -166,15 +166,15 @@ export function _encode_PBEParameter(
                     .concat([
                         /* REQUIRED   */ $._encodeOctetString(
                             value.salt,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeInteger(
                             value.iterationCount,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -53,7 +53,7 @@ let _cached_encoder_for_AttributesSyntax: $.ASN1Encoder<AttributesSyntax> | null
  */
 export
 function _encode_AttributesSyntax (value: AttributesSyntax, elGetter: $.ASN1Encoder<AttributesSyntax>): _Element {
-    if (!_cached_encoder_for_AttributesSyntax) { _cached_encoder_for_AttributesSyntax = $._encodeSequenceOf<Attribute>(() => _encode_Attribute, $.BER); }
+    if (!_cached_encoder_for_AttributesSyntax) { _cached_encoder_for_AttributesSyntax = $._encodeSequenceOf<Attribute>(() => _encode_Attribute, $.DER); }
     return _cached_encoder_for_AttributesSyntax(value, elGetter);
 }
 

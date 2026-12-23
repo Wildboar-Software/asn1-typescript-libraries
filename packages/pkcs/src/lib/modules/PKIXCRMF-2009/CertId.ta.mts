@@ -38,13 +38,13 @@ export const _encode_CertId = function (
     return $._encodeSequence(
         ([] as (asn1.ASN1Element | undefined)[])
             .concat([
-                _encode_GeneralName(value.issuer, $.BER),
-                $._encodeBigInt(value.serialNumber, $.BER),
+                _encode_GeneralName(value.issuer, $.DER),
+                $._encodeBigInt(value.serialNumber, $.DER),
             ])
             .filter(
                 (c: asn1.ASN1Element | undefined): boolean => !!c
             ) as asn1.ASN1Element[],
-        $.BER
+        $.DER
     );
 };
 export const _decode_CertId = function (el: asn1.ASN1Element): CertId {

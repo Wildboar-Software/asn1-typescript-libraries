@@ -180,15 +180,15 @@ export function _encode_OptionalCategoryData(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.optCatDataId,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeAny(
                             value.categorydata,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

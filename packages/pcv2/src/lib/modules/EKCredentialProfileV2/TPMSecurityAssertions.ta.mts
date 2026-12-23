@@ -413,31 +413,31 @@ function _encode_TPMSecurityAssertions (value: TPMSecurityAssertions, elGetter: 
     const _components: _Element[] = new Array(9 + (_unrecognized ? _unrecognized.length : 0));
     let _components_i = 0;
     if (value.version !== undefined && !$.deepEq(value.version, TPMSecurityAssertions._default_value_for_version)) {
-        _components[_components_i++] = /* IF_DEFAULT */ _encode_Version(value.version, $.BER);
+        _components[_components_i++] = /* IF_DEFAULT */ _encode_Version(value.version, $.DER);
     }
     if (value.fieldUpgradable !== undefined && !$.deepEq(value.fieldUpgradable, TPMSecurityAssertions._default_value_for_fieldUpgradable)) {
-        _components[_components_i++] = /* IF_DEFAULT */ $._encodeBoolean(value.fieldUpgradable, $.BER);
+        _components[_components_i++] = /* IF_DEFAULT */ $._encodeBoolean(value.fieldUpgradable, $.DER);
     }
     if (value.ekGenerationType !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_EKGenerationType, $.BER)(value.ekGenerationType, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_EKGenerationType, $.DER)(value.ekGenerationType, $.DER);
     }
     if (value.ekGenerationLocation !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => _encode_EKGenerationLocation, $.BER)(value.ekGenerationLocation, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => _encode_EKGenerationLocation, $.DER)(value.ekGenerationLocation, $.DER);
     }
     if (value.ekCertificateGenerationLocation !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => _encode_EKCertificateGenerationLocation, $.BER)(value.ekCertificateGenerationLocation, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 2, () => _encode_EKCertificateGenerationLocation, $.DER)(value.ekCertificateGenerationLocation, $.DER);
     }
     if (value.ccInfo !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => _encode_CommonCriteriaMeasures, $.BER)(value.ccInfo, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 3, () => _encode_CommonCriteriaMeasures, $.DER)(value.ccInfo, $.DER);
     }
     if (value.fipsLevel !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 4, () => _encode_FIPSLevel, $.BER)(value.fipsLevel, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 4, () => _encode_FIPSLevel, $.DER)(value.fipsLevel, $.DER);
     }
     if (value.iso9000Certified !== undefined && !$.deepEq(value.iso9000Certified, TPMSecurityAssertions._default_value_for_iso9000Certified)) {
-        _components[_components_i++] = /* IF_DEFAULT */ $._encode_implicit(_TagClass.context, 5, () => $._encodeBoolean, $.BER)(value.iso9000Certified, $.BER);
+        _components[_components_i++] = /* IF_DEFAULT */ $._encode_implicit(_TagClass.context, 5, () => $._encodeBoolean, $.DER)(value.iso9000Certified, $.DER);
     }
     if (value.iso9000Uri !== undefined) {
-        _components[_components_i++] = /* IF_ABSENT  */ $._encodeIA5String(value.iso9000Uri, $.BER);
+        _components[_components_i++] = /* IF_ABSENT  */ $._encodeIA5String(value.iso9000Uri, $.DER);
     }
     if (_unrecognized) {
         for (let _unrecognized_i = 0; _unrecognized_i < _unrecognized.length; _unrecognized_i++) {
@@ -445,7 +445,7 @@ function _encode_TPMSecurityAssertions (value: TPMSecurityAssertions, elGetter: 
         }
     }
     _components.length = _components_i;
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_TPMSecurityAssertions(value, elGetter);
 }

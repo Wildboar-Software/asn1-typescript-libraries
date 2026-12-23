@@ -176,14 +176,14 @@ export function _encode_OtherKeyAttribute(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.keyAttributeIdentifier,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.keyAttribute === undefined
                             ? undefined
-                            : $._encodeAny(value.keyAttribute, $.BER),
+                            : $._encodeAny(value.keyAttribute, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

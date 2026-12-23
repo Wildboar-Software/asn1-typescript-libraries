@@ -208,18 +208,18 @@ export function _encode_SemanticsInformation(
                             ? undefined
                             : $._encodeObjectIdentifier(
                                   value.semanticsIdentifier,
-                                  $.BER
+                                  $.DER
                               ),
                         /* IF_ABSENT  */ value.nameRegistrationAuthorities ===
                         undefined
                             ? undefined
                             : _encode_NameRegistrationAuthorities(
                                   value.nameRegistrationAuthorities,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -66,7 +66,7 @@ let _cached_encoder_for_BiometricPara: $.ASN1Encoder<BiometricPara> | null = nul
  */
 export
 function _encode_BiometricPara (value: BiometricPara, elGetter: $.ASN1Encoder<BiometricPara>): _Element {
-    if (!_cached_encoder_for_BiometricPara) { _cached_encoder_for_BiometricPara = $._encodeSequenceOf<BiometricPara_Item>(() => _encode_BiometricPara_Item, $.BER); }
+    if (!_cached_encoder_for_BiometricPara) { _cached_encoder_for_BiometricPara = $._encodeSequenceOf<BiometricPara_Item>(() => _encode_BiometricPara_Item, $.DER); }
     return _cached_encoder_for_BiometricPara(value, elGetter);
 }
 

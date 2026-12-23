@@ -407,23 +407,23 @@ function _encode_DeviceCapabilities (value: DeviceCapabilities, elGetter: $.ASN1
     if (!_cached_encoder_for_DeviceCapabilities) { _cached_encoder_for_DeviceCapabilities = function (value: DeviceCapabilities): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.gsmSupportedRelease === undefined) ? undefined : _encode_VersionType(value.gsmSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.utranSupportedRelease === undefined) ? undefined : _encode_VersionType(value.utranSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.cdma2000onexSupportedRelease === undefined) ? undefined : _encode_VersionType(value.cdma2000onexSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.cdma2000hrpdSupportedRelease === undefined) ? undefined : _encode_VersionType(value.cdma2000hrpdSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.cdma2000ehrpdSupportedRelease === undefined) ? undefined : _encode_VersionType(value.cdma2000ehrpdSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.eutranEpcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.eutranEpcSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.contactlessSupportedRelease === undefined) ? undefined : _encode_VersionType(value.contactlessSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.rspCrlSupportedVersion === undefined) ? undefined : _encode_VersionType(value.rspCrlSupportedVersion, $.BER)),
-            /* IF_ABSENT  */ ((value.nrEpcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.nrEpcSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.nr5gcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.nr5gcSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.eutran5gcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.eutran5gcSupportedRelease, $.BER)),
-            /* IF_ABSENT  */ ((value.lpaSvn === undefined) ? undefined : _encode_VersionType(value.lpaSvn, $.BER)),
-            /* IF_ABSENT  */ ((value.catSupportedClasses === undefined) ? undefined : _encode_CatSupportedClasses(value.catSupportedClasses, $.BER)),
-            /* IF_ABSENT  */ ((value.euiccFormFactorType === undefined) ? undefined : _encode_EuiccFormFactorType(value.euiccFormFactorType, $.BER)),
-            /* IF_ABSENT  */ ((value.deviceAdditionalFeatureSupport === undefined) ? undefined : _encode_DeviceAdditionalFeatureSupport(value.deviceAdditionalFeatureSupport, $.BER))
+            /* IF_ABSENT  */ ((value.gsmSupportedRelease === undefined) ? undefined : _encode_VersionType(value.gsmSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.utranSupportedRelease === undefined) ? undefined : _encode_VersionType(value.utranSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.cdma2000onexSupportedRelease === undefined) ? undefined : _encode_VersionType(value.cdma2000onexSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.cdma2000hrpdSupportedRelease === undefined) ? undefined : _encode_VersionType(value.cdma2000hrpdSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.cdma2000ehrpdSupportedRelease === undefined) ? undefined : _encode_VersionType(value.cdma2000ehrpdSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.eutranEpcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.eutranEpcSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.contactlessSupportedRelease === undefined) ? undefined : _encode_VersionType(value.contactlessSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.rspCrlSupportedVersion === undefined) ? undefined : _encode_VersionType(value.rspCrlSupportedVersion, $.DER)),
+            /* IF_ABSENT  */ ((value.nrEpcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.nrEpcSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.nr5gcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.nr5gcSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.eutran5gcSupportedRelease === undefined) ? undefined : _encode_VersionType(value.eutran5gcSupportedRelease, $.DER)),
+            /* IF_ABSENT  */ ((value.lpaSvn === undefined) ? undefined : _encode_VersionType(value.lpaSvn, $.DER)),
+            /* IF_ABSENT  */ ((value.catSupportedClasses === undefined) ? undefined : _encode_CatSupportedClasses(value.catSupportedClasses, $.DER)),
+            /* IF_ABSENT  */ ((value.euiccFormFactorType === undefined) ? undefined : _encode_EuiccFormFactorType(value.euiccFormFactorType, $.DER)),
+            /* IF_ABSENT  */ ((value.deviceAdditionalFeatureSupport === undefined) ? undefined : _encode_DeviceAdditionalFeatureSupport(value.deviceAdditionalFeatureSupport, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_DeviceCapabilities(value, elGetter);
 }

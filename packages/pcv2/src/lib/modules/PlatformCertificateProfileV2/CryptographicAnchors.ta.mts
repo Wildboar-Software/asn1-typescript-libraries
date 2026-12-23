@@ -62,7 +62,7 @@ let _cached_encoder_for_CryptographicAnchors: $.ASN1Encoder<CryptographicAnchors
  */
 export
 function _encode_CryptographicAnchors (value: CryptographicAnchors, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_CryptographicAnchors) { _cached_encoder_for_CryptographicAnchors = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_CryptographicAnchors) { _cached_encoder_for_CryptographicAnchors = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_CryptographicAnchors(value, elGetter);
 }
 

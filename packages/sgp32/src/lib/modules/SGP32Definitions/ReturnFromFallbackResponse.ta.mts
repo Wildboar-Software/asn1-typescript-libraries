@@ -148,10 +148,10 @@ function _encode_ReturnFromFallbackResponse (value: ReturnFromFallbackResponse, 
     if (!_cached_encoder_for_ReturnFromFallbackResponse) { _cached_encoder_for_ReturnFromFallbackResponse = $._encode_implicit(_TagClass.context, 94, () => function (value: ReturnFromFallbackResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ReturnFromFallbackResponse_returnFromFallbackResult, $.BER)(value.returnFromFallbackResult, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ReturnFromFallbackResponse_returnFromFallbackResult, $.DER)(value.returnFromFallbackResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ReturnFromFallbackResponse(value, elGetter);
 }
 

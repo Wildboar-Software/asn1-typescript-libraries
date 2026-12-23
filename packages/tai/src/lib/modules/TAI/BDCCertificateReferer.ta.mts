@@ -185,11 +185,11 @@ function _encode_BDCCertificateReferer (value: BDCCertificateReferer, elGetter: 
     if (!_cached_encoder_for_BDCCertificateReferer) { _cached_encoder_for_BDCCertificateReferer = function (value: BDCCertificateReferer): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_Name(value.bdcIssuer, $.BER),
-            /* REQUIRED   */ _encode_CertificateSerialNumber(value.bdcSerialNumber, $.BER),
-            /* REQUIRED   */ _encode_KeyUsage(value.bdcUsage, $.BER)
+            /* REQUIRED   */ _encode_Name(value.bdcIssuer, $.DER),
+            /* REQUIRED   */ _encode_CertificateSerialNumber(value.bdcSerialNumber, $.DER),
+            /* REQUIRED   */ _encode_KeyUsage(value.bdcUsage, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_BDCCertificateReferer(value, elGetter);
 }

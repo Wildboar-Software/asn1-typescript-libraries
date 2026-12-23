@@ -278,14 +278,14 @@ function _encode_AuthPack (value: AuthPack, elGetter: $.ASN1Encoder<any>): _Elem
     if (!_cached_encoder_for_AuthPack) { _cached_encoder_for_AuthPack = function (value: AuthPack): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_PKAuthenticator, $.BER)(value.pkAuthenticator, $.BER),
-            /* IF_ABSENT  */ ((value.clientPublicValue === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_SubjectPublicKeyInfo, $.BER)(value.clientPublicValue, $.BER)),
-            /* IF_ABSENT  */ ((value.supportedCMSTypes === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeSequenceOf<AlgorithmIdentifier>(() => _encode_AlgorithmIdentifier, $.BER), $.BER)(value.supportedCMSTypes, $.BER)),
-            /* IF_ABSENT  */ ((value.clientDHNonce === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => _encode_DHNonce, $.BER)(value.clientDHNonce, $.BER)),
-            /* IF_ABSENT  */ ((value.supportedKDFs === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeSequenceOf<KDFAlgorithmId>(() => _encode_KDFAlgorithmId, $.BER), $.BER)(value.supportedKDFs, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_PKAuthenticator, $.DER)(value.pkAuthenticator, $.DER),
+            /* IF_ABSENT  */ ((value.clientPublicValue === undefined) ? undefined : $._encode_explicit(_TagClass.context, 1, () => _encode_SubjectPublicKeyInfo, $.DER)(value.clientPublicValue, $.DER)),
+            /* IF_ABSENT  */ ((value.supportedCMSTypes === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeSequenceOf<AlgorithmIdentifier>(() => _encode_AlgorithmIdentifier, $.DER), $.DER)(value.supportedCMSTypes, $.DER)),
+            /* IF_ABSENT  */ ((value.clientDHNonce === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => _encode_DHNonce, $.DER)(value.clientDHNonce, $.DER)),
+            /* IF_ABSENT  */ ((value.supportedKDFs === undefined) ? undefined : $._encode_explicit(_TagClass.context, 4, () => $._encodeSequenceOf<KDFAlgorithmId>(() => _encode_KDFAlgorithmId, $.DER), $.DER)(value.supportedKDFs, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_AuthPack(value, elGetter);
 }

@@ -82,10 +82,10 @@ export function _encode_KeyAgreementRecipientIdentifier(
                     _TagClass.context,
                     0,
                     () => _encode_RecipientKeyIdentifier,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_KeyAgreementRecipientIdentifier(value, elGetter);

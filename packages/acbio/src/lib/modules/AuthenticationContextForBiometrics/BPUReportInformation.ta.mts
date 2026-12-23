@@ -80,7 +80,7 @@ export function _encode_BPUReportInformation(
                 bpuReport: _encode_BPUReport,
                 bpuReportReferrer: _encode_URI,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BPUReportInformation(value, elGetter);

@@ -87,10 +87,10 @@ export function _encode_BiometricType(
                     _TagClass.context,
                     0,
                     () => _encode_IrisScan,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BiometricType(value, elGetter);

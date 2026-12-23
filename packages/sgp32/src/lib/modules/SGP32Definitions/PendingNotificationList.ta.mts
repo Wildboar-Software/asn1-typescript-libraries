@@ -51,7 +51,7 @@ let _cached_encoder_for_PendingNotificationList: $.ASN1Encoder<PendingNotificati
  */
 export
 function _encode_PendingNotificationList (value: PendingNotificationList, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_PendingNotificationList) { _cached_encoder_for_PendingNotificationList = $._encodeSequenceOf<PendingNotification>(() => _encode_PendingNotification, $.BER); }
+    if (!_cached_encoder_for_PendingNotificationList) { _cached_encoder_for_PendingNotificationList = $._encodeSequenceOf<PendingNotification>(() => _encode_PendingNotification, $.DER); }
     return _cached_encoder_for_PendingNotificationList(value, elGetter);
 }
 

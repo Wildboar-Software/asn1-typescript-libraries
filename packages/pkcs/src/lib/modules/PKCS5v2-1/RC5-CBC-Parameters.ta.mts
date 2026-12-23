@@ -220,19 +220,19 @@ export function _encode_RC5_CBC_Parameters(
                     .concat([
                         /* REQUIRED   */ _encode_RC5_CBC_Parameters_version(
                             value.version,
-                            $.BER
+                            $.DER
                         ),
-                        /* REQUIRED   */ $._encodeInteger(value.rounds, $.BER),
+                        /* REQUIRED   */ $._encodeInteger(value.rounds, $.DER),
                         /* REQUIRED   */ $._encodeInteger(
                             value.blockSizeInBits,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.iv === undefined
                             ? undefined
-                            : $._encodeOctetString(value.iv, $.BER),
+                            : $._encodeOctetString(value.iv, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

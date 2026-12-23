@@ -168,10 +168,10 @@ function _encode_CompactEuiccSigned2 (value: CompactEuiccSigned2, elGetter: $.AS
     if (!_cached_encoder_for_CompactEuiccSigned2) { _cached_encoder_for_CompactEuiccSigned2 = function (value: CompactEuiccSigned2): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.euiccOtpk === undefined) ? undefined : $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.BER)(value.euiccOtpk, $.BER)),
-            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.BER))
+            /* IF_ABSENT  */ ((value.euiccOtpk === undefined) ? undefined : $._encode_implicit(_TagClass.application, 73, () => $._encodeOctetString, $.DER)(value.euiccOtpk, $.DER)),
+            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactEuiccSigned2(value, elGetter);
 }

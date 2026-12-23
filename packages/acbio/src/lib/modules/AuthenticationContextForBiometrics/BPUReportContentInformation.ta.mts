@@ -185,15 +185,15 @@ export function _encode_BPUReportContentInformation(
                     .concat([
                         /* REQUIRED   */ _encode_BPUFunctionReport(
                             value.bpuFunctionReport,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_BPUSecurityReport(
                             value.bpuSecurityReport,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

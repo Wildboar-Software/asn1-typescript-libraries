@@ -169,10 +169,10 @@ function _encode_CscaMasterList (value: CscaMasterList, elGetter: $.ASN1Encoder<
     if (!_cached_encoder_for_CscaMasterList) { _cached_encoder_for_CscaMasterList = function (value: CscaMasterList, elGetter: $.ASN1Encoder<CscaMasterList>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_CscaMasterListVersion(value.version, $.BER),
-            /* REQUIRED   */ $._encodeSetOf<Certificate>(() => _encode_Certificate, $.BER)(value.certList, $.BER)
+            /* REQUIRED   */ _encode_CscaMasterListVersion(value.version, $.DER),
+            /* REQUIRED   */ $._encodeSetOf<Certificate>(() => _encode_Certificate, $.DER)(value.certList, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CscaMasterList(value, elGetter);
 }

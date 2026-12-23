@@ -166,10 +166,10 @@ function _encode_EFDIRInfo (value: EFDIRInfo, elGetter: $.ASN1Encoder<any>): _El
     if (!_cached_encoder_for_EFDIRInfo) { _cached_encoder_for_EFDIRInfo = function (value: EFDIRInfo, elGetter: $.ASN1Encoder<EFDIRInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.eFDIR, $.BER)
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.eFDIR, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EFDIRInfo(value, elGetter);
 }

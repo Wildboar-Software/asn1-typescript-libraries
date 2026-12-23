@@ -244,10 +244,10 @@ function _encode_CertificateClass (value: CertificateClass, elGetter: $.ASN1Enco
     if (!_cached_encoder_for_CertificateClass) { _cached_encoder_for_CertificateClass = function (value: CertificateClass): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeInteger(value.classValue, $.BER),
-            /* REQUIRED   */ $._encodeBoolean(value.certificateValid, $.BER)
+            /* REQUIRED   */ $._encodeInteger(value.classValue, $.DER),
+            /* REQUIRED   */ $._encodeBoolean(value.certificateValid, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CertificateClass(value, elGetter);
 }

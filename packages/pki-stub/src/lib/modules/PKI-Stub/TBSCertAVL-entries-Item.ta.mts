@@ -206,15 +206,15 @@ export function _decode_TBSCertAVL_entries_Item(el: _Element): TBSCertAVL_entrie
  */
 export function _encode_TBSCertAVL_entries_Item(value: TBSCertAVL_entries_Item): _Element {
     const components: _Element[] = [
-        _encode_TBSCertAVL_entries_Item_idType(value.idType, $.BER),
+        _encode_TBSCertAVL_entries_Item_idType(value.idType, $.DER),
     ];
     if (value.scope) {
         const c = $._encode_implicit(
             _TagClass.context,
             0,
             () => _encode_ScopeRestrictions,
-            $.BER
-        )(value.scope, $.BER);
+            $.DER
+        )(value.scope, $.DER);
         components.push(c);
     }
     if (value.entryExtensions?.length) {
@@ -222,14 +222,14 @@ export function _encode_TBSCertAVL_entries_Item(value: TBSCertAVL_entries_Item):
             _TagClass.context,
             1,
             () => _encode_Extensions,
-            $.BER
-        )(value.entryExtensions, $.BER);
+            $.DER
+        )(value.entryExtensions, $.DER);
         components.push(c);
     }
     for (const extension of value._unrecognizedExtensionsList ?? []) {
         components.push(extension);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

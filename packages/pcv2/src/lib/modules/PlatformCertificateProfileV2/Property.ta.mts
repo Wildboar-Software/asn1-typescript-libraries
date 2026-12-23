@@ -211,12 +211,12 @@ export
 function _encode_Property (value: Property, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_Property) { _cached_encoder_for_Property = function (value: Property): _Element {
     const _components: _Element[] = [];
-    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.propertyName, $.BER));
-    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.propertyValue, $.BER));
+    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.propertyName, $.DER));
+    _components.push(/* REQUIRED   */ $._encodeUTF8String(value.propertyValue, $.DER));
     if (value.status !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_AttributeStatus, $.BER)(value.status, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_AttributeStatus, $.DER)(value.status, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_Property(value, elGetter);
 }

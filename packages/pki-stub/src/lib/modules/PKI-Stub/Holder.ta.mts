@@ -248,8 +248,8 @@ export function _encode_Holder(value: Holder, _elGetter: $.ASN1Encoder<Holder>):
             _TagClass.context,
             0,
             () => _encode_IssuerSerial,
-            $.BER
-        )(value.baseCertificateID, $.BER);
+            $.DER
+        )(value.baseCertificateID, $.DER);
         components.push(c);
     }
     if (value.entityName) {
@@ -257,8 +257,8 @@ export function _encode_Holder(value: Holder, _elGetter: $.ASN1Encoder<Holder>):
             _TagClass.context,
             1,
             () => _encode_GeneralNames,
-            $.BER
-        )(value.entityName, $.BER);
+            $.DER
+        )(value.entityName, $.DER);
         components.push(c);
     }
     if (value.objectDigestInfo) {
@@ -266,11 +266,11 @@ export function _encode_Holder(value: Holder, _elGetter: $.ASN1Encoder<Holder>):
             _TagClass.context,
             2,
             () => _encode_ObjectDigestInfo,
-            $.BER
-        )(value.objectDigestInfo, $.BER);
+            $.DER
+        )(value.objectDigestInfo, $.DER);
         components.push(c);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

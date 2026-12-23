@@ -177,12 +177,12 @@ function _encode_CertificateIdentifier (value: CertificateIdentifier, elGetter: 
     if (!_cached_encoder_for_CertificateIdentifier) { _cached_encoder_for_CertificateIdentifier = function (value: CertificateIdentifier): _Element {
     const _components: _Element[] = [];
     if (value.hashedCertIdentifier !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_HashedCertificateIdentifier, $.BER)(value.hashedCertIdentifier, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 0, () => _encode_HashedCertificateIdentifier, $.DER)(value.hashedCertIdentifier, $.DER));
     }
     if (value.genericCertIdentifier !== undefined) {
-        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => _encode_IssuerSerial, $.BER)(value.genericCertIdentifier, $.BER));
+        _components.push(/* IF_ABSENT  */ $._encode_implicit(_TagClass.context, 1, () => _encode_IssuerSerial, $.DER)(value.genericCertIdentifier, $.DER));
     }
-    return $._encodeSequence(_components, $.BER);
+    return $._encodeSequence(_components, $.DER);
 }; }
     return _cached_encoder_for_CertificateIdentifier(value, elGetter);
 }

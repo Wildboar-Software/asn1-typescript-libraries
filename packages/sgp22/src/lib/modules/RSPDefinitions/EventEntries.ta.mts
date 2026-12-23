@@ -163,10 +163,10 @@ function _encode_EventEntries (value: EventEntries, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_EventEntries) { _cached_encoder_for_EventEntries = function (value: EventEntries): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeUTF8String(value.eventId, $.BER),
-            /* REQUIRED   */ $._encodeUTF8String(value.rspServerAddress, $.BER)
+            /* REQUIRED   */ $._encodeUTF8String(value.eventId, $.DER),
+            /* REQUIRED   */ $._encodeUTF8String(value.rspServerAddress, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EventEntries(value, elGetter);
 }

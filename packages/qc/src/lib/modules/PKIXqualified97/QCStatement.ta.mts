@@ -188,14 +188,14 @@ export function _encode_QCStatement(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.statementId,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.statementInfo === undefined
                             ? undefined
-                            : $._encodeAny(value.statementInfo, $.BER),
+                            : $._encodeAny(value.statementInfo, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -180,11 +180,11 @@ function _encode_EuiccCancelSessionSigned (value: EuiccCancelSessionSigned, elGe
     if (!_cached_encoder_for_EuiccCancelSessionSigned) { _cached_encoder_for_EuiccCancelSessionSigned = function (value: EuiccCancelSessionSigned): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_TransactionId(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.smdpOid, $.BER),
-            /* REQUIRED   */ _encode_CancelSessionReason(value.reason, $.BER)
+            /* REQUIRED   */ _encode_TransactionId(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.smdpOid, $.DER),
+            /* REQUIRED   */ _encode_CancelSessionReason(value.reason, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_EuiccCancelSessionSigned(value, elGetter);
 }

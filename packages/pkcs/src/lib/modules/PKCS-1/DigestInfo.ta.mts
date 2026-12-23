@@ -167,15 +167,15 @@ export function _encode_DigestInfo(
                     .concat([
                         /* REQUIRED   */ _encode_DigestAlgorithm(
                             value.digestAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeOctetString(
                             value.digest,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

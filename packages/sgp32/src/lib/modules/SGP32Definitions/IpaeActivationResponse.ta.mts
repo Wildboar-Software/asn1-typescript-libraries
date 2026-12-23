@@ -142,10 +142,10 @@ function _encode_IpaeActivationResponse (value: IpaeActivationResponse, elGetter
     if (!_cached_encoder_for_IpaeActivationResponse) { _cached_encoder_for_IpaeActivationResponse = $._encode_implicit(_TagClass.context, 66, () => function (value: IpaeActivationResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_IpaeActivationResponse_ipaeActivationResult(value.ipaeActivationResult, $.BER)
+            /* REQUIRED   */ _encode_IpaeActivationResponse_ipaeActivationResult(value.ipaeActivationResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_IpaeActivationResponse(value, elGetter);
 }
 

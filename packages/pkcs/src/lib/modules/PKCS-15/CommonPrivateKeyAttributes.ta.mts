@@ -202,7 +202,7 @@ export function _encode_CommonPrivateKeyAttributes(
                         [
                             /* IF_ABSENT  */ value.subjectName === undefined
                                 ? undefined
-                                : _encode_Name(value.subjectName, $.BER),
+                                : _encode_Name(value.subjectName, $.DER),
                             /* IF_ABSENT  */ value.keyIdentifiers === undefined
                                 ? undefined
                                 : $._encode_implicit(
@@ -212,17 +212,17 @@ export function _encode_CommonPrivateKeyAttributes(
                                           $._encodeSequenceOf<CredentialIdentifier>(
                                               () =>
                                                   _encode_CredentialIdentifier,
-                                              $.BER
+                                              $.DER
                                           ),
-                                      $.BER
-                                  )(value.keyIdentifiers, $.BER),
+                                      $.DER
+                                  )(value.keyIdentifiers, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

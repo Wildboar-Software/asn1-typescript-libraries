@@ -147,10 +147,10 @@ function _encode_ImmediateEnableResponse (value: ImmediateEnableResponse, elGett
     if (!_cached_encoder_for_ImmediateEnableResponse) { _cached_encoder_for_ImmediateEnableResponse = $._encode_implicit(_TagClass.context, 90, () => function (value: ImmediateEnableResponse): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ImmediateEnableResponse_immediateEnableResult, $.BER)(value.immediateEnableResult, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ImmediateEnableResponse_immediateEnableResult, $.DER)(value.immediateEnableResult, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ImmediateEnableResponse(value, elGetter);
 }
 

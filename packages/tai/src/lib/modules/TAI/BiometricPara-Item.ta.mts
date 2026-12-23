@@ -215,13 +215,13 @@ function _encode_BiometricPara_Item (value: BiometricPara_Item, elGetter: $.ASN1
     if (!_cached_encoder_for_BiometricPara_Item) { _cached_encoder_for_BiometricPara_Item = function (value: BiometricPara_Item): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeBitString(value.biometricType, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.fMR_Value, $.BER),
-            /* IF_ABSENT  */ ((value.trialNumber === undefined) ? undefined : $._encodeInteger(value.trialNumber, $.BER)),
-            /* IF_ABSENT  */ ((value.requestQuality === undefined) ? undefined : $._encodeInteger(value.requestQuality, $.BER))
+            /* REQUIRED   */ $._encodeBitString(value.biometricType, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.fMR_Value, $.DER),
+            /* IF_ABSENT  */ ((value.trialNumber === undefined) ? undefined : $._encodeInteger(value.trialNumber, $.DER)),
+            /* IF_ABSENT  */ ((value.requestQuality === undefined) ? undefined : $._encodeInteger(value.requestQuality, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_BiometricPara_Item(value, elGetter);
 }

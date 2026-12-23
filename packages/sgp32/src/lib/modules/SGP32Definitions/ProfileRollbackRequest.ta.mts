@@ -150,10 +150,10 @@ function _encode_ProfileRollbackRequest (value: ProfileRollbackRequest, elGetter
     if (!_cached_encoder_for_ProfileRollbackRequest) { _cached_encoder_for_ProfileRollbackRequest = $._encode_implicit(_TagClass.context, 88, () => function (value: ProfileRollbackRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.BER)
+            /* REQUIRED   */ $._encodeBoolean(value.refreshFlag, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ProfileRollbackRequest(value, elGetter);
 }
 

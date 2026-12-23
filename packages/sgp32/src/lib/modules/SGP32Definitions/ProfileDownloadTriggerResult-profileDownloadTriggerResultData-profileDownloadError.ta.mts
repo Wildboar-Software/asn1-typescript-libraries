@@ -166,10 +166,10 @@ function _encode_ProfileDownloadTriggerResult_profileDownloadTriggerResultData_p
     if (!_cached_encoder_for_ProfileDownloadTriggerResult_profileDownloadTriggerResultData_profileDownloadError) { _cached_encoder_for_ProfileDownloadTriggerResult_profileDownloadTriggerResultData_profileDownloadError = function (value: ProfileDownloadTriggerResult_profileDownloadTriggerResultData_profileDownloadError): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ProfileDownloadTriggerResult_profileDownloadTriggerResultData_profileDownloadError_profileDownloadErrorReason, $.BER)(value.profileDownloadErrorReason, $.BER),
-            /* IF_ABSENT  */ ((value.errorResponse === undefined) ? undefined : $._encodeOctetString(value.errorResponse, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_ProfileDownloadTriggerResult_profileDownloadTriggerResultData_profileDownloadError_profileDownloadErrorReason, $.DER)(value.profileDownloadErrorReason, $.DER),
+            /* IF_ABSENT  */ ((value.errorResponse === undefined) ? undefined : $._encodeOctetString(value.errorResponse, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ProfileDownloadTriggerResult_profileDownloadTriggerResultData_profileDownloadError(value, elGetter);
 }

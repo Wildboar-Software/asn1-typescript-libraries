@@ -254,22 +254,22 @@ export function _get_encoder_for_EnvelopedData<Type>(
                 .concat([
                     /* REQUIRED   */ _get_encoder_for_EnvelopedData_version<Type>(
                         _encode_Type
-                    )(value.version, $.BER),
+                    )(value.version, $.DER),
                     /* IF_ABSENT  */ value.originatorInfo === undefined
                         ? undefined
                         : $._encode_implicit(
                               _TagClass.context,
                               0,
                               () => _encode_OriginatorInfo,
-                              $.BER
-                          )(value.originatorInfo, $.BER),
+                              $.DER
+                          )(value.originatorInfo, $.DER),
                     /* REQUIRED   */ _encode_RecipientInfos(
                         value.recipientInfos,
-                        $.BER
+                        $.DER
                     ),
                     /* REQUIRED   */ _get_encoder_for_EncryptedContentInfo<Type>(
                         _encode_Type
-                    )(value.encryptedContentInfo, $.BER),
+                    )(value.encryptedContentInfo, $.DER),
                     /* IF_ABSENT  */ value.unprotectedAttrs === undefined
                         ? undefined
                         : $._encode_implicit(
@@ -278,13 +278,13 @@ export function _get_encoder_for_EnvelopedData<Type>(
                               () =>
                                   $._encodeSetOf<Attribute>(
                                       () => _encode_Attribute,
-                                      $.BER
+                                      $.DER
                                   ),
-                              $.BER
-                          )(value.unprotectedAttrs, $.BER),
+                              $.DER
+                          )(value.unprotectedAttrs, $.DER),
                 ])
                 .filter((c: _Element | undefined): c is _Element => !!c),
-            $.BER
+            $.DER
         );
     };
 }

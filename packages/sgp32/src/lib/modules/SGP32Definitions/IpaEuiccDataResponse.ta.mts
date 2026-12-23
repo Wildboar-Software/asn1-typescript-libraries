@@ -63,7 +63,7 @@ function _encode_IpaEuiccDataResponse (value: IpaEuiccDataResponse, elGetter: $.
     if (!_cached_encoder_for_IpaEuiccDataResponse) { _cached_encoder_for_IpaEuiccDataResponse = $._encode_explicit(_TagClass.context, 82, () => $._encode_choice<IpaEuiccDataResponse>({
     "ipaEuiccData": _encode_IpaEuiccData,
     "ipaEuiccDataResponseError": _encode_IpaEuiccDataResponseError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_IpaEuiccDataResponse(value, elGetter);
 }
 

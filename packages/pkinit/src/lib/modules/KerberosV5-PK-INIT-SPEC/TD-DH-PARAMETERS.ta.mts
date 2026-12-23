@@ -60,7 +60,7 @@ let _cached_encoder_for_TD_DH_PARAMETERS: $.ASN1Encoder<TD_DH_PARAMETERS> | null
  */
 export
 function _encode_TD_DH_PARAMETERS (value: TD_DH_PARAMETERS, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_TD_DH_PARAMETERS) { _cached_encoder_for_TD_DH_PARAMETERS = $._encodeSequenceOf<AlgorithmIdentifier>(() => _encode_AlgorithmIdentifier, $.BER); }
+    if (!_cached_encoder_for_TD_DH_PARAMETERS) { _cached_encoder_for_TD_DH_PARAMETERS = $._encodeSequenceOf<AlgorithmIdentifier>(() => _encode_AlgorithmIdentifier, $.DER); }
     return _cached_encoder_for_TD_DH_PARAMETERS(value, elGetter);
 }
 

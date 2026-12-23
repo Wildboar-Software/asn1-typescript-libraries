@@ -174,14 +174,14 @@ export function _encode_OtherKey(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.keyType,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _get_encoder_for_SecretKeyObject<GenericSecretKeyAttributes>(
                             _encode_GenericSecretKeyAttributes
-                        )(value.keyAttr, $.BER),
+                        )(value.keyAttr, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

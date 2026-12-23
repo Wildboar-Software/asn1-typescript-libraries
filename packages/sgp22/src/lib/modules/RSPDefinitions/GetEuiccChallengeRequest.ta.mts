@@ -130,8 +130,8 @@ export
 function _encode_GetEuiccChallengeRequest (value: GetEuiccChallengeRequest, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_GetEuiccChallengeRequest) { _cached_encoder_for_GetEuiccChallengeRequest = $._encode_implicit(_TagClass.context, 46, () => function (): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_GetEuiccChallengeRequest(value, elGetter);
 }
 

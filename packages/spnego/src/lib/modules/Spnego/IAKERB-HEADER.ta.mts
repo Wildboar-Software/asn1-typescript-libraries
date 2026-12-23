@@ -183,12 +183,12 @@ function _encode_IAKERB_HEADER (value: IAKERB_HEADER, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_IAKERB_HEADER) { _cached_encoder_for_IAKERB_HEADER = function (value: IAKERB_HEADER, elGetter: $.ASN1Encoder<IAKERB_HEADER>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeUTF8String, $.BER)(value.target_realm, $.BER),
-            /* IF_ABSENT  */ ((value.cookie === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.BER)(value.cookie, $.BER)),
-            /* IF_ABSENT  */ ((value.header_flags === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => _encode_HeaderFlags, $.BER)(value.header_flags, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeUTF8String, $.DER)(value.target_realm, $.DER),
+            /* IF_ABSENT  */ ((value.cookie === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => $._encodeOctetString, $.DER)(value.cookie, $.DER)),
+            /* IF_ABSENT  */ ((value.header_flags === undefined) ? undefined : $._encode_explicit(_TagClass.context, 3, () => _encode_HeaderFlags, $.DER)(value.header_flags, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_IAKERB_HEADER(value, elGetter);
 }

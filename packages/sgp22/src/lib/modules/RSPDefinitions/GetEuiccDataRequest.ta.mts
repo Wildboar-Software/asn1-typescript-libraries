@@ -142,10 +142,10 @@ function _encode_GetEuiccDataRequest (value: GetEuiccDataRequest, elGetter: $.AS
     if (!_cached_encoder_for_GetEuiccDataRequest) { _cached_encoder_for_GetEuiccDataRequest = $._encode_implicit(_TagClass.context, 62, () => function (value: GetEuiccDataRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 28, () => _encode_Octet1, $.BER)(value.tagList, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 28, () => _encode_Octet1, $.DER)(value.tagList, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_GetEuiccDataRequest(value, elGetter);
 }
 

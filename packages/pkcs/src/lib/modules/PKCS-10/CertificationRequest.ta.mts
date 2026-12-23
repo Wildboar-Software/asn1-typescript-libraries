@@ -201,19 +201,19 @@ export function _encode_CertificationRequest(
                     .concat([
                         /* REQUIRED   */ _encode_CertificationRequestInfo(
                             value.certificationRequestInfo,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_AlgorithmIdentifier(
                             value.signatureAlgorithm,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeBitString(
                             value.signature,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

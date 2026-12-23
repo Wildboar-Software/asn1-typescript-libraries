@@ -192,12 +192,12 @@ function _encode_AuthenticateClientRequest (value: AuthenticateClientRequest, el
     if (!_cached_encoder_for_AuthenticateClientRequest) { _cached_encoder_for_AuthenticateClientRequest = $._encode_implicit(_TagClass.context, 59, () => function (value: AuthenticateClientRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 56, () => _encode_AuthenticateServerResponse, $.BER)(value.authenticateServerResponse, $.BER),
-            /* IF_ABSENT  */ ((value.useMatchingIdForAcr === undefined) ? undefined : $._encodeNull(value.useMatchingIdForAcr, $.BER))
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 56, () => _encode_AuthenticateServerResponse, $.DER)(value.authenticateServerResponse, $.DER),
+            /* IF_ABSENT  */ ((value.useMatchingIdForAcr === undefined) ? undefined : $._encodeNull(value.useMatchingIdForAcr, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_AuthenticateClientRequest(value, elGetter);
 }
 

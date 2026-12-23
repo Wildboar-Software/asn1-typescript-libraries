@@ -69,7 +69,7 @@ export function _encode_GenRepContent(
   if (!_cached_encoder_for_GenRepContent) {
     _cached_encoder_for_GenRepContent = $._encodeSequenceOf<InfoTypeAndValue>(
       () => _encode_InfoTypeAndValue,
-      $.BER
+      $.DER
     );
   }
   return _cached_encoder_for_GenRepContent(value, elGetter);

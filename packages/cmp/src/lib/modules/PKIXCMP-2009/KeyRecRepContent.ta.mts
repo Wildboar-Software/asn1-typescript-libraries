@@ -261,15 +261,15 @@ export function _encode_KeyRecRepContent(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_PKIStatusInfo(value.status, $.BER),
+            /* REQUIRED   */ _encode_PKIStatusInfo(value.status, $.DER),
             /* IF_ABSENT  */ value.newSigCert === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   0,
                   () => _encode_CMPCertificate,
-                  $.BER
-                )(value.newSigCert, $.BER),
+                  $.DER
+                )(value.newSigCert, $.DER),
             /* IF_ABSENT  */ value.caCerts === undefined
               ? undefined
               : $._encode_explicit(
@@ -278,10 +278,10 @@ export function _encode_KeyRecRepContent(
                   () =>
                     $._encodeSequenceOf<CMPCertificate>(
                       () => _encode_CMPCertificate,
-                      $.BER
+                      $.DER
                     ),
-                  $.BER
-                )(value.caCerts, $.BER),
+                  $.DER
+                )(value.caCerts, $.DER),
             /* IF_ABSENT  */ value.keyPairHist === undefined
               ? undefined
               : $._encode_explicit(
@@ -290,13 +290,13 @@ export function _encode_KeyRecRepContent(
                   () =>
                     $._encodeSequenceOf<CertifiedKeyPair>(
                       () => _encode_CertifiedKeyPair,
-                      $.BER
+                      $.DER
                     ),
-                  $.BER
-                )(value.keyPairHist, $.BER),
+                  $.DER
+                )(value.keyPairHist, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

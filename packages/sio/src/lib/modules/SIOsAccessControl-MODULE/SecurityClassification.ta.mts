@@ -364,11 +364,11 @@ export function _encode_SecurityClassification(
                     .concat([
                         /* REQUIRED   */ _encode_LabelAndCertValue(
                             value.labelAndCertValue,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_ClassificationName(
                             value.classificationName,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.equivalentClassifications ===
                         undefined
@@ -377,11 +377,11 @@ export function _encode_SecurityClassification(
                                   _TagClass.context,
                                   0,
                                   () => _encode_EquivalentClassifications,
-                                  $.BER
-                              )(value.equivalentClassifications, $.BER),
+                                  $.DER
+                              )(value.equivalentClassifications, $.DER),
                         /* REQUIRED   */ $._encodeInteger(
                             value.hierarchyValue,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.markingData === undefined
                             ? undefined
@@ -389,26 +389,26 @@ export function _encode_SecurityClassification(
                                   _TagClass.context,
                                   1,
                                   () => _encode_MarkingDataInfo,
-                                  $.BER
-                              )(value.markingData, $.BER),
+                                  $.DER
+                              )(value.markingData, $.DER),
                         /* IF_ABSENT  */ value.requiredCategory === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   2,
                                   () => _encode_OptionalCategoryGroups,
-                                  $.BER
-                              )(value.requiredCategory, $.BER),
+                                  $.DER
+                              )(value.requiredCategory, $.DER),
                         /* IF_DEFAULT */ value.obsolete === undefined ||
                         $.deepEq(
                             value.obsolete,
                             SecurityClassification._default_value_for_obsolete
                         )
                             ? undefined
-                            : $._encodeBoolean(value.obsolete, $.BER),
+                            : $._encodeBoolean(value.obsolete, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -184,11 +184,11 @@ function _encode_PublicKeyCert (value: PublicKeyCert, elGetter: $.ASN1Encoder<Pu
     if (!_cached_encoder_for_PublicKeyCert) { _cached_encoder_for_PublicKeyCert = function (value: PublicKeyCert): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_Name(value.pkcIssuer, $.BER),
-            /* REQUIRED   */ _encode_CertificateSerialNumber(value.pkcSerialNumber, $.BER),
-            /* REQUIRED   */ _encode_KeyUsage(value.pkcUsage, $.BER)
+            /* REQUIRED   */ _encode_Name(value.pkcIssuer, $.DER),
+            /* REQUIRED   */ _encode_CertificateSerialNumber(value.pkcSerialNumber, $.DER),
+            /* REQUIRED   */ _encode_KeyUsage(value.pkcUsage, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PublicKeyCert(value, elGetter);
 }

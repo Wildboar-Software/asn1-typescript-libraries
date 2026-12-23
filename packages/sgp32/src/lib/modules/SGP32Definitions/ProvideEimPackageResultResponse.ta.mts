@@ -70,10 +70,10 @@ let _cached_encoder_for_ProvideEimPackageResultResponse: $.ASN1Encoder<ProvideEi
 export
 function _encode_ProvideEimPackageResultResponse (value: ProvideEimPackageResultResponse, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_ProvideEimPackageResultResponse) { _cached_encoder_for_ProvideEimPackageResultResponse = $._encode_explicit(_TagClass.context, 80, () => $._encode_choice<ProvideEimPackageResultResponse>({
-    "eimAcknowledgements": $._encode_implicit(_TagClass.context, 83, () => _encode_EimAcknowledgements, $.BER),
+    "eimAcknowledgements": $._encode_implicit(_TagClass.context, 83, () => _encode_EimAcknowledgements, $.DER),
     "emptyResponse": _encode_ProvideEimPackageResultResponse_emptyResponse,
     "provideEimPackageResultError": _encode_ProvideEimPackageResultResponse_provideEimPackageResultError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_ProvideEimPackageResultResponse(value, elGetter);
 }
 

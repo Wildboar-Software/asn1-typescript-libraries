@@ -301,23 +301,23 @@ export function _encode_ObjectDigestInfo(value: ObjectDigestInfo,
     const components: _Element[] = [
         /* REQUIRED   */ _encode_ObjectDigestInfo_digestedObjectType(
             value.digestedObjectType,
-            $.BER
+            $.DER
         ),
         ...value._unrecognizedExtensionsList ?? [],
     ];
     if (value.otherObjectTypeID) {
         const c = _encode_ObjectDigestInfo_digestedObjectType(
             value.digestedObjectType,
-            $.BER
+            $.DER
         );
         components.push(c);
     }
-    components.push(_encode_AlgorithmIdentifier(value.digestAlgorithm, $.BER));
-    components.push($._encodeBitString(value.objectDigest, $.BER));
+    components.push(_encode_AlgorithmIdentifier(value.digestAlgorithm, $.DER));
+    components.push($._encodeBitString(value.objectDigest, $.DER));
     for (const extension of value._unrecognizedExtensionsList) {
         components.push(extension);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

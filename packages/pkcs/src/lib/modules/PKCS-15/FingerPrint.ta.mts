@@ -202,11 +202,11 @@ export function _encode_FingerPrint(
                         [
                             /* REQUIRED   */ _encode_FingerPrint_hand(
                                 value.hand,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_FingerPrint_finger(
                                 value.finger,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -214,7 +214,7 @@ export function _encode_FingerPrint(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

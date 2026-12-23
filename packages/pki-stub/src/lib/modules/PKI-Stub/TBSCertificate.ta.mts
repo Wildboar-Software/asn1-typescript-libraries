@@ -469,26 +469,26 @@ export function _encode_TBSCertificate(value: TBSCertificate): _Element {
             _TagClass.context,
             0,
             () => _encode_Version,
-            $.BER
-        )(value.version, $.BER);
+            $.DER
+        )(value.version, $.DER);
         components.push(c);
     }
-    components.push(_encode_CertificateSerialNumber(value.serialNumber, $.BER));
-    components.push(_encode_AlgorithmIdentifier(value.signature, $.BER));
-    components.push(_encode_Name(value.issuer, $.BER));
-    components.push(_encode_Validity(value.validity, $.BER));
-    components.push(_encode_Name(value.subject, $.BER));
+    components.push(_encode_CertificateSerialNumber(value.serialNumber, $.DER));
+    components.push(_encode_AlgorithmIdentifier(value.signature, $.DER));
+    components.push(_encode_Name(value.issuer, $.DER));
+    components.push(_encode_Validity(value.validity, $.DER));
+    components.push(_encode_Name(value.subject, $.DER));
     components.push(_encode_SubjectPublicKeyInfo(
         value.subjectPublicKeyInfo,
-        $.BER
+        $.DER
     ));
     if (value.issuerUniqueIdentifier) {
         const c = $._encode_implicit(
             _TagClass.context,
             1,
             () => _encode_UniqueIdentifier,
-            $.BER
-        )(value.issuerUniqueIdentifier, $.BER);
+            $.DER
+        )(value.issuerUniqueIdentifier, $.DER);
         components.push(c);
     }
     if (value.subjectUniqueIdentifier) {
@@ -496,8 +496,8 @@ export function _encode_TBSCertificate(value: TBSCertificate): _Element {
             _TagClass.context,
             2,
             () => _encode_UniqueIdentifier,
-            $.BER
-        )(value.subjectUniqueIdentifier, $.BER);
+            $.DER
+        )(value.subjectUniqueIdentifier, $.DER);
         components.push(c);
     }
     if (value.extensions?.length) {
@@ -505,14 +505,14 @@ export function _encode_TBSCertificate(value: TBSCertificate): _Element {
             _TagClass.context,
             3,
             () => _encode_Extensions,
-            $.BER
-        )(value.extensions, $.BER);
+            $.DER
+        )(value.extensions, $.DER);
         components.push(c);
     }
     for (const extension of value._unrecognizedExtensionsList ?? []) {
         components.push(extension);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

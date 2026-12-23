@@ -61,7 +61,7 @@ function _encode_ProfileInstallationResultData_finalResult (value: ProfileInstal
     if (!_cached_encoder_for_ProfileInstallationResultData_finalResult) { _cached_encoder_for_ProfileInstallationResultData_finalResult = $._encode_choice<ProfileInstallationResultData_finalResult>({
     "successResult": _encode_SuccessResult,
     "errorResult": _encode_ErrorResult,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_ProfileInstallationResultData_finalResult(value, elGetter);
 }
 

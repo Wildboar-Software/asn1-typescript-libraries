@@ -230,10 +230,10 @@ export function _encode_PublicRSAKeyAttributes(
                         [
                             /* REQUIRED   */ _get_encoder_for_ObjectValue<RSAPublicKeyChoice>(
                                 _encode_RSAPublicKeyChoice
-                            )(value.value, $.BER),
+                            )(value.value, $.DER),
                             /* REQUIRED   */ $._encodeInteger(
                                 value.modulusLength,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_ABSENT  */ value.keyInfo === undefined
                                 ? undefined
@@ -242,7 +242,7 @@ export function _encode_PublicRSAKeyAttributes(
                                       PublicKeyOperations
                                   >($._encodeNull, _encode_PublicKeyOperations)(
                                       value.keyInfo,
-                                      $.BER
+                                      $.DER
                                   ),
                         ],
                         value._unrecognizedExtensionsList
@@ -250,7 +250,7 @@ export function _encode_PublicRSAKeyAttributes(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

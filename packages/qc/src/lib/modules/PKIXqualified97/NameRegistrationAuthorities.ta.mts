@@ -61,7 +61,7 @@ export function _encode_NameRegistrationAuthorities(
     if (!_cached_encoder_for_NameRegistrationAuthorities) {
         _cached_encoder_for_NameRegistrationAuthorities = $._encodeSequenceOf<GeneralName>(
             () => _encode_GeneralName,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_NameRegistrationAuthorities(value, elGetter);

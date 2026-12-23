@@ -172,10 +172,10 @@ function _encode_TSCredentials (value: TSCredentials, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_TSCredentials) { _cached_encoder_for_TSCredentials = function (value: TSCredentials): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.BER)(value.credType, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.BER)(value.credentials, $.BER)
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeInteger, $.DER)(value.credType, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeOctetString, $.DER)(value.credentials, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_TSCredentials(value, elGetter);
 }

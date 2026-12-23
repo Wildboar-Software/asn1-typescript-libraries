@@ -197,20 +197,20 @@ export function _encode_IssuerSerial(value: IssuerSerial,
     const components: _Element[] = [
         /* REQUIRED   */ _encode_GeneralNames(
             value.issuer,
-            $.BER
+            $.DER
         ),
         /* REQUIRED   */ _encode_CertificateSerialNumber(
             value.serial,
-            $.BER
+            $.DER
         ),
     ];
     if (value.issuerUID) {
-        components.push(_encode_UniqueIdentifier(value.issuerUID, $.BER));
+        components.push(_encode_UniqueIdentifier(value.issuerUID, $.DER));
     }
     for (const extension of value._unrecognizedExtensionsList) {
         components.push(extension);
     }
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 

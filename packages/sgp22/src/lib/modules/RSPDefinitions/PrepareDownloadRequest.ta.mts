@@ -207,13 +207,13 @@ function _encode_PrepareDownloadRequest (value: PrepareDownloadRequest, elGetter
     if (!_cached_encoder_for_PrepareDownloadRequest) { _cached_encoder_for_PrepareDownloadRequest = $._encode_implicit(_TagClass.context, 33, () => function (value: PrepareDownloadRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_SmdpSigned2(value.smdpSigned2, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.smdpSignature2, $.BER),
-            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.BER)),
-            /* REQUIRED   */ _encode_Certificate(value.smdpCertificate, $.BER)
+            /* REQUIRED   */ _encode_SmdpSigned2(value.smdpSigned2, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.smdpSignature2, $.DER),
+            /* IF_ABSENT  */ ((value.hashCc === undefined) ? undefined : _encode_Octet32(value.hashCc, $.DER)),
+            /* REQUIRED   */ _encode_Certificate(value.smdpCertificate, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_PrepareDownloadRequest(value, elGetter);
 }
 

@@ -164,14 +164,14 @@ export function _encode_GenericSecretKeyAttributes(
                         [
                             /* REQUIRED   */ _get_encoder_for_ObjectValue<OCTET_STRING>(
                                 $._encodeOctetString
-                            )(value.value, $.BER),
+                            )(value.value, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

@@ -165,10 +165,10 @@ function _encode_CertificationDataObject (value: CertificationDataObject, elGett
     if (!_cached_encoder_for_CertificationDataObject) { _cached_encoder_for_CertificationDataObject = function (value: CertificationDataObject): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeUTF8String(value.platformLabel, $.BER),
-            /* REQUIRED   */ $._encodeUTF8String(value.discoveryBaseURL, $.BER)
+            /* REQUIRED   */ $._encodeUTF8String(value.platformLabel, $.DER),
+            /* REQUIRED   */ $._encodeUTF8String(value.discoveryBaseURL, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CertificationDataObject(value, elGetter);
 }

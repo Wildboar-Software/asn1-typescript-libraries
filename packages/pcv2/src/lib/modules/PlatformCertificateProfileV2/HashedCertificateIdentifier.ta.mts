@@ -179,9 +179,9 @@ export
 function _encode_HashedCertificateIdentifier (value: HashedCertificateIdentifier, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_HashedCertificateIdentifier) { _cached_encoder_for_HashedCertificateIdentifier = function (value: HashedCertificateIdentifier): _Element {
     return $._encodeSequence([
-        /* REQUIRED   */ _encode_AlgorithmIdentifier(value.hashAlgorithm, $.BER),
-        /* REQUIRED   */ $._encodeOctetString(value.hashOverSignatureValue, $.BER)
-    ], $.BER);
+        /* REQUIRED   */ _encode_AlgorithmIdentifier(value.hashAlgorithm, $.DER),
+        /* REQUIRED   */ $._encodeOctetString(value.hashOverSignatureValue, $.DER)
+    ], $.DER);
 }; }
     return _cached_encoder_for_HashedCertificateIdentifier(value, elGetter);
 }

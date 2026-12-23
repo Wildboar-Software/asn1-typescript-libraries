@@ -293,15 +293,15 @@ export function _encode_BiometricAttributes(
                         [
                             /* REQUIRED   */ _encode_BiometricFlags(
                                 value.bioFlags,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ $._encodeObjectIdentifier(
                                 value.templateId,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_BiometricType(
                                 value.bioType,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_DEFAULT */ value.bioReference === undefined ||
                             $.deepEq(
@@ -309,23 +309,23 @@ export function _encode_BiometricAttributes(
                                 BiometricAttributes._default_value_for_bioReference
                             )
                                 ? undefined
-                                : _encode_Reference(value.bioReference, $.BER),
+                                : _encode_Reference(value.bioReference, $.DER),
                             /* IF_ABSENT  */ value.lastChange === undefined
                                 ? undefined
                                 : $._encodeGeneralizedTime(
                                       value.lastChange,
-                                      $.BER
+                                      $.DER
                                   ),
                             /* IF_ABSENT  */ value.path === undefined
                                 ? undefined
-                                : _encode_Path(value.path, $.BER),
+                                : _encode_Path(value.path, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

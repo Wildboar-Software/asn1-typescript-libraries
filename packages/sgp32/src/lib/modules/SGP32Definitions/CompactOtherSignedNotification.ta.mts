@@ -215,12 +215,12 @@ function _encode_CompactOtherSignedNotification (value: CompactOtherSignedNotifi
     if (!_cached_encoder_for_CompactOtherSignedNotification) { _cached_encoder_for_CompactOtherSignedNotification = function (value: CompactOtherSignedNotification): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.eidValue === undefined) ? undefined : $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.BER)(value.eidValue, $.BER)),
-            /* REQUIRED   */ _encode_NotificationMetadata(value.tbsOtherNotification, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER)(value.euiccNotificationSignature, $.BER),
-            /* IF_ABSENT  */ ((value.euiccCiPKIdentifierToBeUsed === undefined) ? undefined : $._encodeOctetString(value.euiccCiPKIdentifierToBeUsed, $.BER))
+            /* IF_ABSENT  */ ((value.eidValue === undefined) ? undefined : $._encode_implicit(_TagClass.application, 26, () => _encode_Octet16, $.DER)(value.eidValue, $.DER)),
+            /* REQUIRED   */ _encode_NotificationMetadata(value.tbsOtherNotification, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER)(value.euiccNotificationSignature, $.DER),
+            /* IF_ABSENT  */ ((value.euiccCiPKIdentifierToBeUsed === undefined) ? undefined : $._encodeOctetString(value.euiccCiPKIdentifierToBeUsed, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_CompactOtherSignedNotification(value, elGetter);
 }

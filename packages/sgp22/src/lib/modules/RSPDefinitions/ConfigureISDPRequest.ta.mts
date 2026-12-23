@@ -149,10 +149,10 @@ function _encode_ConfigureISDPRequest (value: ConfigureISDPRequest, elGetter: $.
     if (!_cached_encoder_for_ConfigureISDPRequest) { _cached_encoder_for_ConfigureISDPRequest = $._encode_implicit(_TagClass.context, 36, () => function (value: ConfigureISDPRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* IF_ABSENT  */ ((value.dpProprietaryData === undefined) ? undefined : $._encode_implicit(_TagClass.context, 24, () => _encode_DpProprietaryData, $.BER)(value.dpProprietaryData, $.BER))
+            /* IF_ABSENT  */ ((value.dpProprietaryData === undefined) ? undefined : $._encode_implicit(_TagClass.context, 24, () => _encode_DpProprietaryData, $.DER)(value.dpProprietaryData, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ConfigureISDPRequest(value, elGetter);
 }
 

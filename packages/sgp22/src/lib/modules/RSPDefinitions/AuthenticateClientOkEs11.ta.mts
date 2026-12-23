@@ -164,10 +164,10 @@ function _encode_AuthenticateClientOkEs11 (value: AuthenticateClientOkEs11, elGe
     if (!_cached_encoder_for_AuthenticateClientOkEs11) { _cached_encoder_for_AuthenticateClientOkEs11 = function (value: AuthenticateClientOkEs11): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_TransactionId(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encodeSequenceOf<EventEntries>(() => _encode_EventEntries, $.BER)(value.eventEntries, $.BER)
+            /* REQUIRED   */ _encode_TransactionId(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encodeSequenceOf<EventEntries>(() => _encode_EventEntries, $.DER)(value.eventEntries, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_AuthenticateClientOkEs11(value, elGetter);
 }

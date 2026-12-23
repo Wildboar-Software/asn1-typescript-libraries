@@ -161,7 +161,7 @@ export function _encode_PrivateKeyType(
                         _get_encoder_for_PrivateKeyObject<PrivateECKeyAttributes>(
                             _encode_PrivateECKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 privateDHKey: $._encode_implicit(
                     _TagClass.context,
@@ -170,7 +170,7 @@ export function _encode_PrivateKeyType(
                         _get_encoder_for_PrivateKeyObject<PrivateDHKeyAttributes>(
                             _encode_PrivateDHKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 privateDSAKey: $._encode_implicit(
                     _TagClass.context,
@@ -179,7 +179,7 @@ export function _encode_PrivateKeyType(
                         _get_encoder_for_PrivateKeyObject<PrivateDSAKeyAttributes>(
                             _encode_PrivateDSAKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 privateKEAKey: $._encode_implicit(
                     _TagClass.context,
@@ -188,10 +188,10 @@ export function _encode_PrivateKeyType(
                         _get_encoder_for_PrivateKeyObject<PrivateKEAKeyAttributes>(
                             _encode_PrivateKEAKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_PrivateKeyType(value, elGetter);

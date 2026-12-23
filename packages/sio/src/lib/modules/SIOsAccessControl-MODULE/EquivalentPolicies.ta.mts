@@ -60,7 +60,7 @@ export function _encode_EquivalentPolicies(
     if (!_cached_encoder_for_EquivalentPolicies) {
         _cached_encoder_for_EquivalentPolicies = $._encodeSequenceOf<EquivalentPolicy>(
             () => _encode_EquivalentPolicy,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_EquivalentPolicies(value, elGetter);

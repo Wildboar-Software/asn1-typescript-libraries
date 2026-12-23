@@ -173,11 +173,11 @@ function _encode_SecurityInfo (value: SecurityInfo, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_SecurityInfo) { _cached_encoder_for_SecurityInfo = function (value: SecurityInfo, elGetter: $.ASN1Encoder<SecurityInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.BER),
-            /* REQUIRED   */ $._encodeAny(value.requiredData, $.BER),
-            /* IF_ABSENT  */ ((value.optionalData === undefined) ? undefined : $._encodeAny(value.optionalData, $.BER))
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.DER),
+            /* REQUIRED   */ $._encodeAny(value.requiredData, $.DER),
+            /* IF_ABSENT  */ ((value.optionalData === undefined) ? undefined : $._encodeAny(value.optionalData, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SecurityInfo(value, elGetter);
 }

@@ -60,7 +60,7 @@ export function _encode_BiometricSyntax(
     if (!_cached_encoder_for_BiometricSyntax) {
         _cached_encoder_for_BiometricSyntax = $._encodeSequenceOf<BiometricData>(
             () => _encode_BiometricData,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BiometricSyntax(value, elGetter);

@@ -211,14 +211,14 @@ export function _encode_PollRepContent_Item(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ $._encodeInteger(value.certReqId, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.checkAfter, $.BER),
+            /* REQUIRED   */ $._encodeInteger(value.certReqId, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.checkAfter, $.DER),
             /* IF_ABSENT  */ value.reason === undefined
               ? undefined
-              : _encode_PKIFreeText(value.reason, $.BER),
+              : _encode_PKIFreeText(value.reason, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

@@ -65,7 +65,7 @@ let _cached_encoder_for_ComponentIdentifier: $.ASN1Encoder<ComponentIdentifier> 
  */
 export
 function _encode_ComponentIdentifier (value: ComponentIdentifier, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_ComponentIdentifier) { _cached_encoder_for_ComponentIdentifier = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.BER); }
+    if (!_cached_encoder_for_ComponentIdentifier) { _cached_encoder_for_ComponentIdentifier = $._encodeSequenceOf<Trait>(() => _encode_Trait, $.DER); }
     return _cached_encoder_for_ComponentIdentifier(value, elGetter);
 }
 

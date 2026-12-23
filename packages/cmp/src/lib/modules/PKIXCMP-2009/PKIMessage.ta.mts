@@ -262,16 +262,16 @@ export function _encode_PKIMessage(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_PKIHeader(value.header, $.BER),
-            /* REQUIRED   */ _encode_PKIBody(value.body, $.BER),
+            /* REQUIRED   */ _encode_PKIHeader(value.header, $.DER),
+            /* REQUIRED   */ _encode_PKIBody(value.body, $.DER),
             /* IF_ABSENT  */ value.protection === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   0,
                   () => _encode_PKIProtection,
-                  $.BER
-                )(value.protection, $.BER),
+                  $.DER
+                )(value.protection, $.DER),
             /* IF_ABSENT  */ value.extraCerts === undefined
               ? undefined
               : $._encode_explicit(
@@ -280,13 +280,13 @@ export function _encode_PKIMessage(
                   () =>
                     $._encodeSequenceOf<CMPCertificate>(
                       () => _encode_CMPCertificate,
-                      $.BER
+                      $.DER
                     ),
-                  $.BER
-                )(value.extraCerts, $.BER),
+                  $.DER
+                )(value.extraCerts, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

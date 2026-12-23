@@ -57,7 +57,7 @@ let _cached_encoder_for_NegoData: $.ASN1Encoder<NegoData> | null = null;
  */
 export
 function _encode_NegoData (value: NegoData, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_NegoData) { _cached_encoder_for_NegoData = $._encodeSequenceOf<NegoData_Item>(() => _encode_NegoData_Item, $.BER); }
+    if (!_cached_encoder_for_NegoData) { _cached_encoder_for_NegoData = $._encodeSequenceOf<NegoData_Item>(() => _encode_NegoData_Item, $.DER); }
     return _cached_encoder_for_NegoData(value, elGetter);
 }
 

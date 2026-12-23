@@ -221,16 +221,16 @@ export function _encode_EquivalentClassification(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.securityPolicyId,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_LabelAndCertValue(
                             value.labelAndCertValue,
-                            $.BER
+                            $.DER
                         ),
-                        /* REQUIRED   */ _encode_Applied(value.applied, $.BER),
+                        /* REQUIRED   */ _encode_Applied(value.applied, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

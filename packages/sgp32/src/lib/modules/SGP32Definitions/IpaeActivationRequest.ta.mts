@@ -146,10 +146,10 @@ function _encode_IpaeActivationRequest (value: IpaeActivationRequest, elGetter: 
     if (!_cached_encoder_for_IpaeActivationRequest) { _cached_encoder_for_IpaeActivationRequest = $._encode_implicit(_TagClass.context, 66, () => function (value: IpaeActivationRequest): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_IpaeActivationRequest_ipaeOption(value.ipaeOption, $.BER)
+            /* REQUIRED   */ _encode_IpaeActivationRequest_ipaeOption(value.ipaeOption, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_IpaeActivationRequest(value, elGetter);
 }
 

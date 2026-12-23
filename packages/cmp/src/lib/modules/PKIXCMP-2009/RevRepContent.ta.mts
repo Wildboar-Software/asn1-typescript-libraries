@@ -237,17 +237,17 @@ export function _encode_RevRepContent(
           .concat([
             /* REQUIRED   */ $._encodeSequenceOf<PKIStatusInfo>(
               () => _encode_PKIStatusInfo,
-              $.BER
-            )(value.status, $.BER),
+              $.DER
+            )(value.status, $.DER),
             /* IF_ABSENT  */ value.revCerts === undefined
               ? undefined
               : $._encode_explicit(
                   _TagClass.context,
                   0,
                   () =>
-                    $._encodeSequenceOf<CertId>(() => _encode_CertId, $.BER),
-                  $.BER
-                )(value.revCerts, $.BER),
+                    $._encodeSequenceOf<CertId>(() => _encode_CertId, $.DER),
+                  $.DER
+                )(value.revCerts, $.DER),
             /* IF_ABSENT  */ value.crls === undefined
               ? undefined
               : $._encode_explicit(
@@ -256,13 +256,13 @@ export function _encode_RevRepContent(
                   () =>
                     $._encodeSequenceOf<CertificateList>(
                       () => _encode_CertificateList,
-                      $.BER
+                      $.DER
                     ),
-                  $.BER
-                )(value.crls, $.BER),
+                  $.DER
+                )(value.crls, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

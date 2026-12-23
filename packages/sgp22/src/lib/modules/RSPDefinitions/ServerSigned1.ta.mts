@@ -204,12 +204,12 @@ function _encode_ServerSigned1 (value: ServerSigned1, elGetter: $.ASN1Encoder<an
     if (!_cached_encoder_for_ServerSigned1) { _cached_encoder_for_ServerSigned1 = function (value: ServerSigned1): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.BER)(value.transactionId, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_Octet16, $.BER)(value.euiccChallenge, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeUTF8String, $.BER)(value.serverAddress, $.BER),
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 4, () => _encode_Octet16, $.BER)(value.serverChallenge, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 0, () => _encode_TransactionId, $.DER)(value.transactionId, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 1, () => _encode_Octet16, $.DER)(value.euiccChallenge, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 3, () => $._encodeUTF8String, $.DER)(value.serverAddress, $.DER),
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 4, () => _encode_Octet16, $.DER)(value.serverChallenge, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ServerSigned1(value, elGetter);
 }

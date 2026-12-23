@@ -177,15 +177,15 @@ export function _encode_BRTCContentInformation(
                     .concat([
                         /* REQUIRED   */ _encode_SBHForBRTC(
                             value.sbhForBRTC,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_BDBForBRTC(
                             value.bdbForBRTC,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

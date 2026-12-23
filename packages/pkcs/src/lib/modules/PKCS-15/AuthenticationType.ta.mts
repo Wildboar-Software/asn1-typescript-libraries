@@ -137,7 +137,7 @@ export function _encode_AuthenticationType(
                         _get_encoder_for_AuthenticationObject<BiometricAttributes>(
                             _encode_BiometricAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 authKey: $._encode_implicit(
                     _TagClass.context,
@@ -146,7 +146,7 @@ export function _encode_AuthenticationType(
                         _get_encoder_for_AuthenticationObject<AuthKeyAttributes>(
                             _encode_AuthKeyAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
                 external: $._encode_implicit(
                     _TagClass.context,
@@ -155,10 +155,10 @@ export function _encode_AuthenticationType(
                         _get_encoder_for_AuthenticationObject<ExternalAuthObjectAttributes>(
                             _encode_ExternalAuthObjectAttributes
                         ),
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_AuthenticationType(value, elGetter);

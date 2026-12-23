@@ -464,23 +464,23 @@ export function _encode_SPIF(value: SPIF, elGetter: $.ASN1Encoder<SPIF>): _Eleme
                             ? undefined
                             : _encode_VersionInformationData(
                                   value.versionInformation,
-                                  $.BER
+                                  $.DER
                               ),
                         /* REQUIRED   */ _encode_UpdateInformationData(
                             value.updateInformation,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_ObjectIdData(
                             value.securityPolicyIdData,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.privilegeId,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.rbacId,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.securityClassifications ===
                         undefined
@@ -489,24 +489,24 @@ export function _encode_SPIF(value: SPIF, elGetter: $.ASN1Encoder<SPIF>): _Eleme
                                   _TagClass.context,
                                   0,
                                   () => _encode_SecurityClassifications,
-                                  $.BER
-                              )(value.securityClassifications, $.BER),
+                                  $.DER
+                              )(value.securityClassifications, $.DER),
                         /* IF_ABSENT  */ value.securityCategories === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   1,
                                   () => _encode_SPIF_SecurityCategories,
-                                  $.BER
-                              )(value.securityCategories, $.BER),
+                                  $.DER
+                              )(value.securityCategories, $.DER),
                         /* IF_ABSENT  */ value.equivalentPolicies === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   2,
                                   () => _encode_EquivalentPolicies,
-                                  $.BER
-                              )(value.equivalentPolicies, $.BER),
+                                  $.DER
+                              )(value.equivalentPolicies, $.DER),
                         /* IF_ABSENT  */ value.defaultSecurityPolicyIdData ===
                         undefined
                             ? undefined
@@ -514,19 +514,19 @@ export function _encode_SPIF(value: SPIF, elGetter: $.ASN1Encoder<SPIF>): _Eleme
                                   _TagClass.context,
                                   3,
                                   () => _encode_ObjectIdData,
-                                  $.BER
-                              )(value.defaultSecurityPolicyIdData, $.BER),
+                                  $.DER
+                              )(value.defaultSecurityPolicyIdData, $.DER),
                         /* IF_ABSENT  */ value.extensions === undefined
                             ? undefined
                             : $._encode_implicit(
                                   _TagClass.context,
                                   4,
                                   () => _encode_Extensions,
-                                  $.BER
-                              )(value.extensions, $.BER),
+                                  $.DER
+                              )(value.extensions, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

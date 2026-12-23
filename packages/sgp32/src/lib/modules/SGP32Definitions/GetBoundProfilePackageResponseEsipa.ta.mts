@@ -75,7 +75,7 @@ function _encode_GetBoundProfilePackageResponseEsipa (value: GetBoundProfilePack
     if (!_cached_encoder_for_GetBoundProfilePackageResponseEsipa) { _cached_encoder_for_GetBoundProfilePackageResponseEsipa = $._encode_explicit(_TagClass.context, 58, () => $._encode_choice<GetBoundProfilePackageResponseEsipa>({
     "getBoundProfilePackageOkEsipa": _encode_GetBoundProfilePackageOkEsipa,
     "getBoundProfilePackageErrorEsipa": _encode_GetBoundProfilePackageResponseEsipa_getBoundProfilePackageErrorEsipa,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_GetBoundProfilePackageResponseEsipa(value, elGetter);
 }
 

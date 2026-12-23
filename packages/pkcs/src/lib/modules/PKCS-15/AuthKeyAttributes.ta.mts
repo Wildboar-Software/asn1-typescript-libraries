@@ -209,10 +209,10 @@ export function _encode_AuthKeyAttributes(
                                 AuthKeyAttributes._default_value_for_derivedKey
                             )
                                 ? undefined
-                                : $._encodeBoolean(value.derivedKey, $.BER),
+                                : $._encodeBoolean(value.derivedKey, $.DER),
                             /* REQUIRED   */ _encode_Identifier(
                                 value.authKeyId,
-                                $.BER
+                                $.DER
                             ),
                         ],
                         value._unrecognizedExtensionsList
@@ -220,7 +220,7 @@ export function _encode_AuthKeyAttributes(
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

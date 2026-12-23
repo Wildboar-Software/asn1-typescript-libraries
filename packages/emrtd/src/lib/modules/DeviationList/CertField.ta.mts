@@ -65,7 +65,7 @@ function _encode_CertField (value: CertField, elGetter: $.ASN1Encoder<any>): _El
     if (!_cached_encoder_for_CertField) { _cached_encoder_for_CertField = $._encode_choice<CertField>({
     "body": _encode_CertificateBodyField,
     "extension": $._encodeObjectIdentifier,
-}, $.BER); }
+}, $.DER); }
     return _cached_encoder_for_CertField(value, elGetter);
 }
 

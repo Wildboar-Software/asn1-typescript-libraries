@@ -196,12 +196,12 @@ export function _encode_CAKeyUpdAnnContent(
       return $._encodeSequence(
         ([] as (_Element | undefined)[])
           .concat([
-            /* REQUIRED   */ _encode_CMPCertificate(value.oldWithNew, $.BER),
-            /* REQUIRED   */ _encode_CMPCertificate(value.newWithOld, $.BER),
-            /* REQUIRED   */ _encode_CMPCertificate(value.newWithNew, $.BER),
+            /* REQUIRED   */ _encode_CMPCertificate(value.oldWithNew, $.DER),
+            /* REQUIRED   */ _encode_CMPCertificate(value.newWithOld, $.DER),
+            /* REQUIRED   */ _encode_CMPCertificate(value.newWithNew, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

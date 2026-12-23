@@ -283,31 +283,31 @@ export function _encode_FunctionDefinition(
                     .concat([
                         /* REQUIRED   */ _encode_SubprocessName(
                             value.subprocessName,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_SubprocessIndex(
                             value.subprocessIndex,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.inputIndex1 === undefined
                             ? undefined
-                            : _encode_IOIndex(value.inputIndex1, $.BER),
+                            : _encode_IOIndex(value.inputIndex1, $.DER),
                         /* IF_ABSENT  */ value.inputIndex2 === undefined
                             ? undefined
-                            : _encode_IOIndex(value.inputIndex2, $.BER),
+                            : _encode_IOIndex(value.inputIndex2, $.DER),
                         /* REQUIRED   */ _encode_IOIndex(
                             value.outputIndex,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.functionDescription === undefined
                             ? undefined
                             : $._encodeOctetString(
                                   value.functionDescription,
-                                  $.BER
+                                  $.DER
                               ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

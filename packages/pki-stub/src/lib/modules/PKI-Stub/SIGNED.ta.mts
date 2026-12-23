@@ -302,7 +302,7 @@ export function _get_encoder_for_SIGNED<ToBeSigned>(
                     ),
             /* IF_ABSENT  */ value.altSignature === undefined
                 ? undefined
-                : $._encodeBitString(value.altSignature, $.BER),
+                : $._encodeBitString(value.altSignature, $.DER),
             ...value._unrecognizedExtensionsList ?? [],
         ].filter((c: _Element | undefined): c is _Element => !!c);
         return $._encodeSequence(components, $.DER);

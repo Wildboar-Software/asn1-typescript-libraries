@@ -210,7 +210,7 @@ export function _encode_PKCS15Token(
                     .concat([
                         /* REQUIRED   */ _encode_PKCS15Token_version(
                             value.version,
-                            $.BER
+                            $.DER
                         ),
                         /* IF_ABSENT  */ value.keyManagementInfo === undefined
                             ? undefined
@@ -218,15 +218,15 @@ export function _encode_PKCS15Token(
                                   _TagClass.context,
                                   0,
                                   () => _encode_KeyManagementInfo,
-                                  $.BER
-                              )(value.keyManagementInfo, $.BER),
+                                  $.DER
+                              )(value.keyManagementInfo, $.DER),
                         /* REQUIRED   */ $._encodeSequenceOf<PKCS15Objects>(
                             () => _encode_PKCS15Objects,
-                            $.BER
-                        )(value.pkcs15Objects, $.BER),
+                            $.DER
+                        )(value.pkcs15Objects, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

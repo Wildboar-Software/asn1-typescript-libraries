@@ -169,15 +169,15 @@ export function _encode_Attribute(
                     .concat([
                         /* REQUIRED   */ $._encodeObjectIdentifier(
                             value.attrType,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ $._encodeSetOf<AttributeValue>(
                             () => _encode_AttributeValue,
-                            $.BER
-                        )(value.attrValues, $.BER),
+                            $.DER
+                        )(value.attrValues, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

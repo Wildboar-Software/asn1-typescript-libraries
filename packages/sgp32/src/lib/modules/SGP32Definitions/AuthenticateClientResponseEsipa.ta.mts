@@ -89,7 +89,7 @@ function _encode_AuthenticateClientResponseEsipa (value: AuthenticateClientRespo
     "authenticateClientOkDPEsipa": _encode_AuthenticateClientOkDPEsipa,
     "authenticateClientOkDSEsipa": _encode_AuthenticateClientOkDSEsipa,
     "authenticateClientErrorEsipa": _encode_AuthenticateClientResponseEsipa_authenticateClientErrorEsipa,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_AuthenticateClientResponseEsipa(value, elGetter);
 }
 

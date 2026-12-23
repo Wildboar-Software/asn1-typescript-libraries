@@ -193,11 +193,11 @@ function _encode_SecurityLevelBioRef (value: SecurityLevelBioRef, elGetter: $.AS
     if (!_cached_encoder_for_SecurityLevelBioRef) { _cached_encoder_for_SecurityLevelBioRef = function (value: SecurityLevelBioRef): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_BiometricSecurityLevelId(value.biometricSecurityLevelId, $.BER),
-            /* REQUIRED   */ _encode_ModalityPolicy(value.modalityPolicy, $.BER),
-            /* REQUIRED   */ _encode_BiometricPara(value.biometricPara, $.BER)
+            /* REQUIRED   */ _encode_BiometricSecurityLevelId(value.biometricSecurityLevelId, $.DER),
+            /* REQUIRED   */ _encode_ModalityPolicy(value.modalityPolicy, $.DER),
+            /* REQUIRED   */ _encode_BiometricPara(value.biometricPara, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_SecurityLevelBioRef(value, elGetter);
 }

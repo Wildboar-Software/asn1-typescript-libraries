@@ -189,11 +189,11 @@ function _encode_ChipAuthenticationPublicKeyInfo (value: ChipAuthenticationPubli
     if (!_cached_encoder_for_ChipAuthenticationPublicKeyInfo) { _cached_encoder_for_ChipAuthenticationPublicKeyInfo = function (value: ChipAuthenticationPublicKeyInfo, elGetter: $.ASN1Encoder<ChipAuthenticationPublicKeyInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.BER),
-            /* REQUIRED   */ _encode_SubjectPublicKeyInfo(value.chipAuthenticationPublicKey, $.BER),
-            /* IF_ABSENT  */ ((value.keyId === undefined) ? undefined : $._encodeInteger(value.keyId, $.BER))
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.DER),
+            /* REQUIRED   */ _encode_SubjectPublicKeyInfo(value.chipAuthenticationPublicKey, $.DER),
+            /* IF_ABSENT  */ ((value.keyId === undefined) ? undefined : $._encodeInteger(value.keyId, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ChipAuthenticationPublicKeyInfo(value, elGetter);
 }

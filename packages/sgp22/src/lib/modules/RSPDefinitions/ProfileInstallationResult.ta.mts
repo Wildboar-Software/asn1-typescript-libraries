@@ -166,11 +166,11 @@ function _encode_ProfileInstallationResult (value: ProfileInstallationResult, el
     if (!_cached_encoder_for_ProfileInstallationResult) { _cached_encoder_for_ProfileInstallationResult = $._encode_implicit(_TagClass.context, 55, () => function (value: ProfileInstallationResult): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 39, () => _encode_ProfileInstallationResultData, $.BER)(value.profileInstallationResultData, $.BER),
-            /* REQUIRED   */ _encode_EuiccSignPIR(value.euiccSignPIR, $.BER)
+            /* REQUIRED   */ $._encode_implicit(_TagClass.context, 39, () => _encode_ProfileInstallationResultData, $.DER)(value.profileInstallationResultData, $.DER),
+            /* REQUIRED   */ _encode_EuiccSignPIR(value.euiccSignPIR, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ProfileInstallationResult(value, elGetter);
 }
 

@@ -231,14 +231,14 @@ function _encode_PKAuthenticator_Win2k (value: PKAuthenticator_Win2k, elGetter: 
     if (!_cached_encoder_for_PKAuthenticator_Win2k) { _cached_encoder_for_PKAuthenticator_Win2k = function (value: PKAuthenticator_Win2k): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_PrincipalName, $.BER)(value.kdcName, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_Realm, $.BER)(value.kdcRealm, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => $._encodeInteger, $.BER)(value.cusec, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 3, () => _encode_KerberosTime, $.BER)(value.ctime, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 4, () => $._encodeInteger, $.BER)(value.nonce, $.BER)
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => _encode_PrincipalName, $.DER)(value.kdcName, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => _encode_Realm, $.DER)(value.kdcRealm, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 2, () => $._encodeInteger, $.DER)(value.cusec, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 3, () => _encode_KerberosTime, $.DER)(value.ctime, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 4, () => $._encodeInteger, $.DER)(value.nonce, $.DER)
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_PKAuthenticator_Win2k(value, elGetter);
 }

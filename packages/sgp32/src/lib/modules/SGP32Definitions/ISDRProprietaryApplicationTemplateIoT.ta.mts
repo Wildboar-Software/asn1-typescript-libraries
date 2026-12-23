@@ -149,10 +149,10 @@ function _encode_ISDRProprietaryApplicationTemplateIoT (value: ISDRProprietaryAp
     if (!_cached_encoder_for_ISDRProprietaryApplicationTemplateIoT) { _cached_encoder_for_ISDRProprietaryApplicationTemplateIoT = $._encode_implicit(_TagClass.private, 1, () => function (value: ISDRProprietaryApplicationTemplateIoT): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ _encode_ISDRProprietaryApplicationTemplateIoT_euiccConfiguration(value.euiccConfiguration, $.BER)
+            /* REQUIRED   */ _encode_ISDRProprietaryApplicationTemplateIoT_euiccConfiguration(value.euiccConfiguration, $.DER)
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
-}, $.BER); }
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
+}, $.DER); }
     return _cached_encoder_for_ISDRProprietaryApplicationTemplateIoT(value, elGetter);
 }
 

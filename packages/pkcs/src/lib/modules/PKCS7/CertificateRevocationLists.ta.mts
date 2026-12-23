@@ -57,7 +57,7 @@ export function _encode_CertificateRevocationLists(
     if (!_cached_encoder_for_CertificateRevocationLists) {
         _cached_encoder_for_CertificateRevocationLists = $._encodeSetOf<CertificateList>(
             () => _encode_CertificateList,
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_CertificateRevocationLists(value, elGetter);

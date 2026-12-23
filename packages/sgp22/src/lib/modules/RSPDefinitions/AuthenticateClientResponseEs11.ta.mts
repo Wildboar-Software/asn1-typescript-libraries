@@ -70,7 +70,7 @@ function _encode_AuthenticateClientResponseEs11 (value: AuthenticateClientRespon
     if (!_cached_encoder_for_AuthenticateClientResponseEs11) { _cached_encoder_for_AuthenticateClientResponseEs11 = $._encode_explicit(_TagClass.context, 64, () => $._encode_choice<AuthenticateClientResponseEs11>({
     "authenticateClientOk": _encode_AuthenticateClientOkEs11,
     "authenticateClientError": _encode_AuthenticateClientResponseEs11_authenticateClientError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_AuthenticateClientResponseEs11(value, elGetter);
 }
 

@@ -50,7 +50,7 @@ let _cached_encoder_for_EuiccSignPIR: $.ASN1Encoder<EuiccSignPIR> | null = null;
  */
 export
 function _encode_EuiccSignPIR (value: EuiccSignPIR, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_EuiccSignPIR) { _cached_encoder_for_EuiccSignPIR = $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.BER); }
+    if (!_cached_encoder_for_EuiccSignPIR) { _cached_encoder_for_EuiccSignPIR = $._encode_implicit(_TagClass.application, 55, () => $._encodeOctetString, $.DER); }
     return _cached_encoder_for_EuiccSignPIR(value, elGetter);
 }
 

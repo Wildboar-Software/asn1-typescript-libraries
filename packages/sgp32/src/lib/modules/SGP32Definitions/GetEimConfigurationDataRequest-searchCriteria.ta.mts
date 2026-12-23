@@ -63,8 +63,8 @@ let _cached_encoder_for_GetEimConfigurationDataRequest_searchCriteria: $.ASN1Enc
 export
 function _encode_GetEimConfigurationDataRequest_searchCriteria (value: GetEimConfigurationDataRequest_searchCriteria, elGetter: $.ASN1Encoder<any>): _Element {
     if (!_cached_encoder_for_GetEimConfigurationDataRequest_searchCriteria) { _cached_encoder_for_GetEimConfigurationDataRequest_searchCriteria = $._encode_choice<GetEimConfigurationDataRequest_searchCriteria>({
-    "eimId": $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.BER),
-}, $.BER); }
+    "eimId": $._encode_implicit(_TagClass.context, 0, () => $._encodeUTF8String, $.DER),
+}, $.DER); }
     return _cached_encoder_for_GetEimConfigurationDataRequest_searchCriteria(value, elGetter);
 }
 

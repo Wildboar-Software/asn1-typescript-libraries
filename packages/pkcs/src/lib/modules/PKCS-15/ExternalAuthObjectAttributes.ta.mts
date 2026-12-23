@@ -86,10 +86,10 @@ export function _encode_ExternalAuthObjectAttributes(
                     _TagClass.context,
                     0,
                     () => _encode_CertBasedAuthenticationAttributes,
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_ExternalAuthObjectAttributes(value, elGetter);

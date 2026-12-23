@@ -97,16 +97,16 @@ export function _encode_DataType(
                         _get_encoder_for_DataObject<ExternalIDO>(
                             _encode_ExternalIDO
                         ),
-                    $.BER
+                    $.DER
                 ),
                 oidDO: $._encode_implicit(
                     _TagClass.context,
                     1,
                     () => _get_encoder_for_DataObject<OidDO>(_encode_OidDO),
-                    $.BER
+                    $.DER
                 ),
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_DataType(value, elGetter);

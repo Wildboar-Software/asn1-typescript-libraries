@@ -85,7 +85,7 @@ export function _encode_BiometricProcessSecurityInformation(
                 biometricProcessSecurity: _encode_BiometricProcessSecurity,
                 biometricProcessSecurityReferrer: _encode_URI,
             },
-            $.BER
+            $.DER
         );
     }
     return _cached_encoder_for_BiometricProcessSecurityInformation(

@@ -77,7 +77,7 @@ export function _get_encoder_for_KeyInfo<ParameterType, OperationsType>(
                 OperationsType
             >(_encode_ParameterType, _encode_OperationsType),
         },
-        $.BER
+        $.DER
     );
 }
 

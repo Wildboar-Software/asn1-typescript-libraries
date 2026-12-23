@@ -256,8 +256,8 @@ export function _encode_RSAES_OAEP_params(
                                   _TagClass.context,
                                   0,
                                   () => _encode_HashAlgorithm,
-                                  $.BER
-                              )(value.hashAlgorithm, $.BER),
+                                  $.DER
+                              )(value.hashAlgorithm, $.DER),
                         /* IF_DEFAULT */ value.maskGenAlgorithm === undefined ||
                         $.deepEq(
                             value.maskGenAlgorithm,
@@ -268,8 +268,8 @@ export function _encode_RSAES_OAEP_params(
                                   _TagClass.context,
                                   1,
                                   () => _encode_MaskGenAlgorithm,
-                                  $.BER
-                              )(value.maskGenAlgorithm, $.BER),
+                                  $.DER
+                              )(value.maskGenAlgorithm, $.DER),
                         /* IF_DEFAULT */ value.pSourceAlgorithm === undefined ||
                         $.deepEq(
                             value.pSourceAlgorithm,
@@ -280,11 +280,11 @@ export function _encode_RSAES_OAEP_params(
                                   _TagClass.context,
                                   2,
                                   () => _encode_PSourceAlgorithm,
-                                  $.BER
-                              )(value.pSourceAlgorithm, $.BER),
+                                  $.DER
+                              )(value.pSourceAlgorithm, $.DER),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

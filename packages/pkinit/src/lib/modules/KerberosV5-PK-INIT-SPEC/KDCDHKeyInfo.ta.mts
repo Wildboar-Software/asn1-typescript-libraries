@@ -217,12 +217,12 @@ function _encode_KDCDHKeyInfo (value: KDCDHKeyInfo, elGetter: $.ASN1Encoder<any>
     if (!_cached_encoder_for_KDCDHKeyInfo) { _cached_encoder_for_KDCDHKeyInfo = function (value: KDCDHKeyInfo): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeBitString, $.BER)(value.subjectPublicKey, $.BER),
-            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeInteger, $.BER)(value.nonce, $.BER),
-            /* IF_ABSENT  */ ((value.dhKeyExpiration === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_KerberosTime, $.BER)(value.dhKeyExpiration, $.BER))
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 0, () => $._encodeBitString, $.DER)(value.subjectPublicKey, $.DER),
+            /* REQUIRED   */ $._encode_explicit(_TagClass.context, 1, () => $._encodeInteger, $.DER)(value.nonce, $.DER),
+            /* IF_ABSENT  */ ((value.dhKeyExpiration === undefined) ? undefined : $._encode_explicit(_TagClass.context, 2, () => _encode_KerberosTime, $.DER)(value.dhKeyExpiration, $.DER))
         ],
         (value._unrecognizedExtensionsList ? value._unrecognizedExtensionsList : []),
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_KDCDHKeyInfo(value, elGetter);
 }

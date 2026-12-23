@@ -323,11 +323,11 @@ export function _encode_CommonKeyAttributes(
                         [
                             /* REQUIRED   */ _encode_Identifier(
                                 value.iD,
-                                $.BER
+                                $.DER
                             ),
                             /* REQUIRED   */ _encode_KeyUsageFlags(
                                 value.usage,
-                                $.BER
+                                $.DER
                             ),
                             /* IF_DEFAULT */ value.native === undefined ||
                             $.deepEq(
@@ -335,21 +335,21 @@ export function _encode_CommonKeyAttributes(
                                 CommonKeyAttributes._default_value_for_native
                             )
                                 ? undefined
-                                : $._encodeBoolean(value.native, $.BER),
+                                : $._encodeBoolean(value.native, $.DER),
                             /* IF_ABSENT  */ value.accessFlags === undefined
                                 ? undefined
                                 : _encode_KeyAccessFlags(
                                       value.accessFlags,
-                                      $.BER
+                                      $.DER
                                   ),
                             /* IF_ABSENT  */ value.keyReference === undefined
                                 ? undefined
-                                : _encode_Reference(value.keyReference, $.BER),
+                                : _encode_Reference(value.keyReference, $.DER),
                             /* IF_ABSENT  */ value.startDate === undefined
                                 ? undefined
                                 : $._encodeGeneralizedTime(
                                       value.startDate,
-                                      $.BER
+                                      $.DER
                                   ),
                             /* IF_ABSENT  */ value.endDate === undefined
                                 ? undefined
@@ -357,15 +357,15 @@ export function _encode_CommonKeyAttributes(
                                       _TagClass.context,
                                       0,
                                       () => $._encodeGeneralizedTime,
-                                      $.BER
-                                  )(value.endDate, $.BER),
+                                      $.DER
+                                  )(value.endDate, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

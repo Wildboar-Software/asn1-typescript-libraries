@@ -64,7 +64,7 @@ let _cached_encoder_for_AD_INITIAL_VERIFIED_CAS: $.ASN1Encoder<AD_INITIAL_VERIFI
  */
 export
 function _encode_AD_INITIAL_VERIFIED_CAS (value: AD_INITIAL_VERIFIED_CAS, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_AD_INITIAL_VERIFIED_CAS) { _cached_encoder_for_AD_INITIAL_VERIFIED_CAS = $._encodeSequenceOf<ExternalPrincipalIdentifier>(() => _encode_ExternalPrincipalIdentifier, $.BER); }
+    if (!_cached_encoder_for_AD_INITIAL_VERIFIED_CAS) { _cached_encoder_for_AD_INITIAL_VERIFIED_CAS = $._encodeSequenceOf<ExternalPrincipalIdentifier>(() => _encode_ExternalPrincipalIdentifier, $.DER); }
     return _cached_encoder_for_AD_INITIAL_VERIFIED_CAS(value, elGetter);
 }
 

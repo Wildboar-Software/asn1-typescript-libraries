@@ -243,12 +243,12 @@ export function _encode_Challenge(
           .concat([
             /* IF_ABSENT  */ value.owf === undefined
               ? undefined
-              : _encode_AlgorithmIdentifier(value.owf, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.witness, $.BER),
-            /* REQUIRED   */ $._encodeOctetString(value.challenge, $.BER),
+              : _encode_AlgorithmIdentifier(value.owf, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.witness, $.DER),
+            /* REQUIRED   */ $._encodeOctetString(value.challenge, $.DER),
           ])
           .filter((c: _Element | undefined): c is _Element => !!c),
-        $.BER
+        $.DER
       );
     };
   }

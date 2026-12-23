@@ -218,10 +218,10 @@ export function _encode_UnusedSpace(
                 ([] as (_Element | undefined)[])
                     .concat(
                         [
-                            /* REQUIRED   */ _encode_Path(value.path, $.BER),
+                            /* REQUIRED   */ _encode_Path(value.path, $.DER),
                             /* IF_ABSENT  */ value.authId === undefined
                                 ? undefined
-                                : _encode_Identifier(value.authId, $.BER),
+                                : _encode_Identifier(value.authId, $.DER),
                         ],
                         [
                             /* IF_ABSENT  */ value.accessControlRules ===
@@ -229,15 +229,15 @@ export function _encode_UnusedSpace(
                                 ? undefined
                                 : $._encodeSequenceOf<AccessControlRule>(
                                       () => _encode_AccessControlRule,
-                                      $.BER
-                                  )(value.accessControlRules, $.BER),
+                                      $.DER
+                                  )(value.accessControlRules, $.DER),
                         ],
                         value._unrecognizedExtensionsList
                             ? value._unrecognizedExtensionsList
                             : []
                     )
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

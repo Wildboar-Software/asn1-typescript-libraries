@@ -216,11 +216,11 @@ function _encode_ChipAuthenticationInfo (value: ChipAuthenticationInfo, elGetter
     if (!_cached_encoder_for_ChipAuthenticationInfo) { _cached_encoder_for_ChipAuthenticationInfo = function (value: ChipAuthenticationInfo, elGetter: $.ASN1Encoder<ChipAuthenticationInfo>): _Element {
     return $._encodeSequence(([] as (_Element | undefined)[]).concat(
         [
-            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.BER),
-            /* REQUIRED   */ $._encodeInteger(value.version, $.BER),
-            /* IF_ABSENT  */ ((value.keyId === undefined) ? undefined : $._encodeInteger(value.keyId, $.BER))
+            /* REQUIRED   */ $._encodeObjectIdentifier(value.protocol, $.DER),
+            /* REQUIRED   */ $._encodeInteger(value.version, $.DER),
+            /* IF_ABSENT  */ ((value.keyId === undefined) ? undefined : $._encodeInteger(value.keyId, $.DER))
         ],
-    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.BER);
+    ).filter((c: (_Element | undefined)): c is _Element => (!!c)), $.DER);
 }; }
     return _cached_encoder_for_ChipAuthenticationInfo(value, elGetter);
 }

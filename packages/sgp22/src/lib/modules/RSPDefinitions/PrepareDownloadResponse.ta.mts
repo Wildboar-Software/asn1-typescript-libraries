@@ -61,7 +61,7 @@ function _encode_PrepareDownloadResponse (value: PrepareDownloadResponse, elGett
     if (!_cached_encoder_for_PrepareDownloadResponse) { _cached_encoder_for_PrepareDownloadResponse = $._encode_explicit(_TagClass.context, 33, () => $._encode_choice<PrepareDownloadResponse>({
     "downloadResponseOk": _encode_PrepareDownloadResponseOk,
     "downloadResponseError": _encode_PrepareDownloadResponseError,
-}, $.BER), $.BER); }
+}, $.DER), $.DER); }
     return _cached_encoder_for_PrepareDownloadResponse(value, elGetter);
 }
 

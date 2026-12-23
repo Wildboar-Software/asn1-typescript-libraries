@@ -57,7 +57,7 @@ let _cached_encoder_for_EimAcknowledgements: $.ASN1Encoder<EimAcknowledgements> 
  */
 export
 function _encode_EimAcknowledgements (value: EimAcknowledgements, elGetter: $.ASN1Encoder<any>): _Element {
-    if (!_cached_encoder_for_EimAcknowledgements) { _cached_encoder_for_EimAcknowledgements = $._encode_implicit(_TagClass.context, 83, () => $._encodeSequenceOf<SequenceNumber>(() => _encode_SequenceNumber, $.BER), $.BER); }
+    if (!_cached_encoder_for_EimAcknowledgements) { _cached_encoder_for_EimAcknowledgements = $._encode_implicit(_TagClass.context, 83, () => $._encodeSequenceOf<SequenceNumber>(() => _encode_SequenceNumber, $.DER), $.DER); }
     return _cached_encoder_for_EimAcknowledgements(value, elGetter);
 }
 

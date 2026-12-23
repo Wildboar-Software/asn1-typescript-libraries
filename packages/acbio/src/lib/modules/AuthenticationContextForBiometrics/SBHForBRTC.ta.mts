@@ -289,35 +289,35 @@ export function _encode_SBHForBRTC(
                     .concat([
                         /* REQUIRED   */ _encode_CBEFFVersion(
                             value.version,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_BIRIndex(
                             value.brtcIndex,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_BDBValidityPeriod(
                             value.brtcValidityPeriod,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_Quality(
                             value.brtQuality,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_EncryptionOptions(
                             value.bdbEncryptionOptions,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_IntegrityOptions(
                             value.bdbIntegrityOptions,
-                            $.BER
+                            $.DER
                         ),
                         /* REQUIRED   */ _encode_BDBFormat(
                             value.bdbFormatForBRTC,
-                            $.BER
+                            $.DER
                         ),
                     ])
                     .filter((c: _Element | undefined): c is _Element => !!c),
-                $.BER
+                $.DER
             );
         };
     }

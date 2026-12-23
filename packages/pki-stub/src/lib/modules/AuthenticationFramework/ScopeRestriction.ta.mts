@@ -183,11 +183,11 @@ export function _decode_ScopeRestriction(el: _Element): ScopeRestriction {
  */
 export function _encode_ScopeRestriction(value: ScopeRestriction): _Element {
     const components: _Element[] = [
-        $._encodeObjectIdentifier(value.id, $.BER),
-        $._encodeAny(value.restriction, $.BER),
+        $._encodeObjectIdentifier(value.id, $.DER),
+        $._encodeAny(value.restriction, $.DER),
         ...value._unrecognizedExtensionsList ?? [],
     ];
-    return $._encodeSequence(components, $.BER);
+    return $._encodeSequence(components, $.DER);
 }
 
 
