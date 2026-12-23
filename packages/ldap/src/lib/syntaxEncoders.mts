@@ -366,32 +366,33 @@ const guide: LDAPSyntaxEncoder = (_desc, value, options = {}): Uint8Array => {
         ASN1Construction.constructed,
         "Guide",
     );
-    let maybeObjectClass: string | undefined;
-    let maybeCriteria: string | undefined;
-    // SET components may appear in any order. This getter rejects duplicates.
-    for (const component of value.set) {
-        if (component.tagNumber === 0) {
-            maybeObjectClass = schemaOIDToString(
-                explicitInner(component, 0, "Guide.objectClass"),
-                "Guide.objectClass",
-                options,
-            );
-        } else {
-            maybeCriteria = criteriaToString(
-                explicitInner(component, 1, "Guide.criteria"),
-                options,
-            );
-        }
+    const components = value.set;
+    let text: string;
+    if (components.length === 2) {
+        // The components of a SET may appear in either order.
+        const [objectClassElement, criteriaElement] = (components[0].tagNumber === 0)
+            ? components
+            : [components[1], components[0]]
+            ;
+        const objectClass = schemaOIDToString(
+            explicitInner(objectClassElement, 0, "Guide.objectClass"),
+            "Guide.objectClass",
+            options,
+        );
+        const criteria = criteriaToString(
+            explicitInner(criteriaElement, 1, "Guide.criteria"),
+            options,
+        );
+        text = `${objectClass}#${criteria}`;
+    } else if (components.length === 1) {
+        text = criteriaToString(
+            explicitInner(components[0], 1, "Guide.criteria"),
+            options,
+        );
+    } else {
+        throw new Error("malformed Guide: invalid number of components");
     }
-    if (maybeCriteria === undefined) {
-        throw new Error("malformed Guide: missing criteria");
-    }
-    return Buffer.from(
-        (maybeObjectClass === undefined)
-            ? maybeCriteria
-            : `${maybeObjectClass}#${maybeCriteria}`,
-        "ascii",
-    );
+    return Buffer.from(text, "ascii");
 };
 
 export

@@ -178,6 +178,8 @@ describe("RFC 4517 Guide syntax", () => {
             BERElement.fromSet([PERSON]),
             BERElement.fromSet([wrap(1, SN_EQ), wrap(1, SN_EQ)]),
             BERElement.fromSet([wrap(1, SN_EQ), wrap(2, integerElement(1))]),
+            BERElement.fromSet([PERSON, wrap(2, integerElement(1))]),
+            BERElement.fromSet([PERSON, wrap(1, SN_EQ), wrap(2, integerElement(1))]),
             BERElement.fromSequence([wrap(1, SN_EQ)]),
         ];
         for (const value of invalid) {
