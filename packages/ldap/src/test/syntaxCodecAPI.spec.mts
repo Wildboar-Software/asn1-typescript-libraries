@@ -43,6 +43,7 @@ const codecs: { name: string; decode: LDAPSyntaxDecoder; encode: LDAPSyntaxEncod
     { name: "OID", decode: syntaxDecoders.oid, encode: syntaxEncoders.oid, input: "2.5.4.3" },
     { name: "Other Mailbox", decode: syntaxDecoders.otherMailbox, encode: syntaxEncoders.otherMailbox, input: " X $ a$b " },
     { name: "Postal Address", decode: syntaxDecoders.postalAddress, encode: syntaxEncoders.postalAddress, input: String.raw`a\24b$path\5Cname` },
+    { name: "Substring Assertion", decode: syntaxDecoders.substringAssertion, encode: syntaxEncoders.substringAssertion, input: String.raw`Sam*\2A*J\5C*Part` },
     { name: "Printable String", decode: syntaxDecoders.printableString, encode: syntaxEncoders.printableString, input: "ABC 123" },
     { name: "Telephone Number", decode: syntaxDecoders.telephoneNumber, encode: syntaxEncoders.telephoneNumber, input: "+1 234" },
     { name: "UTC Time", decode: syntaxDecoders.utcTime, encode: syntaxEncoders.utcTime, input: "260102030405Z" },
@@ -119,6 +120,7 @@ describe("ADR 0016 LDAP syntax codecs", () => {
         expect(() => syntaxDecoders.ia5String(desc, input)).toThrow();
         expect(() => syntaxDecoders.octetString(desc, input)).toThrow();
         expect(() => syntaxDecoders.dnsString(desc, input)).toThrow();
+        expect(() => syntaxDecoders.substringAssertion(desc, input)).toThrow();
     });
 
     it.each([

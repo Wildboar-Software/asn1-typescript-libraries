@@ -37,6 +37,7 @@ const ASCII_UPPERCASE_B = 0x42;
 const BIT_STRING_WRAPPER_LENGTH = 3; // Two quotes and a B suffix.
 const POSTAL_DOLLAR_ESCAPE = "\\24";
 const POSTAL_BACKSLASH_ESCAPE = "\\5C";
+const SUBSTRING_STAR_ESCAPE = "\\2A";
 const UUID_OCTET_LENGTH = 16;
 const UUID_TEXT_LENGTH = 36;
 const ASCII_LOWERCASE_HEX = "0123456789abcdef";
@@ -507,7 +508,104 @@ const printableString: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
     return Buffer.from(value.printableString);
 };
 
-// 3.3.30. Substring Assertion ...............................22
+function escapeSubstringAssertionPiece(text: string): string {
+    if (!text.includes("*") && !text.includes("\\")) {
+        return text;
+    }
+    let escaped = "";
+    for (const char of text) {
+        if (char === "*") {
+            escaped += SUBSTRING_STAR_ESCAPE;
+        } else if (char === "\\") {
+            escaped += POSTAL_BACKSLASH_ESCAPE;
+        } else {
+            escaped += char;
+        }
+    }
+    return escaped;
+}
+
+/**
+ * @summary Encode the Substring Assertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.30),
+ * Section 3.3.30. It is used only as an extensibleMatch assertion syntax,
+ * not as an attribute syntax or in a SubstringFilter.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * Sam*J*Part
+ * ```
+ *
+ * Unescaped `*` separates `initial`, `any`, and `final`. `*` and `\` in a
+ * substring are escaped as `\2A` and `\5C`. Zero-length substrings are not
+ * permitted. `control` and unrecognized X.520 extensions cannot be
+ * represented and cause an error.
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
+ * is:
+ *
+ * ```asn1
+ * SubstringAssertion ::= SEQUENCE OF CHOICE {
+ *   initial  [0]  UnboundedDirectoryString,
+ *   any      [1]  UnboundedDirectoryString,
+ *   final    [2]  UnboundedDirectoryString,
+ *     -- at most one initial and one final component
+ *   control       Attribute{{SupportedAttributes}},
+ *   ... }
+ * ```
+ */
+export
+const substringAssertion: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "SubstringAssertion",
+    );
+    const components = _decodeSequence(value);
+    let initial: string | undefined;
+    const anys: string[] = [];
+    let final_: string | undefined;
+    let previous = -1;
+    for (const component of components) {
+        const tag = component.tagNumber;
+        if (
+            component.tagClass !== ASN1TagClass.context
+            || component.construction !== ASN1Construction.constructed
+            || tag < 0
+            || tag > 2
+            || tag < previous
+            || (tag === 0 && previous !== -1)
+            || (tag === 2 && previous === 2)
+        ) {
+            throw new Error("Invalid LDAP Substring Assertion component.");
+        }
+        previous = tag;
+        const text = directoryStringToString(component.inner);
+        if (text.length === 0) {
+            throw new Error("LDAP Substring Assertion substrings must not be empty.");
+        }
+        const escaped = escapeSubstringAssertionPiece(text);
+        if (tag === 0) {
+            initial = escaped;
+        } else if (tag === 1) {
+            anys.push(escaped);
+        } else {
+            final_ = escaped;
+        }
+    }
+    const parts: string[] = [initial ?? ""];
+    for (const any of anys) {
+        parts.push(any);
+    }
+    parts.push(final_ ?? "");
+    return Buffer.from(parts.join("*"), "utf-8");
+};
 
 export
 const telephoneNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
