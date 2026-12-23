@@ -112,18 +112,22 @@ describe("RFC 4517 Facsimile Telephone Number syntax", () => {
             .toString("ascii")).toBe("+1 234");
     });
 
-    it("rejects encoding extra SEQUENCE components", () => {
+    it("omits unrecognized SEQUENCE extensions", () => {
         const extra = new BERElement(
             ASN1TagClass.context,
             ASN1Construction.primitive,
             0,
             null,
         );
-        expect(() => encodeFax(BERElement.fromSequence([
+        expect(Buffer.from(encodeFax(BERElement.fromSequence([
             decodeTelephoneNumber({}, "+1 234"),
             bitStringElement(Array.from({ length: 9 }, (_, i) => (i === 8 ? 1 : 0))),
             extra,
-        ]))).toThrow();
+        ]))).toString("ascii")).toBe("+1 234$twoDimensional");
+        expect(Buffer.from(encodeFax(BERElement.fromSequence([
+            decodeTelephoneNumber({}, "+1 234"),
+            extra,
+        ]))).toString("ascii")).toBe("+1 234");
         expect(() => encodeFax(BERElement.fromSequence([]))).toThrow();
     });
 });
