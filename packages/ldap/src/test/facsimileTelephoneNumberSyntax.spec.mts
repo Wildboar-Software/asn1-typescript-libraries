@@ -104,9 +104,15 @@ describe("RFC 4517 Facsimile Telephone Number syntax", () => {
         expect(() => decodeFax(Buffer.from(text, "utf-8"))).toThrow();
     });
 
-    it("rejects encoding unsupported bits and extra SEQUENCE components", () => {
-        const t6 = Array.from({ length: 26 }, (_, i) => (i === 25 ? 1 : 0));
-        expect(() => encodeFax(fax("+1 234", t6))).toThrow();
+    it("ignores G3 bits that have no RFC 4517 name", () => {
+        const t6 = Array.from({ length: 26 }, (_, i) => (i === 8 || i === 25 ? 1 : 0));
+        expect(Buffer.from(encodeFax(fax("+1 234", t6))).toString("ascii"))
+            .toBe("+1 234$twoDimensional");
+        expect(Buffer.from(encodeFax(fax("+1 234", Array.from({ length: 26 }, (_, i) => (i === 25 ? 1 : 0)))))
+            .toString("ascii")).toBe("+1 234");
+    });
+
+    it("rejects encoding extra SEQUENCE components", () => {
         const extra = new BERElement(
             ASN1TagClass.context,
             ASN1Construction.primitive,

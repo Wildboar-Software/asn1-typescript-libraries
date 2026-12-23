@@ -345,7 +345,6 @@ const FAX_PARAMETERS: ReadonlyArray<[number, string]> = [
     [ 23, "b4Width" ],
     [ 30, "uncompressed" ],
 ];
-const FAX_PARAMETER_BITS = new Set(FAX_PARAMETERS.map(([ bit ]) => bit));
 
 /**
  * @summary Encode the Facsimile Telephone Number syntax
@@ -362,9 +361,9 @@ const FAX_PARAMETER_BITS = new Set(FAX_PARAMETERS.map(([ bit ]) => bit));
  * ```
  *
  * The telephone number uses the Telephone Number syntax. Set
- * `G3FacsimileNonBasicParameters` bits are written as `$`-separated names in
- * RFC 4517 order. Other G3 bits and unrecognized X.520 extensions cannot be
- * represented and cause an error.
+ * `G3FacsimileNonBasicParameters` bits that have RFC 4517 names are written
+ * as `$`-separated names in RFC 4517 order. Other G3 bits are omitted.
+ * Unrecognized X.520 extensions cannot be represented and cause an error.
  *
  * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
  * is:
@@ -400,11 +399,6 @@ const facsimileTelephoneNumber: LDAPSyntaxEncoder = (desc, value, options = {}):
         throw new Error("Invalid LDAP Facsimile Telephone Number parameters.");
     }
     const bits = components[1].bitString;
-    for (let i = 0; i < bits.length; i++) {
-        if (bits[i] && !FAX_PARAMETER_BITS.has(i)) {
-            throw new Error("Unsupported G3 facsimile parameter bit.");
-        }
-    }
     const names: string[] = [];
     for (const [ bit, name ] of FAX_PARAMETERS) {
         if (bits[bit]) {
