@@ -44,6 +44,7 @@ import {
     _encode_DistinguishedName,
 } from "@wildboar/dn";
 
+const ASCII_HASH = 0x23;
 const ASCII_SINGLE_QUOTE = 0x27;
 const ASCII_HYPHEN = 0x2d;
 const ASCII_ZERO = 0x30;
@@ -102,6 +103,45 @@ function toText(value: Uint8Array | string, encoding: "latin1" | "utf-8"): strin
 /** Read an ASCII syntax character without allocating a converted string. */
 function codeUnit(value: Uint8Array | string, index: number): number {
     return typeof value === "string" ? value.charCodeAt(index) : value[index];
+}
+
+/** Slice a string or octet view without copying adjacent buffer bytes. */
+function sliceLdapValue(
+    value: Uint8Array | string,
+    start: number,
+    end?: number,
+): Uint8Array | string {
+    return typeof value === "string" ? value.slice(start, end) : value.subarray(start, end);
+}
+
+/**
+ * Index of the `#` that begins a trailing RFC 4517 BitString, if present.
+ *
+ * `distinguishedName` may contain `#` (RFC 4514 hexstrings). The UID is only
+ * the suffix `#'bits'B` through the end of the value.
+ */
+function nameAndOptionalUIDSplit(value: Uint8Array | string): number | undefined {
+    const length = value.length;
+    if (length < 4) { // `#''B`
+        return undefined;
+    }
+    const suffix = codeUnit(value, length - 1);
+    if (
+        (suffix !== ASCII_UPPERCASE_B && suffix !== ASCII_LOWERCASE_B)
+        || codeUnit(value, length - 2) !== ASCII_SINGLE_QUOTE
+    ) {
+        return undefined;
+    }
+    for (let i = length - 3; i >= 1; i--) {
+        const octet = codeUnit(value, i);
+        if (octet === ASCII_SINGLE_QUOTE) {
+            return codeUnit(value, i - 1) === ASCII_HASH ? i - 1 : undefined;
+        }
+        if (octet !== ASCII_ZERO && octet !== ASCII_ONE) {
+            return undefined;
+        }
+    }
+    return undefined;
 }
 
 /** Validate an LDAP restricted string without converting byte input to text. */
@@ -459,7 +499,6 @@ const jpeg: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
 // 3.3.18. LDAP Syntax Description ...........................16
 // 3.3.19. Matching Rule Description .........................16
 // 3.3.20. Matching Rule Use Description .....................17
-// 3.3.21. Name and Optional UID .............................17
 // 3.3.22. Name Form Description .............................18
 // 3.3.23. Numeric String ....................................18
 
@@ -1019,6 +1058,45 @@ const dn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
     const r = rdnSequenceFromStringX520(str);
     r.reverse(); // Remember, we have to reverse an LDAP DN to obtain an X.500 DN.
     return _encode_DistinguishedName(r, BER);
+};
+
+/**
+ * @summary Decode the Name and Optional UID syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.21),
+ * Section 3.3.21.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * 1.3.6.1.4.1.1466.0=#04024869,O=Test,C=GB#'0101'B
+ * ```
+ *
+ * A `#` in the distinguished name is not escaped further. The optional UID is
+ * recognized only as a trailing `'bits'B` bit string after `#`.
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
+ * is:
+ *
+ * ```asn1
+ * NameAndOptionalUID ::= SEQUENCE {
+ *   dn   DistinguishedName,
+ *   uid  UniqueIdentifier OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const nameAndOptionalUID: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
+    const split = nameAndOptionalUIDSplit(value);
+    if (split === undefined) {
+        return BERElement.fromSequence([ dn(desc, value, options) ]);
+    }
+    return BERElement.fromSequence([
+        dn(desc, sliceLdapValue(value, 0, split), options),
+        bitString(desc, sliceLdapValue(value, split + 1), options),
+    ]);
 };
 
 
