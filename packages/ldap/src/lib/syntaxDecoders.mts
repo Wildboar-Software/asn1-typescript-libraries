@@ -114,36 +114,6 @@ function sliceLdapValue(
     return typeof value === "string" ? value.slice(start, end) : value.subarray(start, end);
 }
 
-/**
- * Index of the `#` that begins a trailing RFC 4517 BitString, if present.
- *
- * `distinguishedName` may contain `#` (RFC 4514 hexstrings). The UID is only
- * the suffix `#'bits'B` through the end of the value.
- */
-function nameAndOptionalUIDSplit(value: Uint8Array | string): number | undefined {
-    const length = value.length;
-    if (length < 4) { // `#''B`
-        return undefined;
-    }
-    const suffix = codeUnit(value, length - 1);
-    if (
-        (suffix !== ASCII_UPPERCASE_B && suffix !== ASCII_LOWERCASE_B)
-        || codeUnit(value, length - 2) !== ASCII_SINGLE_QUOTE
-    ) {
-        return undefined;
-    }
-    for (let i = length - 3; i >= 1; i--) {
-        const octet = codeUnit(value, i);
-        if (octet === ASCII_SINGLE_QUOTE) {
-            return codeUnit(value, i - 1) === ASCII_HASH ? i - 1 : undefined;
-        }
-        if (octet !== ASCII_ZERO && octet !== ASCII_ONE) {
-            return undefined;
-        }
-    }
-    return undefined;
-}
-
 /** Validate an LDAP restricted string without converting byte input to text. */
 function validateRestrictedString(
     value: Uint8Array | string,
@@ -1074,8 +1044,9 @@ const dn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
  * 1.3.6.1.4.1.1466.0=#04024869,O=Test,C=GB#'0101'B
  * ```
  *
- * A `#` in the distinguished name is not escaped further. The optional UID is
- * recognized only as a trailing `'bits'B` bit string after `#`.
+ * A `#` in the distinguished name is not escaped further. The last `#` is
+ * tried as the UID delimiter; if the suffix is not a Bit String, that `#`
+ * is left in the distinguished name (for example an RFC 4514 hexstring).
  *
  * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
  * is:
@@ -1089,14 +1060,24 @@ const dn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
  */
 export
 const nameAndOptionalUID: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
-    const split = nameAndOptionalUIDSplit(value);
-    if (split === undefined) {
-        return BERElement.fromSequence([ dn(desc, value, options) ]);
+    const split = typeof value === "string"
+        ? value.lastIndexOf("#")
+        : value.lastIndexOf(ASCII_HASH);
+    if (split >= 0) {
+        let uid: ASN1Element | undefined;
+        try {
+            uid = bitString(desc, sliceLdapValue(value, split + 1), options);
+        } catch {
+            // The last "#" belongs to the distinguished name.
+        }
+        if (uid) {
+            return BERElement.fromSequence([
+                dn(desc, sliceLdapValue(value, 0, split), options),
+                uid,
+            ]);
+        }
     }
-    return BERElement.fromSequence([
-        dn(desc, sliceLdapValue(value, 0, split), options),
-        bitString(desc, sliceLdapValue(value, split + 1), options),
-    ]);
+    return BERElement.fromSequence([ dn(desc, value, options) ]);
 };
 
 
