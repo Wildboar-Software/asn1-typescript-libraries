@@ -363,21 +363,21 @@ export function _encode_Attribute(value: Attribute): _Element {
     const components: _Element[] = [
         /* REQUIRED */ $._encodeObjectIdentifier(
             value.type_,
-            $.DER
+            $.BER
         ),
         /* REQUIRED */ $._encodeSetOf<_Element>(
             () => $._encodeAny,
-            $.DER
-        )(value.values, $.DER),
+            $.BER
+        )(value.values, $.BER),
     ];
     if (value.valuesWithContext?.length) {
-        const c = $._encodeSetOf<VWC>(() => _encode_VWC, $.DER)(value.valuesWithContext, $.DER);
+        const c = $._encodeSetOf<VWC>(() => _encode_VWC, $.BER)(value.valuesWithContext, $.BER);
         components.push(c);
     }
     for (const extension of value._unrecognizedExtensionsList) {
         components.push(extension);
     }
-    return $._encodeSequence(components, $.DER);
+    return $._encodeSequence(components, $.BER);
 }
 
 

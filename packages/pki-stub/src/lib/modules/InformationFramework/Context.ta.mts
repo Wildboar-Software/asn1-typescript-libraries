@@ -243,20 +243,20 @@ export function _encode_Context(value: Context): _Element {
     const components: _Element[] = [
         /* REQUIRED   */ $._encodeObjectIdentifier(
             value.contextType,
-            $.DER
+            $.BER
         ),
         /* REQUIRED   */ $._encodeSetOf<_Element>(
             () => $._encodeAny,
-            $.DER
-        )(value.contextValues, $.DER),
+            $.BER
+        )(value.contextValues, $.BER),
     ];
     if (value.fallback) {
-        components.push($._encodeBoolean(value.fallback, $.DER));
+        components.push($._encodeBoolean(value.fallback, $.BER));
     }
     for (const extension of value._unrecognizedExtensionsList) {
         components.push(extension);
     }
-    return $._encodeSequence(components, $.DER);
+    return $._encodeSequence(components, $.BER);
 }
 
 
