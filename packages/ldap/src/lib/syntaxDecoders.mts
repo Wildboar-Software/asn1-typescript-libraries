@@ -36,6 +36,7 @@ import type { InfoObjectClassName } from "./types/InfoObjectClassName.mjs";
 import type { LDAPSyntaxDecoderOptions } from "./types/LDAPSyntaxDecoderOptions.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
+import { validateFax } from "./utils/validateFax.mjs";
 import { Buffer } from "node:buffer";
 import {
     decomposeRDN,
@@ -443,7 +444,48 @@ const facsimileTelephoneNumber: LDAPSyntaxDecoder = (desc, value, options = {}):
     return BERElement.fromSequence([ tel, parameters ]);
 };
 
-// 3.3.12. Fax ...............................................12
+/**
+ * @summary Decode the Fax syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.12),
+ * Section 3.3.12. LDAP values are the BER encoding of a Group 3 facsimile
+ * body part, not a telephone number.
+ *
+ * The corresponding ASN.1, assuming `EXPLICIT TAGS` for the outer choice, is:
+ *
+ * ```asn1
+ * Fax ::= CHOICE {
+ *   g3-facsimile  [3] G3FacsimileBodyPart }
+ *
+ * G3FacsimileBodyPart ::= SEQUENCE {
+ *   parameters  G3FacsimileParameters,
+ *   data        G3FacsimileData }
+ *
+ * G3FacsimileParameters ::= SET {
+ *   number-of-pages        [0] INTEGER OPTIONAL,
+ *   non-basic-parameters   [1] G3FacsimileNonBasicParameters OPTIONAL }
+ *
+ * G3FacsimileData ::= SEQUENCE OF BIT STRING
+ *
+ * G3FacsimileNonBasicParameters ::= BIT STRING
+ * ```
+ *
+ * `G3FacsimileParameters` SET tags follow X.420 implicit tagging. This decoder
+ * consumes one BER value with `fromBytes()` and checks tags and construction;
+ * it does not decode BIT STRING contents.
+ */
+export
+const fax: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const bytes = toOctets(value);
+    const el = new BERElement();
+    if (el.fromBytes(bytes) !== bytes.length) {
+        throw new Error("Trailing bytes after BER value.");
+    }
+    validateFax(el);
+    return el;
+};
 
 export
 const generalizedTime: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {

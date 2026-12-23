@@ -69,6 +69,15 @@ describe("ADR 0016 LDAP syntax codecs", () => {
         expect(Buffer.from(encode(desc, fromOctets))).toEqual(Buffer.from(encoded));
     });
 
+    it("Fax accepts octet input with optional context", () => {
+        const input = Uint8Array.of(0xa3, 0x06, 0x30, 0x04, 0x31, 0x00, 0x30, 0x00);
+        const decoded = syntaxDecoders.fax(desc, input, decoderOptions);
+        const encoded = syntaxEncoders.fax(desc, decoded, encoderOptions);
+        expect(encoded).toBeInstanceOf(Uint8Array);
+        expect(Buffer.from(encoded)).toEqual(Buffer.from(input));
+        expect(Buffer.from(syntaxEncoders.fax(desc, decoded))).toEqual(Buffer.from(encoded));
+    });
+
     it("preserves binary octets and UTF-8-encodes string input", () => {
         const binary = Uint8Array.from([0x00, 0x80, 0xff]);
         expect(Array.from(syntaxDecoders.octetString(desc, binary).octetString)).toEqual(Array.from(binary));
