@@ -46,7 +46,9 @@ import {
 
 const ASCII_HASH = 0x23;
 const ASCII_SINGLE_QUOTE = 0x27;
+const ASCII_ASTERISK = 0x2a;
 const ASCII_HYPHEN = 0x2d;
+const ASCII_BACKSLASH = 0x5c;
 const ASCII_ZERO = 0x30;
 const ASCII_ONE = 0x31;
 const ASCII_NINE = 0x39;
@@ -61,6 +63,8 @@ const POSTAL_ESCAPE_LENGTH = 3; // A backslash and two hexadecimal digits.
 const POSTAL_DOLLAR_ESCAPE = "\\24";
 const POSTAL_BACKSLASH_ESCAPE = "\\5C";
 const POSTAL_BACKSLASH_ESCAPE_LOWERCASE = "\\5c";
+const SUBSTRING_STAR_ESCAPE = "\\2A";
+const SUBSTRING_STAR_ESCAPE_LOWERCASE = "\\2a";
 const IA5_MAX_OCTET = 0x7f; // IA5String uses seven-bit ASCII.
 const MAX_ALWAYS_SAFE_INTEGER_DIGITS = 15; // Every 15-digit integer fits in a safe JavaScript number.
 const DECIMAL_RADIX = 10;
@@ -640,7 +644,91 @@ const printableString: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1El
     return el;
 };
 
-// 3.3.30. Substring Assertion ...............................22
+/**
+ * @summary Decode the Substring Assertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.30),
+ * Section 3.3.30. It is used only as an extensibleMatch assertion syntax,
+ * not as an attribute syntax or in a SubstringFilter.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * Sam*J*Part
+ * ```
+ *
+ * Unescaped `*` separates `initial`, `any`, and `final`. `*` and `\` in a
+ * substring are escaped as `\2A` and `\5C`. Zero-length substrings are not
+ * permitted; a value must contain at least one `*`.
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
+ * is:
+ *
+ * ```asn1
+ * SubstringAssertion ::= SEQUENCE OF CHOICE {
+ *   initial  [0]  UnboundedDirectoryString,
+ *   any      [1]  UnboundedDirectoryString,
+ *   final    [2]  UnboundedDirectoryString,
+ *     -- at most one initial and one final component
+ *   control       Attribute{{SupportedAttributes}},
+ *   ... }
+ * ```
+ */
+export
+const substringAssertion: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
+    const str = typeof value === "string"
+        ? requireUnicodeString(value)
+        : new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(value);
+    const pieces: string[] = [];
+    let current = "";
+    let sawAsterisk = false;
+    for (let i = 0; i < str.length; ) {
+        const code = str.charCodeAt(i);
+        if (code === ASCII_ASTERISK) {
+            pieces.push(current);
+            current = "";
+            sawAsterisk = true;
+            i++;
+            continue;
+        }
+        if (code === ASCII_BACKSLASH) {
+            const escape = str.slice(i, i + POSTAL_ESCAPE_LENGTH);
+            if (escape === SUBSTRING_STAR_ESCAPE || escape === SUBSTRING_STAR_ESCAPE_LOWERCASE) {
+                current += "*";
+            } else if (escape === POSTAL_BACKSLASH_ESCAPE || escape === POSTAL_BACKSLASH_ESCAPE_LOWERCASE) {
+                current += "\\";
+            } else {
+                throw new Error("Invalid LDAP Substring Assertion escape.");
+            }
+            i += POSTAL_ESCAPE_LENGTH;
+            continue;
+        }
+        const point = str.codePointAt(i)!;
+        current += String.fromCodePoint(point);
+        i += point > 0xffff ? 2 : 1;
+    }
+    pieces.push(current);
+    if (!sawAsterisk) {
+        throw new Error("LDAP Substring Assertion requires an asterisk.");
+    }
+    const components: BERElement[] = [];
+    const last = pieces.length - 1;
+    if (pieces[0].length > 0) {
+        components.push(explicit(0, _encodeUTF8String(pieces[0], BER)));
+    }
+    for (let i = 1; i < last; i++) {
+        if (pieces[i].length === 0) {
+            throw new Error("LDAP Substring Assertion substrings must not be empty.");
+        }
+        components.push(explicit(1, _encodeUTF8String(pieces[i], BER)));
+    }
+    if (pieces[last].length > 0) {
+        components.push(explicit(2, _encodeUTF8String(pieces[last], BER)));
+    }
+    return BERElement.fromSequence(components);
+};
 
 export
 const telephoneNumber: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
