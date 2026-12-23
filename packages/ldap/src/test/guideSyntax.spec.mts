@@ -313,7 +313,7 @@ describe("RFC 4517 guide criteria", () => {
         expect(() => syntaxEncoders.guide(desc, decoded, { nameOID: () => "sn$EQ|cn" })).toThrow();
     });
 
-    it("limits nesting to what is permitted in a filter", () => {
+    it("limits recursion", () => {
         const deepest = `${"!".repeat(20)}sn$EQ`;
         expect(encode("guide", decode("guide", deepest))).toBe(deepest);
         const tooDeep = [
