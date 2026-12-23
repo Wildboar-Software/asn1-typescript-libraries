@@ -176,7 +176,6 @@ describe("RFC 4517 Guide syntax", () => {
         const invalid = [
             BERElement.fromSet([]),
             BERElement.fromSet([PERSON]),
-            BERElement.fromSet([wrap(1, SN_EQ), wrap(1, SN_EQ)]),
             BERElement.fromSet([wrap(1, SN_EQ), wrap(2, integerElement(1))]),
             BERElement.fromSet([PERSON, wrap(2, integerElement(1))]),
             BERElement.fromSet([PERSON, wrap(1, SN_EQ), wrap(2, integerElement(1))]),
@@ -185,6 +184,15 @@ describe("RFC 4517 Guide syntax", () => {
         for (const value of invalid) {
             expect(() => encode("guide", value)).toThrow();
         }
+    });
+
+    it("rejects duplicate components", () => {
+        expect(() => encode("guide", BERElement.fromSet([wrap(1, SN_EQ), wrap(1, SN_EQ)])))
+            .toThrow(/duplicate criteria/);
+        expect(() => encode("guide", BERElement.fromSet([PERSON, PERSON, wrap(1, SN_EQ)])))
+            .toThrow(/duplicate objectClass/);
+        expect(() => encode("guide", BERElement.fromSet([wrap(1, SN_EQ), PERSON, PERSON])))
+            .toThrow(/duplicate objectClass/);
     });
 });
 
