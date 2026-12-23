@@ -25,6 +25,14 @@ import {
 } from "@wildboar/asn1/functional";
 import { decodeLDAPOIDText } from "./decodeLDAPOID.mjs";
 import { lexSubtreeSpec, type ParsedRefinement } from "./lexSubtreeSpec.mjs";
+import {
+    DEFAULT_GUIDE_SUBSET,
+    MAX_CRITERIA_DEPTH,
+    parseEnhancedGuide,
+    parseGuide,
+    type ParsedCriteria,
+} from "./parseGuide.mjs";
+import type { InfoObjectClassName } from "./types/InfoObjectClassName.mjs";
 import type { LDAPSyntaxDecoderOptions } from "./types/LDAPSyntaxDecoderOptions.mjs";
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
@@ -247,7 +255,99 @@ const directoryString: LDAPSyntaxDecoder = (_desc, input, _options = {}): ASN1El
 // 3.3.7. DIT Content Rule Description ........................9
 // 3.3.8. DIT Structure Rule Description .....................10
 // 3.3.9. DN .................................................10
-// 3.3.10. Enhanced Guide ....................................11
+
+function explicit(tag: number, value: ASN1Element): BERElement {
+    return new BERElement(ASN1TagClass.context, ASN1Construction.constructed, tag, value);
+}
+
+/** Decode the RFC 4512 `<oid>` rule, resolving descriptors in one namespace. */
+function decodeSchemaOID(
+    text: string,
+    namespace: InfoObjectClassName,
+    options: LDAPSyntaxDecoderOptions,
+): OBJECT_IDENTIFIER {
+    if (/^[A-Za-z][A-Za-z0-9-]*$/.test(text)) {
+        const resolved = options.resolveOID?.(text, namespace);
+        if (!ObjectIdentifier.isOID(resolved)) {
+            throw new Error(`unknown or ambiguous ${namespace} descriptor`);
+        }
+        return resolved;
+    }
+    if (!isDotDelimitedOID(text)) {
+        throw new Error(`invalid ${namespace} identifier`);
+    }
+    return decodeLDAPOIDText(text);
+}
+
+function encodeCriteria(
+    criteria: ParsedCriteria,
+    options: LDAPSyntaxDecoderOptions,
+    depth: number = 1,
+): BERElement {
+    // The parser limits nesting in the text, but operator precedence can nest
+    // the ASN.1 value further without any parentheses.
+    if (depth > MAX_CRITERIA_DEPTH) {
+        throw new Error("guide criteria nesting too deep");
+    }
+    if ("attributeType" in criteria) {
+        const { attributeType, matchTypeIndex } = criteria;
+        const identifier = decodeSchemaOID(attributeType, "ATTRIBUTE", options);
+        return explicit(0, explicit(matchTypeIndex, _encodeObjectIdentifier(identifier, BER)));
+    }
+    if ("not" in criteria) {
+        return explicit(3, encodeCriteria(criteria.not, options, depth + 1));
+    }
+    const isAnd = ("and" in criteria);
+    const operands = isAnd ? criteria.and : criteria.or;
+    return explicit(
+        isAnd ? 1 : 2,
+        BERElement.fromSetOf(operands.map((c) => encodeCriteria(c, options, depth + 1))),
+    );
+}
+
+/**
+ * @summary Decode the Enhanced Guide syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.10),
+ * Section 3.3.10.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * person#(sn$EQ)#oneLevel
+ * ```
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520, is:
+ *
+ * ```asn1
+ * EnhancedGuide ::= SEQUENCE {
+ *   objectClass  [0]  OBJECT-CLASS.&id,
+ *   criteria     [1]  Criteria,
+ *   subset       [2]  INTEGER {
+ *     baseObject   (0),
+ *     oneLevel     (1),
+ *     wholeSubtree (2)} DEFAULT oneLevel,
+ *   ... }
+ * ```
+ *
+ * Descriptors require `options.resolveOID`, which is called with the
+ * `OBJECT-CLASS` and `ATTRIBUTE` namespaces. Criteria that are nested more
+ * deeply than this package permits in a filter are rejected.
+ */
+export
+const enhancedGuide: LDAPSyntaxDecoder = (_desc, value, options = {}): ASN1Element => {
+    const { objectClass, criteria, subset } = parseEnhancedGuide(toText(value, "latin1"));
+    return BERElement.fromSequence([
+        explicit(0, _encodeObjectIdentifier(decodeSchemaOID(objectClass, "OBJECT-CLASS", options), BER)),
+        explicit(1, encodeCriteria(criteria, options)),
+        (subset === DEFAULT_GUIDE_SUBSET)
+            ? undefined
+            : explicit(2, _encodeInteger(subset, BER)),
+    ]);
+};
+
 // 3.3.11. Facsimile Telephone Number ........................12
 // 3.3.12. Fax ...............................................12
 
@@ -262,7 +362,44 @@ const generalizedTime: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1El
     return el;
 };
 
-// 3.3.14. Guide .............................................14
+/**
+ * @summary Decode the Guide syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.14),
+ * Section 3.3.14. It is obsolete: new attribute types should use the Enhanced
+ * Guide syntax instead.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * person#sn$EQ|(cn$SUBSTR&!title$EQ)
+ * ```
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520, is:
+ *
+ * ```asn1
+ * Guide ::= SET {
+ *   objectClass  [0]  OBJECT-CLASS.&id OPTIONAL,
+ *   criteria     [1]  Criteria,
+ *   ... }
+ * ```
+ *
+ * Descriptors require `options.resolveOID`, which is called with the
+ * `OBJECT-CLASS` and `ATTRIBUTE` namespaces. Criteria that are nested more
+ * deeply than this package permits in a filter are rejected.
+ */
+export
+const guide: LDAPSyntaxDecoder = (_desc, value, options = {}): ASN1Element => {
+    const { objectClass, criteria } = parseGuide(toText(value, "latin1"));
+    return BERElement.fromSet([
+        (objectClass === undefined)
+            ? undefined
+            : explicit(0, _encodeObjectIdentifier(decodeSchemaOID(objectClass, "OBJECT-CLASS", options), BER)),
+        explicit(1, encodeCriteria(criteria, options)),
+    ]);
+};
 
 export
 const ia5String: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
@@ -886,34 +1023,19 @@ const dn: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {
 };
 
 
-function subtreeExplicit(tag: number, value: ASN1Element): BERElement {
-    return new BERElement(ASN1TagClass.context, ASN1Construction.constructed, tag, value);
-}
-
 function decodeSubtreeRefinement(
     refinement: ParsedRefinement,
     options: LDAPSyntaxDecoderOptions,
 ): BERElement {
     if ("item" in refinement) {
-        const name = refinement.item;
-        let identifier: OBJECT_IDENTIFIER;
-        if (/^[A-Za-z][A-Za-z0-9-]*$/.test(name)) {
-            const resolved = options.resolveOID?.(name, "OBJECT-CLASS");
-            if (!ObjectIdentifier.isOID(resolved)) {
-                throw new Error("Unknown or ambiguous object class descriptor.");
-            }
-            identifier = resolved;
-        } else {
-            if (!isDotDelimitedOID(name)) throw new Error("Invalid object class identifier.");
-            identifier = decodeLDAPOIDText(name);
-        }
-        return subtreeExplicit(0, _encodeObjectIdentifier(identifier, BER));
+        const identifier = decodeSchemaOID(refinement.item, "OBJECT-CLASS", options);
+        return explicit(0, _encodeObjectIdentifier(identifier, BER));
     }
     if ("not" in refinement) {
-        return subtreeExplicit(3, decodeSubtreeRefinement(refinement.not, options));
+        return explicit(3, decodeSubtreeRefinement(refinement.not, options));
     }
     const children = "and" in refinement ? refinement.and : refinement.or;
-    return subtreeExplicit(
+    return explicit(
         "and" in refinement ? 1 : 2,
         BERElement.fromSet(children.map((child) => decodeSubtreeRefinement(child, options))),
     );
@@ -928,13 +1050,13 @@ const subtreeSpec: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element 
     const spec = lexSubtreeSpec(text);
     const components: BERElement[] = [];
     if (spec.base !== undefined) {
-        components.push(subtreeExplicit(0, dn(desc, spec.base, options)));
+        components.push(explicit(0, dn(desc, spec.base, options)));
     }
     if (spec.specificExclusions !== undefined) {
-        components.push(subtreeExplicit(1, BERElement.fromSet(spec.specificExclusions.map((exclusion) =>
+        components.push(explicit(1, BERElement.fromSet(spec.specificExclusions.map((exclusion) =>
             "chopBefore" in exclusion
-                ? subtreeExplicit(0, dn(desc, exclusion.chopBefore, options))
-                : subtreeExplicit(1, dn(desc, exclusion.chopAfter, options))
+                ? explicit(0, dn(desc, exclusion.chopBefore, options))
+                : explicit(1, dn(desc, exclusion.chopAfter, options))
         ))));
     }
     for (const [tag, distance] of [[2, spec.minimum], [3, spec.maximum]] as const) {
@@ -945,10 +1067,10 @@ const subtreeSpec: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element 
         ) {
             throw new Error("Invalid subtree distance.");
         }
-        components.push(subtreeExplicit(tag, _encodeInteger(distance, BER)));
+        components.push(explicit(tag, _encodeInteger(distance, BER)));
     }
     if (spec.specificationFilter !== undefined) {
-        components.push(subtreeExplicit(4, decodeSubtreeRefinement(spec.specificationFilter, options)));
+        components.push(explicit(4, decodeSubtreeRefinement(spec.specificationFilter, options)));
     }
     return BERElement.fromSequence(components);
 };
