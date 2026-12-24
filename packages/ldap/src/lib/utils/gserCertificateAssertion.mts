@@ -1189,6 +1189,24 @@ function encodeGserCrlNumber(ctx: GserAssertionEncoders, el: ASN1Element, name: 
     return text;
 }
 
+/**
+ * Map a SEQUENCE component to its `CertificateListAssertion` definition order.
+ *
+ * Known fields are mixed-tagged (untagged `Name` / `ReasonFlags` / `Time`, plus
+ * context tags `[0]`–`[3]`), so the encoder cannot walk `tagNumber` alone.
+ * The returned index is compared against the previous field so components that
+ * appear out of ASN.1 order are rejected.
+ *
+ * @returns {number | undefined}
+ * `0` `issuer`,
+ * `1` `minCRLNumber`,
+ * `2` `maxCRLNumber`,
+ * `3` `reasonFlags`,
+ * `4` `dateAndTime`,
+ * `5` `distributionPoint`,
+ * `6` `authorityKeyIdentifier`,
+ * or `undefined` for a SEQUENCE extension (`[4]` and above).
+ */
 function certificateListAssertionField(el: ASN1Element): number | undefined {
     if (el.tagClass === ASN1TagClass.context) {
         if (el.tagNumber > 3) {
