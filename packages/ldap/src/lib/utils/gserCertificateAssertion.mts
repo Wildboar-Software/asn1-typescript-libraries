@@ -52,6 +52,22 @@ const KEY_USAGE_BITS: Record<string, number> = Object.fromEntries(
     KEY_USAGE_NAMES.map((name, bit) => [ name, bit ]),
 );
 
+const REASON_FLAG_NAMES = [
+    "unused",
+    "keyCompromise",
+    "cACompromise",
+    "affiliationChanged",
+    "superseded",
+    "cessationOfOperation",
+    "certificateHold",
+    "privilegeWithdrawn",
+    "aACompromise",
+] as const;
+
+const REASON_FLAG_BITS: Record<string, number> = Object.fromEntries(
+    REASON_FLAG_NAMES.map((name, bit) => [ name, bit ]),
+);
+
 const BUILTIN_ALT_NAMES = [
     undefined,
     "rfc822Name",
@@ -1139,6 +1155,198 @@ export function encodeCertificateListExactAssertion(
     ];
     if (distributionPoint) {
         fields.push(`distributionPoint ${encodeGserDistributionPointName(ctx, distributionPoint)}`);
+    }
+    return Buffer.from(formatGserSequence(fields), "utf-8");
+}
+
+function decodeGserReasonFlags(c: GserCursor): ASN1Element {
+    return bitStringFromBits(readGserBitString(c, REASON_FLAG_BITS, "ReasonFlags"));
+}
+
+function encodeGserReasonFlags(el: ASN1Element): string {
+    requireElement(
+        el,
+        ASN1TagClass.universal,
+        ASN1UniversalType.bitString,
+        ASN1Construction.primitive,
+        "reasonFlags",
+    );
+    return encodeGserNamedBitList(el.bitString, REASON_FLAG_NAMES);
+}
+
+function encodeGserCrlNumber(ctx: GserAssertionEncoders, el: ASN1Element, name: string): string {
+    requireElement(
+        el,
+        ASN1TagClass.universal,
+        ASN1UniversalType.integer,
+        ASN1Construction.primitive,
+        name,
+    );
+    const text = encodeWith(ctx, ctx.integer, el);
+    if (text.startsWith("-")) {
+        throw new Error(`Invalid LDAP ${name}.`);
+    }
+    return text;
+}
+
+/**
+ * Map a SEQUENCE component to its `CertificateListAssertion` definition order.
+ *
+ * Known fields are mixed-tagged (untagged `Name` / `ReasonFlags` / `Time`, plus
+ * context tags `[0]`–`[3]`), so the encoder cannot walk `tagNumber` alone.
+ * The returned index is compared against the previous field so components that
+ * appear out of ASN.1 order are rejected.
+ *
+ * @returns {number | undefined}
+ * `0` `issuer`,
+ * `1` `minCRLNumber`,
+ * `2` `maxCRLNumber`,
+ * `3` `reasonFlags`,
+ * `4` `dateAndTime`,
+ * `5` `distributionPoint`,
+ * `6` `authorityKeyIdentifier`,
+ * or `undefined` for a SEQUENCE extension (`[4]` and above).
+ */
+function certificateListAssertionField(el: ASN1Element): number | undefined {
+    if (el.tagClass === ASN1TagClass.context) {
+        if (el.tagNumber > 3) {
+            return undefined;
+        }
+        switch (el.tagNumber) {
+            case 0: return 1;
+            case 1: return 2;
+            case 2: return 5;
+            case 3: return 6;
+            default: throw new Error("Invalid LDAP CertificateListAssertion.");
+        }
+    }
+    if (el.tagClass !== ASN1TagClass.universal) {
+        throw new Error("Invalid LDAP CertificateListAssertion.");
+    }
+    if (el.tagNumber === ASN1UniversalType.sequence && el.construction === ASN1Construction.constructed) {
+        return 0;
+    }
+    if (el.tagNumber === ASN1UniversalType.bitString) {
+        return 3;
+    }
+    if (el.tagNumber === ASN1UniversalType.utcTime || el.tagNumber === ASN1UniversalType.generalizedTime) {
+        return 4;
+    }
+    throw new Error("Invalid LDAP CertificateListAssertion.");
+}
+
+export function decodeGserCertificateListAssertion(
+    ctx: GserListAssertionDecoders,
+    cursor: GserCursor,
+): ASN1Element {
+    let issuer: ASN1Element | undefined;
+    let minCRLNumber: ASN1Element | undefined;
+    let maxCRLNumber: ASN1Element | undefined;
+    let reasonFlags: ASN1Element | undefined;
+    let dateAndTime: ASN1Element | undefined;
+    let distributionPoint: ASN1Element | undefined;
+    let authorityKeyIdentifier: ASN1Element | undefined;
+    readGserComponentList(cursor, "CertificateListAssertion", [
+        { id: "issuer", read: (c) => { issuer = decodeGserName(ctx, c, "issuer"); } },
+        { id: "minCRLNumber", read: (c) => { minCRLNumber = decodeGserNonNegativeInteger(ctx, c, "minCRLNumber"); } },
+        { id: "maxCRLNumber", read: (c) => { maxCRLNumber = decodeGserNonNegativeInteger(ctx, c, "maxCRLNumber"); } },
+        { id: "reasonFlags", read: (c) => { reasonFlags = decodeGserReasonFlags(c); } },
+        { id: "dateAndTime", read: (c) => { dateAndTime = decodeGserTime(ctx, c); } },
+        { id: "distributionPoint", read: (c) => { distributionPoint = decodeGserDistributionPointName(ctx, c); } },
+        { id: "authorityKeyIdentifier", read: (c) => { authorityKeyIdentifier = decodeGserAuthorityKeyIdentifier(ctx, c); } },
+    ]);
+    const components: ASN1Element[] = [];
+    if (issuer) {
+        components.push(issuer);
+    }
+    if (minCRLNumber) {
+        components.push(implicit(0, minCRLNumber));
+    }
+    if (maxCRLNumber) {
+        components.push(implicit(1, maxCRLNumber));
+    }
+    if (reasonFlags) {
+        components.push(reasonFlags);
+    }
+    if (dateAndTime) {
+        components.push(dateAndTime);
+    }
+    if (distributionPoint) {
+        components.push(explicit(2, distributionPoint));
+    }
+    if (authorityKeyIdentifier) {
+        components.push(implicit(3, authorityKeyIdentifier));
+    }
+    return BERElement.fromSequence(components);
+}
+
+export function decodeCertificateListAssertion(
+    ctx: GserListAssertionDecoders,
+    text: string,
+): ASN1Element {
+    const cursor: GserCursor = { text, i: 0 };
+    const decoded = decodeGserCertificateListAssertion(ctx, cursor);
+    skipGserSpaces(cursor);
+    if (cursor.i !== cursor.text.length) {
+        throw new Error("Trailing bytes after CertificateListAssertion.");
+    }
+    return decoded;
+}
+
+export function encodeCertificateListAssertion(
+    ctx: GserListAssertionEncoders,
+    value: ASN1Element,
+): Uint8Array {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificateListAssertion",
+    );
+    const fields: string[] = [];
+    let expected = 0;
+    for (const component of value.sequence) {
+        const field = certificateListAssertionField(component);
+        if (field === undefined) {
+            continue;
+        }
+        if (field < expected) {
+            throw new Error("Invalid LDAP CertificateListAssertion.");
+        }
+        expected = field + 1;
+        switch (field) {
+            case 0:
+                fields.push(`issuer ${encodeGserName(ctx, component, "issuer")}`);
+                break;
+            case 1:
+                fields.push(`minCRLNumber ${encodeGserCrlNumber(ctx, unwrapImplicit(
+                    component, 0, ASN1UniversalType.integer, ASN1Construction.primitive, "minCRLNumber",
+                ), "minCRLNumber")}`);
+                break;
+            case 2:
+                fields.push(`maxCRLNumber ${encodeGserCrlNumber(ctx, unwrapImplicit(
+                    component, 1, ASN1UniversalType.integer, ASN1Construction.primitive, "maxCRLNumber",
+                ), "maxCRLNumber")}`);
+                break;
+            case 3:
+                fields.push(`reasonFlags ${encodeGserReasonFlags(component)}`);
+                break;
+            case 4:
+                fields.push(`dateAndTime ${encodeGserTime(ctx, component)}`);
+                break;
+            case 5:
+                fields.push(`distributionPoint ${encodeGserDistributionPointName(
+                    ctx,
+                    unwrapExplicit(component, 2, "distributionPoint"),
+                )}`);
+                break;
+            case 6:
+                fields.push(`authorityKeyIdentifier ${encodeGserAuthorityKeyIdentifier(ctx, unwrapImplicit(
+                    component, 3, ASN1UniversalType.sequence, ASN1Construction.constructed, "authorityKeyIdentifier",
+                ))}`);
+                break;
+        }
     }
     return Buffer.from(formatGserSequence(fields), "utf-8");
 }

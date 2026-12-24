@@ -22,7 +22,11 @@ import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { validateFax } from "./utils/validateFax.mjs";
 import { validateTelexNumber } from "./utils/validateTelexNumber.mjs";
 import { formatGserSequence, quoteGserString } from "./utils/gser.mjs";
-import { encodeCertificateAssertion, encodeCertificateListExactAssertion } from "./utils/gserCertificateAssertion.mjs";
+import {
+    encodeCertificateAssertion,
+    encodeCertificateListAssertion,
+    encodeCertificateListExactAssertion,
+} from "./utils/gserCertificateAssertion.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -1138,10 +1142,55 @@ const certificateListExactAssertion: LDAPSyntaxEncoder = (desc, value, options =
     }, value);
 };
 
-// export
-// const certificateListAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
-
-// };
+/**
+ * @summary Encode the CertificateListAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.10),
+ * Section 2.10. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.6. `Name` and
+ * `RelativeDistinguishedName` use the encodings from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuer rdnSequence:"CN=CA,C=US", minCRLNumber 1, reasonFlags { keyCompromise } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateListAssertion ::= SEQUENCE {
+ *   issuer                       Name                   OPTIONAL,
+ *   minCRLNumber            [0]  CRLNumber              OPTIONAL,
+ *   maxCRLNumber            [1]  CRLNumber              OPTIONAL,
+ *   reasonFlags                  ReasonFlags            OPTIONAL,
+ *   dateAndTime                  Time                   OPTIONAL,
+ *   distributionPoint       [2]  DistributionPointName  OPTIONAL,
+ *   authorityKeyIdentifier  [3]  AuthorityKeyIdentifier OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const certificateListAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeCertificateListAssertion({
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+        rdn,
+    }, value);
+};
 
 // export
 // const algorithmIdentifier: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {

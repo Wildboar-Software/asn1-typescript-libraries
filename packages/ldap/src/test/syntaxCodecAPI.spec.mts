@@ -55,6 +55,7 @@ const codecs: { name: string; decode: LDAPSyntaxDecoder; encode: LDAPSyntaxEncod
     { name: "CertificatePairExactAssertion", decode: syntaxDecoders.certificatePairExactAssertion, encode: syntaxEncoders.certificatePairExactAssertion, input: '{ issuedToThisCAAssertion { serialNumber 5, issuer rdnSequence:"cn=CA,c=US" } }' },
     { name: "CertificatePairAssertion", decode: syntaxDecoders.certificatePairAssertion, encode: syntaxEncoders.certificatePairAssertion, input: '{ issuedToThisCAAssertion { serialNumber 5, keyUsage { digitalSignature } } }' },
     { name: "CertificateListExactAssertion", decode: syntaxDecoders.certificateListExactAssertion, encode: syntaxEncoders.certificateListExactAssertion, input: '{ issuer rdnSequence:"cn=CA,c=US", thisUpdate utcTime:"260102030405Z" }' },
+    { name: "CertificateListAssertion", decode: syntaxDecoders.certificateListAssertion, encode: syntaxEncoders.certificateListAssertion, input: '{ issuer rdnSequence:"cn=CA,c=US", minCRLNumber 1, reasonFlags { keyCompromise } }' },
     { name: "Certificate", decode: syntaxDecoders.certificate, encode: syntaxEncoders.certificate, input: "\x02\x01\x05" },
     { name: "Certificate List", decode: syntaxDecoders.certificateList, encode: syntaxEncoders.certificateList, input: "\x02\x01\x05" },
     { name: "Certificate Pair", decode: syntaxDecoders.certificatePair, encode: syntaxEncoders.certificatePair, input: "\x02\x01\x05" },
