@@ -859,11 +859,10 @@ function encodeGserPolicy(ctx: GserAssertionEncoders, el: ASN1Element): string {
     return formatGserSequence(policies.map((policy) => encodeWith(ctx, ctx.oid, policy)));
 }
 
-export function decodeCertificateAssertion(
+export function decodeGserCertificateAssertion(
     ctx: GserAssertionDecoders,
-    text: string,
+    cursor: GserCursor,
 ): ASN1Element {
-    const cursor: GserCursor = { text, i: 0 };
     let serialNumber: ASN1Element | undefined;
     let issuer: ASN1Element | undefined;
     let subjectKeyIdentifier: ASN1Element | undefined;
@@ -892,10 +891,6 @@ export function decodeCertificateAssertion(
         { id: "subject", read: (c) => { subject = decodeGserName(ctx, c, "subject"); } },
         { id: "nameConstraints", read: (c) => { nameConstraints = decodeGserNameConstraints(ctx, c); } },
     ]);
-    skipGserSpaces(cursor);
-    if (cursor.i !== cursor.text.length) {
-        throw new Error("Trailing bytes after CertificateAssertion.");
-    }
     const components: ASN1Element[] = [];
     if (serialNumber) {
         components.push(implicit(0, serialNumber));
@@ -937,6 +932,19 @@ export function decodeCertificateAssertion(
         components.push(implicit(12, nameConstraints));
     }
     return BERElement.fromSequence(components);
+}
+
+export function decodeCertificateAssertion(
+    ctx: GserAssertionDecoders,
+    text: string,
+): ASN1Element {
+    const cursor: GserCursor = { text, i: 0 };
+    const decoded = decodeGserCertificateAssertion(ctx, cursor);
+    skipGserSpaces(cursor);
+    if (cursor.i !== cursor.text.length) {
+        throw new Error("Trailing bytes after CertificateAssertion.");
+    }
+    return decoded;
 }
 
 export function encodeCertificateAssertion(

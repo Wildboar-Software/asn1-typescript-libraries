@@ -1025,10 +1025,75 @@ const certificatePairExactAssertion: LDAPSyntaxEncoder = (desc, value, options =
     return Buffer.from(formatGserSequence(fields), "utf-8");
 };
 
-// export
-// const certificatePairAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
-
-// };
+/**
+ * @summary Encode the CertificatePairAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.8),
+ * Section 2.8. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.4. At least one of
+ * `issuedToThisCAAssertion` and `issuedByThisCAAssertion` must be present.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuedToThisCAAssertion { serialNumber 5, keyUsage { digitalSignature } } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificatePairAssertion ::= SEQUENCE {
+ *   issuedToThisCAAssertion  [0]  CertificateAssertion OPTIONAL,
+ *   issuedByThisCAAssertion  [1]  CertificateAssertion OPTIONAL,
+ *   ... }
+ *   (WITH COMPONENTS {..., issuedToThisCAAssertion  PRESENT } |
+ *    WITH COMPONENTS {..., issuedByThisCAAssertion  PRESENT } )
+ * ```
+ */
+export
+const certificatePairAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificatePairAssertion",
+    );
+    const fields: string[] = [];
+    let expected = 0;
+    for (const component of value.sequence) {
+        if (component.tagClass !== ASN1TagClass.context) {
+            throw new Error("Invalid LDAP CertificatePairAssertion.");
+        }
+        if (component.tagNumber > 1) {
+            continue;
+        }
+        if (component.tagNumber < expected) {
+            throw new Error("Invalid LDAP CertificatePairAssertion.");
+        }
+        expected = component.tagNumber + 1;
+        const inner = unwrapImplicit(
+            component,
+            component.tagNumber,
+            ASN1UniversalType.sequence,
+            ASN1Construction.constructed,
+            component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion",
+        );
+        const encoded = Buffer.from(certificateAssertion(desc, inner, options)).toString("utf-8");
+        fields.push(
+            `${component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion"} ${encoded}`,
+        );
+    }
+    if (fields.length === 0) {
+        throw new Error("Invalid LDAP CertificatePairAssertion.");
+    }
+    return Buffer.from(formatGserSequence(fields), "utf-8");
+};
 
 // export
 // const certificateListExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
