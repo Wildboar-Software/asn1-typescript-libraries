@@ -8,19 +8,21 @@ export const UB_COUNTRY_CODE = 4;
 export const UB_ANSWERBACK = 8;
 
 /**
- * Check one Telex Number PrintableString field against its X.520 size bound.
+ * Check one Telex Number field is a nonempty PrintableString within `max`.
  */
 export function validateTelexField(
     value: string,
     max: number,
     name: string,
 ): void {
-    if (
-        value.length === 0
-        || value.length > max
-        || !isPrintableString(value)
-    ) {
-        throw new Error(`Invalid LDAP Telex Number ${name}.`);
+    if (value.length === 0) {
+        throw new Error(`LDAP Telex Number ${name} must not be empty.`);
+    }
+    if (value.length > max) {
+        throw new Error(`LDAP Telex Number ${name} exceeds ${max} characters.`);
+    }
+    if (!isPrintableString(value)) {
+        throw new Error(`Invalid LDAP Telex Number ${name} character.`);
     }
 }
 
