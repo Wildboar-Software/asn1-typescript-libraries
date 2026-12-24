@@ -51,6 +51,7 @@ const codecs: { name: string; decode: LDAPSyntaxDecoder; encode: LDAPSyntaxEncod
     { name: "UTC Time", decode: syntaxDecoders.utcTime, encode: syntaxEncoders.utcTime, input: "260102030405Z" },
     { name: "UUID", decode: syntaxDecoders.uuid, encode: syntaxEncoders.uuid, input: "597ae2f6-16a6-1027-98f4-d28b5365dc14" },
     { name: "CertificateExactAssertion", decode: syntaxDecoders.certificateExactAssertion, encode: syntaxEncoders.certificateExactAssertion, input: '{ serialNumber 5, issuer rdnSequence:"cn=CA,c=US" }' },
+    { name: "CertificateAssertion", decode: syntaxDecoders.certificateAssertion, encode: syntaxEncoders.certificateAssertion, input: '{ serialNumber 5, issuer rdnSequence:"cn=CA,c=US", keyUsage { digitalSignature } }' },
     { name: "Certificate", decode: syntaxDecoders.certificate, encode: syntaxEncoders.certificate, input: "\x02\x01\x05" },
     { name: "Certificate List", decode: syntaxDecoders.certificateList, encode: syntaxEncoders.certificateList, input: "\x02\x01\x05" },
     { name: "Certificate Pair", decode: syntaxDecoders.certificatePair, encode: syntaxEncoders.certificatePair, input: "\x02\x01\x05" },

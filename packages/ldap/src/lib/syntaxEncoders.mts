@@ -22,6 +22,7 @@ import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { validateFax } from "./utils/validateFax.mjs";
 import { validateTelexNumber } from "./utils/validateTelexNumber.mjs";
 import { quoteGserString } from "./utils/gser.mjs";
+import { encodeCertificateAssertion } from "./utils/gserCertificateAssertion.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -887,10 +888,59 @@ const certificateExactAssertion: LDAPSyntaxEncoder = (desc, value, options = {})
     );
 };
 
-// export
-// const certificateAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
-
-// };
+/**
+ * @summary Encode the CertificateAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.6),
+ * Section 2.6. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.2. `Name` uses the `RDNSequence` encoding from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { serialNumber 5, issuer rdnSequence:"CN=CA,C=US", keyUsage { digitalSignature } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateAssertion ::= SEQUENCE {
+ *   serialNumber            [0]  CertificateSerialNumber OPTIONAL,
+ *   issuer                  [1]  Name OPTIONAL,
+ *   subjectKeyIdentifier    [2]  SubjectKeyIdentifier OPTIONAL,
+ *   authorityKeyIdentifier  [3]  AuthorityKeyIdentifier OPTIONAL,
+ *   certificateValid        [4]  Time OPTIONAL,
+ *   privateKeyValid         [5]  GeneralizedTime OPTIONAL,
+ *   subjectPublicKeyAlgID   [6]  OBJECT IDENTIFIER OPTIONAL,
+ *   keyUsage                [7]  KeyUsage OPTIONAL,
+ *   subjectAltName          [8]  AltNameType OPTIONAL,
+ *   policy                  [9]  CertPolicySet OPTIONAL,
+ *   pathToName              [10] Name OPTIONAL,
+ *   subject                 [11] Name OPTIONAL,
+ *   nameConstraints         [12] NameConstraintsSyntax OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const certificateAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeCertificateAssertion({
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+    }, value);
+};
 
 // export
 // const certificatePairExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {

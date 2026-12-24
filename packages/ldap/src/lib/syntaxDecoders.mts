@@ -47,6 +47,7 @@ import {
     skipGserSpaces,
     type GserCursor,
 } from "./utils/gser.mjs";
+import { decodeCertificateAssertion } from "./utils/gserCertificateAssertion.mjs";
 import { Buffer } from "node:buffer";
 import {
     decomposeRDN,
@@ -1075,10 +1076,57 @@ const certificateExactAssertion: LDAPSyntaxDecoder = (desc, value, options = {})
     return BERElement.fromSequence([ serial, issuer ]);
 };
 
-// export
-// const certificateAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
-
-// };
+/**
+ * @summary Decode the CertificateAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.6),
+ * Section 2.6. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.2. `Name` uses the `RDNSequence` encoding from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { serialNumber 5, issuer rdnSequence:"CN=CA,C=US", keyUsage { digitalSignature } }
+ * ```
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateAssertion ::= SEQUENCE {
+ *   serialNumber            [0]  CertificateSerialNumber OPTIONAL,
+ *   issuer                  [1]  Name OPTIONAL,
+ *   subjectKeyIdentifier    [2]  SubjectKeyIdentifier OPTIONAL,
+ *   authorityKeyIdentifier  [3]  AuthorityKeyIdentifier OPTIONAL,
+ *   certificateValid        [4]  Time OPTIONAL,
+ *   privateKeyValid         [5]  GeneralizedTime OPTIONAL,
+ *   subjectPublicKeyAlgID   [6]  OBJECT IDENTIFIER OPTIONAL,
+ *   keyUsage                [7]  KeyUsage OPTIONAL,
+ *   subjectAltName          [8]  AltNameType OPTIONAL,
+ *   policy                  [9]  CertPolicySet OPTIONAL,
+ *   pathToName              [10] Name OPTIONAL,
+ *   subject                 [11] Name OPTIONAL,
+ *   nameConstraints         [12] NameConstraintsSyntax OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const certificateAssertion: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
+    return decodeCertificateAssertion({
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+    }, toText(value, "utf-8"));
+};
 
 // export
 // const certificatePairExactAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
