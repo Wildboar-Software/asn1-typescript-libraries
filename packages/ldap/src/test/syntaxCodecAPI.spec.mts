@@ -47,6 +47,7 @@ const codecs: { name: string; decode: LDAPSyntaxDecoder; encode: LDAPSyntaxEncod
     { name: "Substring Assertion", decode: syntaxDecoders.substringAssertion, encode: syntaxEncoders.substringAssertion, input: String.raw`Sam*\2A*J\5C*Part` },
     { name: "Printable String", decode: syntaxDecoders.printableString, encode: syntaxEncoders.printableString, input: "ABC 123" },
     { name: "Telephone Number", decode: syntaxDecoders.telephoneNumber, encode: syntaxEncoders.telephoneNumber, input: "+1 234" },
+    { name: "Telex Number", decode: syntaxDecoders.telexNumber, encode: syntaxEncoders.telexNumber, input: "12345$023$ANSWERB" },
     { name: "UTC Time", decode: syntaxDecoders.utcTime, encode: syntaxEncoders.utcTime, input: "260102030405Z" },
     { name: "UUID", decode: syntaxDecoders.uuid, encode: syntaxEncoders.uuid, input: "597ae2f6-16a6-1027-98f4-d28b5365dc14" },
     { name: "Certificate", decode: syntaxDecoders.certificate, encode: syntaxEncoders.certificate, input: "\x02\x01\x05" },
