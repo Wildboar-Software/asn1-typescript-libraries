@@ -27,6 +27,7 @@ import {
     encodeCertificateListAssertion,
     encodeCertificateListExactAssertion,
 } from "./utils/gserCertificateAssertion.mjs";
+import { encodeAlgorithmIdentifier } from "./utils/gserAlgorithmIdentifier.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -1192,10 +1193,45 @@ const certificateListAssertion: LDAPSyntaxEncoder = (desc, value, options = {}):
     }, value);
 };
 
-// export
-// const algorithmIdentifier: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
-
-// };
+/**
+ * @summary Encode the AlgorithmIdentifier syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.11),
+ * Section 2.11. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.7. `parameters` is the GSER encoding of the
+ * type identified by `algorithm`. Structured parameter types from
+ * X.509 AlgorithmObjectIdentifiers are supported, except `rSASSA-PSS`
+ * (its PARMS nest another `AlgorithmIdentifier`).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { algorithm 1.2.840.10040.4.1, parameters { p 1, q 2, g 3 } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * AlgorithmIdentifier{ALGORITHM:SupportedAlgorithms} ::= SEQUENCE {
+ *   algorithm   ALGORITHM.&id({SupportedAlgorithms}),
+ *   parameters  ALGORITHM.&Type({SupportedAlgorithms}{@algorithm}) OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const algorithmIdentifier: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeAlgorithmIdentifier({
+        desc,
+        options,
+        integer,
+        oid,
+    }, value);
+};
 
 export
 const null_: LDAPSyntaxEncoder = (_desc, _value, _options = {}): Uint8Array => {
