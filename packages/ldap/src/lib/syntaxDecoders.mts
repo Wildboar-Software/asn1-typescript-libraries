@@ -51,6 +51,7 @@ import {
 } from "./utils/gser.mjs";
 import {
     decodeCertificateAssertion,
+    decodeCertificateListAssertion,
     decodeCertificateListExactAssertion,
     decodeGserCertificateAssertion,
 } from "./utils/gserCertificateAssertion.mjs";
@@ -1320,10 +1321,53 @@ const certificateListExactAssertion: LDAPSyntaxDecoder = (desc, value, options =
     }, toText(value, "utf-8"));
 };
 
-// export
-// const certificateListAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
-
-// };
+/**
+ * @summary Decode the CertificateListAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.10),
+ * Section 2.10. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.6. `Name` and
+ * `RelativeDistinguishedName` use the encodings from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuer rdnSequence:"CN=CA,C=US", minCRLNumber 1, reasonFlags { keyCompromise } }
+ * ```
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateListAssertion ::= SEQUENCE {
+ *   issuer                       Name                   OPTIONAL,
+ *   minCRLNumber            [0]  CRLNumber              OPTIONAL,
+ *   maxCRLNumber            [1]  CRLNumber              OPTIONAL,
+ *   reasonFlags                  ReasonFlags            OPTIONAL,
+ *   dateAndTime                  Time                   OPTIONAL,
+ *   distributionPoint       [2]  DistributionPointName  OPTIONAL,
+ *   authorityKeyIdentifier  [3]  AuthorityKeyIdentifier OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const certificateListAssertion: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
+    return decodeCertificateListAssertion({
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+        rdn,
+    }, toText(value, "utf-8"));
+};
 
 // export
 // const algorithmIdentifier: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
