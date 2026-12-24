@@ -37,6 +37,7 @@ import type { LDAPSyntaxDecoderOptions } from "./types/LDAPSyntaxDecoderOptions.
 import bytesToBuffer from "./utils/bytesToBuffer.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { validateFax } from "./utils/validateFax.mjs";
+import { validateTelexNumber } from "./utils/validateTelexNumber.mjs";
 import { Buffer } from "node:buffer";
 import {
     decomposeRDN,
@@ -860,7 +861,53 @@ const telephoneNumber: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1El
 };
 
 // 3.3.32. Teletex Terminal Identifier .......................23
-// 3.3.33. Telex Number ......................................24
+
+/**
+ * @summary Decode the Telex Number syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.33),
+ * Section 3.3.33.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * 12345$023$ANSWERB
+ * ```
+ *
+ * Each `$`-separated field is a PrintableString. The corresponding X.520
+ * type constrains their lengths to 1..14, 1..4, and 1..8 respectively.
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
+ * is:
+ *
+ * ```asn1
+ * TelexNumber ::= SEQUENCE {
+ *   telexNumber  PrintableString(SIZE (1..ub-telex-number)),
+ *   countryCode  PrintableString(SIZE (1..ub-country-code)),
+ *   answerback   PrintableString(SIZE (1..ub-answerback)),
+ *   ... }
+ * ```
+ */
+export
+const telexNumber: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
+    const str = toText(value, "latin1");
+    const first = str.indexOf("$");
+    const last = str.lastIndexOf("$");
+    if (first < 0 || first === last || str.indexOf("$", first + 1) !== last) {
+        throw new Error("Invalid LDAP Telex Number.");
+    }
+    const actualNumber = str.slice(0, first);
+    const countryCode = str.slice(first + 1, last);
+    const answerback = str.slice(last + 1);
+    validateTelexNumber(actualNumber, countryCode, answerback);
+    return BERElement.fromSequence([
+        printableString(desc, actualNumber, options),
+        printableString(desc, countryCode, options),
+        printableString(desc, answerback, options),
+    ]);
+};
 
 export
 const utcTime: LDAPSyntaxDecoder = (_desc, value, _options = {}): ASN1Element => {

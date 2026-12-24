@@ -20,6 +20,7 @@ import {
 import { requireElement } from "./utils/requireElement.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { validateFax } from "./utils/validateFax.mjs";
+import { validateTelexNumber } from "./utils/validateTelexNumber.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -703,7 +704,76 @@ const telephoneNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
 };
 
 // 3.3.32. Teletex Terminal Identifier .......................23
-// 3.3.33. Telex Number ......................................24
+
+/**
+ * @summary Encode the Telex Number syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.33),
+ * Section 3.3.33.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * 12345$023$ANSWERB
+ * ```
+ *
+ * The three PrintableString components are written `$`-separated. X.520
+ * SEQUENCE extensions are omitted. Field lengths must be 1..14, 1..4,
+ * and 1..8.
+ *
+ * The corresponding X.500 directory syntax, from ITU-T Recommendation X.520,
+ * is:
+ *
+ * ```asn1
+ * TelexNumber ::= SEQUENCE {
+ *   telexNumber  PrintableString(SIZE (1..ub-telex-number)),
+ *   countryCode  PrintableString(SIZE (1..ub-country-code)),
+ *   answerback   PrintableString(SIZE (1..ub-answerback)),
+ *   ... }
+ * ```
+ */
+export
+const telexNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "TelexNumber",
+    );
+    const components = _decodeSequence(value);
+    if (components.length < 3) {
+        throw new Error("Invalid LDAP Telex Number.");
+    }
+    requireElement(
+        components[0],
+        ASN1TagClass.universal,
+        ASN1UniversalType.printableString,
+        ASN1Construction.primitive,
+        "telexNumber",
+    );
+    requireElement(
+        components[1],
+        ASN1TagClass.universal,
+        ASN1UniversalType.printableString,
+        ASN1Construction.primitive,
+        "countryCode",
+    );
+    requireElement(
+        components[2],
+        ASN1TagClass.universal,
+        ASN1UniversalType.printableString,
+        ASN1Construction.primitive,
+        "answerback",
+    );
+    const actualNumber = components[0].printableString;
+    const countryCode = components[1].printableString;
+    const answerback = components[2].printableString;
+    validateTelexNumber(actualNumber, countryCode, answerback);
+    return Buffer.from(`${actualNumber}$${countryCode}$${answerback}`);
+};
 
 export
 const utcTime: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
