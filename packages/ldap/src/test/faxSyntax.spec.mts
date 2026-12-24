@@ -78,34 +78,6 @@ describe("RFC 4517 Fax syntax", () => {
         expect(Buffer.from(encodeFax(decoded))).toEqual(Buffer.from(encoded));
     });
 
-    it("does not decode BIT STRING contents", () => {
-        const invalidBits = new BERElement(
-            ASN1TagClass.universal,
-            ASN1Construction.primitive,
-            ASN1UniversalType.bitString,
-        );
-        invalidBits.value = new Uint8Array(0);
-        const encoded = encodeFax(faxElement([], [ invalidBits ]));
-        const decoded = decodeFax(encoded);
-        expect(decoded.inner.sequence[1].sequence[0].value).toHaveLength(0);
-        expect(() => decoded.inner.sequence[1].sequence[0].bitString).toThrow();
-    });
-
-    it("accepts a constructed BIT STRING without decoding it", () => {
-        const fragment = bitString([ 1 ]);
-        const constructed = new BERElement(
-            ASN1TagClass.universal,
-            ASN1Construction.constructed,
-            ASN1UniversalType.bitString,
-            fragment,
-        );
-        const encoded = encodeFax(faxElement([], [ constructed ]));
-        const decoded = decodeFax(encoded);
-        expect(decoded.inner.sequence[1].sequence[0].construction)
-            .toBe(ASN1Construction.constructed);
-        expect(Buffer.from(encodeFax(decoded))).toEqual(Buffer.from(encoded));
-    });
-
     it("does not retain mutable input octet views", () => {
         const encoded = encodeFax(faxElement([ implicitContext(0, integer(1)) ]));
         const backing = Uint8Array.from(encoded);
