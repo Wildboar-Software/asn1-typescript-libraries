@@ -28,6 +28,11 @@ import {
     encodeCertificateListExactAssertion,
 } from "./utils/gserCertificateAssertion.mjs";
 import { encodeAlgorithmIdentifier } from "./utils/gserAlgorithmIdentifier.mjs";
+import {
+    encodePwdAlphabet,
+    encodePwdVocabulary,
+    encodeUserPwd,
+} from "./utils/gserPasswordPolicy.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -1232,6 +1237,105 @@ const algorithmIdentifier: LDAPSyntaxEncoder = (desc, value, options = {}): Uint
         oid,
     }, value);
 };
+
+/**
+ * @summary Encode the Password Vocabulary Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `PwdVocabulary` from ITU-T X.520 PasswordPolicy.
+ * Values use GSER ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { noDictionaryWords, noPersonNames }
+ * ```
+ *
+ * The corresponding type is:
+ *
+ * ```asn1
+ * PwdVocabulary ::= BIT STRING {
+ *   noDictionaryWords   (0),
+ *   noPersonNames       (1),
+ *   noGeographicalNames (2) }
+ * ```
+ */
+export
+const pwdVocabularyDescription: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    return encodePwdVocabulary(value);
+};
+
+/**
+ * @summary Encode the Password Alphabet Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `PwdAlphabet` from ITU-T X.520 PasswordPolicy.
+ * Values use GSER ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641))
+ * `SEQUENCE OF` quoted `UTF8String`s.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { "abcdefghijklmnopqrstuvwxyz", "0123456789" }
+ * ```
+ *
+ * The corresponding type is:
+ *
+ * ```asn1
+ * PwdAlphabet ::= SEQUENCE OF UTF8String
+ * ```
+ */
+export
+const pwdAlphabetDescription: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    return encodePwdAlphabet(value);
+};
+
+/**
+ * @summary Encode the User Password Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `UserPwd` from ITU-T X.520 PasswordPolicy.
+ * Values use GSER ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)).
+ * `encrypted` SEQUENCE extensions are omitted.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * clear:"s3cret"
+ * encrypted:{ algorithmIdentifier { algorithm 1.2.840.113549.1.1.1, parameters NULL }, encryptedString '00'H }
+ * ```
+ *
+ * The corresponding type is:
+ *
+ * ```asn1
+ * UserPwd ::= CHOICE {
+ *   clear      UTF8String,
+ *   encrypted  SEQUENCE {
+ *     algorithmIdentifier  AlgorithmIdentifier{{SupportedAlgorithms}},
+ *     encryptedString      OCTET STRING,
+ *     ... },
+ *   ... }
+ * ```
+ */
+export
+const userPwdDescription: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeUserPwd({
+        desc,
+        options,
+        integer,
+        oid,
+    }, value);
+};
+
+/**
+ * @summary Encode the Password Encryption Algorithm Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `PwdEncAlg` from ITU-T X.520 PasswordPolicy.
+ * `PwdEncAlg` is `AlgorithmIdentifier{{SupportedAlgorithms}}`.
+ */
+export
+const pwdEncAlgDescription: LDAPSyntaxEncoder = algorithmIdentifier;
 
 export
 const null_: LDAPSyntaxEncoder = (_desc, _value, _options = {}): Uint8Array => {
