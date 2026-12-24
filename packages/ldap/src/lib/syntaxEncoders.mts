@@ -705,6 +705,8 @@ const telephoneNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8A
 
 // 3.3.32. Teletex Terminal Identifier .......................23
 
+const TELEX_NUMBER_FIELDS = [ "telexNumber", "countryCode", "answerback" ] as const;
+
 /**
  * @summary Encode the Telex Number syntax
  * @description
@@ -744,35 +746,22 @@ const telexNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array
         "TelexNumber",
     );
     const components = _decodeSequence(value);
-    if (components.length < 3) {
+    if (components.length < TELEX_NUMBER_FIELDS.length) {
         throw new Error("Invalid LDAP Telex Number.");
     }
-    requireElement(
-        components[0],
-        ASN1TagClass.universal,
-        ASN1UniversalType.printableString,
-        ASN1Construction.primitive,
-        "telexNumber",
-    );
-    requireElement(
-        components[1],
-        ASN1TagClass.universal,
-        ASN1UniversalType.printableString,
-        ASN1Construction.primitive,
-        "countryCode",
-    );
-    requireElement(
-        components[2],
-        ASN1TagClass.universal,
-        ASN1UniversalType.printableString,
-        ASN1Construction.primitive,
-        "answerback",
-    );
-    const actualNumber = components[0].printableString;
-    const countryCode = components[1].printableString;
-    const answerback = components[2].printableString;
-    validateTelexNumber(actualNumber, countryCode, answerback);
-    return Buffer.from(`${actualNumber}$${countryCode}$${answerback}`);
+    const fields: string[] = [];
+    for (let i = 0; i < TELEX_NUMBER_FIELDS.length; i++) {
+        requireElement(
+            components[i],
+            ASN1TagClass.universal,
+            ASN1UniversalType.printableString,
+            ASN1Construction.primitive,
+            TELEX_NUMBER_FIELDS[i],
+        );
+        fields.push(components[i].printableString);
+    }
+    validateTelexNumber(fields[0], fields[1], fields[2]);
+    return Buffer.from(fields.join("$"));
 };
 
 export
