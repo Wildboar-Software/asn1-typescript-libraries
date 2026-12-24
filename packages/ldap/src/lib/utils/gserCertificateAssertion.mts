@@ -127,6 +127,14 @@ export interface GserAssertionEncoders {
     directoryString: LDAPSyntaxEncoder;
 }
 
+export interface GserListAssertionDecoders extends GserAssertionDecoders {
+    rdn: LDAPSyntaxDecoder;
+}
+
+export interface GserListAssertionEncoders extends GserAssertionEncoders {
+    rdn: LDAPSyntaxEncoder;
+}
+
 function decodeWith<T extends GserAssertionDecoders>(
     ctx: T,
     decoder: LDAPSyntaxDecoder,
@@ -600,6 +608,49 @@ function encodeGserGeneralNames(ctx: GserAssertionEncoders, el: ASN1Element, nam
     return formatGserSequence(names.map((item) => encodeGserGeneralName(ctx, item)));
 }
 
+function decodeGserRelativeDistinguishedName(
+    ctx: GserListAssertionDecoders,
+    c: GserCursor,
+): ASN1Element {
+    const rdn = decodeWith(ctx, ctx.rdn, readGserQuotedString(c));
+    if (rdn.setOf.length === 0) {
+        throw new Error("Invalid GSER RelativeDistinguishedName.");
+    }
+    return rdn;
+}
+
+function decodeGserDistributionPointName(
+    ctx: GserListAssertionDecoders,
+    c: GserCursor,
+): ASN1Element {
+    const alternative = readGserIdentifier(c);
+    expectGserColon(c, "DistributionPointName");
+    if (alternative === "fullName") {
+        return implicit(0, decodeGserGeneralNames(ctx, c));
+    }
+    if (alternative === "nameRelativeToCRLIssuer") {
+        return implicit(1, decodeGserRelativeDistinguishedName(ctx, c));
+    }
+    throw new Error("Invalid GSER DistributionPointName.");
+}
+
+function encodeGserDistributionPointName(ctx: GserListAssertionEncoders, el: ASN1Element): string {
+    if (el.tagClass !== ASN1TagClass.context) {
+        throw new Error("Invalid DistributionPointName.");
+    }
+    if (el.tagNumber === 0) {
+        return `fullName:${encodeGserGeneralNames(ctx, unwrapImplicit(
+            el, 0, ASN1UniversalType.sequence, ASN1Construction.constructed, "fullName",
+        ), "fullName")}`;
+    }
+    if (el.tagNumber === 1) {
+        return `nameRelativeToCRLIssuer:${quoteGserString(encodeWith(ctx, ctx.rdn, unwrapImplicit(
+            el, 1, ASN1UniversalType.set, ASN1Construction.constructed, "nameRelativeToCRLIssuer",
+        )))}`;
+    }
+    throw new Error("Invalid DistributionPointName.");
+}
+
 function decodeGserAuthorityKeyIdentifier(ctx: GserAssertionDecoders, c: GserCursor): ASN1Element {
     let keyIdentifier: ASN1Element | undefined;
     let authorityCertIssuer: ASN1Element | undefined;
@@ -1028,6 +1079,66 @@ export function encodeCertificateAssertion(
                 ))}`);
                 break;
         }
+    }
+    return Buffer.from(formatGserSequence(fields), "utf-8");
+}
+
+export function decodeGserCertificateListExactAssertion(
+    ctx: GserListAssertionDecoders,
+    cursor: GserCursor,
+): ASN1Element {
+    let issuer: ASN1Element | undefined;
+    let thisUpdate: ASN1Element | undefined;
+    let distributionPoint: ASN1Element | undefined;
+    readGserComponentList(cursor, "CertificateListExactAssertion", [
+        { id: "issuer", read: (c) => { issuer = decodeGserName(ctx, c, "issuer"); } },
+        { id: "thisUpdate", read: (c) => { thisUpdate = decodeGserTime(ctx, c); } },
+        { id: "distributionPoint", read: (c) => { distributionPoint = decodeGserDistributionPointName(ctx, c); } },
+    ]);
+    if (!issuer || !thisUpdate) {
+        throw new Error("Invalid CertificateListExactAssertion.");
+    }
+    const components = [ issuer, thisUpdate ];
+    if (distributionPoint) {
+        components.push(distributionPoint);
+    }
+    return BERElement.fromSequence(components);
+}
+
+export function decodeCertificateListExactAssertion(
+    ctx: GserListAssertionDecoders,
+    text: string,
+): ASN1Element {
+    const cursor: GserCursor = { text, i: 0 };
+    const decoded = decodeGserCertificateListExactAssertion(ctx, cursor);
+    skipGserSpaces(cursor);
+    if (cursor.i !== cursor.text.length) {
+        throw new Error("Trailing bytes after CertificateListExactAssertion.");
+    }
+    return decoded;
+}
+
+export function encodeCertificateListExactAssertion(
+    ctx: GserListAssertionEncoders,
+    value: ASN1Element,
+): Uint8Array {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificateListExactAssertion",
+    );
+    const [ issuer, thisUpdate, distributionPoint, ...rest ] = value.sequence;
+    if (!issuer || !thisUpdate || rest.length > 0) {
+        throw new Error("Invalid LDAP CertificateListExactAssertion.");
+    }
+    const fields = [
+        `issuer ${encodeGserName(ctx, issuer, "issuer")}`,
+        `thisUpdate ${encodeGserTime(ctx, thisUpdate)}`,
+    ];
+    if (distributionPoint) {
+        fields.push(`distributionPoint ${encodeGserDistributionPointName(ctx, distributionPoint)}`);
     }
     return Buffer.from(formatGserSequence(fields), "utf-8");
 }
