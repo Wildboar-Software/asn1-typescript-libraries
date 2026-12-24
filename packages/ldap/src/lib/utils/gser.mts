@@ -12,6 +12,11 @@ const ASCII_LOWERCASE_Z = 0x7a;
 export interface GserCursor {
     readonly text: string;
     i: number;
+    /**
+     * Index of the first `""` in the remainder scanned on the first
+     * quoted-string read, or `-1` if none. Unset until that scan.
+     */
+    firstDoubledQuote?: number;
 }
 
 function codeAt(c: GserCursor): number {
@@ -118,9 +123,25 @@ function readGserPositiveNumber(c: GserCursor): void {
 
 /**
  * Read a GSER double-quoted string. Embedded quotes are doubled.
+ *
+ * On the first call, the remainder of `c.text` is scanned for `""` and
+ * the first index is stored on the cursor. When none exist, the value is
+ * a slice up to the next `"`.
  */
 export function readGserQuotedString(c: GserCursor): string {
+    if (c.firstDoubledQuote === undefined) {
+        c.firstDoubledQuote = c.text.indexOf("\"\"", c.i);
+    }
     expectGser(c, "\"", "quoted string");
+    if (c.firstDoubledQuote < 0) {
+        const end = c.text.indexOf("\"", c.i);
+        if (end < 0) {
+            throw new Error("Unterminated GSER quoted string.");
+        }
+        const value = c.text.slice(c.i, end);
+        c.i = end + 1;
+        return value;
+    }
     let value = "";
     while (c.i < c.text.length) {
         if (codeAt(c) === ASCII_QUOTE) {
