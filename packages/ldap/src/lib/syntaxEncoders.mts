@@ -21,6 +21,7 @@ import { requireElement } from "./utils/requireElement.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { validateFax } from "./utils/validateFax.mjs";
 import { validateTelexNumber } from "./utils/validateTelexNumber.mjs";
+import { quoteGserString } from "./utils/gser.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -823,10 +824,68 @@ const supportedAlgorithm: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uin
     return value.toBytes();
 };
 
-// export
-// const certificateExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
-
-// };
+/**
+ * @summary Encode the CertificateExactAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.5),
+ * Section 2.5. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * `RDNSequence` encoding from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { serialNumber 5, issuer rdnSequence:"CN=CA,C=US" }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateExactAssertion ::= SEQUENCE {
+ *   serialNumber  CertificateSerialNumber,
+ *   issuer        Name,
+ *   ... }
+ * ```
+ */
+export
+const certificateExactAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificateExactAssertion",
+    );
+    const components = _decodeSequence(value);
+    if (components.length < 2) {
+        throw new Error("Invalid LDAP CertificateExactAssertion.");
+    }
+    requireElement(
+        components[0],
+        ASN1TagClass.universal,
+        ASN1UniversalType.integer,
+        ASN1Construction.primitive,
+        "serialNumber",
+    );
+    requireElement(
+        components[1],
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "issuer",
+    );
+    const serialNumber = Buffer.from(integer(desc, components[0], options)).toString("ascii");
+    const issuer = Buffer.from(dn(desc, components[1], options)).toString("utf-8");
+    return Buffer.from(
+        `{ serialNumber ${serialNumber}, issuer rdnSequence:${quoteGserString(issuer)} }`,
+        "utf-8",
+    );
+};
 
 // export
 // const certificateAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
