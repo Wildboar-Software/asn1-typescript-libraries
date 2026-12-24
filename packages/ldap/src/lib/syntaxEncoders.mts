@@ -19,6 +19,7 @@ import {
 } from "./parseGuide.mjs";
 import { requireElement } from "./utils/requireElement.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
+import { validateFax } from "./utils/validateFax.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -410,7 +411,21 @@ const facsimileTelephoneNumber: LDAPSyntaxEncoder = (desc, value, options = {}):
     return Buffer.concat([ number, Buffer.from(`$${names.join("$")}`, "ascii") ]);
 };
 
-// 3.3.12. Fax ...............................................12
+/**
+ * @summary Encode the Fax syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4517](https://datatracker.ietf.org/doc/html/rfc4517#section-3.3.12),
+ * Section 3.3.12. LDAP values are the BER encoding of a Group 3 facsimile
+ * body part. Tags and construction are checked with the same validation used
+ * by the decoder; BIT STRING contents are not decoded.
+ */
+export
+const fax: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    validateFax(value);
+    return value.toBytes();
+};
 
 export
 const generalizedTime: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
