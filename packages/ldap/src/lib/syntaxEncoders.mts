@@ -21,7 +21,7 @@ import { requireElement } from "./utils/requireElement.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { validateFax } from "./utils/validateFax.mjs";
 import { validateTelexNumber } from "./utils/validateTelexNumber.mjs";
-import { quoteGserString } from "./utils/gser.mjs";
+import { formatGserSequence, quoteGserString } from "./utils/gser.mjs";
 import { encodeCertificateAssertion } from "./utils/gserCertificateAssertion.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
@@ -942,10 +942,88 @@ const certificateAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uin
     }, value);
 };
 
-// export
-// const certificatePairExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
+function unwrapImplicit(
+    el: ASN1Element,
+    tag: number,
+    tagNumber: number,
+    construction: ASN1Construction,
+    name: string,
+): BERElement {
+    requireElement(el, ASN1TagClass.context, tag, construction, name);
+    const inner = new BERElement(ASN1TagClass.universal, construction, tagNumber);
+    inner.value = Buffer.from(el.value);
+    return inner;
+}
 
-// };
+/**
+ * @summary Encode the CertificatePairExactAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.7),
+ * Section 2.7. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.3. At least one of
+ * `issuedToThisCAAssertion` and `issuedByThisCAAssertion` must be present.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuedToThisCAAssertion { serialNumber 5, issuer rdnSequence:"CN=CA,C=US" } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificatePairExactAssertion ::= SEQUENCE {
+ *   issuedToThisCAAssertion  [0]  CertificateExactAssertion OPTIONAL,
+ *   issuedByThisCAAssertion  [1]  CertificateExactAssertion OPTIONAL,
+ *   ... }
+ *   (WITH COMPONENTS { ..., issuedToThisCAAssertion  PRESENT } |
+ *    WITH COMPONENTS { ..., issuedByThisCAAssertion  PRESENT } )
+ * ```
+ */
+export
+const certificatePairExactAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificatePairExactAssertion",
+    );
+    const fields: string[] = [];
+    let expected = 0;
+    for (const component of value.sequence) {
+        if (component.tagClass !== ASN1TagClass.context) {
+            throw new Error("Invalid LDAP CertificatePairExactAssertion.");
+        }
+        if (component.tagNumber > 1) {
+            continue;
+        }
+        if (component.tagNumber < expected) {
+            throw new Error("Invalid LDAP CertificatePairExactAssertion.");
+        }
+        expected = component.tagNumber + 1;
+        const inner = unwrapImplicit(
+            component,
+            component.tagNumber,
+            ASN1UniversalType.sequence,
+            ASN1Construction.constructed,
+            component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion",
+        );
+        const encoded = Buffer.from(certificateExactAssertion(desc, inner, options)).toString("utf-8");
+        fields.push(
+            `${component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion"} ${encoded}`,
+        );
+    }
+    if (fields.length === 0) {
+        throw new Error("Invalid LDAP CertificatePairExactAssertion.");
+    }
+    return Buffer.from(formatGserSequence(fields), "utf-8");
+};
 
 // export
 // const certificatePairAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
