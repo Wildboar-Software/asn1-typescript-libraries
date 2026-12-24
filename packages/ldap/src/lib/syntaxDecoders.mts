@@ -49,7 +49,7 @@ import {
     skipGserSpaces,
     type GserCursor,
 } from "./utils/gser.mjs";
-import { decodeCertificateAssertion } from "./utils/gserCertificateAssertion.mjs";
+import { decodeCertificateAssertion, decodeGserCertificateAssertion } from "./utils/gserCertificateAssertion.mjs";
 import { Buffer } from "node:buffer";
 import {
     decomposeRDN,
@@ -1093,6 +1093,23 @@ const certificateExactAssertion: LDAPSyntaxDecoder = (desc, value, options = {})
     return decoded;
 };
 
+function certificateAssertionDecoders(
+    desc: DescInfo,
+    options: LDAPSyntaxDecoderOptions,
+) {
+    return {
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+    };
+}
+
 /**
  * @summary Decode the CertificateAssertion syntax
  * @description
@@ -1132,17 +1149,7 @@ const certificateExactAssertion: LDAPSyntaxDecoder = (desc, value, options = {})
  */
 export
 const certificateAssertion: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
-    return decodeCertificateAssertion({
-        desc,
-        options,
-        integer,
-        oid,
-        dn,
-        utcTime,
-        generalizedTime,
-        ia5String,
-        directoryString,
-    }, toText(value, "utf-8"));
+    return decodeCertificateAssertion(certificateAssertionDecoders(desc, options), toText(value, "utf-8"));
 };
 
 /**
@@ -1205,10 +1212,66 @@ const certificatePairExactAssertion: LDAPSyntaxDecoder = (desc, value, options =
     return BERElement.fromSequence(components);
 };
 
-// export
-// const certificatePairAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
-
-// };
+/**
+ * @summary Decode the CertificatePairAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.8),
+ * Section 2.8. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.4. At least one of
+ * `issuedToThisCAAssertion` and `issuedByThisCAAssertion` must be present.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuedToThisCAAssertion { serialNumber 5, keyUsage { digitalSignature } } }
+ * ```
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificatePairAssertion ::= SEQUENCE {
+ *   issuedToThisCAAssertion  [0]  CertificateAssertion OPTIONAL,
+ *   issuedByThisCAAssertion  [1]  CertificateAssertion OPTIONAL,
+ *   ... }
+ *   (WITH COMPONENTS {..., issuedToThisCAAssertion  PRESENT } |
+ *    WITH COMPONENTS {..., issuedByThisCAAssertion  PRESENT } )
+ * ```
+ */
+export
+const certificatePairAssertion: LDAPSyntaxDecoder = (desc, value, options = {}): ASN1Element => {
+    const ctx = certificateAssertionDecoders(desc, options);
+    const cursor: GserCursor = { text: toText(value, "utf-8"), i: 0 };
+    let issuedTo: ASN1Element | undefined;
+    let issuedBy: ASN1Element | undefined;
+    readGserComponentList(cursor, "CertificatePairAssertion", [
+        {
+            id: "issuedToThisCAAssertion",
+            read: (c) => { issuedTo = decodeGserCertificateAssertion(ctx, c); },
+        },
+        {
+            id: "issuedByThisCAAssertion",
+            read: (c) => { issuedBy = decodeGserCertificateAssertion(ctx, c); },
+        },
+    ]);
+    skipGserSpaces(cursor);
+    if (cursor.i !== cursor.text.length) {
+        throw new Error("Trailing bytes after CertificatePairAssertion.");
+    }
+    if (!issuedTo && !issuedBy) {
+        throw new Error("Invalid CertificatePairAssertion.");
+    }
+    const components: ASN1Element[] = [];
+    if (issuedTo) {
+        components.push(implicitContext(0, issuedTo));
+    }
+    if (issuedBy) {
+        components.push(implicitContext(1, issuedBy));
+    }
+    return BERElement.fromSequence(components);
+};
 
 // export
 // const certificateListExactAssertion: LDAPSyntaxDecoder = (_desc, value, _options): ASN1Element => {
