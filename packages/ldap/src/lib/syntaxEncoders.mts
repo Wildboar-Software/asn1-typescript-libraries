@@ -27,6 +27,18 @@ import { requireElement } from "./utils/requireElement.mjs";
 import validateTelephoneNumber from "./utils/validateTelephoneNumber.mjs";
 import { validateFax } from "./utils/validateFax.mjs";
 import { validateTelexNumber } from "./utils/validateTelexNumber.mjs";
+import { formatGserSequence, quoteGserString } from "./utils/gser.mjs";
+import {
+    encodeCertificateAssertion,
+    encodeCertificateListAssertion,
+    encodeCertificateListExactAssertion,
+} from "./utils/gserCertificateAssertion.mjs";
+import { encodeAlgorithmIdentifier } from "./utils/gserAlgorithmIdentifier.mjs";
+import {
+    encodePwdAlphabet,
+    encodePwdVocabulary,
+    encodeUserPwd,
+} from "./utils/gserPasswordPolicy.mjs";
 import { Buffer } from "node:buffer";
 import * as bufferModule from "node:buffer";
 import {
@@ -761,7 +773,7 @@ const telexNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array
             components[i],
             ASN1TagClass.universal,
             ASN1UniversalType.printableString,
-            ASN1Construction.primitive,
+            undefined,
             TELEX_NUMBER_FIELDS[i],
         );
         fields.push(components[i].printableString);
@@ -829,40 +841,507 @@ const supportedAlgorithm: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uin
     return value.toBytes();
 };
 
-// export
-// const certificateExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
+/**
+ * @summary Encode the CertificateExactAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.5),
+ * Section 2.5. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * `RDNSequence` encoding from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { serialNumber 5, issuer rdnSequence:"CN=CA,C=US" }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateExactAssertion ::= SEQUENCE {
+ *   serialNumber  CertificateSerialNumber,
+ *   issuer        Name,
+ *   ... }
+ * ```
+ */
+export
+const certificateExactAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificateExactAssertion",
+    );
+    const components = _decodeSequence(value);
+    if (components.length < 2) {
+        throw new Error("Invalid LDAP CertificateExactAssertion.");
+    }
+    requireElement(
+        components[0],
+        ASN1TagClass.universal,
+        ASN1UniversalType.integer,
+        ASN1Construction.primitive,
+        "serialNumber",
+    );
+    requireElement(
+        components[1],
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "issuer",
+    );
+    const serialNumber = Buffer.from(integer(desc, components[0], options)).toString("ascii");
+    const issuer = Buffer.from(dn(desc, components[1], options)).toString("utf-8");
+    return Buffer.from(
+        `{ serialNumber ${serialNumber}, issuer rdnSequence:${quoteGserString(issuer)} }`,
+        "utf-8",
+    );
+};
 
-// };
+/**
+ * @summary Encode the CertificateAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.6),
+ * Section 2.6. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.2. `Name` uses the `RDNSequence` encoding from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { serialNumber 5, issuer rdnSequence:"CN=CA,C=US", keyUsage { digitalSignature } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateAssertion ::= SEQUENCE {
+ *   serialNumber            [0]  CertificateSerialNumber OPTIONAL,
+ *   issuer                  [1]  Name OPTIONAL,
+ *   subjectKeyIdentifier    [2]  SubjectKeyIdentifier OPTIONAL,
+ *   authorityKeyIdentifier  [3]  AuthorityKeyIdentifier OPTIONAL,
+ *   certificateValid        [4]  Time OPTIONAL,
+ *   privateKeyValid         [5]  GeneralizedTime OPTIONAL,
+ *   subjectPublicKeyAlgID   [6]  OBJECT IDENTIFIER OPTIONAL,
+ *   keyUsage                [7]  KeyUsage OPTIONAL,
+ *   subjectAltName          [8]  AltNameType OPTIONAL,
+ *   policy                  [9]  CertPolicySet OPTIONAL,
+ *   pathToName              [10] Name OPTIONAL,
+ *   subject                 [11] Name OPTIONAL,
+ *   nameConstraints         [12] NameConstraintsSyntax OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const certificateAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeCertificateAssertion({
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+    }, value);
+};
 
-// export
-// const certificateAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
+function unwrapImplicit(
+    el: ASN1Element,
+    tag: number,
+    tagNumber: number,
+    construction: ASN1Construction,
+    name: string,
+): BERElement {
+    requireElement(el, ASN1TagClass.context, tag, construction, name);
+    const inner = new BERElement(ASN1TagClass.universal, construction, tagNumber);
+    inner.value = Buffer.from(el.value);
+    return inner;
+}
 
-// };
+/**
+ * @summary Encode the CertificatePairExactAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.7),
+ * Section 2.7. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.3. At least one of
+ * `issuedToThisCAAssertion` and `issuedByThisCAAssertion` must be present.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuedToThisCAAssertion { serialNumber 5, issuer rdnSequence:"CN=CA,C=US" } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificatePairExactAssertion ::= SEQUENCE {
+ *   issuedToThisCAAssertion  [0]  CertificateExactAssertion OPTIONAL,
+ *   issuedByThisCAAssertion  [1]  CertificateExactAssertion OPTIONAL,
+ *   ... }
+ *   (WITH COMPONENTS { ..., issuedToThisCAAssertion  PRESENT } |
+ *    WITH COMPONENTS { ..., issuedByThisCAAssertion  PRESENT } )
+ * ```
+ */
+export
+const certificatePairExactAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificatePairExactAssertion",
+    );
+    const fields: string[] = [];
+    let expected = 0;
+    for (const component of value.sequence) {
+        if (component.tagClass !== ASN1TagClass.context) {
+            throw new Error("Invalid LDAP CertificatePairExactAssertion.");
+        }
+        if (component.tagNumber > 1) {
+            continue;
+        }
+        if (component.tagNumber < expected) {
+            throw new Error("Invalid LDAP CertificatePairExactAssertion.");
+        }
+        expected = component.tagNumber + 1;
+        const inner = unwrapImplicit(
+            component,
+            component.tagNumber,
+            ASN1UniversalType.sequence,
+            ASN1Construction.constructed,
+            component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion",
+        );
+        const encoded = Buffer.from(certificateExactAssertion(desc, inner, options)).toString("utf-8");
+        fields.push(
+            `${component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion"} ${encoded}`,
+        );
+    }
+    if (fields.length === 0) {
+        throw new Error("Invalid LDAP CertificatePairExactAssertion.");
+    }
+    return Buffer.from(formatGserSequence(fields), "utf-8");
+};
 
-// export
-// const certificatePairExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
+/**
+ * @summary Encode the CertificatePairAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.8),
+ * Section 2.8. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.4. At least one of
+ * `issuedToThisCAAssertion` and `issuedByThisCAAssertion` must be present.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuedToThisCAAssertion { serialNumber 5, keyUsage { digitalSignature } } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificatePairAssertion ::= SEQUENCE {
+ *   issuedToThisCAAssertion  [0]  CertificateAssertion OPTIONAL,
+ *   issuedByThisCAAssertion  [1]  CertificateAssertion OPTIONAL,
+ *   ... }
+ *   (WITH COMPONENTS {..., issuedToThisCAAssertion  PRESENT } |
+ *    WITH COMPONENTS {..., issuedByThisCAAssertion  PRESENT } )
+ * ```
+ */
+export
+const certificatePairAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    requireElement(
+        value,
+        ASN1TagClass.universal,
+        ASN1UniversalType.sequence,
+        ASN1Construction.constructed,
+        "CertificatePairAssertion",
+    );
+    const fields: string[] = [];
+    let expected = 0;
+    for (const component of value.sequence) {
+        if (component.tagClass !== ASN1TagClass.context) {
+            throw new Error("Invalid LDAP CertificatePairAssertion.");
+        }
+        if (component.tagNumber > 1) {
+            continue;
+        }
+        if (component.tagNumber < expected) {
+            throw new Error("Invalid LDAP CertificatePairAssertion.");
+        }
+        expected = component.tagNumber + 1;
+        const inner = unwrapImplicit(
+            component,
+            component.tagNumber,
+            ASN1UniversalType.sequence,
+            ASN1Construction.constructed,
+            component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion",
+        );
+        const encoded = Buffer.from(certificateAssertion(desc, inner, options)).toString("utf-8");
+        fields.push(
+            `${component.tagNumber === 0 ? "issuedToThisCAAssertion" : "issuedByThisCAAssertion"} ${encoded}`,
+        );
+    }
+    if (fields.length === 0) {
+        throw new Error("Invalid LDAP CertificatePairAssertion.");
+    }
+    return Buffer.from(formatGserSequence(fields), "utf-8");
+};
 
-// };
+/**
+ * @summary Encode the CertificateListExactAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.9),
+ * Section 2.9. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.5. `Name` and
+ * `RelativeDistinguishedName` use the encodings from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuer rdnSequence:"CN=CA,C=US", thisUpdate utcTime:"260102030405Z" }
+ * ```
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateListExactAssertion ::= SEQUENCE {
+ *   issuer             Name,
+ *   thisUpdate         Time,
+ *   distributionPoint  DistributionPointName OPTIONAL }
+ * ```
+ */
+export
+const certificateListExactAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeCertificateListExactAssertion({
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+        rdn,
+    }, value);
+};
 
-// export
-// const certificatePairAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
+/**
+ * @summary Encode the CertificateListAssertion syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.10),
+ * Section 2.10. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.6. `Name` and
+ * `RelativeDistinguishedName` use the encodings from
+ * [RFC 3642](https://datatracker.ietf.org/doc/html/rfc3642#section-6).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { issuer rdnSequence:"CN=CA,C=US", minCRLNumber 1, reasonFlags { keyCompromise } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * CertificateListAssertion ::= SEQUENCE {
+ *   issuer                       Name                   OPTIONAL,
+ *   minCRLNumber            [0]  CRLNumber              OPTIONAL,
+ *   maxCRLNumber            [1]  CRLNumber              OPTIONAL,
+ *   reasonFlags                  ReasonFlags            OPTIONAL,
+ *   dateAndTime                  Time                   OPTIONAL,
+ *   distributionPoint       [2]  DistributionPointName  OPTIONAL,
+ *   authorityKeyIdentifier  [3]  AuthorityKeyIdentifier OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const certificateListAssertion: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeCertificateListAssertion({
+        desc,
+        options,
+        integer,
+        oid,
+        dn,
+        utcTime,
+        generalizedTime,
+        ia5String,
+        directoryString,
+        rdn,
+    }, value);
+};
 
-// };
+/**
+ * @summary Encode the AlgorithmIdentifier syntax
+ * @description
+ *
+ * This is defined in
+ * [IETF RFC 4523](https://datatracker.ietf.org/doc/html/rfc4523#section-2.11),
+ * Section 2.11. LDAP values use GSER
+ * ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)) with the
+ * equivalent ABNF in Appendix A.7. `parameters` is the GSER encoding of the
+ * type identified by `algorithm`. Structured parameter types from
+ * X.509 AlgorithmObjectIdentifiers are supported, except `rSASSA-PSS`
+ * (its PARMS nest another `AlgorithmIdentifier`).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { algorithm 1.2.840.10040.4.1, parameters { p 1, q 2, g 3 } }
+ * ```
+ *
+ * X.509 SEQUENCE extensions are omitted.
+ *
+ * The corresponding X.509 type is:
+ *
+ * ```asn1
+ * AlgorithmIdentifier{ALGORITHM:SupportedAlgorithms} ::= SEQUENCE {
+ *   algorithm   ALGORITHM.&id({SupportedAlgorithms}),
+ *   parameters  ALGORITHM.&Type({SupportedAlgorithms}{@algorithm}) OPTIONAL,
+ *   ... }
+ * ```
+ */
+export
+const algorithmIdentifier: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeAlgorithmIdentifier({
+        desc,
+        options,
+        integer,
+        oid,
+    }, value);
+};
 
-// export
-// const certificateListExactAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
+/**
+ * @summary Encode the Password Vocabulary Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `PwdVocabulary` from ITU-T X.520 PasswordPolicy.
+ * Values use GSER ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)).
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { noDictionaryWords, noPersonNames }
+ * ```
+ *
+ * The corresponding type is:
+ *
+ * ```asn1
+ * PwdVocabulary ::= BIT STRING {
+ *   noDictionaryWords   (0),
+ *   noPersonNames       (1),
+ *   noGeographicalNames (2) }
+ * ```
+ */
+export
+const pwdVocabularyDescription: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    return encodePwdVocabulary(value);
+};
 
-// };
+/**
+ * @summary Encode the Password Alphabet Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `PwdAlphabet` from ITU-T X.520 PasswordPolicy.
+ * Values use GSER ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641))
+ * `SEQUENCE OF` quoted `UTF8String`s.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * { "abcdefghijklmnopqrstuvwxyz", "0123456789" }
+ * ```
+ *
+ * The corresponding type is:
+ *
+ * ```asn1
+ * PwdAlphabet ::= SEQUENCE OF UTF8String
+ * ```
+ */
+export
+const pwdAlphabetDescription: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array => {
+    return encodePwdAlphabet(value);
+};
 
-// export
-// const certificateListAssertion: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
+/**
+ * @summary Encode the User Password Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `UserPwd` from ITU-T X.520 PasswordPolicy.
+ * Values use GSER ([RFC 3641](https://datatracker.ietf.org/doc/html/rfc3641)).
+ * `encrypted` SEQUENCE extensions are omitted.
+ *
+ * LDAP values look like this:
+ *
+ * ```text
+ * clear:"s3cret"
+ * encrypted:{ algorithmIdentifier { algorithm 1.2.840.113549.1.1.1, parameters NULL }, encryptedString '00'H }
+ * ```
+ *
+ * The corresponding type is:
+ *
+ * ```asn1
+ * UserPwd ::= CHOICE {
+ *   clear      UTF8String,
+ *   encrypted  SEQUENCE {
+ *     algorithmIdentifier  AlgorithmIdentifier{{SupportedAlgorithms}},
+ *     encryptedString      OCTET STRING,
+ *     ... },
+ *   ... }
+ * ```
+ */
+export
+const userPwdDescription: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8Array => {
+    return encodeUserPwd({
+        desc,
+        options,
+        integer,
+        oid,
+    }, value);
+};
 
-// };
-
-// export
-// const algorithmIdentifier: LDAPSyntaxEncoder = (_desc, value, _options): Uint8Array => {
-
-// };
+/**
+ * @summary Encode the Password Encryption Algorithm Description syntax
+ * @description
+ *
+ * LDAP transfer syntax for `PwdEncAlg` from ITU-T X.520 PasswordPolicy.
+ * `PwdEncAlg` is `AlgorithmIdentifier{{SupportedAlgorithms}}`.
+ */
+export
+const pwdEncAlgDescription: LDAPSyntaxEncoder = algorithmIdentifier;
 
 export
 const null_: LDAPSyntaxEncoder = (_desc, _value, _options = {}): Uint8Array => {
