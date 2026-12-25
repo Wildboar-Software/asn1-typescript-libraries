@@ -190,14 +190,8 @@ function unwrapImplicit(
     return inner;
 }
 
-/** Concatenate primitive or constructed BER restricted-character-string contents. */
+/** Concatenate primitive or constructed restricted-character-string contents. */
 function gserRestrictedStringText(el: ASN1Element, name: string): string {
-    if (el.construction === ASN1Construction.primitive) {
-        return Buffer.from(el.value).toString("ascii");
-    }
-    if (!BERElement.isElement(el)) {
-        throw new Error(`Invalid constructed ${name}.`);
-    }
     return Buffer.from(el.deconstruct(name)).toString("ascii");
 }
 
