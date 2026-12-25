@@ -231,6 +231,7 @@ export {
     checkIfAllValuesAreAllowed,
     type AAASubsetFailureReason,
     type AAASubsetResult,
+    type AttributeValueIndexer,
 } from "./lib/pmi/aaaIsImproperSubset.mjs";
 export { applyMappingsToAttributes } from "./lib/pmi/applyAttributeMappings.mjs";
 export { chooseEntry } from "./lib/utils/chooseEntry.mjs";
