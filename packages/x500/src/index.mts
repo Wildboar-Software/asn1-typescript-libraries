@@ -223,7 +223,7 @@ export {
 } from './lib/dap/extensions.mjs';
 export { sort as sortEntries } from './lib/dap/sort.mjs';
 export { getAttributeTypeFromEntryModification } from "./lib/dap/getAttributeTypeFromEntryModification.mjs";
-export { getListEntryCount } from "./lib/dap/getListEntryCount.mjs";
+export { getListEntryCount, type RecursionLimitOut } from "./lib/dap/getListEntryCount.mjs";
 export { getSearchEntryCount } from "./lib/dap/getSearchEntryCount.mjs";
 export {
     aaaIsImproperSubset,
