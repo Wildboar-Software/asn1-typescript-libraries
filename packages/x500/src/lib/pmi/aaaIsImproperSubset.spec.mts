@@ -1031,23 +1031,17 @@ describe("aaaIsImproperSubset", () => {
         );
     });
 
-    it("accepts an unrecognized CHOICE alternative that the superset also encodes", () => {
+    it("fails closed even when the superset encodes the same unrecognized alternative", () => {
         const domain = { dNSName: "example.com" };
         const unknown = unrecognizedAllowance(0x01);
-        const other = unrecognizedAllowance(0x02);
-        const matchingSuperset: AllowedAttributeAssignments = [
+        const superset: AllowedAttributeAssignments = [
             new AllowedAttributeAssignments_Item([unknown], domain),
         ];
-        const matchingSubset: AllowedAttributeAssignments = [
+        const subset: AllowedAttributeAssignments = [
             new AllowedAttributeAssignments_Item([unrecognizedAllowance(0x01)], domain),
         ];
-        expect(aaaIsImproperSubset(matchingSuperset, matchingSubset).isSubset).toBe(true);
-
-        const mismatchedSubset: AllowedAttributeAssignments = [
-            new AllowedAttributeAssignments_Item([other], domain),
-        ];
         expectFailure(
-            aaaIsImproperSubset(matchingSuperset, mismatchedSubset),
+            aaaIsImproperSubset(superset, subset),
             "unrecognizedAllowance",
             domain,
         );

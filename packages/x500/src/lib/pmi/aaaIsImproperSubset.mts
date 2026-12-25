@@ -526,17 +526,6 @@ export function checkIfAllValuesAreAllowed(
  * 
  * @function
  */
-function isKnownAAAAllowance(
-    allowance: AAAAttrItem,
-): allowance is { attributeType: OBJECT_IDENTIFIER } | { attributeTypeandValues: Attribute } {
-    return ("attributeType" in allowance) || ("attributeTypeandValues" in allowance);
-}
-
-function unrecognizedAllowanceKey(allowance: ASN1Element): string {
-    const buf = allowance.toBytes();
-    return Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength).toString("hex");
-}
-
 function indexAAAItems(
     allowed: AAAAttrItem[],
 ): [Set<DotDelimitedOidString>, Map<DotDelimitedOidString, Attribute>] {
@@ -655,8 +644,7 @@ export function checkAttributeAssignments(
  *   specific values, and the subset includes a value (or context) that the
  *   superset does not allow.
  * - `unrecognizedAllowance`: the subset contains an unrecognized
- *   `AllowedAttributeAssignments` `CHOICE` alternative that the covering
- *   superset allowances do not also contain.
+ *   `AllowedAttributeAssignments` `CHOICE` alternative.
  */
 export type AAASubsetFailureReason =
     | "invalidHolderDomain"
@@ -672,7 +660,7 @@ export type AAASubsetFailureReason =
  * Success is `{ isSubset: true }`. Failure is `{ isSubset: false }` plus
  * `reason`, the first offending `holderDomain`, and, for attribute-level
  * failures, the `attributeType`. Unrecognized `CHOICE` alternatives in the
- * subset fail closed unless the covering superset has the same encoding.
+ * subset fail closed.
  *
  * This replaces `boolean | undefined`, which collapsed distinct failure
  * modes and overloaded `undefined` (malformed input here, "unknown" in
@@ -750,12 +738,6 @@ function checkIfHolderDomainIsImproperSubset(
     const nodesWithAAAs = nodes.filter((node) => node !== undefined);
     const allowed = nodesWithAAAs.flat();
     const [allowedTypes, allowedValues] = indexAAAItems(allowed);
-    const allowedUnrecognized: Set<string> = new Set();
-    for (const allowance of allowed) {
-        if (!isKnownAAAAllowance(allowance)) {
-            allowedUnrecognized.add(unrecognizedAllowanceKey(allowance));
-        }
-    }
     for (const allowance of aaaItem.attributes) {
         if ("attributeType" in allowance) {
             const key = allowance.attributeType.toString();
@@ -796,11 +778,8 @@ function checkIfHolderDomainIsImproperSubset(
                     attributeType: attr.type_,
                 };
             }
-        } else if (
-            !allowedUnrecognized.has(unrecognizedAllowanceKey(allowance))
-        ) {
-            // Unknown CHOICE alternatives cannot be interpreted. Fail closed
-            // unless the covering superset authorized the same encoding.
+        } else {
+            // The remaining CHOICE alternative is unrecognized.
             return {
                 isSubset: false,
                 reason: "unrecognizedAllowance",
