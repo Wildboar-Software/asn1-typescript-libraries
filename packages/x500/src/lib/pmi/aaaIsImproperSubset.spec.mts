@@ -10,6 +10,7 @@ import { AllowedAttributeAssignments_Item } from "../modules/AttributeCertificat
 import type { Matcher } from "../types/matching.mjs";
 import {
     aaaIsImproperSubset,
+    checkAttributeAssignments,
     checkIfAllValuesAreAllowed,
     type AAASubsetFailureReason,
     type AAASubsetResult,
@@ -87,6 +88,74 @@ describe("checkIfAllValuesAreAllowed", () => {
         expect(checkIfAllValuesAreAllowed(allowed, new Attribute(nameType, [value("one")]), getMatcher)).toBe(true);
         expect(checkIfAllValuesAreAllowed(allowed, new Attribute(nameType, [value("two")]), getMatcher)).toBe(false);
         expect(getMatcher).toHaveBeenCalledTimes(2);
+    });
+
+    it("uses the matcher only for a 1-to-1 comparison", () => {
+        const matcher = vi.fn<Matcher>(() => true);
+        const getMatcher = vi.fn(() => matcher);
+
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, [value("canonical")]),
+            new Attribute(nameType, [value("alias")]),
+            getMatcher,
+        )).toBe(true);
+        expect(matcher).toHaveBeenCalledOnce();
+
+        matcher.mockClear();
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, [value("canonical"), value("other")]),
+            new Attribute(nameType, [value("alias")]),
+            getMatcher,
+        )).toBe(false);
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, [value("canonical")]),
+            new Attribute(nameType, [value("alias"), value("canonical")]),
+            getMatcher,
+        )).toBe(false);
+        expect(matcher).not.toHaveBeenCalled();
+    });
+
+    it("does not let padded presented values switch onto a looser matcher path", () => {
+        const allowed = new Attribute(nameType, [value("readOnly"), value("viewer")]);
+        const matcher = vi.fn<Matcher>((assertion, stored) => (
+            !Array.isArray(assertion)
+            && stored instanceof AttributeTypeAndValue
+            && assertion.utf8String.toLowerCase() === stored.value.utf8String.toLowerCase()
+        ));
+        const padded = new Attribute(nameType, [
+            value("READONLY"),
+            ...Array.from({ length: 9 }, () => value("viewer")),
+        ]);
+
+        expect(checkIfAllValuesAreAllowed(
+            allowed,
+            new Attribute(nameType, [value("READONLY")]),
+            () => matcher,
+        )).toBe(false);
+        expect(checkIfAllValuesAreAllowed(allowed, padded, () => matcher)).toBe(false);
+        expect(matcher).not.toHaveBeenCalled();
+    });
+
+    it("does not case-fold values when no indexer is supplied", () => {
+        const allowed = new Attribute(nameType, [value("readOnly"), value("viewer")]);
+        expect(checkIfAllValuesAreAllowed(
+            allowed,
+            new Attribute(nameType, [value("READONLY"), value("viewer")]),
+        )).toBe(false);
+        expect(checkIfAllValuesAreAllowed(
+            allowed,
+            new Attribute(nameType, [value("readOnly"), value("viewer")]),
+        )).toBe(true);
+    });
+
+    it("uses a supplied indexer for many-to-many comparisons", () => {
+        const allowed = new Attribute(nameType, [value("readOnly"), value("viewer")]);
+        const presented = new Attribute(nameType, [value("READONLY"), value("VIEWER")]);
+        const indexer = (_type: ObjectIdentifier, el: ASN1Element): string => (
+            el.utf8String.toLowerCase()
+        );
+        expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
+        expect(checkIfAllValuesAreAllowed(allowed, presented, undefined, indexer)).toBe(true);
     });
 });
 
@@ -830,6 +899,62 @@ describe("aaaIsImproperSubset", () => {
         if (!result.isSubset && result.reason === "forbiddenAttributeValues") {
             expect(result.attributeType.isEqualTo(commonName["&id"])).toBe(true);
         }
+    });
+
+    it("uses the matcher for a 1-to-1 value comparison and the indexer otherwise", () => {
+        const domain = { dNSName: "example.com" };
+        const matcher = vi.fn<Matcher>((assertion, stored) => (
+            !Array.isArray(assertion)
+            && stored instanceof AttributeTypeAndValue
+            && assertion.utf8String === "alias"
+            && stored.value.utf8String === "canonical"
+        ));
+        const oneToOneSuperset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(valueType, [value("canonical")]),
+            }], domain),
+        ];
+        const oneToOneSubset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(valueType, [value("alias")]),
+            }], domain),
+        ];
+        expect(aaaIsImproperSubset(oneToOneSuperset, oneToOneSubset).isSubset).toBe(false);
+        expect(aaaIsImproperSubset(oneToOneSuperset, oneToOneSubset, () => matcher).isSubset).toBe(true);
+        expect(matcher).toHaveBeenCalledOnce();
+
+        matcher.mockClear();
+        const manySuperset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(valueType, [value("canonical"), value("other")]),
+            }], domain),
+        ];
+        expect(aaaIsImproperSubset(manySuperset, oneToOneSubset, () => matcher).isSubset).toBe(false);
+        expect(matcher).not.toHaveBeenCalled();
+
+        const indexer = (_type: ObjectIdentifier, el: ASN1Element): string => el.utf8String.toLowerCase();
+        const caseSuperset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(valueType, [value("ReadOnly"), value("Viewer")]),
+            }], domain),
+        ];
+        const caseSubset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(valueType, [value("READONLY"), value("VIEWER")]),
+            }], domain),
+        ];
+        expect(aaaIsImproperSubset(caseSuperset, caseSubset).isSubset).toBe(false);
+        expect(aaaIsImproperSubset(caseSuperset, caseSubset, undefined, indexer).isSubset).toBe(true);
+        expect(checkAttributeAssignments(
+            caseSuperset[0].attributes,
+            [new Attribute(valueType, [value("READONLY"), value("VIEWER")])],
+        )).toBe(false);
+        expect(checkAttributeAssignments(
+            caseSuperset[0].attributes,
+            [new Attribute(valueType, [value("READONLY"), value("VIEWER")])],
+            undefined,
+            indexer,
+        )).toBe(true);
     });
 
 });
