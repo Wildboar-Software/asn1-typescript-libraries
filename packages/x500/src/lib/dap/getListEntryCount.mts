@@ -2,25 +2,45 @@ import type { ListResult } from "../modules/DirectoryAbstractService/ListResult.
 import getOptionallyProtectedValue from "../utils/getOptionallyProtectedValue.mjs";
 
 /**
+ * Maximum `ListResult`s on one path, including the outermost result.
+ * Matches `iterateListResults`.
+ */
+const MAX_RECURSION: number = 100;
+
+/**
  * @summary Count the number of results in a `ListResult`
  * @description
  *
  * This function counts the number of results in a `ListResult`, recursing into
  * uncorrelated result sets, if they are present.
  *
+ * Nesting is capped at 100 `ListResult`s on one path, counting the outermost
+ * result. Entries at that depth are still counted. A deeper contained result
+ * is not entered, which keeps a long chain from exhausting the call stack.
+ *
  * @param lr The `ListResult` whose entries are to be counted
+ * @param recursionTTL Remaining nesting depth permitted, including this result.
+ *  Defaults to 100.
  * @returns The number of entries in the `ListResult`
  *
  * @function
  */
-export function getListEntryCount (lr: ListResult): number {
+export function getListEntryCount (
+    lr: ListResult,
+    recursionTTL: number = MAX_RECURSION,
+): number {
+    if (recursionTTL <= 0) {
+        return 0;
+    }
     const data = getOptionallyProtectedValue(lr);
     if ("listInfo" in data) {
         return data.listInfo.subordinates.length;
     } else if ("uncorrelatedListInfo" in data) {
-        return data.uncorrelatedListInfo
-            .map(getListEntryCount)
-            .reduce((a, c) => (a + c), 0);
+        let total = 0;
+        for (const inner of data.uncorrelatedListInfo) {
+            total += getListEntryCount(inner, recursionTTL - 1);
+        }
+        return total;
     } else {
         return 0;
     }

@@ -2,25 +2,46 @@ import type { SearchResult } from "../modules/DirectoryAbstractService/SearchRes
 import getOptionallyProtectedValue from "../utils/getOptionallyProtectedValue.mjs";
 
 /**
+ * Maximum `SearchResult`s on one path, including the outermost result.
+ * Matches `iterateSearchResults`.
+ */
+const MAX_RECURSION: number = 100;
+
+/**
  * @summary Count the number of results in a `SearchResult`
  * @description
  *
  * This function counts the number of results in a `SearchResult`, recursing
  * into uncorrelated result sets, if they are present.
  *
+ * Nesting is capped at 100 `SearchResult`s on one path, counting the
+ * outermost result. Entries at that depth are still counted. A deeper
+ * contained result is not entered, which keeps a long chain from
+ * exhausting the call stack.
+ *
  * @param sr The `SearchResult` whose entries are to be counted
+ * @param recursionTTL Remaining nesting depth permitted, including this result.
+ *  Defaults to 100.
  * @returns The number of entries in the `SearchResult`
  *
  * @function
  */
-export function getSearchEntryCount (sr: SearchResult): number {
+export function getSearchEntryCount (
+    sr: SearchResult,
+    recursionTTL: number = MAX_RECURSION,
+): number {
+    if (recursionTTL <= 0) {
+        return 0;
+    }
     const data = getOptionallyProtectedValue(sr);
     if ("searchInfo" in data) {
         return data.searchInfo.entries.length;
     } else if ("uncorrelatedSearchInfo" in data) {
-        return data.uncorrelatedSearchInfo
-            .map(getSearchEntryCount)
-            .reduce((a, c) => (a + c), 0);
+        let total = 0;
+        for (const inner of data.uncorrelatedSearchInfo) {
+            total += getSearchEntryCount(inner, recursionTTL - 1);
+        }
+        return total;
     } else {
         return 0;
     }
