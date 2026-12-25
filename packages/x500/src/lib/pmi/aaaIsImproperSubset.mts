@@ -14,13 +14,22 @@ import {
     temporalContext,
     ldapAttributeOptionContext,
     localeContext,
-    _encode_Period,
     languageContext,
 } from "../modules/SelectedAttributeTypes/index.mjs";
 import { subHours } from "date-fns";
-import { normalizePeriod } from "../utils/normalizePeriod.mjs";
-import { DER } from "@wildboar/asn1/functional";
+import {
+    canonicalExtensionsKey,
+    canonicalPeriodKey,
+} from "../utils/periodEquals.mjs";
 import { attributeTypeAndValueToKey } from "@wildboar/dn";
+
+/**
+ * Absent `timeZone` means the DSA local zone (ITU-T X.520 §10.2).
+ * `timeZone: 0` is GMT/UTC, so the two must not share a key.
+ */
+function temporalTimeZoneKey (timeZone: number | bigint | undefined): string {
+    return (timeZone === undefined) ? "local" : String(Number(timeZone));
+}
 
 function getDistinguishedValueKey(type: OBJECT_IDENTIFIER, value: ASN1Element): string {
     return attributeTypeAndValueToKey(new AttributeTypeAndValue(type, value));
@@ -43,7 +52,8 @@ function getDistinguishedValueKey(type: OBJECT_IDENTIFIER, value: ASN1Element): 
  * 
  * - `temporalContext`: Time values need to be normalized before comparison,
  *   because the same time may be represented with different time zones, and
- *   time periods can be represented in a lot of ways.
+ *   time periods can be represented in a lot of ways. An absent `timeZone`
+ *   is the DSA local zone and is distinct from `timeZone: 0` (UTC).
  * - `ldapAttributeOptionContext`: LDAP attribute option values can appear in
  *   any order and with any casing, so we have to sort and case-normalize them
  *   before comparison.
@@ -74,24 +84,37 @@ function* getContextValueKeys(
             const ts = temporalContext.decoderFor["&Type"]!(v);
             let s = ts.notThisTime ? "1" : "0";
             if ("absolute" in ts.time) {
+                // Known offsets convert to UTC so equivalent instants match.
+                // The offset itself is omitted from the key. An absent
+                // timeZone stays in DSA local civil time and is marked local.
+                const offset = (ts.timeZone === undefined)
+                    ? undefined
+                    : Number(ts.timeZone);
                 const start = ts.time.absolute.startTime
-                    ? subHours(ts.time.absolute.startTime, Number(ts.timeZone ?? 0))
+                    ? ((offset === undefined)
+                        ? ts.time.absolute.startTime
+                        : subHours(ts.time.absolute.startTime, offset))
                     : undefined;
                 const end = ts.time.absolute.endTime
-                    ? subHours(ts.time.absolute.endTime, Number(ts.timeZone ?? 0))
+                    ? ((offset === undefined)
+                        ? ts.time.absolute.endTime
+                        : subHours(ts.time.absolute.endTime, offset))
                     : undefined;
                 const startstr = start?.toISOString() ?? "";
                 const endstr = end?.toISOString() ?? "";
-                s += `@${startstr} until ${endstr}`;
+                const frame = (offset === undefined) ? "local" : "utc";
+                s += `${frame}@${startstr} until ${endstr}`;
+                s += `#${canonicalExtensionsKey(ts.time.absolute._unrecognizedExtensionsList)}`;
             } else if ("periodic" in ts.time) {
-                s += `${Number(ts.timeZone ?? 0)}:`;
-                const normalizedPeriodHexes = ts.time.periodic
-                    .map((p) => _encode_Period(normalizePeriod(p), DER).toBytes())
-                    .map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString("hex"))
+                s += `${temporalTimeZoneKey(ts.timeZone)}:`;
+                const normalizedPeriodHexes = Array.from(new Set(
+                    ts.time.periodic.map(canonicalPeriodKey),
+                ))
                     .sort()
                     .join("%");
                 s += `@${normalizedPeriodHexes}`;
             }
+            s += `#${canonicalExtensionsKey(ts._unrecognizedExtensionsList)}`;
             yield s;
         }
         return;
