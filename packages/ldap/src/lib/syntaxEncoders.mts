@@ -767,7 +767,7 @@ const telexNumber: LDAPSyntaxEncoder = (_desc, value, _options = {}): Uint8Array
             components[i],
             ASN1TagClass.universal,
             ASN1UniversalType.printableString,
-            ASN1Construction.primitive,
+            undefined,
             TELEX_NUMBER_FIELDS[i],
         );
         fields.push(components[i].printableString);

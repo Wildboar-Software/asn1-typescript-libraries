@@ -181,13 +181,24 @@ function unwrapImplicit(
     el: ASN1Element,
     tag: number,
     tagNumber: number,
-    construction: ASN1Construction,
+    construction: ASN1Construction | undefined,
     name: string,
 ): BERElement {
     requireElement(el, ASN1TagClass.context, tag, construction, name);
-    const inner = new BERElement(ASN1TagClass.universal, construction, tagNumber);
+    const inner = new BERElement(ASN1TagClass.universal, el.construction, tagNumber);
     inner.value = Buffer.from(el.value);
     return inner;
+}
+
+/** Concatenate primitive or constructed BER restricted-character-string contents. */
+function gserRestrictedStringText(el: ASN1Element, name: string): string {
+    if (el.construction === ASN1Construction.primitive) {
+        return Buffer.from(el.value).toString("ascii");
+    }
+    if (!BERElement.isElement(el)) {
+        throw new Error(`Invalid constructed ${name}.`);
+    }
+    return Buffer.from(el.deconstruct(name)).toString("ascii");
 }
 
 function unwrapExplicit(el: ASN1Element, tag: number, name: string): ASN1Element {
@@ -246,15 +257,15 @@ function decodeGserTime(ctx: GserAssertionDecoders, c: GserCursor): ASN1Element 
     throw new Error("Invalid GSER Time.");
 }
 
-function encodeGserTime(ctx: GserAssertionEncoders, el: ASN1Element): string {
+function encodeGserTime(_ctx: GserAssertionEncoders, el: ASN1Element): string {
     if (el.tagClass !== ASN1TagClass.universal) {
         throw new Error("Invalid Time.");
     }
     if (el.tagNumber === ASN1UniversalType.utcTime) {
-        return `utcTime:${quoteGserString(encodeWith(ctx, ctx.utcTime, el))}`;
+        return `utcTime:${quoteGserString(gserRestrictedStringText(el, "UTCTime"))}`;
     }
     if (el.tagNumber === ASN1UniversalType.generalizedTime) {
-        return `generalizedTime:${quoteGserString(encodeWith(ctx, ctx.generalizedTime, el))}`;
+        return `generalizedTime:${quoteGserString(gserRestrictedStringText(el, "GeneralizedTime"))}`;
     }
     throw new Error("Invalid Time.");
 }
@@ -347,7 +358,7 @@ function encodeGserDirectoryString(ctx: GserAssertionEncoders, el: ASN1Element):
         throw new Error("Invalid DirectoryString.");
     }
     const text = el.tagNumber === ASN1UniversalType.teletexString
-        ? Buffer.from(el.value).toString("latin1")
+        ? Buffer.from(el.teletexString).toString("latin1")
         : el.tagNumber === ASN1UniversalType.utf8String
             ? encodeWith(ctx, ctx.directoryString, el)
             : el.tagNumber === ASN1UniversalType.bmpString
@@ -582,7 +593,7 @@ function encodeGserGeneralName(ctx: GserAssertionEncoders, el: ASN1Element): str
             return `${id}:${quoteGserString(encodeWith(
                 ctx,
                 ctx.ia5String,
-                unwrapImplicit(el, el.tagNumber, ASN1UniversalType.ia5String, ASN1Construction.primitive, id),
+                unwrapImplicit(el, el.tagNumber, ASN1UniversalType.ia5String, undefined, id),
             ))}`;
         case 3:
             throw new Error("GSER x400Address is not supported.");
@@ -1061,9 +1072,9 @@ export function encodeCertificateAssertion(
                 fields.push(`certificateValid ${encodeGserTime(ctx, unwrapExplicit(component, 4, "certificateValid"))}`);
                 break;
             case 5:
-                fields.push(`privateKeyValid ${quoteGserString(encodeWith(ctx, ctx.generalizedTime, unwrapImplicit(
-                    component, 5, ASN1UniversalType.generalizedTime, ASN1Construction.primitive, "privateKeyValid",
-                )))}`);
+                fields.push(`privateKeyValid ${quoteGserString(gserRestrictedStringText(unwrapImplicit(
+                    component, 5, ASN1UniversalType.generalizedTime, undefined, "privateKeyValid",
+                ), "GeneralizedTime"))}`);
                 break;
             case 6:
                 fields.push(`subjectPublicKeyAlgID ${encodeWith(ctx, ctx.oid, unwrapImplicit(
