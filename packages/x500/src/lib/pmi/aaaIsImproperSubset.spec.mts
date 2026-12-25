@@ -1023,6 +1023,32 @@ describe("aaaIsImproperSubset", () => {
         )).toBe(true);
     });
 
+    it("treats absolute temporalContext times as equal after UTC adjustment", () => {
+        const domain = { dNSName: "example.com" };
+        const utc = temporalAssignments(domain, new TimeSpecification(
+            {
+                absolute: new TimeSpecification_time_absolute(
+                    new Date("2026-12-25T10:00:00.000Z"),
+                    new Date("2026-12-25T17:00:00.000Z"),
+                ),
+            },
+            false,
+            0,
+        ));
+        const plusFive = temporalAssignments(domain, new TimeSpecification(
+            {
+                absolute: new TimeSpecification_time_absolute(
+                    new Date("2026-12-25T15:00:00.000Z"),
+                    new Date("2026-12-25T22:00:00.000Z"),
+                ),
+            },
+            false,
+            5,
+        ));
+        expect(aaaIsImproperSubset(utc, plusFive).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(plusFive, utc).isSubset).toBe(true);
+    });
+
     it("does not treat an absent temporalContext timeZone as UTC", () => {
         const domain = { dNSName: "example.com" };
         const hours = new Period([

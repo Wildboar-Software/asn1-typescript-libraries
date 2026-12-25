@@ -83,10 +83,10 @@ function* getContextValueKeys(
         for (const v of values) {
             const ts = temporalContext.decoderFor["&Type"]!(v);
             let s = ts.notThisTime ? "1" : "0";
-            const zone = temporalTimeZoneKey(ts.timeZone);
             if ("absolute" in ts.time) {
                 // Known offsets convert to UTC so equivalent instants match.
-                // An absent timeZone stays in DSA local civil time.
+                // The offset itself is omitted from the key. An absent
+                // timeZone stays in DSA local civil time and is marked local.
                 const offset = (ts.timeZone === undefined)
                     ? undefined
                     : Number(ts.timeZone);
@@ -102,10 +102,11 @@ function* getContextValueKeys(
                     : undefined;
                 const startstr = start?.toISOString() ?? "";
                 const endstr = end?.toISOString() ?? "";
-                s += `${zone}@${startstr} until ${endstr}`;
+                const frame = (offset === undefined) ? "local" : "utc";
+                s += `${frame}@${startstr} until ${endstr}`;
                 s += `#${canonicalExtensionsKey(ts.time.absolute._unrecognizedExtensionsList)}`;
             } else if ("periodic" in ts.time) {
-                s += `${zone}:`;
+                s += `${temporalTimeZoneKey(ts.timeZone)}:`;
                 const normalizedPeriodHexes = Array.from(new Set(
                     ts.time.periodic.map(canonicalPeriodKey),
                 ))
