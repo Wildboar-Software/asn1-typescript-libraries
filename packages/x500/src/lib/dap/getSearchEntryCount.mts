@@ -15,10 +15,10 @@ const MAX_RECURSION: number = 100;
  * This function counts the number of results in a `SearchResult`, recursing
  * into uncorrelated result sets, if they are present.
  *
- * Nesting is capped at 100 `SearchResult`s on one path, counting the
- * outermost result. Entries at that depth are still counted. A deeper
- * contained result is not entered, which keeps a long chain from
- * exhausting the call stack.
+ * Nesting is capped by `recursionTTL` `SearchResult`s on one path, counting
+ * the outermost result (default 100, matching `iterateSearchResults`).
+ * Entries at that depth are still counted. A deeper contained result is not
+ * entered, which keeps a long chain from exhausting the call stack.
  *
  * If `out` is supplied and the budget is exhausted, `out.recursionLimited` is
  * set to `true` so the caller can treat the returned count as a minimum.

@@ -161,11 +161,13 @@ Directory Access Protocol (DAP):
   `EntryInformation` objects as provided by paged results requests, which is
   described in ITU Recommendation X.511.
 - `getListEntryCount.mts` - Count subordinate entries in a `ListResult`,
-  recursing into `uncorrelatedListInfo` up to 100 results deep. An optional
-  out-parameter reports when that cap truncated the count.
+  recursing into `uncorrelatedListInfo` up to `recursionTTL` results deep
+  (default 100). An optional out-parameter reports when that cap truncated
+  the count.
 - `getSearchEntryCount.mts` - Count entries in a `SearchResult`,
-  recursing into `uncorrelatedSearchInfo` up to 100 results deep. An optional
-  out-parameter reports when that cap truncated the count.
+  recursing into `uncorrelatedSearchInfo` up to `recursionTTL` results deep
+  (default 100). An optional out-parameter reports when that cap truncated
+  the count.
 
 ## Distributed Operations
 

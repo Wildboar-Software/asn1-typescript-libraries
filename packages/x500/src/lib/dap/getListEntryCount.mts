@@ -26,9 +26,10 @@ export type RecursionLimitOut = {
  * This function counts the number of results in a `ListResult`, recursing into
  * uncorrelated result sets, if they are present.
  *
- * Nesting is capped at 100 `ListResult`s on one path, counting the outermost
- * result. Entries at that depth are still counted. A deeper contained result
- * is not entered, which keeps a long chain from exhausting the call stack.
+ * Nesting is capped by `recursionTTL` `ListResult`s on one path, counting the
+ * outermost result (default 100, matching `iterateListResults`). Entries at
+ * that depth are still counted. A deeper contained result is not entered,
+ * which keeps a long chain from exhausting the call stack.
  *
  * If `out` is supplied and the budget is exhausted, `out.recursionLimited` is
  * set to `true` so the caller can treat the returned count as a minimum.
