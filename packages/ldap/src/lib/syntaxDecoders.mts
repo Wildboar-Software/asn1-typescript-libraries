@@ -1,3 +1,9 @@
+/**
+ * Almost all IETF RFC 4517 syntaxes are supported here.
+ * 
+ * Teletex Terminal Identifier is an exception: it was deprecated from the X.500
+ * specifications a long time ago. It's also very complicated to support.
+ */
 import type LDAPSyntaxDecoder from "./types/LDAPSyntaxDecoder.mjs";
 import {
     ASN1Element,
