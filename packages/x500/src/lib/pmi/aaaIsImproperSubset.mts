@@ -20,39 +20,10 @@ import {
 import { subHours } from "date-fns";
 import { normalizePeriod } from "../utils/normalizePeriod.mjs";
 import { DER } from "@wildboar/asn1/functional";
+import { attributeTypeAndValueToKey } from "@wildboar/dn";
 
-/**
- * Produce the same string for two encodings of the same attribute value.
- * Callers that know the attribute type's equality matching rule should
- * supply an indexer that agrees with that rule.
- */
-export type AttributeValueIndexer = (
-    type_: OBJECT_IDENTIFIER,
-    value: ASN1Element,
-) => string;
-
-/**
- * Exact-encoding fallback used when no indexer is supplied.
- *
- * Authorization checks must not use the distinguished-name heuristic
- * (`attributeTypeAndValueToKey`), which case-folds strings and applies
- * other type-guessing normalizations that can treat unequal values as
- * equal.
- */
-function defaultAttributeValueIndexer(
-    _type: OBJECT_IDENTIFIER,
-    value: ASN1Element,
-): string {
-    const buf = value.toBytes();
-    return Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength).toString("hex");
-}
-
-function getDistinguishedValueKey(
-    type: OBJECT_IDENTIFIER,
-    value: ASN1Element,
-    attributeValueIndexer: AttributeValueIndexer = defaultAttributeValueIndexer,
-): string {
-    return attributeValueIndexer(type, value);
+function getDistinguishedValueKey(type: OBJECT_IDENTIFIER, value: ASN1Element): string {
+    return attributeTypeAndValueToKey(new AttributeTypeAndValue(type, value));
 }
 
 /**
@@ -146,6 +117,14 @@ function* getContextValueKeys(
                 // The specification does NOT say that the strings are to be
                 // compared case-insensitively, so we do not do that here.
                 const s = "2:" + ds;
+                yield s;
+            } else {
+                const b = locale.toBytes();
+                const hex = (b instanceof Buffer)
+                    ? b.toString("hex")
+                    : Buffer.from(b.buffer, b.byteOffset, b.byteLength).toString("hex")
+                    ;
+                const s = "3:" + hex;
                 yield s;
             }
         }
@@ -342,18 +321,14 @@ function useMatcherToCompareValues(
  * Values without contexts override values with contexts.
  * 
  * @param allowed The attribute whose values are allowed.
- * @param attributeValueIndexer Function that keys attribute values for lookup.
  * @returns A map of attribute value keys to context lists.
  * 
  * @function
  */
-function indexAllAllowedValues(
-    allowed: Attribute,
-    attributeValueIndexer: AttributeValueIndexer,
-): Map<string, Context[][]> {
+function indexAllAllowedValues(allowed: Attribute): Map<string, Context[][]> {
     const allowedAndContextLists: Map<string, Context[][]> = new Map();
     for (const value of allowed.valuesWithContext ?? []) {
-        const key = getDistinguishedValueKey(allowed.type_, value.value, attributeValueIndexer);
+        const key = getDistinguishedValueKey(allowed.type_, value.value);
         if (typeof key !== "string") {
             continue; // Malformed value: ignore it.
         }
@@ -369,7 +344,7 @@ function indexAllAllowedValues(
         }
     }
     for (const value of allowed.values) {
-        const key = getDistinguishedValueKey(allowed.type_, value, attributeValueIndexer);
+        const key = getDistinguishedValueKey(allowed.type_, value);
         if (typeof key !== "string") {
             continue; // Malformed value: ignore it.
         }
@@ -395,7 +370,6 @@ function indexAllAllowedValues(
  * 
  * @param allowed The attribute whose values are allowed.
  * @param attr The attribute whose values are being checked.
- * @param attributeValueIndexer Function that keys attribute values for lookup.
  * @returns `true` if all values of the attribute are allowed, `false` if not.
  * 
  * @function
@@ -403,14 +377,10 @@ function indexAllAllowedValues(
 function useIndexingToCompareValues(
     allowed: Attribute,
     attr: Attribute,
-    attributeValueIndexer: AttributeValueIndexer,
 ): boolean {
-    const allowedAndContextLists: Map<string, Context[][]> = indexAllAllowedValues(
-        allowed,
-        attributeValueIndexer,
-    );
+    const allowedAndContextLists: Map<string, Context[][]> = indexAllAllowedValues(allowed);
     for (const value of attr.values) {
-        const key = getDistinguishedValueKey(attr.type_, value, attributeValueIndexer);
+        const key = getDistinguishedValueKey(attr.type_, value);
         if (typeof key !== "string") {
             return false; // Malformed value.
         }
@@ -421,7 +391,7 @@ function useIndexingToCompareValues(
         }
     }
     for (const vwc of attr.valuesWithContext ?? []) {
-        const key = getDistinguishedValueKey(attr.type_, vwc.value, attributeValueIndexer);
+        const key = getDistinguishedValueKey(attr.type_, vwc.value);
         if (typeof key !== "string") {
             return false; // Malformed value.
         }
@@ -451,24 +421,14 @@ function useIndexingToCompareValues(
  * supposed superset of allowed attribute assignments.
  * 
  * This function does not ensure that all allowed values are present.
- * When an equality matcher is available and the comparison is small, the
- * matcher is used directly. A comparison is small when either side has a
- * single value, or when the product of the two value counts is less than
- * 20. Larger many-to-many comparisons use the indexer so the check stays
- * closer to linear time.
- *
- * If `attributeValueIndexer` is omitted, values are keyed by their exact
- * encoding. The distinguished-name heuristic is not used: it case-folds
- * strings and can treat unequal values as equal.
+ * When the number of value pairs is small and an equality matcher is
+ * available, its result is used directly. Otherwise, values are compared
+ * using their indexed keys.
  * 
  * @param allowed The attribute whose values are allowed.
  * @param attr The attribute whose values are being checked.
  * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used when the comparison is small enough that a
- *  pairwise walk will not be expensive.
- * @param attributeValueIndexer An optional function that generates the same
- *  string for two values of the same type that match according to that
- *  type's equality matching rule.
+ *  the attribute type.
  * @returns `true` if all values of the attribute are allowed, `false` if not.
  * 
  * @function
@@ -477,7 +437,6 @@ export function checkIfAllValuesAreAllowed(
     allowed: Attribute,
     attr: Attribute,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
-    attributeValueIndexer: AttributeValueIndexer = defaultAttributeValueIndexer,
 ): boolean {
     const allowedValuesCount: number = (
         allowed.values.length
@@ -491,7 +450,8 @@ export function checkIfAllValuesAreAllowed(
         + (attr.valuesWithContext?.length ?? 0)
     );
     // If `true`, comparing all values to all other values will run in O(n)
-    // time or there will not be so many pairs that O(n^2) is a problem.
+    // time or that there will not be too many where an O(n^2) time complexity
+    // will not be a problem.
     const compareDirectly: boolean = (
         (attrValuesCount === 1)
         || (allowedValuesCount === 1)
@@ -500,6 +460,8 @@ export function checkIfAllValuesAreAllowed(
     if (compareDirectly && getEqualityMatcher) {
         const equalityMatcher = getEqualityMatcher(attr.type_);
         if (equalityMatcher) {
+            // Since this will not suffer from O(n^2) complexity, we just use
+            // nested loops in this case for better accuracy.
             return useMatcherToCompareValues(
                 allowed,
                 attr,
@@ -508,7 +470,9 @@ export function checkIfAllValuesAreAllowed(
             );
         }
     }
-    return useIndexingToCompareValues(allowed, attr, attributeValueIndexer);
+    // ...otherwise, to avoid O(n^2) complexity, we convert the attribute
+    // values to strings and pre-index them.
+    return useIndexingToCompareValues(allowed, attr);
 }
 
 /**
@@ -585,12 +549,6 @@ function indexAAAItems(
  * 
  * @param allowed The attribute types and values allowed
  * @param attributes The presented attribute values
- * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used when the comparison is small enough that a
- *  pairwise walk will not be expensive.
- * @param attributeValueIndexer An optional function that generates the same
- *  string for two values of the same type that match according to that
- *  type's equality matching rule.
  * @returns `true` if all the presented attribute values are allowed, `false` if not.
  * 
  * @function
@@ -598,8 +556,6 @@ function indexAAAItems(
 export function checkAttributeAssignments(
     allowed: AAAAttrItem[],
     attributes: Attribute[],
-    getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
-    attributeValueIndexer: AttributeValueIndexer = defaultAttributeValueIndexer,
 ): boolean {
     const [allowedTypes, allowedValues] = indexAAAItems(allowed);
     for (const attr of attributes) {
@@ -612,12 +568,7 @@ export function checkAttributeAssignments(
         if (!allowedAttr) {
             return false; // No attribute values were explicitly allowed by the superset.
         }
-        if (!checkIfAllValuesAreAllowed(
-            allowedAttr,
-            attr,
-            getEqualityMatcher,
-            attributeValueIndexer,
-        )) {
+        if (!checkIfAllValuesAreAllowed(allowedAttr, attr)) {
             return false;
         }
     }
@@ -687,18 +638,12 @@ function canIndexHolderDomain(gn: GeneralName): boolean {
  * @param supersetTrie The trie of holder domains and the attribute assignments
  *  allowed to each of them.
  * @param aaaItem A single holder domain attribute assignment allowance to check.
- * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used when the comparison is small enough that a
- *  pairwise walk will not be expensive.
- * @param attributeValueIndexer Function that keys attribute values for lookup.
  * @returns `{ isSubset: true }` if the allowance is an improper subset of
  *  the supposed superset; otherwise a failure result identifying why not.
  */
 function checkIfHolderDomainIsImproperSubset(
     supersetTrie: GeneralNameTrie<AAAAttrItem[]>,
     aaaItem: AllowedAttributeAssignments_Item,
-    getEqualityMatcher: ((attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined) | undefined,
-    attributeValueIndexer: AttributeValueIndexer,
 ): AAASubsetResult {
     /** The attributes allowed by the supposed superset. */
     const nodes = Array.from(supersetTrie.descendOptionalValues(aaaItem.holderDomain));
@@ -757,12 +702,7 @@ function checkIfHolderDomainIsImproperSubset(
                     attributeType: attr.type_,
                 };
             }
-            if (!checkIfAllValuesAreAllowed(
-                allowedAttr,
-                attr,
-                getEqualityMatcher,
-                attributeValueIndexer,
-            )) {
+            if (!checkIfAllValuesAreAllowed(allowedAttr, attr)) {
                 return {
                     isSubset: false,
                     reason: "forbiddenAttributeValues",
@@ -797,12 +737,6 @@ function checkIfHolderDomainIsImproperSubset(
  * 
  * @param superset The supposed superset of the purported subset.
  * @param subset The purported subset of the supposed superset.
- * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used when a holder domain's value comparison is
- *  small enough that a pairwise walk will not be expensive.
- * @param attributeValueIndexer An optional function that generates the same
- *  string for two values of the same type that match according to that
- *  type's equality matching rule.
  * @returns `{ isSubset: true }` if the purported subset is an improper
  *  subset of the supposed superset; otherwise `{ isSubset: false }` with
  *  `reason` and the first offending `holderDomain`.
@@ -813,8 +747,6 @@ export
 function aaaIsImproperSubset (
     superset: AllowedAttributeAssignments,
     subset: AllowedAttributeAssignments,
-    getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
-    attributeValueIndexer: AttributeValueIndexer = defaultAttributeValueIndexer,
 ): AAASubsetResult {
     const supersetTrie = new GeneralNameTrie<AAAAttrItem[]>();
     for (const s of superset) {
@@ -836,8 +768,6 @@ function aaaIsImproperSubset (
         const result = checkIfHolderDomainIsImproperSubset(
             supersetTrie,
             s,
-            getEqualityMatcher,
-            attributeValueIndexer,
         );
         if (!result.isSubset) {
             return result;
