@@ -110,13 +110,9 @@ export function encodePwdAlphabet(value: ASN1Element): Uint8Array {
         "PwdAlphabet",
     );
     return Buffer.from(formatGserSequence(value.sequence.map((el) => {
-        requireElement(
-            el,
-            ASN1TagClass.universal,
-            ASN1UniversalType.utf8String,
-            ASN1Construction.primitive,
-            "PwdAlphabet",
-        );
+        if (el.tagClass !== ASN1TagClass.universal || el.tagNumber !== ASN1UniversalType.utf8String) {
+            throw new Error("Invalid LDAP PwdAlphabet.");
+        }
         return quoteGserString(el.utf8String);
     })), "utf-8");
 }
@@ -180,7 +176,7 @@ export function encodeUserPwd(ctx: GserAlgorithmEncoders, value: ASN1Element): U
     if (value.tagClass !== ASN1TagClass.universal) {
         throw new Error("Invalid LDAP UserPwd.");
     }
-    if (value.tagNumber === ASN1UniversalType.utf8String && value.construction === ASN1Construction.primitive) {
+    if (value.tagNumber === ASN1UniversalType.utf8String) {
         return Buffer.from(`clear:${quoteGserString(value.utf8String)}`, "utf-8");
     }
     if (value.tagNumber === ASN1UniversalType.sequence) {

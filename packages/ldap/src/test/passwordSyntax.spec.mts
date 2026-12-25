@@ -72,6 +72,17 @@ describe("X.520 pwdAlphabetDescription syntax", () => {
         expect(Buffer.from(encodeAlpha(decoded)).toString("utf-8")).toBe('{ "A""B" }');
     });
 
+    it("encodes a constructed UTF8String alphabet class", () => {
+        const first = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+        const second = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+        first.octetString = Buffer.from("ab");
+        second.octetString = Buffer.from("cd");
+        const constructed = new BERElement();
+        constructed.sequence = [ first, second ];
+        constructed.tagNumber = ASN1UniversalType.utf8String;
+        expect(Buffer.from(encodeAlpha(BERElement.fromSequence([ constructed ]))).toString("utf-8")).toBe('{ "abcd" }');
+    });
+
     it("rejects trailing bytes", () => {
         expect(() => decodeAlpha('{ "a" } trailing')).toThrow();
     });
@@ -87,6 +98,17 @@ describe("X.520 userPwdDescription syntax", () => {
         expect(decoded.tagNumber).toBe(ASN1UniversalType.utf8String);
         expect(decoded.utf8String).toBe("s3cret");
         expect(Buffer.from(encodePwd(decoded)).toString("utf-8")).toBe(text);
+    });
+
+    it("encodes a constructed UTF8String clear password", () => {
+        const first = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+        const second = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+        first.octetString = Buffer.from("s3");
+        second.octetString = Buffer.from("cret");
+        const constructed = new BERElement();
+        constructed.sequence = [ first, second ];
+        constructed.tagNumber = ASN1UniversalType.utf8String;
+        expect(Buffer.from(encodePwd(constructed)).toString("utf-8")).toBe('clear:"s3cret"');
     });
 
     it("round-trips an encrypted password", () => {
