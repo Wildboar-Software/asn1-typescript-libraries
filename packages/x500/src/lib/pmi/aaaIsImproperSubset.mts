@@ -451,10 +451,11 @@ function useIndexingToCompareValues(
  * supposed superset of allowed attribute assignments.
  * 
  * This function does not ensure that all allowed values are present.
- * The equality matcher is used only when there is a single allowed value
- * and a single presented value. Every other comparison is many-to-many
- * (or one-to-many) and uses the indexer so that an attacker cannot change
- * the matching rule by padding the presented values.
+ * When an equality matcher is available and the comparison is small, the
+ * matcher is used directly. A comparison is small when either side has a
+ * single value, or when the product of the two value counts is less than
+ * 20. Larger many-to-many comparisons use the indexer so the check stays
+ * closer to linear time.
  *
  * If `attributeValueIndexer` is omitted, values are keyed by their exact
  * encoding. The distinguished-name heuristic is not used: it case-folds
@@ -463,7 +464,8 @@ function useIndexingToCompareValues(
  * @param allowed The attribute whose values are allowed.
  * @param attr The attribute whose values are being checked.
  * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used only for a 1-to-1 comparison.
+ *  the attribute type. Used when the comparison is small enough that a
+ *  pairwise walk will not be expensive.
  * @param attributeValueIndexer An optional function that generates the same
  *  string for two values of the same type that match according to that
  *  type's equality matching rule.
@@ -488,13 +490,14 @@ export function checkIfAllValuesAreAllowed(
         attr.values.length
         + (attr.valuesWithContext?.length ?? 0)
     );
-    // The matcher is a pairwise comparator. Use it only when there is
-    // exactly one comparison to perform. Any larger set is indexed.
-    const isOneToOne: boolean = (
-        (allowedValuesCount === 1)
-        && (attrValuesCount === 1)
+    // If `true`, comparing all values to all other values will run in O(n)
+    // time or there will not be so many pairs that O(n^2) is a problem.
+    const compareDirectly: boolean = (
+        (attrValuesCount === 1)
+        || (allowedValuesCount === 1)
+        || ((attrValuesCount * allowedValuesCount) < 20)
     );
-    if (isOneToOne && getEqualityMatcher) {
+    if (compareDirectly && getEqualityMatcher) {
         const equalityMatcher = getEqualityMatcher(attr.type_);
         if (equalityMatcher) {
             return useMatcherToCompareValues(
@@ -583,7 +586,8 @@ function indexAAAItems(
  * @param allowed The attribute types and values allowed
  * @param attributes The presented attribute values
  * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used only for a 1-to-1 comparison.
+ *  the attribute type. Used when the comparison is small enough that a
+ *  pairwise walk will not be expensive.
  * @param attributeValueIndexer An optional function that generates the same
  *  string for two values of the same type that match according to that
  *  type's equality matching rule.
@@ -684,7 +688,8 @@ function canIndexHolderDomain(gn: GeneralName): boolean {
  *  allowed to each of them.
  * @param aaaItem A single holder domain attribute assignment allowance to check.
  * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used only for a 1-to-1 comparison.
+ *  the attribute type. Used when the comparison is small enough that a
+ *  pairwise walk will not be expensive.
  * @param attributeValueIndexer Function that keys attribute values for lookup.
  * @returns `{ isSubset: true }` if the allowance is an improper subset of
  *  the supposed superset; otherwise a failure result identifying why not.
@@ -793,8 +798,8 @@ function checkIfHolderDomainIsImproperSubset(
  * @param superset The supposed superset of the purported subset.
  * @param subset The purported subset of the supposed superset.
  * @param getEqualityMatcher An optional function to get the equality matcher for
- *  the attribute type. Used only when a holder domain compares one allowed
- *  value with one presented value.
+ *  the attribute type. Used when a holder domain's value comparison is
+ *  small enough that a pairwise walk will not be expensive.
  * @param attributeValueIndexer An optional function that generates the same
  *  string for two values of the same type that match according to that
  *  type's equality matching rule.

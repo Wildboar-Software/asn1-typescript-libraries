@@ -90,7 +90,7 @@ describe("checkIfAllValuesAreAllowed", () => {
         expect(getMatcher).toHaveBeenCalledTimes(2);
     });
 
-    it("uses the matcher only for a 1-to-1 comparison", () => {
+    it("uses the matcher for a small comparison and the indexer for a large one", () => {
         const matcher = vi.fn<Matcher>(() => true);
         const getMatcher = vi.fn(() => matcher);
 
@@ -99,23 +99,32 @@ describe("checkIfAllValuesAreAllowed", () => {
             new Attribute(nameType, [value("alias")]),
             getMatcher,
         )).toBe(true);
-        expect(matcher).toHaveBeenCalledOnce();
-
-        matcher.mockClear();
         expect(checkIfAllValuesAreAllowed(
             new Attribute(nameType, [value("canonical"), value("other")]),
             new Attribute(nameType, [value("alias")]),
             getMatcher,
-        )).toBe(false);
+        )).toBe(true);
         expect(checkIfAllValuesAreAllowed(
-            new Attribute(nameType, [value("canonical")]),
-            new Attribute(nameType, [value("alias"), value("canonical")]),
+            new Attribute(nameType, [value("one"), value("two")]),
+            new Attribute(nameType, [value("uno"), value("dos")]),
             getMatcher,
-        )).toBe(false);
+        )).toBe(true);
+        expect(matcher).toHaveBeenCalled();
+
+        matcher.mockClear();
+        const allowed = new Attribute(
+            nameType,
+            Array.from({ length: 5 }, (_, i) => value(`allowed-${i}`)),
+        );
+        const presented = new Attribute(
+            nameType,
+            Array.from({ length: 5 }, (_, i) => value(`presented-${i}`)),
+        );
+        expect(checkIfAllValuesAreAllowed(allowed, presented, getMatcher)).toBe(false);
         expect(matcher).not.toHaveBeenCalled();
     });
 
-    it("does not let padded presented values switch onto a looser matcher path", () => {
+    it("does not let padded presented values switch onto a looser indexer path", () => {
         const allowed = new Attribute(nameType, [value("readOnly"), value("viewer")]);
         const matcher = vi.fn<Matcher>((assertion, stored) => (
             !Array.isArray(assertion)
@@ -131,7 +140,10 @@ describe("checkIfAllValuesAreAllowed", () => {
             allowed,
             new Attribute(nameType, [value("READONLY")]),
             () => matcher,
-        )).toBe(false);
+        )).toBe(true);
+        expect(matcher).toHaveBeenCalled();
+
+        matcher.mockClear();
         expect(checkIfAllValuesAreAllowed(allowed, padded, () => matcher)).toBe(false);
         expect(matcher).not.toHaveBeenCalled();
     });
@@ -901,7 +913,7 @@ describe("aaaIsImproperSubset", () => {
         }
     });
 
-    it("uses the matcher for a 1-to-1 value comparison and the indexer otherwise", () => {
+    it("uses the matcher for a small value comparison and the indexer for a large one", () => {
         const domain = { dNSName: "example.com" };
         const matcher = vi.fn<Matcher>((assertion, stored) => (
             !Array.isArray(assertion)
@@ -929,7 +941,27 @@ describe("aaaIsImproperSubset", () => {
                 attributeTypeandValues: new Attribute(valueType, [value("canonical"), value("other")]),
             }], domain),
         ];
-        expect(aaaIsImproperSubset(manySuperset, oneToOneSubset, () => matcher).isSubset).toBe(false);
+        expect(aaaIsImproperSubset(manySuperset, oneToOneSubset, () => matcher).isSubset).toBe(true);
+        expect(matcher).toHaveBeenCalled();
+
+        matcher.mockClear();
+        const largeSuperset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(
+                    valueType,
+                    Array.from({ length: 5 }, (_, i) => value(`canonical-${i}`)),
+                ),
+            }], domain),
+        ];
+        const largeSubset: AllowedAttributeAssignments = [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(
+                    valueType,
+                    Array.from({ length: 5 }, () => value("alias")),
+                ),
+            }], domain),
+        ];
+        expect(aaaIsImproperSubset(largeSuperset, largeSubset, () => matcher).isSubset).toBe(false);
         expect(matcher).not.toHaveBeenCalled();
 
         const indexer = (_type: ObjectIdentifier, el: ASN1Element): string => el.utf8String.toLowerCase();
