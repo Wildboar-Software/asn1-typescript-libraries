@@ -38,8 +38,10 @@ export function getSearchEntryCount (
         return data.searchInfo.entries.length;
     } else if ("uncorrelatedSearchInfo" in data) {
         let total = 0;
-        for (const inner of data.uncorrelatedSearchInfo) {
-            total += getSearchEntryCount(inner, recursionTTL - 1);
+        const uncorrelated = data.uncorrelatedSearchInfo;
+        const count = uncorrelated.length;
+        for (let i = 0; i < count; i++) {
+            total += getSearchEntryCount(uncorrelated[i], recursionTTL - 1);
         }
         return total;
     } else {

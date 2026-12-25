@@ -37,8 +37,10 @@ export function getListEntryCount (
         return data.listInfo.subordinates.length;
     } else if ("uncorrelatedListInfo" in data) {
         let total = 0;
-        for (const inner of data.uncorrelatedListInfo) {
-            total += getListEntryCount(inner, recursionTTL - 1);
+        const uncorrelated = data.uncorrelatedListInfo;
+        const count = uncorrelated.length;
+        for (let i = 0; i < count; i++) {
+            total += getListEntryCount(uncorrelated[i], recursionTTL - 1);
         }
         return total;
     } else {
