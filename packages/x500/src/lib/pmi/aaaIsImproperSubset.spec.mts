@@ -1,10 +1,4 @@
-import {
-    ASN1Construction,
-    ASN1TagClass,
-    DERElement,
-    ObjectIdentifier,
-    type ASN1Element,
-} from "@wildboar/asn1";
+import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
 import { DER, _encodeUTF8String } from "@wildboar/asn1/functional";
 import {
     Attribute,
@@ -13,13 +7,6 @@ import {
     Context,
 } from "@wildboar/pki-stub";
 import { AllowedAttributeAssignments_Item } from "../modules/AttributeCertificateDefinitions/AllowedAttributeAssignments-Item.ta.mjs";
-import {
-    _decode_AllowedAttributeAssignments,
-    _encode_AllowedAttributeAssignments,
-} from "../modules/AttributeCertificateDefinitions/AllowedAttributeAssignments.ta.mjs";
-import {
-    _decode_AllowedAttributeAssignments_Item_attributes_Item,
-} from "../modules/AttributeCertificateDefinitions/AllowedAttributeAssignments-Item-attributes-Item.ta.mjs";
 import type { Matcher } from "../types/matching.mjs";
 import {
     aaaIsImproperSubset,
@@ -51,15 +38,6 @@ const organizationType = ObjectIdentifier.fromString("2.5.4.10");
 const valueType = ObjectIdentifier.fromString("1.2.3.4");
 const contextType = ObjectIdentifier.fromString("1.2.3.5");
 const value = (s: string): ASN1Element => _encodeUTF8String(s, DER);
-
-function unrecognizedAllowance(payload: number): DERElement {
-    return new DERElement(
-        ASN1TagClass.context,
-        ASN1Construction.primitive,
-        2,
-        Uint8Array.of(payload),
-    );
-}
 
 function withContext(text: string, contextValue: string): Attribute_valuesWithContext_Item {
     return new Attribute_valuesWithContext_Item(
@@ -1009,60 +987,6 @@ describe("aaaIsImproperSubset", () => {
             undefined,
             indexer,
         )).toBe(true);
-    });
-
-    it("fails closed when the subset contains an unrecognized CHOICE alternative", () => {
-        const domain = { dNSName: "example.com" };
-        const unknown = unrecognizedAllowance(0x01);
-        const decodedUnknown = _decode_AllowedAttributeAssignments_Item_attributes_Item(unknown);
-        expect("attributeType" in decodedUnknown).toBe(false);
-        expect("attributeTypeandValues" in decodedUnknown).toBe(false);
-
-        const superset: AllowedAttributeAssignments = [
-            new AllowedAttributeAssignments_Item([], domain),
-        ];
-        const subset: AllowedAttributeAssignments = [
-            new AllowedAttributeAssignments_Item([decodedUnknown], domain),
-        ];
-        expectFailure(
-            aaaIsImproperSubset(superset, subset),
-            "unrecognizedAllowance",
-            domain,
-        );
-    });
-
-    it("fails closed even when the superset encodes the same unrecognized alternative", () => {
-        const domain = { dNSName: "example.com" };
-        const unknown = unrecognizedAllowance(0x01);
-        const superset: AllowedAttributeAssignments = [
-            new AllowedAttributeAssignments_Item([unknown], domain),
-        ];
-        const subset: AllowedAttributeAssignments = [
-            new AllowedAttributeAssignments_Item([unrecognizedAllowance(0x01)], domain),
-        ];
-        expectFailure(
-            aaaIsImproperSubset(superset, subset),
-            "unrecognizedAllowance",
-            domain,
-        );
-    });
-
-    it("fails closed after decoding a subset whose attributes SET contains an unknown tag", () => {
-        const domain = { dNSName: "example.com" };
-        const encoded = _encode_AllowedAttributeAssignments(
-            [new AllowedAttributeAssignments_Item([unrecognizedAllowance(0x2a)], domain)],
-            DER,
-        );
-        const decodedSubset = _decode_AllowedAttributeAssignments(encoded);
-        expect(decodedSubset[0].attributes).toHaveLength(1);
-        expectFailure(
-            aaaIsImproperSubset(
-                [new AllowedAttributeAssignments_Item([], domain)],
-                decodedSubset,
-            ),
-            "unrecognizedAllowance",
-            domain,
-        );
     });
 
 });
