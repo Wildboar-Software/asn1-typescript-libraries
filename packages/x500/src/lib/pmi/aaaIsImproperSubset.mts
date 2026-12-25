@@ -594,20 +594,24 @@ export function checkAttributeAssignments(
  * - `forbiddenAttributeValues`: the attribute type is allowed only for
  *   specific values, and the subset includes a value (or context) that the
  *   superset does not allow.
+ * - `unrecognizedAllowance`: the subset contains an unrecognized
+ *   `AllowedAttributeAssignments` `CHOICE` alternative.
  */
 export type AAASubsetFailureReason =
     | "invalidHolderDomain"
     | "holderDomainNotCovered"
     | "noAssignmentsAuthorized"
     | "forbiddenAttributeType"
-    | "forbiddenAttributeValues";
+    | "forbiddenAttributeValues"
+    | "unrecognizedAllowance";
 
 /**
  * Result of {@link aaaIsImproperSubset}.
  *
  * Success is `{ isSubset: true }`. Failure is `{ isSubset: false }` plus
  * `reason`, the first offending `holderDomain`, and, for attribute-level
- * failures, the `attributeType`.
+ * failures, the `attributeType`. Unrecognized `CHOICE` alternatives in the
+ * subset fail closed.
  *
  * This replaces `boolean | undefined`, which collapsed distinct failure
  * modes and overloaded `undefined` (malformed input here, "unknown" in
@@ -617,7 +621,11 @@ export type AAASubsetResult =
     | { readonly isSubset: true }
     | {
         readonly isSubset: false;
-        readonly reason: "invalidHolderDomain" | "holderDomainNotCovered" | "noAssignmentsAuthorized";
+        readonly reason:
+            | "invalidHolderDomain"
+            | "holderDomainNotCovered"
+            | "noAssignmentsAuthorized"
+            | "unrecognizedAllowance";
         readonly holderDomain: GeneralName;
     }
     | {
@@ -710,6 +718,13 @@ function checkIfHolderDomainIsImproperSubset(
                     attributeType: attr.type_,
                 };
             }
+        } else {
+            // The remaining CHOICE alternative is unrecognized.
+            return {
+                isSubset: false,
+                reason: "unrecognizedAllowance",
+                holderDomain: aaaItem.holderDomain,
+            };
         }
     }
     return AAA_IS_SUBSET;
