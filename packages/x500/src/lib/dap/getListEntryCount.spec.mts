@@ -134,4 +134,31 @@ describe("getListEntryCount", () => {
         expect(getListEntryCount(nested, 2)).toBe(0);
         expect(getListEntryCount(nested, 3)).toBe(1);
     });
+
+    it("sets out.recursionLimited when the budget is exhausted", () => {
+        const out: { recursionLimited?: boolean } = {};
+        const nested = wrap(2, listInfo([subordinate("leaf")]));
+        expect(getListEntryCount(nested, 2, out)).toBe(0);
+        expect(out.recursionLimited).toBe(true);
+    });
+
+    it("leaves out.recursionLimited unset when the whole tree fits", () => {
+        const out: { recursionLimited?: boolean } = {};
+        expect(getListEntryCount(listInfo([subordinate("alpha")]), 100, out)).toBe(1);
+        expect(out.recursionLimited).toBeUndefined();
+    });
+
+    it("still returns a minimum count when a sibling chain exceeds the cap", () => {
+        const out: { recursionLimited?: boolean } = {};
+        const result: ListResult = {
+            unsigned: {
+                uncorrelatedListInfo: [
+                    wrap(98, listInfo([subordinate("kept")])),
+                    wrap(99, listInfo([subordinate("dropped")])),
+                ],
+            },
+        };
+        expect(getListEntryCount(result, 100, out)).toBe(1);
+        expect(out.recursionLimited).toBe(true);
+    });
 });

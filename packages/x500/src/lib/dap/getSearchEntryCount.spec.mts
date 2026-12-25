@@ -130,4 +130,31 @@ describe("getSearchEntryCount", () => {
         expect(getSearchEntryCount(nested, 2)).toBe(0);
         expect(getSearchEntryCount(nested, 3)).toBe(1);
     });
+
+    it("sets out.recursionLimited when the budget is exhausted", () => {
+        const out: { recursionLimited?: boolean } = {};
+        const nested = wrap(2, searchInfo([entry("leaf")]));
+        expect(getSearchEntryCount(nested, 2, out)).toBe(0);
+        expect(out.recursionLimited).toBe(true);
+    });
+
+    it("leaves out.recursionLimited unset when the whole tree fits", () => {
+        const out: { recursionLimited?: boolean } = {};
+        expect(getSearchEntryCount(searchInfo([entry("alpha")]), 100, out)).toBe(1);
+        expect(out.recursionLimited).toBeUndefined();
+    });
+
+    it("still returns a minimum count when a sibling chain exceeds the cap", () => {
+        const out: { recursionLimited?: boolean } = {};
+        const result: SearchResult = {
+            unsigned: {
+                uncorrelatedSearchInfo: [
+                    wrap(98, searchInfo([entry("kept")])),
+                    wrap(99, searchInfo([entry("dropped")])),
+                ],
+            },
+        };
+        expect(getSearchEntryCount(result, 100, out)).toBe(1);
+        expect(out.recursionLimited).toBe(true);
+    });
 });
