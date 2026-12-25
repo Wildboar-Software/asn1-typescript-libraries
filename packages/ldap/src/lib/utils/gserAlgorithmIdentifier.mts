@@ -434,11 +434,10 @@ function encodeGserParameters(
     }
 }
 
-export function decodeAlgorithmIdentifier(
+export function decodeGserAlgorithmIdentifier(
     ctx: GserAlgorithmDecoders,
-    text: string,
+    cursor: GserCursor,
 ): ASN1Element {
-    const cursor: GserCursor = { text, i: 0 };
     let algorithm: ASN1Element | undefined;
     let parameters: ASN1Element | undefined;
     readGserComponentList(cursor, "AlgorithmIdentifier", [
@@ -447,14 +446,23 @@ export function decodeAlgorithmIdentifier(
             parameters = decodeGserParameters(ctx, c, algorithm!.objectIdentifier.toString());
         } },
     ]);
-    skipGserSpaces(cursor);
-    if (cursor.i !== cursor.text.length) {
-        throw new Error("Trailing bytes after AlgorithmIdentifier.");
-    }
     if (!algorithm) {
         throw new Error("Invalid AlgorithmIdentifier.");
     }
     return BERElement.fromSequence(parameters ? [ algorithm, parameters ] : [ algorithm ]);
+}
+
+export function decodeAlgorithmIdentifier(
+    ctx: GserAlgorithmDecoders,
+    text: string,
+): ASN1Element {
+    const cursor: GserCursor = { text, i: 0 };
+    const decoded = decodeGserAlgorithmIdentifier(ctx, cursor);
+    skipGserSpaces(cursor);
+    if (cursor.i !== cursor.text.length) {
+        throw new Error("Trailing bytes after AlgorithmIdentifier.");
+    }
+    return decoded;
 }
 
 export function encodeAlgorithmIdentifier(
