@@ -76,6 +76,21 @@ describe("RFC 4523 CertificateListExactAssertion syntax", () => {
         expect(Buffer.from(encodeDN({}, decoded.sequence[0])).toString("utf-8")).toBe("cn=CA,c=US");
     });
 
+    it("encodes constructed BER UTCTime thisUpdate", () => {
+        const mid = Math.ceil("260102030405Z".length / 2);
+        const first = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+        const second = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+        first.octetString = Buffer.from("260102030405Z".slice(0, mid));
+        second.octetString = Buffer.from("260102030405Z".slice(mid));
+        const thisUpdate = new BERElement();
+        thisUpdate.sequence = [ first, second ];
+        thisUpdate.tagNumber = ASN1UniversalType.utcTime;
+        expect(Buffer.from(encodeAssertion(BERElement.fromSequence([
+            decodeDN({}, "cn=CA,c=US"),
+            thisUpdate,
+        ]))).toString("utf-8")).toBe(issuerAndTime);
+    });
+
     it("rejects extra SEQUENCE components on encode", () => {
         const extra = new BERElement(ASN1TagClass.context, ASN1Construction.primitive, 2, null);
         const decoded = decodeAssertion(issuerAndTime);

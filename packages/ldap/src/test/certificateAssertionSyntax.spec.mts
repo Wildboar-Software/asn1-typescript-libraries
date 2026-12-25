@@ -23,6 +23,18 @@ function explicit(tag: number, inner: ASN1Element): BERElement {
     return new BERElement(ASN1TagClass.context, ASN1Construction.constructed, tag, inner);
 }
 
+function constructedString(tag: number, text: string): BERElement {
+    const mid = Math.ceil(text.length / 2);
+    const first = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+    const second = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+    first.octetString = Buffer.from(text.slice(0, mid));
+    second.octetString = Buffer.from(text.slice(mid));
+    const el = new BERElement();
+    el.sequence = [ first, second ];
+    el.tagNumber = tag;
+    return el;
+}
+
 function bitString(bits: number[]): BERElement {
     return new BERElement(
         ASN1TagClass.universal,
@@ -97,6 +109,22 @@ describe("RFC 4523 CertificateAssertion syntax", () => {
         const decoded = decodeAssertion(text);
         expect(decoded.sequence[1].inner.objectIdentifier.toString()).toBe("1.2.3.4");
         expect(Buffer.from(encodeAssertion(decoded)).toString("utf-8")).toBe(text);
+    });
+
+    it("encodes constructed BER IA5String GeneralNames and GeneralizedTime", () => {
+        const encoded = encodeAssertion(BERElement.fromSequence([
+            implicit(5, constructedString(ASN1UniversalType.generalizedTime, "20260102030405Z")),
+            implicit(12, BERElement.fromSequence([
+                implicit(0, BERElement.fromSequence([
+                    BERElement.fromSequence([
+                        implicit(2, constructedString(ASN1UniversalType.ia5String, "example.com")),
+                    ]),
+                ])),
+            ])),
+        ]));
+        expect(Buffer.from(encoded).toString("utf-8")).toBe(
+            '{ privateKeyValid "20260102030405Z", nameConstraints { permittedSubtrees { { base dNSName:"example.com" } } } }',
+        );
     });
 
     it("omits SEQUENCE extensions on encode", () => {

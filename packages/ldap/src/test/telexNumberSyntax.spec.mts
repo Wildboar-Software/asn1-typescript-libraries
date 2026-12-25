@@ -1,6 +1,7 @@
 import {
     ASN1Construction,
     ASN1TagClass,
+    ASN1UniversalType,
     BERElement,
     type ASN1Element,
 } from "@wildboar/asn1";
@@ -13,6 +14,18 @@ const encodeTelex = (value: ASN1Element) => encodeWithContext({}, value);
 
 function field(text: string): BERElement {
     return printableString({}, text) as BERElement;
+}
+
+function constructedPrintable(text: string): BERElement {
+    const mid = Math.ceil(text.length / 2);
+    const first = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+    const second = new BERElement(ASN1TagClass.universal, ASN1Construction.primitive, ASN1UniversalType.octetString);
+    first.octetString = Buffer.from(text.slice(0, mid));
+    second.octetString = Buffer.from(text.slice(mid));
+    const el = new BERElement();
+    el.sequence = [ first, second ];
+    el.tagNumber = ASN1UniversalType.printableString;
+    return el;
 }
 
 function telex(
@@ -68,6 +81,14 @@ describe("RFC 4517 Telex Number syntax", () => {
         const before = Array.from(value.toBytes());
         expect(Buffer.from(encodeTelex(value)).toString("ascii")).toBe("12345$023$ANSWERB");
         expect(Array.from(value.toBytes())).toEqual(before);
+    });
+
+    it("encodes constructed BER PrintableString fields", () => {
+        expect(Buffer.from(encodeTelex(BERElement.fromSequence([
+            constructedPrintable("12345"),
+            constructedPrintable("023"),
+            constructedPrintable("ANSWERB"),
+        ]))).toString("ascii")).toBe("12345$023$ANSWERB");
     });
 
     it("omits unrecognized SEQUENCE extensions", () => {
