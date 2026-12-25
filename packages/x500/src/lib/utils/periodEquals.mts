@@ -53,6 +53,26 @@ function canonicalDayTime (value: DayTime | undefined): DayTime | undefined {
     );
 }
 
+/**
+ * Stable key for unrecognized extensions after canonicalizing equivalent
+ * BER fragmentations of understood universal strings.
+ */
+export
+function canonicalExtensionsKey (values: readonly ASN1Element[] = []): string {
+    return canonicalExtensions(values)
+        .map((value) => {
+            const bytes = value.toBytes();
+            return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("hex");
+        })
+        .join("%");
+}
+
+/** Stable key after X.520 clause 10.2 normalization, including open extensions. */
+export
+function canonicalPeriodKey (value: Period): string {
+    return periodKey(value);
+}
+
 /** Stable key after X.520 clause 10.2 normalization, including open extensions. */
 function periodKey (value: Period): string {
     const period = normalizePeriod(value);

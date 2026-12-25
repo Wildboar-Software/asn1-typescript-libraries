@@ -1,4 +1,10 @@
-import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
+import {
+    ASN1Construction,
+    ASN1TagClass,
+    DERElement,
+    ObjectIdentifier,
+    type ASN1Element,
+} from "@wildboar/asn1";
 import { DER, _encodeUTF8String } from "@wildboar/asn1/functional";
 import {
     Attribute,
@@ -30,6 +36,9 @@ import {
     facsimileTelephoneNumber,
     TimeSpecification,
     TimeSpecification_time_absolute,
+    Period,
+    DayTime,
+    DayTimeBand,
 } from "@wildboar/x500/SelectedAttributeTypes";
 
 
@@ -176,6 +185,31 @@ function isSubset(
     subset: AllowedAttributeAssignments,
 ): boolean {
     return aaaIsImproperSubset(superset, subset).isSubset;
+}
+
+function temporalAssignments(
+    domain: { dNSName: string },
+    spec: TimeSpecification,
+): AllowedAttributeAssignments {
+    return [
+        new AllowedAttributeAssignments_Item([{
+            attributeTypeandValues: new Attribute(
+                serialNumber["&id"],
+                [],
+                [
+                    new Attribute_valuesWithContext_Item(
+                        serialNumber.encoderFor["&Type"]!("12345678901", DER),
+                        [
+                            new Context(
+                                temporalContext["&id"],
+                                [temporalContext.encoderFor["&Type"]!(spec, DER)],
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+        }], domain),
+    ];
 }
 
 function expectFailure(
@@ -987,6 +1021,76 @@ describe("aaaIsImproperSubset", () => {
             undefined,
             indexer,
         )).toBe(true);
+    });
+
+    it("does not treat an absent temporalContext timeZone as UTC", () => {
+        const domain = { dNSName: "example.com" };
+        const hours = new Period([
+            new DayTimeBand(new DayTime(9), new DayTime(17)),
+        ]);
+        const local = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+        ));
+        const utc = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+        ));
+        expect(aaaIsImproperSubset(local, local).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(utc, utc).isSubset).toBe(true);
+        expectFailure(aaaIsImproperSubset(local, utc), "forbiddenAttributeValues", domain);
+        expectFailure(aaaIsImproperSubset(utc, local), "forbiddenAttributeValues", domain);
+    });
+
+    it("treats duplicate equivalent Periods as the same temporalContext SET", () => {
+        const domain = { dNSName: "example.com" };
+        const hours = new Period([
+            new DayTimeBand(new DayTime(9), new DayTime(17)),
+        ]);
+        const once = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+        ));
+        const twice = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours, hours] },
+            false,
+            0,
+        ));
+        expect(aaaIsImproperSubset(once, twice).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(twice, once).isSubset).toBe(true);
+    });
+
+    it("rejects a temporalContext whose unrecognized extensions differ", () => {
+        const domain = { dNSName: "example.com" };
+        const hours = new Period([
+            new DayTimeBand(new DayTime(9), new DayTime(17)),
+        ]);
+        const extension = (payload: number): DERElement => new DERElement(
+            ASN1TagClass.context,
+            ASN1Construction.primitive,
+            0,
+            Uint8Array.of(payload),
+        );
+        const allowed = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+            [extension(1)],
+        ));
+        const presented = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+            [extension(2)],
+        ));
+        expect(aaaIsImproperSubset(allowed, allowed).isSubset).toBe(true);
+        expectFailure(
+            aaaIsImproperSubset(allowed, presented),
+            "forbiddenAttributeValues",
+            domain,
+        );
     });
 
 });
