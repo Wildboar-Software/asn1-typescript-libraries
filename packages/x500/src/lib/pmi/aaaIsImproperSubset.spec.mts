@@ -31,6 +31,7 @@ import {
     serialNumber,
     languageContext,
     localeContext,
+    ldapAttributeOptionContext,
     temporalContext,
     localityName,
     facsimileTelephoneNumber,
@@ -177,6 +178,35 @@ describe("checkIfAllValuesAreAllowed", () => {
         );
         expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
         expect(checkIfAllValuesAreAllowed(allowed, presented, undefined, indexer)).toBe(true);
+    });
+
+    it("rejects values of a different attribute type even when a matcher is supplied", () => {
+        const allowed = new Attribute(surname["&id"], [value("Alice")]);
+        const presented = new Attribute(commonName["&id"], [value("Alice")]);
+        const matcher = vi.fn<Matcher>((assertion, stored) => (
+            !Array.isArray(assertion)
+            && stored instanceof AttributeTypeAndValue
+            && assertion.utf8String === stored.value.utf8String
+        ));
+
+        expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
+        expect(checkIfAllValuesAreAllowed(allowed, presented, () => matcher)).toBe(false);
+        expect(matcher).not.toHaveBeenCalled();
+    });
+
+    it("treats an empty presented value set as allowed", () => {
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, []),
+            new Attribute(nameType, []),
+        )).toBe(true);
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, [value("Alice")]),
+            new Attribute(nameType, []),
+        )).toBe(true);
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, []),
+            new Attribute(nameType, [value("Alice")]),
+        )).toBe(false);
     });
 });
 
@@ -1289,6 +1319,37 @@ describe("aaaIsImproperSubset", () => {
             ),
             "forbiddenAttributeValues",
             domain,
+        );
+    });
+
+    it("treats an empty attribute assignment as a subset of itself", () => {
+        const item = new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: new Attribute(commonName["&id"], []) }],
+            { dNSName: "example.com" },
+        );
+        expect(aaaIsImproperSubset([item], [item]).isSubset).toBe(true);
+    });
+
+    it("does not treat ldapAttributeOptionContext lists as equal when a semicolon is inside one option", () => {
+        const encodeOptions = (options: string[]) => (
+            ldapAttributeOptionContext.encoderFor["&Type"]!(options, DER)
+        );
+        const assignments = (options: string[]) => [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(commonName["&id"], [], [
+                    new Attribute_valuesWithContext_Item(
+                        value("Alice"),
+                        [new Context(ldapAttributeOptionContext["&id"], [encodeOptions(options)])],
+                    ),
+                ]),
+            }], { dNSName: "example.com" }),
+        ];
+        const allowed = assignments(["lang-en", "binary"]);
+        expect(aaaIsImproperSubset(allowed, assignments(["BINARY", "lang-en"])).isSubset).toBe(true);
+        expectFailure(
+            aaaIsImproperSubset(allowed, assignments(["binary;lang-en"])),
+            "forbiddenAttributeValues",
+            { dNSName: "example.com" },
         );
     });
 
