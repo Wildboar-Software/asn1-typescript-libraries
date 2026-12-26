@@ -1208,4 +1208,88 @@ describe("aaaIsImproperSubset", () => {
         );
     });
 
+    it("keeps a type-wide grant when another allowance names specific values of the same type", () => {
+        const guest = new Attribute(commonName["&id"], [value("Guest")]);
+        const parent = new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: guest }],
+            { dNSName: "example.com" },
+        );
+        const child = new AllowedAttributeAssignments_Item(
+            [{ attributeType: commonName["&id"] }],
+            { dNSName: "eng.example.com" },
+        );
+        const childTypeWide = [new AllowedAttributeAssignments_Item(
+            [{ attributeType: commonName["&id"] }],
+            { dNSName: "eng.example.com" },
+        )];
+        const childOtherValue = [new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: new Attribute(commonName["&id"], [value("Alice")]) }],
+            { dNSName: "eng.example.com" },
+        )];
+
+        expect(aaaIsImproperSubset([parent, child], childTypeWide).isSubset).toBe(true);
+        expect(aaaIsImproperSubset([child, parent], childTypeWide).isSubset).toBe(true);
+        expect(aaaIsImproperSubset([parent, child], childOtherValue).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(
+            [
+                new AllowedAttributeAssignments_Item(
+                    [{ attributeType: commonName["&id"] }],
+                    { dNSName: "example.com" },
+                ),
+                new AllowedAttributeAssignments_Item(
+                    [{ attributeTypeandValues: guest }],
+                    { dNSName: "eng.example.com" },
+                ),
+            ],
+            childTypeWide,
+        ).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(
+            [new AllowedAttributeAssignments_Item(
+                [
+                    { attributeTypeandValues: guest },
+                    { attributeType: commonName["&id"] },
+                ],
+                { dNSName: "eng.example.com" },
+            )],
+            childTypeWide,
+        ).isSubset).toBe(true);
+        expect(checkAttributeAssignments(
+            [
+                { attributeTypeandValues: guest },
+                { attributeType: commonName["&id"] },
+            ],
+            [new Attribute(commonName["&id"], [value("Alice")])],
+        )).toBe(true);
+    });
+
+    it("still restricts a type to listed values when no type-wide grant exists", () => {
+        const domain = { dNSName: "example.com" };
+        const guestOnly = [new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: new Attribute(commonName["&id"], [value("Guest")]) }],
+            domain,
+        )];
+        expectFailure(
+            aaaIsImproperSubset(
+                guestOnly,
+                [new AllowedAttributeAssignments_Item(
+                    [{ attributeType: commonName["&id"] }],
+                    domain,
+                )],
+            ),
+            "forbiddenAttributeType",
+            domain,
+        );
+        expectFailure(
+            aaaIsImproperSubset(
+                guestOnly,
+                [new AllowedAttributeAssignments_Item(
+                    [{ attributeTypeandValues: new Attribute(commonName["&id"], [value("Alice")]) }],
+                    domain,
+                )],
+            ),
+            "forbiddenAttributeValues",
+            domain,
+        );
+    });
+
 });
