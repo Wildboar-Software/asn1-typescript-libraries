@@ -37,21 +37,27 @@ function determineStructuralObjectClass (
     const structural: Map<DotDelimitedOidString, OBJECT_IDENTIFIER> = new Map();
     const parents: Set<DotDelimitedOidString> = new Set();
     for (const objectClass of objectClasses) {
+        if (objectClass.isEqualTo(top["&id"])) {
+            // `top` is abstract and is implied even when omitted.
+            continue;
+        }
         const kind = getKind(objectClass);
         if (typeof kind !== "number") {
             // We treat an unrecognized object class as invalid ALWAYS.
             return undefined;
         }
-        const ancestorClasses = getAncestorClasses(objectClass);
+        let ancestorClasses;
         switch (kind) {
         case (ObjectClassKind_structural):
             const OC: DotDelimitedOidString = objectClass.toString();
             structural.set(OC, objectClass);
+            ancestorClasses = getAncestorClasses(objectClass);
             for (const ancestor of ancestorClasses) {
                 parents.add(ancestor.toString());
             }
             break;
         case (ObjectClassKind_abstract):
+            ancestorClasses = getAncestorClasses(objectClass);
             for (const ancestor of ancestorClasses) {
                 parents.add(ancestor.toString());
             }
