@@ -17,6 +17,11 @@ import { nameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
  * having the same name as other entries; this is expected when an entry is
  * derived from one or more others.
  *
+ * If a name cannot be converted to a key, that entry is stored under its
+ * input index instead, so one malformed name does not abort the merge.
+ * `nameToKey` results begin with `rdnSequence:`, so an index cannot collide
+ * with a successfully keyed name.
+ *
  * @param entries The entries to be deduplicated
  * @param stringifyAtav A function that converts an attribute type and value to
  *  a comparable string.
@@ -42,9 +47,19 @@ export function dedupeEntries (
             // nameToKey result, which always begins with "rdnSequence:", so we
             // use the entry index to ensure that these derived entries always
             // get returned (unless they are duplicate by reference).
-            const dn = entry.derivedEntry
-                ? i.toString()
-                : nameToKey(entry.name, stringifyAtav);
+            let dn: string;
+            if (entry.derivedEntry) {
+                dn = i.toString();
+            } else {
+                try {
+                    dn = nameToKey(entry.name, stringifyAtav);
+                } catch {
+                    // A malformed or unsupported name cannot be keyed. Keep
+                    // the entry under its index so the rest of the merge
+                    // can continue.
+                    dn = i.toString();
+                }
+            }
             const incumbent = map.get(dn);
             if (incumbent) {
                 map.set(dn, chooseEntry(incumbent, entry));
@@ -61,9 +76,19 @@ export function dedupeEntries (
                 continue;
             }
             // See comment above for the rationale.
-            const dn = entry.derivedEntry
-                ? i.toString()
-                : nameToKey(entry.name, stringifyAtav);
+            let dn: string;
+            if (entry.derivedEntry) {
+                dn = i.toString();
+            } else {
+                try {
+                    dn = nameToKey(entry.name, stringifyAtav);
+                } catch {
+                    // A malformed or unsupported name cannot be keyed. Keep
+                    // the entry under its index so the rest of the merge
+                    // can continue.
+                    dn = i.toString();
+                }
+            }
             const incumbent = map.get(dn);
             if (incumbent) {
                 map.set(dn, chooseEntry(incumbent, entry));

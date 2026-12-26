@@ -22,7 +22,16 @@ export function dedupeSubordinates (
             if (refs.has(sub)) {
                 continue;
             }
-            const key = relativeDistinguishedNameToKey(sub.rdn, stringifyAtav);
+            let key: string;
+            try {
+                key = relativeDistinguishedNameToKey(sub.rdn, stringifyAtav);
+            } catch {
+                // A malformed RDN cannot be keyed. Keep the subordinate
+                // under its index so the rest of the merge can continue.
+                // A successful RDN key contains "=", so an index cannot
+                // collide with it.
+                key = i.toString();
+            }
             const incumbent = map.get(key);
             if (incumbent) {
                 map.set(key, chooseSubordinate(incumbent, sub));
@@ -32,11 +41,18 @@ export function dedupeSubordinates (
             refs.add(sub);
         }
     } else {
+        let i: number = 0;
         for (const sub of subs) {
             if (refs.has(sub)) {
+                i++;
                 continue;
             }
-            const key = relativeDistinguishedNameToKey(sub.rdn, stringifyAtav);
+            let key: string;
+            try {
+                key = relativeDistinguishedNameToKey(sub.rdn, stringifyAtav);
+            } catch {
+                key = i.toString();
+            }
             const incumbent = map.get(key);
             if (incumbent) {
                 map.set(key, chooseSubordinate(incumbent, sub));
@@ -44,6 +60,7 @@ export function dedupeSubordinates (
                 map.set(key, sub);
             }
             refs.add(sub);
+            i++;
         }
     }
 
