@@ -1,5 +1,11 @@
-import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
-import { DER, _encodeUTF8String } from "@wildboar/asn1/functional";
+import {
+    ASN1Construction,
+    ASN1TagClass,
+    DERElement,
+    ObjectIdentifier,
+    type ASN1Element,
+} from "@wildboar/asn1";
+import { DER, _encodeInteger, _encodeUTF8String } from "@wildboar/asn1/functional";
 import {
     Attribute,
     AttributeTypeAndValue,
@@ -25,11 +31,15 @@ import {
     serialNumber,
     languageContext,
     localeContext,
+    ldapAttributeOptionContext,
     temporalContext,
     localityName,
     facsimileTelephoneNumber,
     TimeSpecification,
     TimeSpecification_time_absolute,
+    Period,
+    DayTime,
+    DayTimeBand,
 } from "@wildboar/x500/SelectedAttributeTypes";
 
 
@@ -169,6 +179,36 @@ describe("checkIfAllValuesAreAllowed", () => {
         expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
         expect(checkIfAllValuesAreAllowed(allowed, presented, undefined, indexer)).toBe(true);
     });
+
+    it("lets a supplied matcher decide whether values of different attribute types are allowed", () => {
+        const allowed = new Attribute(surname["&id"], [value("Alice")]);
+        const presented = new Attribute(commonName["&id"], [value("Alice")]);
+        const matcher = vi.fn<Matcher>((assertion, stored) => (
+            !Array.isArray(assertion)
+            && stored instanceof AttributeTypeAndValue
+            && stored.type_.isEqualTo(surname["&id"])
+            && assertion.utf8String === stored.value.utf8String
+        ));
+
+        expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
+        expect(checkIfAllValuesAreAllowed(allowed, presented, () => matcher)).toBe(true);
+        expect(matcher).toHaveBeenCalled();
+    });
+
+    it("treats an empty presented value set as allowed", () => {
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, []),
+            new Attribute(nameType, []),
+        )).toBe(true);
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, [value("Alice")]),
+            new Attribute(nameType, []),
+        )).toBe(true);
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, []),
+            new Attribute(nameType, [value("Alice")]),
+        )).toBe(false);
+    });
 });
 
 function isSubset(
@@ -176,6 +216,31 @@ function isSubset(
     subset: AllowedAttributeAssignments,
 ): boolean {
     return aaaIsImproperSubset(superset, subset).isSubset;
+}
+
+function temporalAssignments(
+    domain: { dNSName: string },
+    spec: TimeSpecification,
+): AllowedAttributeAssignments {
+    return [
+        new AllowedAttributeAssignments_Item([{
+            attributeTypeandValues: new Attribute(
+                serialNumber["&id"],
+                [],
+                [
+                    new Attribute_valuesWithContext_Item(
+                        serialNumber.encoderFor["&Type"]!("12345678901", DER),
+                        [
+                            new Context(
+                                temporalContext["&id"],
+                                [temporalContext.encoderFor["&Type"]!(spec, DER)],
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+        }], domain),
+    ];
 }
 
 function expectFailure(
@@ -987,6 +1052,306 @@ describe("aaaIsImproperSubset", () => {
             undefined,
             indexer,
         )).toBe(true);
+    });
+
+    it("treats absolute temporalContext times as equal after UTC adjustment", () => {
+        const domain = { dNSName: "example.com" };
+        const utc = temporalAssignments(domain, new TimeSpecification(
+            {
+                absolute: new TimeSpecification_time_absolute(
+                    new Date("2026-12-25T10:00:00.000Z"),
+                    new Date("2026-12-25T17:00:00.000Z"),
+                ),
+            },
+            false,
+            0,
+        ));
+        const plusFive = temporalAssignments(domain, new TimeSpecification(
+            {
+                absolute: new TimeSpecification_time_absolute(
+                    new Date("2026-12-25T15:00:00.000Z"),
+                    new Date("2026-12-25T22:00:00.000Z"),
+                ),
+            },
+            false,
+            5,
+        ));
+        expect(aaaIsImproperSubset(utc, plusFive).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(plusFive, utc).isSubset).toBe(true);
+    });
+
+    it("does not treat an absent temporalContext timeZone as UTC", () => {
+        const domain = { dNSName: "example.com" };
+        const hours = new Period([
+            new DayTimeBand(new DayTime(9), new DayTime(17)),
+        ]);
+        const local = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+        ));
+        const utc = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+        ));
+        expect(aaaIsImproperSubset(local, local).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(utc, utc).isSubset).toBe(true);
+        expectFailure(aaaIsImproperSubset(local, utc), "forbiddenAttributeValues", domain);
+        expectFailure(aaaIsImproperSubset(utc, local), "forbiddenAttributeValues", domain);
+    });
+
+    it("treats duplicate equivalent Periods as the same temporalContext SET", () => {
+        const domain = { dNSName: "example.com" };
+        const hours = new Period([
+            new DayTimeBand(new DayTime(9), new DayTime(17)),
+        ]);
+        const once = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+        ));
+        const twice = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours, hours] },
+            false,
+            0,
+        ));
+        expect(aaaIsImproperSubset(once, twice).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(twice, once).isSubset).toBe(true);
+    });
+
+    it("rejects a temporalContext whose unrecognized extensions differ", () => {
+        const domain = { dNSName: "example.com" };
+        const hours = new Period([
+            new DayTimeBand(new DayTime(9), new DayTime(17)),
+        ]);
+        const extension = (payload: number): DERElement => new DERElement(
+            ASN1TagClass.context,
+            ASN1Construction.primitive,
+            0,
+            Uint8Array.of(payload),
+        );
+        const allowed = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+            [extension(1)],
+        ));
+        const presented = temporalAssignments(domain, new TimeSpecification(
+            { periodic: [hours] },
+            false,
+            0,
+            [extension(2)],
+        ));
+        expect(aaaIsImproperSubset(allowed, allowed).isSubset).toBe(true);
+        expectFailure(
+            aaaIsImproperSubset(allowed, presented),
+            "forbiddenAttributeValues",
+            domain,
+        );
+    });
+
+    it("returns false instead of throwing on a malformed attribute value", () => {
+        const malformed = new DERElement(
+            ASN1TagClass.universal,
+            ASN1Construction.primitive,
+            1,
+            Uint8Array.of(0x00, 0x00),
+        );
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, [value("Alice")]),
+            new Attribute(nameType, [malformed]),
+        )).toBe(false);
+    });
+
+    it("returns false instead of throwing on a malformed languageContext value", () => {
+        const allowed = new Attribute(nameType, [], [
+            new Attribute_valuesWithContext_Item(
+                value("Alice"),
+                [new Context(
+                    languageContext["&id"],
+                    [languageContext.encoderFor["&Type"]!("en", DER)],
+                )],
+            ),
+        ]);
+        const presented = new Attribute(nameType, [], [
+            new Attribute_valuesWithContext_Item(
+                value("Alice"),
+                [new Context(
+                    languageContext["&id"],
+                    [_encodeInteger(123, DER)],
+                )],
+            ),
+        ]);
+        expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
+    });
+
+    it("returns false instead of throwing on an out-of-range temporalContext timeZone", () => {
+        const allowed = new Attribute(serialNumber["&id"], [], [
+            new Attribute_valuesWithContext_Item(
+                serialNumber.encoderFor["&Type"]!("12345678901", DER),
+                [new Context(
+                    temporalContext["&id"],
+                    [temporalContext.encoderFor["&Type"]!(new TimeSpecification(
+                        { absolute: new TimeSpecification_time_absolute(new Date("2026-12-25T10:00:00.000Z")) },
+                        false,
+                        0,
+                    ), DER)],
+                )],
+            ),
+        ]);
+        const presented = new Attribute(serialNumber["&id"], [], [
+            new Attribute_valuesWithContext_Item(
+                serialNumber.encoderFor["&Type"]!("12345678901", DER),
+                [new Context(
+                    temporalContext["&id"],
+                    [temporalContext.encoderFor["&Type"]!(new TimeSpecification(
+                        { absolute: new TimeSpecification_time_absolute(new Date("2026-12-25T10:00:00.000Z")) },
+                        false,
+                        1e15,
+                    ), DER)],
+                )],
+            ),
+        ]);
+        expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
+    });
+
+    it("reports an invalid holder domain for a malformed directoryName", () => {
+        const malformed = new DERElement(
+            ASN1TagClass.universal,
+            ASN1Construction.primitive,
+            1,
+            Uint8Array.of(0x00, 0x00),
+        );
+        const holderDomain = {
+            directoryName: {
+                rdnSequence: [[
+                    new AttributeTypeAndValue(commonName["&id"], malformed),
+                ]],
+            },
+        };
+        expectFailure(
+            aaaIsImproperSubset(
+                [new AllowedAttributeAssignments_Item([], { dNSName: "example.com" })],
+                [new AllowedAttributeAssignments_Item([], holderDomain)],
+            ),
+            "invalidHolderDomain",
+            holderDomain,
+        );
+    });
+
+    it("keeps a type-wide grant when another allowance names specific values of the same type", () => {
+        const guest = new Attribute(commonName["&id"], [value("Guest")]);
+        const parent = new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: guest }],
+            { dNSName: "example.com" },
+        );
+        const child = new AllowedAttributeAssignments_Item(
+            [{ attributeType: commonName["&id"] }],
+            { dNSName: "eng.example.com" },
+        );
+        const childTypeWide = [new AllowedAttributeAssignments_Item(
+            [{ attributeType: commonName["&id"] }],
+            { dNSName: "eng.example.com" },
+        )];
+        const childOtherValue = [new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: new Attribute(commonName["&id"], [value("Alice")]) }],
+            { dNSName: "eng.example.com" },
+        )];
+
+        expect(aaaIsImproperSubset([parent, child], childTypeWide).isSubset).toBe(true);
+        expect(aaaIsImproperSubset([child, parent], childTypeWide).isSubset).toBe(true);
+        expect(aaaIsImproperSubset([parent, child], childOtherValue).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(
+            [
+                new AllowedAttributeAssignments_Item(
+                    [{ attributeType: commonName["&id"] }],
+                    { dNSName: "example.com" },
+                ),
+                new AllowedAttributeAssignments_Item(
+                    [{ attributeTypeandValues: guest }],
+                    { dNSName: "eng.example.com" },
+                ),
+            ],
+            childTypeWide,
+        ).isSubset).toBe(true);
+        expect(aaaIsImproperSubset(
+            [new AllowedAttributeAssignments_Item(
+                [
+                    { attributeTypeandValues: guest },
+                    { attributeType: commonName["&id"] },
+                ],
+                { dNSName: "eng.example.com" },
+            )],
+            childTypeWide,
+        ).isSubset).toBe(true);
+        expect(checkAttributeAssignments(
+            [
+                { attributeTypeandValues: guest },
+                { attributeType: commonName["&id"] },
+            ],
+            [new Attribute(commonName["&id"], [value("Alice")])],
+        )).toBe(true);
+    });
+
+    it("still restricts a type to listed values when no type-wide grant exists", () => {
+        const domain = { dNSName: "example.com" };
+        const guestOnly = [new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: new Attribute(commonName["&id"], [value("Guest")]) }],
+            domain,
+        )];
+        expectFailure(
+            aaaIsImproperSubset(
+                guestOnly,
+                [new AllowedAttributeAssignments_Item(
+                    [{ attributeType: commonName["&id"] }],
+                    domain,
+                )],
+            ),
+            "forbiddenAttributeType",
+            domain,
+        );
+        expectFailure(
+            aaaIsImproperSubset(
+                guestOnly,
+                [new AllowedAttributeAssignments_Item(
+                    [{ attributeTypeandValues: new Attribute(commonName["&id"], [value("Alice")]) }],
+                    domain,
+                )],
+            ),
+            "forbiddenAttributeValues",
+            domain,
+        );
+    });
+
+    it("treats an empty attribute assignment as a subset of itself", () => {
+        const item = new AllowedAttributeAssignments_Item(
+            [{ attributeTypeandValues: new Attribute(commonName["&id"], []) }],
+            { dNSName: "example.com" },
+        );
+        expect(aaaIsImproperSubset([item], [item]).isSubset).toBe(true);
+    });
+
+    it("does not treat ldapAttributeOptionContext lists as equal when a semicolon is inside one option", () => {
+        const encodeOptions = (options: string[]) => (
+            ldapAttributeOptionContext.encoderFor["&Type"]!(options, DER)
+        );
+        const assignments = (options: string[]) => [
+            new AllowedAttributeAssignments_Item([{
+                attributeTypeandValues: new Attribute(commonName["&id"], [], [
+                    new Attribute_valuesWithContext_Item(
+                        value("Alice"),
+                        [new Context(ldapAttributeOptionContext["&id"], [encodeOptions(options)])],
+                    ),
+                ]),
+            }], { dNSName: "example.com" }),
+        ];
+        const allowed = assignments(["lang-en", "binary"]);
+        expect(aaaIsImproperSubset(allowed, assignments(["BINARY", "lang-en"])).isSubset).toBe(true);
+        expectFailure(
+            aaaIsImproperSubset(allowed, assignments(["binary;lang-en"])),
+            "forbiddenAttributeValues",
+            { dNSName: "example.com" },
+        );
     });
 
 });

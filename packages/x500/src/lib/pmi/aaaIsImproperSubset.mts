@@ -14,16 +14,56 @@ import {
     temporalContext,
     ldapAttributeOptionContext,
     localeContext,
-    _encode_Period,
     languageContext,
 } from "../modules/SelectedAttributeTypes/index.mjs";
 import { subHours } from "date-fns";
-import { normalizePeriod } from "../utils/normalizePeriod.mjs";
-import { DER } from "@wildboar/asn1/functional";
+import {
+    canonicalExtensionsKey,
+    canonicalPeriodKey,
+} from "../utils/periodEquals.mjs";
 import { attributeTypeAndValueToKey } from "@wildboar/dn";
 
-function getDistinguishedValueKey(type: OBJECT_IDENTIFIER, value: ASN1Element): string {
-    return attributeTypeAndValueToKey(new AttributeTypeAndValue(type, value));
+/**
+ * Absent `timeZone` means the DSA local zone (ITU-T X.520 §10.2).
+ * `timeZone: 0` is GMT/UTC, so the two must not share a key.
+ */
+function temporalTimeZoneKey (timeZone: number | bigint | undefined): string {
+    return (timeZone === undefined) ? "local" : String(Number(timeZone));
+}
+
+function getDistinguishedValueKey(
+    type: OBJECT_IDENTIFIER,
+    value: ASN1Element,
+): string | undefined {
+    try {
+        return attributeTypeAndValueToKey(new AttributeTypeAndValue(type, value));
+    } catch {
+        // Malformed ASN.1 throws instead of returning a non-string key.
+        return undefined;
+    }
+}
+
+const MIN_TIME_ZONE = -12;
+const MAX_TIME_ZONE = 12;
+
+function isValidTimeZone (timeZone: number | bigint | undefined): boolean {
+    if (timeZone === undefined) {
+        return true;
+    }
+    const offset = Number(timeZone);
+    return Number.isInteger(offset)
+        && (offset >= MIN_TIME_ZONE)
+        && (offset <= MAX_TIME_ZONE);
+}
+
+function isoStringOrThrow (instant: Date | undefined): string {
+    if (!instant) {
+        return "";
+    }
+    if (!Number.isFinite(instant.getTime())) {
+        throw new RangeError("Invalid time value");
+    }
+    return instant.toISOString();
 }
 
 /**
@@ -43,7 +83,8 @@ function getDistinguishedValueKey(type: OBJECT_IDENTIFIER, value: ASN1Element): 
  * 
  * - `temporalContext`: Time values need to be normalized before comparison,
  *   because the same time may be represented with different time zones, and
- *   time periods can be represented in a lot of ways.
+ *   time periods can be represented in a lot of ways. An absent `timeZone`
+ *   is the DSA local zone and is distinct from `timeZone: 0` (UTC).
  * - `ldapAttributeOptionContext`: LDAP attribute option values can appear in
  *   any order and with any casing, so we have to sort and case-normalize them
  *   before comparison.
@@ -72,26 +113,42 @@ function* getContextValueKeys(
     if (contextType.isEqualTo(temporalContext["&id"])) {
         for (const v of values) {
             const ts = temporalContext.decoderFor["&Type"]!(v);
+            if (!isValidTimeZone(ts.timeZone)) {
+                throw new RangeError("timeZone is outside -12..12");
+            }
             let s = ts.notThisTime ? "1" : "0";
             if ("absolute" in ts.time) {
+                // Known offsets convert to UTC so equivalent instants match.
+                // The offset itself is omitted from the key. An absent
+                // timeZone stays in DSA local civil time and is marked local.
+                const offset = (ts.timeZone === undefined)
+                    ? undefined
+                    : Number(ts.timeZone);
                 const start = ts.time.absolute.startTime
-                    ? subHours(ts.time.absolute.startTime, Number(ts.timeZone ?? 0))
+                    ? ((offset === undefined)
+                        ? ts.time.absolute.startTime
+                        : subHours(ts.time.absolute.startTime, offset))
                     : undefined;
                 const end = ts.time.absolute.endTime
-                    ? subHours(ts.time.absolute.endTime, Number(ts.timeZone ?? 0))
+                    ? ((offset === undefined)
+                        ? ts.time.absolute.endTime
+                        : subHours(ts.time.absolute.endTime, offset))
                     : undefined;
-                const startstr = start?.toISOString() ?? "";
-                const endstr = end?.toISOString() ?? "";
-                s += `@${startstr} until ${endstr}`;
+                const startstr = isoStringOrThrow(start);
+                const endstr = isoStringOrThrow(end);
+                const frame = (offset === undefined) ? "local" : "utc";
+                s += `${frame}@${startstr} until ${endstr}`;
+                s += `#${canonicalExtensionsKey(ts.time.absolute._unrecognizedExtensionsList)}`;
             } else if ("periodic" in ts.time) {
-                s += `${Number(ts.timeZone ?? 0)}:`;
-                const normalizedPeriodHexes = ts.time.periodic
-                    .map((p) => _encode_Period(normalizePeriod(p), DER).toBytes())
-                    .map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength).toString("hex"))
+                s += `${temporalTimeZoneKey(ts.timeZone)}:`;
+                const normalizedPeriodHexes = Array.from(new Set(
+                    ts.time.periodic.map(canonicalPeriodKey),
+                ))
                     .sort()
                     .join("%");
                 s += `@${normalizedPeriodHexes}`;
             }
+            s += `#${canonicalExtensionsKey(ts._unrecognizedExtensionsList)}`;
             yield s;
         }
         return;
@@ -101,7 +158,9 @@ function* getContextValueKeys(
             const opl = ldapAttributeOptionContext.decoderFor["&Type"]!(v)
                 .map((s) => s.toLowerCase());
             const set = new Set(opl);
-            const s = Array.from(set.values()).sort().join(";");
+            // JSON encoding keeps option boundaries unambiguous when an
+            // option string itself contains the old ";" delimiter.
+            const s = JSON.stringify(Array.from(set.values()).sort());
             yield s;
         }
         return;
@@ -174,8 +233,8 @@ function* getContextValueKeys(
  * @param matchAllValues Whether all allowed context values are required to be present.
  * @param matchAllTypes Whether all allowed context types are required to be present.
  * @returns `true` if the presented context types and values are allowed,
- *  `false` if not, and `undefined` if the allowed context types or values are
- *  duplicated or malformed in some other way.
+ *  `false` if not, and `undefined` if a context type is duplicated or a
+ *  context value is malformed.
  * 
  * @function
  */
@@ -210,14 +269,21 @@ function matchContexts(
         if (allowedFallback !== presentedFallback) {
             return false; // Differing fallback.
         }
-        const allowedKeys = new Set(getContextValueKeys(
-            allowedctx.contextType,
-            allowedctx.contextValues,
-        ));
-        const presentedKeys = new Set(getContextValueKeys(
-            presctx.contextType,
-            presctx.contextValues,
-        ));
+        let allowedKeys: Set<string>;
+        let presentedKeys: Set<string>;
+        try {
+            allowedKeys = new Set(getContextValueKeys(
+                allowedctx.contextType,
+                allowedctx.contextValues,
+            ));
+            presentedKeys = new Set(getContextValueKeys(
+                presctx.contextType,
+                presctx.contextValues,
+            ));
+        } catch {
+            // Malformed context values must not escape as uncaught exceptions.
+            return undefined;
+        }
         for (const key of presentedKeys) {
             if (!allowedKeys.has(key)) {
                 return false; // Differing context values.
@@ -273,7 +339,7 @@ function useMatcherToCompareValues(
     for (const value of attr.values) {
         const matched: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
+                return equalityMatcher(value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -285,7 +351,7 @@ function useMatcherToCompareValues(
     for (const vwc of attr.valuesWithContext ?? []) {
         const matchedContextless: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
+                return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -297,7 +363,7 @@ function useMatcherToCompareValues(
         const allowedVWCs = (allowed.valuesWithContext ?? [])
             .filter((avwc) => {
                 try {
-                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, avwc.value), getEqualityMatcher) === true;
+                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, avwc.value), getEqualityMatcher) === true;
                 } catch {
                     return false;
                 }
@@ -421,9 +487,12 @@ function useIndexingToCompareValues(
  * supposed superset of allowed attribute assignments.
  * 
  * This function does not ensure that all allowed values are present.
- * When the number of value pairs is small and an equality matcher is
- * available, its result is used directly. Otherwise, values are compared
- * using their indexed keys.
+ * An empty presented value set is a subset of any allowed set, including
+ * an empty one. When the number of value pairs is small and an equality
+ * matcher is available, its result is used directly. Otherwise, values
+ * are compared using their indexed keys. Callers that need subtype or
+ * mapped-type comparison should supply a matcher that understands that
+ * relationship.
  * 
  * @param allowed The attribute whose values are allowed.
  * @param attr The attribute whose values are being checked.
@@ -442,13 +511,16 @@ export function checkIfAllValuesAreAllowed(
         allowed.values.length
         + (allowed.valuesWithContext?.length ?? 0)
     );
-    if (allowedValuesCount === 0) {
-        return false; // No allowed values.
-    }
     const attrValuesCount: number = (
         attr.values.length
         + (attr.valuesWithContext?.length ?? 0)
     );
+    if (attrValuesCount === 0) {
+        return true; // The empty set is a subset of every set.
+    }
+    if (allowedValuesCount === 0) {
+        return false; // No allowed values.
+    }
     // If `true`, comparing all values to all other values will run in O(n)
     // time or that there will not be too many where an O(n^2) time complexity
     // will not be a problem.
@@ -483,6 +555,10 @@ export function checkIfAllValuesAreAllowed(
  * as keys in a `Set` and `Map`. This returned `Set` has the attribute types
  * that are allowed and the returned `Map` has the attribute values allowed
  * for each attribute type.
+ *
+ * `AllowedAttributeAssignments` is a union of allowances. A type-wide
+ * `attributeType` grant stays in force even when another allowance names
+ * specific values of the same type.
  * 
  * @param allowed The attribute whose values are allowed.
  * @returns A set of attribute types that are allowed and a map of attribute
@@ -504,9 +580,10 @@ function indexAAAItems(
         if ("attributeTypeandValues" in allowance) {
             const newAttr = allowance.attributeTypeandValues;
             const key = newAttr.type_.toString();
-            /* If only specific values are allowed, the whole type becomes
-            disallowed. */
-            allowedTypes.delete(key);
+            if (allowedTypes.has(key)) {
+                // The whole type is already allowed, so specific values add nothing.
+                continue;
+            }
             const existingAttr = allowedValues.get(key);
             if (existingAttr) {
                 /* There could be duplicate attribute values associated with
@@ -638,7 +715,11 @@ export type AAASubsetResult =
 const AAA_IS_SUBSET: AAASubsetResult = Object.freeze({ isSubset: true });
 
 function canIndexHolderDomain(gn: GeneralName): boolean {
-    return new GeneralNameTrie<null>().setValue(gn, null);
+    try {
+        return new GeneralNameTrie<null>().setValue(gn, null);
+    } catch {
+        return false;
+    }
 }
 
 /**
@@ -654,7 +735,16 @@ function checkIfHolderDomainIsImproperSubset(
     aaaItem: AllowedAttributeAssignments_Item,
 ): AAASubsetResult {
     /** The attributes allowed by the supposed superset. */
-    const nodes = Array.from(supersetTrie.descendOptionalValues(aaaItem.holderDomain));
+    let nodes: (AAAAttrItem[] | undefined)[];
+    try {
+        nodes = Array.from(supersetTrie.descendOptionalValues(aaaItem.holderDomain));
+    } catch {
+        return {
+            isSubset: false,
+            reason: "invalidHolderDomain",
+            holderDomain: aaaItem.holderDomain,
+        };
+    }
     if (nodes.length === 0) {
         if (!canIndexHolderDomain(aaaItem.holderDomain)) {
             return {
@@ -765,12 +855,20 @@ function aaaIsImproperSubset (
 ): AAASubsetResult {
     const supersetTrie = new GeneralNameTrie<AAAAttrItem[]>();
     for (const s of superset) {
-        const existing = supersetTrie.getValue(s.holderDomain);
-        if (existing) {
-            for (const attribute of s.attributes) {
-                existing.push(attribute);
+        try {
+            const existing = supersetTrie.getValue(s.holderDomain);
+            if (existing) {
+                for (const attribute of s.attributes) {
+                    existing.push(attribute);
+                }
+            } else if (!supersetTrie.setValue(s.holderDomain, [...s.attributes])) {
+                return {
+                    isSubset: false,
+                    reason: "invalidHolderDomain",
+                    holderDomain: s.holderDomain,
+                };
             }
-        } else if (!supersetTrie.setValue(s.holderDomain, [...s.attributes])) {
+        } catch {
             return {
                 isSubset: false,
                 reason: "invalidHolderDomain",

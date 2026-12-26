@@ -7,7 +7,6 @@ import type {
     AttributeMappings,
     AttributeMappings_Item_typeValueMappings,
 } from "../modules/AttributeCertificateDefinitions/index.mjs";
-import { compareElements } from "../comparators/compareElements.mjs";
 import type { EqualityMatcher } from "../types/matching.mjs";
 import { ASN1Element } from "@wildboar/asn1";
 import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
@@ -150,9 +149,11 @@ function* applyMappingsToAttributes (
                 ? valueMapping.local.value
                 : valueMapping.remote.value;
             const matcher = getEqualityMatcher(unmappedType);
-            const matches = (assertion: ASN1Element): boolean => matcher
+            const matches = (assertion: ASN1Element): boolean => (
+                matcher && !matcher.assertionSyntaxDiffersFromValueSyntax
+            )
                 ? matcher(assertion, new AttributeTypeAndValue(unmappedType, unmappedValue), getEqualityMatcher) === true
-                : compareElements(assertion, unmappedValue);
+                : attributeValueIndexer(unmappedType, assertion) === attributeValueIndexer(unmappedType, unmappedValue);
             let newValue: ASN1Element | undefined;
             const newValuesWithContext: Attribute_valuesWithContext_Item[] = [];
             for (const attr of attrs) {
@@ -239,7 +240,12 @@ function* applyMappingsToAttributes (
                     }
                 }
                 for (const vwc of attr.valuesWithContext ?? []) {
-                    const key = attributeValueIndexer(attr.type_, vwc.value);
+                    let key
+                    try {
+                        key = attributeValueIndexer(attr.type_, vwc.value);
+                    } catch {
+                        continue;
+                    }
                     const matchingMappings = unmappedValuesIndex.get(key);
                     if (!matchingMappings) {
                         continue;
