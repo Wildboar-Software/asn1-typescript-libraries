@@ -239,7 +239,12 @@ function* applyMappingsToAttributes (
                     }
                 }
                 for (const vwc of attr.valuesWithContext ?? []) {
-                    const key = attributeValueIndexer(attr.type_, vwc.value);
+                    let key
+                    try {
+                        key = attributeValueIndexer(attr.type_, vwc.value);
+                    } catch {
+                        continue;
+                    }
                     const matchingMappings = unmappedValuesIndex.get(key);
                     if (!matchingMappings) {
                         continue;
