@@ -21,21 +21,21 @@ describe("determineStructuralObjectClass", () => {
             organizationalPerson["&id"],
         ];
         const getKind = (objectClass: OBJECT_IDENTIFIER) => ObjectClassKind_structural;
-        const getSuperclasses = (objectClass: OBJECT_IDENTIFIER) => {
+        const getAncestorClasses = (objectClass: OBJECT_IDENTIFIER) => {
             switch (objectClass.toString()) {
             case person["&id"].toString():
                 return [top["&id"]].values();
             case organizationalPerson["&id"].toString():
-                return [person["&id"]].values();
+                return [top["&id"], person["&id"]].values();
             default:
-                return [top["&id"]].values();
+                return [].values();
             }
         };
-        const structuralObjectClass1 = determineStructuralObjectClass(objectClasses.values(), getKind, getSuperclasses);
+        const structuralObjectClass1 = determineStructuralObjectClass(objectClasses.values(), getAncestorClasses, getKind);
         expect(structuralObjectClass1.toString()).toBe(organizationalPerson["&id"].toString());
 
         objectClasses.pop();
-        const structuralObjectClass2 = determineStructuralObjectClass(objectClasses.values(), getKind, getSuperclasses);
+        const structuralObjectClass2 = determineStructuralObjectClass(objectClasses.values(), getAncestorClasses, getKind);
         expect(structuralObjectClass2.toString()).toBe(person["&id"].toString());
     });
 
@@ -59,25 +59,25 @@ describe("determineStructuralObjectClass", () => {
             }
             return ObjectClassKind_structural;
         };
-        const getSuperclasses = (objectClass: OBJECT_IDENTIFIER) => {
+        const getAncestorClasses = (objectClass: OBJECT_IDENTIFIER) => {
             switch (objectClass.toString()) {
             case strongAuthenticationUser["&id"].toString():
                 return [].values();
             case person["&id"].toString():
                 return [top["&id"]].values();
             case organizationalPerson["&id"].toString():
-                return [person["&id"]].values();
+                return [top["&id"], person["&id"]].values();
             case parent["&id"].toString():
                 return [].values();
             default:
-                return [top["&id"]].values();
+                return [].values();
             }
         };
-        const structuralObjectClass1 = determineStructuralObjectClass(objectClasses.values(), getKind, getSuperclasses);
+        const structuralObjectClass1 = determineStructuralObjectClass(objectClasses.values(), getAncestorClasses, getKind);
         expect(structuralObjectClass1.toString()).toBe(organizationalPerson["&id"].toString());
 
         objectClasses.pop();
-        const structuralObjectClass2 = determineStructuralObjectClass(objectClasses.values(), getKind, getSuperclasses);
+        const structuralObjectClass2 = determineStructuralObjectClass(objectClasses.values(), getAncestorClasses, getKind);
         expect(structuralObjectClass2.toString()).toBe(person["&id"].toString());
     });
 
@@ -103,27 +103,27 @@ describe("determineStructuralObjectClass", () => {
             }
             return ObjectClassKind_structural;
         };
-        const getSuperclasses = (objectClass: OBJECT_IDENTIFIER) => {
+        const getAncestorClasses = (objectClass: OBJECT_IDENTIFIER) => {
             switch (objectClass.toString()) {
             case strongAuthenticationUser["&id"].toString():
                 return [top["&id"]].values();
             case person["&id"].toString():
                 return [top["&id"], id_oc_organism].values();
             case organizationalPerson["&id"].toString():
-                return [person["&id"]].values();
+                return [top["&id"], id_oc_organism, person["&id"]].values();
             case parent["&id"].toString():
                 return [top["&id"]].values();
             case "2.5.400.100":
                 return [top["&id"]].values();
             default:
-                return [top["&id"]].values();
+                return [].values();
             }
         };
-        const structuralObjectClass1 = determineStructuralObjectClass(objectClasses.values(), getKind, getSuperclasses);
+        const structuralObjectClass1 = determineStructuralObjectClass(objectClasses.values(), getAncestorClasses, getKind);
         expect(structuralObjectClass1.toString()).toBe(organizationalPerson["&id"].toString());
 
         objectClasses.pop();
-        const structuralObjectClass2 = determineStructuralObjectClass(objectClasses.values(), getKind, getSuperclasses);
+        const structuralObjectClass2 = determineStructuralObjectClass(objectClasses.values(), getAncestorClasses, getKind);
         expect(structuralObjectClass2.toString()).toBe(person["&id"].toString());
     });
 });

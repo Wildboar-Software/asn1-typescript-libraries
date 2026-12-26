@@ -17,12 +17,11 @@ import {
  *
  * @param {IterableIterator<OBJECT_IDENTIFIER>} objectClasses The object classes
  *  the entry has
+ * @param {Function} getAncestorClasses A function that can retrieve all of an
+ *  object class' ancestor superclasses by its object identifier. Intermediate
+ *  structural superclasses may be omitted from `objectClasses`.
  * @param {Function} getKind A function that can retrieve the object class kind
  *  by its object identifier
- * @param {Function} getSuperclasses A function that can retrieve an object
- *  class' direct (not-transitive) superclasses by its object identifier.
- *  Intermediate structural superclasses may be omitted from `objectClasses`;
- *  this function walks the superclass chain transitively.
  * @returns {OBJECT_IDENTIFIER | undefined} The object identifier of the
  *  structural object class of the entry, or `undefined` if the object class
  *  combination is invalid
@@ -32,37 +31,30 @@ import {
 export
 function determineStructuralObjectClass (
     objectClasses: IterableIterator<OBJECT_IDENTIFIER>,
+    getAncestorClasses: (objectClass: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[] | IterableIterator<OBJECT_IDENTIFIER>,
     getKind: (objectClass: OBJECT_IDENTIFIER) => ObjectClassKind | undefined | null,
-    getSuperclasses: (objectClass: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[] | IterableIterator<OBJECT_IDENTIFIER>,
 ): OBJECT_IDENTIFIER | undefined {
     const structural: Map<DotDelimitedOidString, OBJECT_IDENTIFIER> = new Map();
     const parents: Set<DotDelimitedOidString> = new Set();
-    const expanded: Set<DotDelimitedOidString> = new Set();
-    const addAncestorSuperclasses = (objectClass: OBJECT_IDENTIFIER): void => {
-        const key = objectClass.toString();
-        if (expanded.has(key)) {
-            return;
-        }
-        expanded.add(key);
-        for (const superclass of getSuperclasses(objectClass)) {
-            parents.add(superclass.toString());
-            addAncestorSuperclasses(superclass);
-        }
-    };
     for (const objectClass of objectClasses) {
         const kind = getKind(objectClass);
         if (typeof kind !== "number") {
             // We treat an unrecognized object class as invalid ALWAYS.
             return undefined;
         }
+        const ancestorClasses = getAncestorClasses(objectClass);
         switch (kind) {
         case (ObjectClassKind_structural):
             const OC: DotDelimitedOidString = objectClass.toString();
             structural.set(OC, objectClass);
-            addAncestorSuperclasses(objectClass);
+            for (const ancestor of ancestorClasses) {
+                parents.add(ancestor.toString());
+            }
             break;
         case (ObjectClassKind_abstract):
-            addAncestorSuperclasses(objectClass);
+            for (const ancestor of ancestorClasses) {
+                parents.add(ancestor.toString());
+            }
             break;
         }
     }
