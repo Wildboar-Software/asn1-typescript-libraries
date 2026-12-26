@@ -20,7 +20,9 @@ import {
  * @param {Function} getKind A function that can retrieve the object class kind
  *  by its object identifier
  * @param {Function} getSuperclasses A function that can retrieve an object
- *  class' direct (not-transitive) superclasses by its object identifier
+ *  class' direct (not-transitive) superclasses by its object identifier.
+ *  Intermediate structural superclasses may be omitted from `objectClasses`;
+ *  this function walks the superclass chain transitively.
  * @returns {OBJECT_IDENTIFIER | undefined} The object identifier of the
  *  structural object class of the entry, or `undefined` if the object class
  *  combination is invalid
@@ -35,35 +37,44 @@ function determineStructuralObjectClass (
 ): OBJECT_IDENTIFIER | undefined {
     const structural: Map<DotDelimitedOidString, OBJECT_IDENTIFIER> = new Map();
     const parents: Set<DotDelimitedOidString> = new Set();
+    const expanded: Set<DotDelimitedOidString> = new Set();
+    const addAncestorSuperclasses = (objectClass: OBJECT_IDENTIFIER): void => {
+        const key = objectClass.toString();
+        if (expanded.has(key)) {
+            return;
+        }
+        expanded.add(key);
+        for (const superclass of getSuperclasses(objectClass)) {
+            parents.add(superclass.toString());
+            addAncestorSuperclasses(superclass);
+        }
+    };
     for (const objectClass of objectClasses) {
         const kind = getKind(objectClass);
         if (typeof kind !== "number") {
             // We treat an unrecognized object class as invalid ALWAYS.
             return undefined;
         }
-        const superclasses = getSuperclasses(objectClass);
         switch (kind) {
         case (ObjectClassKind_structural):
             const OC: DotDelimitedOidString = objectClass.toString();
             structural.set(OC, objectClass);
-            for (const sup of superclasses) {
-                parents.add(sup.toString());
-            }
+            addAncestorSuperclasses(objectClass);
             break;
         case (ObjectClassKind_abstract):
-            for (const sup of superclasses) {
-                parents.add(sup.toString());
-            }
+            addAncestorSuperclasses(objectClass);
             break;
         }
     }
     // The structural object class of the entry is the structural object class
-    // that is not the parent of any other.
+    // that is not the parent of any other. There must be exactly one.
     let soc: OBJECT_IDENTIFIER | undefined;
     for (const [ocs, oc] of structural.entries()) {
         if (!parents.has(ocs)) {
+            if (soc) {
+                return undefined;
+            }
             soc = oc;
-            break;
         }
     }
     return soc;
