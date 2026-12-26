@@ -15,8 +15,9 @@ import { nameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
  *
  * Entries with `derivedEntry` TRUE are joined results. ITU-T Recommendation
  * X.511 (2019), Section 7.7.1, allows `name` on such an entry to be any
- * related entry or alias, so those entries are not keyed by name. They are
- * kept unless the same object appears more than once.
+ * related entry or alias, so those entries are stored under a decimal index
+ * instead. `nameToKey` always returns a key beginning with `rdnSequence:`,
+ * so an index cannot collide with a directory name.
  *
  * @param entries The entries to be deduplicated
  * @param stringifyAtav A function that converts an attribute type and value to
@@ -29,42 +30,51 @@ export function dedupeEntries (
     stringifyAtav?: StringifyAttributeTypeAndValue,
 ): IterableIterator<EntryInformation> {
     const refs: Set<EntryInformation> = new Set();
-    const map: Map<string, number> = new Map();
-    const result: EntryInformation[] = [];
-
-    const consider = (entry: EntryInformation): void => {
-        if (refs.has(entry)) {
-            return;
-        }
-        refs.add(entry);
-        // Joined entries may share a name, including with a non-derived entry.
-        if (entry.derivedEntry) {
-            result.push(entry);
-            return;
-        }
-        const dn = nameToKey(entry.name, stringifyAtav);
-        const index = map.get(dn);
-        if (index !== undefined) {
-            result[index] = chooseEntry(result[index], entry);
-        } else {
-            map.set(dn, result.length);
-            result.push(entry);
-        }
-    };
+    const map: Map<string, EntryInformation> = new Map();
 
     // Same code in both branches: the array case is just an optimization by
     // using the much faster indexed loop.
     if (Array.isArray(entries)) {
         for (let i = 0; i < entries.length; i++) {
-            consider(entries[i]);
+            const entry = entries[i];
+            if (refs.has(entry)) {
+                continue;
+            }
+            // Joined entries may share a name. A decimal index cannot be a
+            // nameToKey result, which always begins with "rdnSequence:".
+            const dn = entry.derivedEntry
+                ? i.toString()
+                : nameToKey(entry.name, stringifyAtav);
+            const incumbent = map.get(dn);
+            if (incumbent) {
+                map.set(dn, chooseEntry(incumbent, entry));
+            } else {
+                map.set(dn, entry);
+            }
+            refs.add(entry);
         }
     } else {
+        let i: number = 0;
         for (const entry of entries) {
-            consider(entry);
+            if (refs.has(entry)) {
+                i++;
+                continue;
+            }
+            const dn = entry.derivedEntry
+                ? i.toString()
+                : nameToKey(entry.name, stringifyAtav);
+            const incumbent = map.get(dn);
+            if (incumbent) {
+                map.set(dn, chooseEntry(incumbent, entry));
+            } else {
+                map.set(dn, entry);
+            }
+            refs.add(entry);
+            i++;
         }
     }
 
-    return result.values();
+    return map.values();
 }
 
 export default dedupeEntries;
