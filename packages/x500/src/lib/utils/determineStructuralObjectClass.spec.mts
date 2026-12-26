@@ -155,4 +155,99 @@ describe("determineStructuralObjectClass", () => {
         const structuralObjectClass = determineStructuralObjectClass(objectClasses.values(), getAncestorClasses, getKind);
         expect(structuralObjectClass.toString()).toBe(id_oc_inetOrgPerson.toString());
     });
+
+    it("ignores top without looking up its kind or ancestors", () => {
+        const lookedUpKinds: string[] = [];
+        const lookedUpAncestors: string[] = [];
+        const objectClasses: OBJECT_IDENTIFIER[] = [
+            top["&id"],
+            person["&id"],
+            organizationalPerson["&id"],
+        ];
+        const getKind = (objectClass: OBJECT_IDENTIFIER) => {
+            lookedUpKinds.push(objectClass.toString());
+            return ObjectClassKind_structural;
+        };
+        const getAncestorClasses = (objectClass: OBJECT_IDENTIFIER) => {
+            lookedUpAncestors.push(objectClass.toString());
+            switch (objectClass.toString()) {
+            case person["&id"].toString():
+                return [top["&id"]].values();
+            case organizationalPerson["&id"].toString():
+                return [top["&id"], person["&id"]].values();
+            default:
+                return [].values();
+            }
+        };
+        const structuralObjectClass = determineStructuralObjectClass(
+            objectClasses.values(),
+            getAncestorClasses,
+            getKind,
+        );
+        expect(structuralObjectClass.toString()).toBe(organizationalPerson["&id"].toString());
+        expect(lookedUpKinds).toEqual([
+            person["&id"].toString(),
+            organizationalPerson["&id"].toString(),
+        ]);
+        expect(lookedUpAncestors).toEqual([
+            person["&id"].toString(),
+            organizationalPerson["&id"].toString(),
+        ]);
+    });
+
+    it("returns the same structural object class whether or not top is supplied", () => {
+        const getKind = (objectClass: OBJECT_IDENTIFIER) => {
+            if (objectClass.isEqualTo(top["&id"])) {
+                return ObjectClassKind_abstract;
+            }
+            return ObjectClassKind_structural;
+        };
+        const getAncestorClasses = (objectClass: OBJECT_IDENTIFIER) => {
+            switch (objectClass.toString()) {
+            case person["&id"].toString():
+                return [top["&id"]].values();
+            case organizationalPerson["&id"].toString():
+                return [top["&id"], person["&id"]].values();
+            default:
+                return [].values();
+            }
+        };
+        const withTop = determineStructuralObjectClass(
+            [top["&id"], person["&id"], organizationalPerson["&id"]].values(),
+            getAncestorClasses,
+            getKind,
+        );
+        const withoutTop = determineStructuralObjectClass(
+            [person["&id"], organizationalPerson["&id"]].values(),
+            getAncestorClasses,
+            getKind,
+        );
+        expect(withTop.toString()).toBe(organizationalPerson["&id"].toString());
+        expect(withoutTop.toString()).toBe(organizationalPerson["&id"].toString());
+    });
+
+    it("still determines the structural object class when top is unrecognized", () => {
+        const objectClasses: OBJECT_IDENTIFIER[] = [
+            top["&id"],
+            person["&id"],
+        ];
+        const getKind = (objectClass: OBJECT_IDENTIFIER) => {
+            if (objectClass.isEqualTo(person["&id"])) {
+                return ObjectClassKind_structural;
+            }
+            return undefined;
+        };
+        const getAncestorClasses = (objectClass: OBJECT_IDENTIFIER) => {
+            if (objectClass.isEqualTo(person["&id"])) {
+                return [top["&id"]].values();
+            }
+            return [].values();
+        };
+        const structuralObjectClass = determineStructuralObjectClass(
+            objectClasses.values(),
+            getAncestorClasses,
+            getKind,
+        );
+        expect(structuralObjectClass.toString()).toBe(person["&id"].toString());
+    });
 });

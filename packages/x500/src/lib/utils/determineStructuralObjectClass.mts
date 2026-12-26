@@ -15,6 +15,10 @@ import {
  * If non-sense object classes are provided, the return value of this function
  * is undefined behavior.
  *
+ * The abstract object class `top` is ignored if it appears in `objectClasses`.
+ * Every entry has `top`, whether or not it is listed in the `objectClass`
+ * attribute.
+ *
  * @param {IterableIterator<OBJECT_IDENTIFIER>} objectClasses The object classes
  *  the entry has
  * @param {Function} getAncestorClasses A function that can retrieve all of an
@@ -37,6 +41,10 @@ function determineStructuralObjectClass (
     const structural: Map<DotDelimitedOidString, OBJECT_IDENTIFIER> = new Map();
     const parents: Set<DotDelimitedOidString> = new Set();
     for (const objectClass of objectClasses) {
+        if (objectClass.isEqualTo(top["&id"])) {
+            // `top` is abstract and is implied even when omitted.
+            continue;
+        }
         const kind = getKind(objectClass);
         if (typeof kind !== "number") {
             // We treat an unrecognized object class as invalid ALWAYS.
