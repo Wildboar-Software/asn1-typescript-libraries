@@ -38,6 +38,11 @@ import {
     type RDNSequenceJSON,
 } from "@wildboar/dn";
 import type { EqualityMatcher } from "../../types/matching.mjs";
+import { ldapSyntaxStringToElement } from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    type LDAPSyntaxDecoderOptions,
+} from "@wildboar/ldap";
 import { integerToJSON, integerToString } from "../../json.mjs";
 import { subtreeIntersection } from "../../utils/subtreeIntersection.mjs";
 
@@ -325,6 +330,34 @@ export class SubtreeSpecification implements ChopSpecification {
             _o.maximum,
             _o.specificationFilter,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 3672 Subtree Specification string
+     * @description
+     *
+     * Uses the LDAP subtree specification decoder from
+     * `@wildboar/ldap`. Descriptors require `options.resolveOID`.
+     * Local names in the input use LDAP DN order.
+     *
+     * @param value The LDAP subtree specification string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed subtree specification
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): SubtreeSpecification {
+        return _decode_SubtreeSpecification(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.subtreeSpec,
+                value,
+                options,
+            ),
         );
     }
 

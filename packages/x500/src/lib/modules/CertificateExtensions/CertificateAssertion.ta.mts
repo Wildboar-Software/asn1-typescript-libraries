@@ -8,6 +8,16 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
+import {
     type CertificateSerialNumber,
     _decode_CertificateSerialNumber,
     _encode_CertificateSerialNumber,
@@ -240,6 +250,52 @@ export class CertificateAssertion {
             _o.subject,
             _o.nameConstraints,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary RFC 4523 Certificate Assertion LDAP syntax
+     * @description
+     *
+     * Uses the LDAP CertificateAssertion encoder from `@wildboar/ldap`.
+     * Unrecognized extensions are omitted.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP certificate assertion string
+     * @function
+     * @public
+     */
+    public toString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.certificateAssertion,
+            _encode_CertificateAssertion(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate Assertion string
+     * @description
+     *
+     * Uses the LDAP CertificateAssertion decoder from `@wildboar/ldap`.
+     *
+     * @param value The LDAP certificate assertion string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed certificate assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): CertificateAssertion {
+        return _decode_CertificateAssertion(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.certificateAssertion,
+                value,
+                options,
+            ),
         );
     }
 

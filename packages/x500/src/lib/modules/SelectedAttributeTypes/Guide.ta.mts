@@ -11,6 +11,16 @@ import {
     _decode_Criteria,
     _encode_Criteria,
 } from "../SelectedAttributeTypes/Criteria.ta.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 /**
  * @summary Guide
  * @description
@@ -83,6 +93,54 @@ export class Guide {
             _o.objectClass,
             _o.criteria,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary RFC 4517 Guide LDAP syntax
+     * @description
+     *
+     * Uses the LDAP Guide encoder from `@wildboar/ldap`. Descriptors
+     * require `options.nameOID`. Unrecognized extensions cannot be
+     * represented and cause an error.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP guide string
+     * @function
+     * @public
+     */
+    public toString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.guide,
+            _encode_Guide(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Guide string
+     * @description
+     *
+     * Uses the LDAP Guide decoder from `@wildboar/ldap`. Descriptors
+     * require `options.resolveOID`.
+     *
+     * @param value The LDAP guide string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed guide
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): Guide {
+        return _decode_Guide(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.guide,
+                value,
+                options,
+            ),
         );
     }
 }

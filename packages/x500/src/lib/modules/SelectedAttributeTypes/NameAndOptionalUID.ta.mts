@@ -17,10 +17,19 @@ import {
 } from "../SelectedAttributeTypes/UniqueIdentifier.ta.mjs";
 import {
     rdnSequenceToJSON,
-    rdnSequenceToString,
     type RDNSequenceJSON,
 } from "@wildboar/dn";
-import { bitStringToJSON, bitStringToRfc4517, type BitStringJSON } from "../../json.mjs";
+import { bitStringToJSON, type BitStringJSON } from "../../json.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 
 /**
  * JSON Encoding Rules encoding of {@link NameAndOptionalUID}.
@@ -112,22 +121,49 @@ export class NameAndOptionalUID {
      * @summary RFC 4517 Name And Optional UID LDAP syntax
      * @description
      *
-     * The distinguished name is written with
-     * {@link rdnSequenceToString} (X.500 RDN order, not the reversed
-     * RFC 4514 order). When `uid` is present, `#` and an RFC 4517
-     * `'bits'B` bitstring are appended. Unrecognized extensions are
-     * omitted.
+     * The distinguished name uses RFC 4514 order. When `uid` is
+     * present, `#` and an RFC 4517 bit string are appended.
+     * Unrecognized extensions cannot be represented and cause an
+     * error.
      *
+     * @param options Optional schema lookups for the LDAP encoder.
      * @returns The name, optionally with a unique identifier
      * @function
      * @public
      */
-    public toString(): string {
-        const dn = rdnSequenceToString(this.dn);
-        if (this.uid === undefined) {
-            return dn;
-        }
-        return `${dn}#${bitStringToRfc4517(this.uid)}`;
+    public toString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.nameAndOptionalUID,
+            _encode_NameAndOptionalUID(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Name and Optional UID string
+     * @description
+     *
+     * Uses the LDAP Name and Optional UID decoder from
+     * `@wildboar/ldap`. Distinguished names use RFC 4514 order.
+     *
+     * @param value The LDAP name and optional UID.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed name and optional UID
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): NameAndOptionalUID {
+        return _decode_NameAndOptionalUID(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.nameAndOptionalUID,
+                value,
+                options,
+            ),
+        );
     }
 
     /**

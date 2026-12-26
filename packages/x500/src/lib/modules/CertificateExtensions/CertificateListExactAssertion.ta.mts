@@ -16,6 +16,16 @@ import {
     _decode_Name,
     _encode_Name,
 } from "../InformationFramework/Name.ta.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 /**
  * @summary CertificateListExactAssertion
  * @description
@@ -86,6 +96,53 @@ export class CertificateListExactAssertion {
             _o.issuer,
             _o.thisUpdate,
             _o.distributionPoint
+        );
+    }
+
+    /**
+     * @summary RFC 4523 Certificate List Exact Assertion LDAP syntax
+     * @description
+     *
+     * Uses the LDAP CertificateListExactAssertion encoder from
+     * `@wildboar/ldap`.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP certificate list exact assertion string
+     * @function
+     * @public
+     */
+    public toString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.certificateListExactAssertion,
+            _encode_CertificateListExactAssertion(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate List Exact Assertion string
+     * @description
+     *
+     * Uses the LDAP CertificateListExactAssertion decoder from
+     * `@wildboar/ldap`.
+     *
+     * @param value The LDAP certificate list exact assertion string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed certificate list exact assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): CertificateListExactAssertion {
+        return _decode_CertificateListExactAssertion(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.certificateListExactAssertion,
+                value,
+                options,
+            ),
         );
     }
 }

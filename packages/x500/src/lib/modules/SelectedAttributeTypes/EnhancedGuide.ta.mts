@@ -17,6 +17,16 @@ import {
     _decode_EnhancedGuide_subset,
     _encode_EnhancedGuide_subset,
 } from "../SelectedAttributeTypes/EnhancedGuide-subset.ta.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 /**
  * @summary EnhancedGuide
  * @description
@@ -119,6 +129,54 @@ export class EnhancedGuide {
      */
     public static get _default_value_for_subset(): EnhancedGuide_subset {
         return oneLevel;
+    }
+
+    /**
+     * @summary RFC 4517 Enhanced Guide LDAP syntax
+     * @description
+     *
+     * Uses the LDAP Enhanced Guide encoder from `@wildboar/ldap`.
+     * Descriptors require `options.nameOID`. Unrecognized extensions
+     * cannot be represented and cause an error.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP enhanced guide string
+     * @function
+     * @public
+     */
+    public toString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.enhancedGuide,
+            _encode_EnhancedGuide(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Enhanced Guide string
+     * @description
+     *
+     * Uses the LDAP Enhanced Guide decoder from `@wildboar/ldap`.
+     * Descriptors require `options.resolveOID`.
+     *
+     * @param value The LDAP enhanced guide string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed enhanced guide
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): EnhancedGuide {
+        return _decode_EnhancedGuide(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.enhancedGuide,
+                value,
+                options,
+            ),
+        );
     }
 }
 

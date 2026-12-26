@@ -10,6 +10,16 @@ import {
     _decode_CertificateExactAssertion,
     _encode_CertificateExactAssertion,
 } from "../CertificateExtensions/CertificateExactAssertion.ta.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 /**
  * @summary CertificatePairExactAssertion
  * @description
@@ -81,6 +91,53 @@ export class CertificatePairExactAssertion {
             _o.issuedToThisCAAssertion,
             _o.issuedByThisCAAssertion,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary RFC 4523 Certificate Pair Exact Assertion LDAP syntax
+     * @description
+     *
+     * Uses the LDAP CertificatePairExactAssertion encoder from
+     * `@wildboar/ldap`. Unrecognized extensions are omitted.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP certificate pair exact assertion string
+     * @function
+     * @public
+     */
+    public toString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.certificatePairExactAssertion,
+            _encode_CertificatePairExactAssertion(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate Pair Exact Assertion string
+     * @description
+     *
+     * Uses the LDAP CertificatePairExactAssertion decoder from
+     * `@wildboar/ldap`.
+     *
+     * @param value The LDAP certificate pair exact assertion string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed certificate pair exact assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): CertificatePairExactAssertion {
+        return _decode_CertificatePairExactAssertion(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.certificatePairExactAssertion,
+                value,
+                options,
+            ),
         );
     }
 

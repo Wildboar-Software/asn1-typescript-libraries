@@ -6,6 +6,16 @@ import {
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
 import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
+import {
     type Time,
     _decode_Time,
     _encode_Time,
@@ -169,6 +179,53 @@ export class CertificateListAssertion {
             _o.distributionPoint,
             _o.authorityKeyIdentifier,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary RFC 4523 Certificate List Assertion LDAP syntax
+     * @description
+     *
+     * Uses the LDAP CertificateListAssertion encoder from
+     * `@wildboar/ldap`. Unrecognized extensions are omitted.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP certificate list assertion string
+     * @function
+     * @public
+     */
+    public toString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.certificateListAssertion,
+            _encode_CertificateListAssertion(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate List Assertion string
+     * @description
+     *
+     * Uses the LDAP CertificateListAssertion decoder from
+     * `@wildboar/ldap`.
+     *
+     * @param value The LDAP certificate list assertion string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed certificate list assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): CertificateListAssertion {
+        return _decode_CertificateListAssertion(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.certificateListAssertion,
+                value,
+                options,
+            ),
         );
     }
 
