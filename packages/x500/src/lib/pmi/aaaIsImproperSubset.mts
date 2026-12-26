@@ -31,8 +31,39 @@ function temporalTimeZoneKey (timeZone: number | bigint | undefined): string {
     return (timeZone === undefined) ? "local" : String(Number(timeZone));
 }
 
-function getDistinguishedValueKey(type: OBJECT_IDENTIFIER, value: ASN1Element): string {
-    return attributeTypeAndValueToKey(new AttributeTypeAndValue(type, value));
+function getDistinguishedValueKey(
+    type: OBJECT_IDENTIFIER,
+    value: ASN1Element,
+): string | undefined {
+    try {
+        return attributeTypeAndValueToKey(new AttributeTypeAndValue(type, value));
+    } catch {
+        // Malformed ASN.1 throws instead of returning a non-string key.
+        return undefined;
+    }
+}
+
+const MIN_TIME_ZONE = -12;
+const MAX_TIME_ZONE = 12;
+
+function isValidTimeZone (timeZone: number | bigint | undefined): boolean {
+    if (timeZone === undefined) {
+        return true;
+    }
+    const offset = Number(timeZone);
+    return Number.isInteger(offset)
+        && (offset >= MIN_TIME_ZONE)
+        && (offset <= MAX_TIME_ZONE);
+}
+
+function isoStringOrThrow (instant: Date | undefined): string {
+    if (!instant) {
+        return "";
+    }
+    if (!Number.isFinite(instant.getTime())) {
+        throw new RangeError("Invalid time value");
+    }
+    return instant.toISOString();
 }
 
 /**
@@ -82,6 +113,9 @@ function* getContextValueKeys(
     if (contextType.isEqualTo(temporalContext["&id"])) {
         for (const v of values) {
             const ts = temporalContext.decoderFor["&Type"]!(v);
+            if (!isValidTimeZone(ts.timeZone)) {
+                throw new RangeError("timeZone is outside -12..12");
+            }
             let s = ts.notThisTime ? "1" : "0";
             if ("absolute" in ts.time) {
                 // Known offsets convert to UTC so equivalent instants match.
@@ -100,8 +134,8 @@ function* getContextValueKeys(
                         ? ts.time.absolute.endTime
                         : subHours(ts.time.absolute.endTime, offset))
                     : undefined;
-                const startstr = start?.toISOString() ?? "";
-                const endstr = end?.toISOString() ?? "";
+                const startstr = isoStringOrThrow(start);
+                const endstr = isoStringOrThrow(end);
                 const frame = (offset === undefined) ? "local" : "utc";
                 s += `${frame}@${startstr} until ${endstr}`;
                 s += `#${canonicalExtensionsKey(ts.time.absolute._unrecognizedExtensionsList)}`;
@@ -197,8 +231,8 @@ function* getContextValueKeys(
  * @param matchAllValues Whether all allowed context values are required to be present.
  * @param matchAllTypes Whether all allowed context types are required to be present.
  * @returns `true` if the presented context types and values are allowed,
- *  `false` if not, and `undefined` if the allowed context types or values are
- *  duplicated or malformed in some other way.
+ *  `false` if not, and `undefined` if a context type is duplicated or a
+ *  context value is malformed.
  * 
  * @function
  */
@@ -233,14 +267,21 @@ function matchContexts(
         if (allowedFallback !== presentedFallback) {
             return false; // Differing fallback.
         }
-        const allowedKeys = new Set(getContextValueKeys(
-            allowedctx.contextType,
-            allowedctx.contextValues,
-        ));
-        const presentedKeys = new Set(getContextValueKeys(
-            presctx.contextType,
-            presctx.contextValues,
-        ));
+        let allowedKeys: Set<string>;
+        let presentedKeys: Set<string>;
+        try {
+            allowedKeys = new Set(getContextValueKeys(
+                allowedctx.contextType,
+                allowedctx.contextValues,
+            ));
+            presentedKeys = new Set(getContextValueKeys(
+                presctx.contextType,
+                presctx.contextValues,
+            ));
+        } catch {
+            // Malformed context values must not escape as uncaught exceptions.
+            return undefined;
+        }
         for (const key of presentedKeys) {
             if (!allowedKeys.has(key)) {
                 return false; // Differing context values.
@@ -661,7 +702,11 @@ export type AAASubsetResult =
 const AAA_IS_SUBSET: AAASubsetResult = Object.freeze({ isSubset: true });
 
 function canIndexHolderDomain(gn: GeneralName): boolean {
-    return new GeneralNameTrie<null>().setValue(gn, null);
+    try {
+        return new GeneralNameTrie<null>().setValue(gn, null);
+    } catch {
+        return false;
+    }
 }
 
 /**
@@ -677,7 +722,16 @@ function checkIfHolderDomainIsImproperSubset(
     aaaItem: AllowedAttributeAssignments_Item,
 ): AAASubsetResult {
     /** The attributes allowed by the supposed superset. */
-    const nodes = Array.from(supersetTrie.descendOptionalValues(aaaItem.holderDomain));
+    let nodes: (AAAAttrItem[] | undefined)[];
+    try {
+        nodes = Array.from(supersetTrie.descendOptionalValues(aaaItem.holderDomain));
+    } catch {
+        return {
+            isSubset: false,
+            reason: "invalidHolderDomain",
+            holderDomain: aaaItem.holderDomain,
+        };
+    }
     if (nodes.length === 0) {
         if (!canIndexHolderDomain(aaaItem.holderDomain)) {
             return {
@@ -788,12 +842,20 @@ function aaaIsImproperSubset (
 ): AAASubsetResult {
     const supersetTrie = new GeneralNameTrie<AAAAttrItem[]>();
     for (const s of superset) {
-        const existing = supersetTrie.getValue(s.holderDomain);
-        if (existing) {
-            for (const attribute of s.attributes) {
-                existing.push(attribute);
+        try {
+            const existing = supersetTrie.getValue(s.holderDomain);
+            if (existing) {
+                for (const attribute of s.attributes) {
+                    existing.push(attribute);
+                }
+            } else if (!supersetTrie.setValue(s.holderDomain, [...s.attributes])) {
+                return {
+                    isSubset: false,
+                    reason: "invalidHolderDomain",
+                    holderDomain: s.holderDomain,
+                };
             }
-        } else if (!supersetTrie.setValue(s.holderDomain, [...s.attributes])) {
+        } catch {
             return {
                 isSubset: false,
                 reason: "invalidHolderDomain",

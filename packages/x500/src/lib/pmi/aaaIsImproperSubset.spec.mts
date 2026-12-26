@@ -5,7 +5,7 @@ import {
     ObjectIdentifier,
     type ASN1Element,
 } from "@wildboar/asn1";
-import { DER, _encodeUTF8String } from "@wildboar/asn1/functional";
+import { DER, _encodeInteger, _encodeUTF8String } from "@wildboar/asn1/functional";
 import {
     Attribute,
     AttributeTypeAndValue,
@@ -1116,6 +1116,95 @@ describe("aaaIsImproperSubset", () => {
             aaaIsImproperSubset(allowed, presented),
             "forbiddenAttributeValues",
             domain,
+        );
+    });
+
+    it("returns false instead of throwing on a malformed attribute value", () => {
+        const malformed = new DERElement(
+            ASN1TagClass.universal,
+            ASN1Construction.primitive,
+            1,
+            Uint8Array.of(0x00, 0x00),
+        );
+        expect(checkIfAllValuesAreAllowed(
+            new Attribute(nameType, [value("Alice")]),
+            new Attribute(nameType, [malformed]),
+        )).toBe(false);
+    });
+
+    it("returns false instead of throwing on a malformed languageContext value", () => {
+        const allowed = new Attribute(nameType, [], [
+            new Attribute_valuesWithContext_Item(
+                value("Alice"),
+                [new Context(
+                    languageContext["&id"],
+                    [languageContext.encoderFor["&Type"]!("en", DER)],
+                )],
+            ),
+        ]);
+        const presented = new Attribute(nameType, [], [
+            new Attribute_valuesWithContext_Item(
+                value("Alice"),
+                [new Context(
+                    languageContext["&id"],
+                    [_encodeInteger(123, DER)],
+                )],
+            ),
+        ]);
+        expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
+    });
+
+    it("returns false instead of throwing on an out-of-range temporalContext timeZone", () => {
+        const allowed = new Attribute(serialNumber["&id"], [], [
+            new Attribute_valuesWithContext_Item(
+                serialNumber.encoderFor["&Type"]!("12345678901", DER),
+                [new Context(
+                    temporalContext["&id"],
+                    [temporalContext.encoderFor["&Type"]!(new TimeSpecification(
+                        { absolute: new TimeSpecification_time_absolute(new Date("2026-12-25T10:00:00.000Z")) },
+                        false,
+                        0,
+                    ), DER)],
+                )],
+            ),
+        ]);
+        const presented = new Attribute(serialNumber["&id"], [], [
+            new Attribute_valuesWithContext_Item(
+                serialNumber.encoderFor["&Type"]!("12345678901", DER),
+                [new Context(
+                    temporalContext["&id"],
+                    [temporalContext.encoderFor["&Type"]!(new TimeSpecification(
+                        { absolute: new TimeSpecification_time_absolute(new Date("2026-12-25T10:00:00.000Z")) },
+                        false,
+                        1e15,
+                    ), DER)],
+                )],
+            ),
+        ]);
+        expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
+    });
+
+    it("reports an invalid holder domain for a malformed directoryName", () => {
+        const malformed = new DERElement(
+            ASN1TagClass.universal,
+            ASN1Construction.primitive,
+            1,
+            Uint8Array.of(0x00, 0x00),
+        );
+        const holderDomain = {
+            directoryName: {
+                rdnSequence: [[
+                    new AttributeTypeAndValue(commonName["&id"], malformed),
+                ]],
+            },
+        };
+        expectFailure(
+            aaaIsImproperSubset(
+                [new AllowedAttributeAssignments_Item([], { dNSName: "example.com" })],
+                [new AllowedAttributeAssignments_Item([], holderDomain)],
+            ),
+            "invalidHolderDomain",
+            holderDomain,
         );
     });
 
