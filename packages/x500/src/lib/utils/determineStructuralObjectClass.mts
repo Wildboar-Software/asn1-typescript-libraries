@@ -21,8 +21,9 @@ import {
  *  by its object identifier
  * @param {Function} getSuperclasses A function that can retrieve an object
  *  class' direct (not-transitive) superclasses by its object identifier
- * @returns {OBJECT_IDENTIFIER} The object identifier of the structural object
- *  class of the entry
+ * @returns {OBJECT_IDENTIFIER | undefined} The object identifier of the
+ *  structural object class of the entry, or `undefined` if the object class
+ *  combination is invalid
  * 
  * @function
  */
@@ -31,14 +32,14 @@ function determineStructuralObjectClass (
     objectClasses: IterableIterator<OBJECT_IDENTIFIER>,
     getKind: (objectClass: OBJECT_IDENTIFIER) => ObjectClassKind | undefined | null,
     getSuperclasses: (objectClass: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[] | IterableIterator<OBJECT_IDENTIFIER>,
-): OBJECT_IDENTIFIER {
+): OBJECT_IDENTIFIER | undefined {
     const structural: Map<DotDelimitedOidString, OBJECT_IDENTIFIER> = new Map();
     const parents: Set<DotDelimitedOidString> = new Set();
     for (const objectClass of objectClasses) {
         const kind = getKind(objectClass);
         if (typeof kind !== "number") {
             // We treat an unrecognized object class as invalid ALWAYS.
-            return top["&id"];
+            return undefined;
         }
         const superclasses = getSuperclasses(objectClass);
         switch (kind) {
@@ -65,7 +66,7 @@ function determineStructuralObjectClass (
             break;
         }
     }
-    return soc ?? top["&id"];
+    return soc;
 }
 
 export default determineStructuralObjectClass;
