@@ -6,46 +6,16 @@ import {
     ObjectClassKind_abstract,
 } from "../modules/InformationFramework/ObjectClassKind.ta.mjs";
 
-type GetAncestorClasses = (
-    objectClass: OBJECT_IDENTIFIER,
-) => OBJECT_IDENTIFIER[] | IterableIterator<OBJECT_IDENTIFIER>;
-
-type GetKind = (
-    objectClass: OBJECT_IDENTIFIER,
-) => ObjectClassKind | undefined | null;
-
-type GetObjectClassDepth = (
-    objectClass: OBJECT_IDENTIFIER,
-) => number | undefined | null;
-
-function isValidObjectClassDepth (depth: number | undefined | null): depth is number {
-    return (
-        (typeof depth === "number")
-        && Number.isInteger(depth)
-        && (depth >= 0)
-    );
-}
-
-/**
- * Depth-based structural object class selection.
- *
- * Structural object classes on a valid chain have unique depths. The deepest
- * one is the entry's structural object class, provided every structural
- * ancestor other than `top` is present and no extra structural class sits
- * off that chain.
- */
 function determineStructuralObjectClassByDepth (
     objectClasses: IterableIterator<OBJECT_IDENTIFIER>,
-    getAncestorClasses: GetAncestorClasses,
-    getKind: GetKind,
-    getObjectClassDepth: GetObjectClassDepth,
+    getAncestorClasses: (objectClass: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[] | IterableIterator<OBJECT_IDENTIFIER>,
+    getKind: (objectClass: OBJECT_IDENTIFIER) => ObjectClassKind | undefined | null,
+    getObjectClassDepth: (objectClass: OBJECT_IDENTIFIER) => number | undefined | null,
 ): OBJECT_IDENTIFIER | undefined {
-    let structuralByDepth: (OBJECT_IDENTIFIER | undefined)[] = [];
-    const structuralOids: Set<DotDelimitedOidString> = new Set();
+    const structural: Set<DotDelimitedOidString> = new Set();
+    const depths: Set<number> = new Set();
     let deepest: OBJECT_IDENTIFIER | undefined;
     let deepestDepth: number = -1;
-    let structuralCount: number = 0;
-
     for (const objectClass of objectClasses) {
         if (objectClass.isEqualTo(top["&id"])) {
             // `top` is abstract and is implied even when omitted.
@@ -60,32 +30,23 @@ function determineStructuralObjectClassByDepth (
             continue;
         }
         const depth = getObjectClassDepth(objectClass);
-        if (!isValidObjectClassDepth(depth)) {
+        if (typeof depth !== "number") {
             return undefined;
         }
-        if (structuralByDepth.length === 0) {
-            // Depth D means D ancestors sit between this class and `top`.
-            structuralByDepth = new Array(depth + 1);
-        } else if (depth >= structuralByDepth.length) {
-            structuralByDepth.length = depth + 1;
-        }
-        if (structuralByDepth[depth]) {
+        if (depths.has(depth)) {
             // Structural object classes on one chain have unique depths.
             return undefined;
         }
-        structuralByDepth[depth] = objectClass;
-        structuralOids.add(objectClass.toString());
-        structuralCount++;
+        depths.add(depth);
+        structural.add(objectClass.toString());
         if (depth > deepestDepth) {
             deepest = objectClass;
             deepestDepth = depth;
         }
     }
-
     if (!deepest) {
         return undefined;
     }
-
     let structuralAncestorCount: number = 0;
     for (const ancestor of getAncestorClasses(deepest)) {
         if (ancestor.isEqualTo(top["&id"])) {
@@ -98,14 +59,12 @@ function determineStructuralObjectClassByDepth (
         if (kind !== ObjectClassKind_structural) {
             continue;
         }
-        if (!structuralOids.has(ancestor.toString())) {
+        if (!structural.has(ancestor.toString())) {
             return undefined;
         }
         structuralAncestorCount++;
     }
-    // Every supplied structural class must be the deepest class or one of
-    // its structural ancestors. Otherwise the entry has more than one chain.
-    if (structuralCount !== (structuralAncestorCount + 1)) {
+    if (structural.size !== (structuralAncestorCount + 1)) {
         return undefined;
     }
     return deepest;
@@ -142,9 +101,9 @@ function determineStructuralObjectClassByDepth (
 export
 function determineStructuralObjectClass (
     objectClasses: IterableIterator<OBJECT_IDENTIFIER>,
-    getAncestorClasses: GetAncestorClasses,
-    getKind: GetKind,
-    getObjectClassDepth?: GetObjectClassDepth,
+    getAncestorClasses: (objectClass: OBJECT_IDENTIFIER) => OBJECT_IDENTIFIER[] | IterableIterator<OBJECT_IDENTIFIER>,
+    getKind: (objectClass: OBJECT_IDENTIFIER) => ObjectClassKind | undefined | null,
+    getObjectClassDepth?: (objectClass: OBJECT_IDENTIFIER) => number | undefined | null,
 ): OBJECT_IDENTIFIER | undefined {
     if (getObjectClassDepth) {
         return determineStructuralObjectClassByDepth(
