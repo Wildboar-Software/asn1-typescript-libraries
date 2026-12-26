@@ -180,18 +180,19 @@ describe("checkIfAllValuesAreAllowed", () => {
         expect(checkIfAllValuesAreAllowed(allowed, presented, undefined, indexer)).toBe(true);
     });
 
-    it("rejects values of a different attribute type even when a matcher is supplied", () => {
+    it("lets a supplied matcher decide whether values of different attribute types are allowed", () => {
         const allowed = new Attribute(surname["&id"], [value("Alice")]);
         const presented = new Attribute(commonName["&id"], [value("Alice")]);
         const matcher = vi.fn<Matcher>((assertion, stored) => (
             !Array.isArray(assertion)
             && stored instanceof AttributeTypeAndValue
+            && stored.type_.isEqualTo(surname["&id"])
             && assertion.utf8String === stored.value.utf8String
         ));
 
         expect(checkIfAllValuesAreAllowed(allowed, presented)).toBe(false);
-        expect(checkIfAllValuesAreAllowed(allowed, presented, () => matcher)).toBe(false);
-        expect(matcher).not.toHaveBeenCalled();
+        expect(checkIfAllValuesAreAllowed(allowed, presented, () => matcher)).toBe(true);
+        expect(matcher).toHaveBeenCalled();
     });
 
     it("treats an empty presented value set as allowed", () => {

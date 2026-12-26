@@ -339,7 +339,7 @@ function useMatcherToCompareValues(
     for (const value of attr.values) {
         const matched: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
+                return equalityMatcher(value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -351,7 +351,7 @@ function useMatcherToCompareValues(
     for (const vwc of attr.valuesWithContext ?? []) {
         const matchedContextless: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
+                return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -363,7 +363,7 @@ function useMatcherToCompareValues(
         const allowedVWCs = (allowed.valuesWithContext ?? [])
             .filter((avwc) => {
                 try {
-                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, avwc.value), getEqualityMatcher) === true;
+                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, avwc.value), getEqualityMatcher) === true;
                 } catch {
                     return false;
                 }
@@ -487,11 +487,12 @@ function useIndexingToCompareValues(
  * supposed superset of allowed attribute assignments.
  * 
  * This function does not ensure that all allowed values are present.
- * Attributes of different types are never treated as allowed. An empty
- * presented value set is a subset of any allowed set, including an empty
- * one. When the number of value pairs is small and an equality matcher is
- * available, its result is used directly. Otherwise, values are compared
- * using their indexed keys.
+ * An empty presented value set is a subset of any allowed set, including
+ * an empty one. When the number of value pairs is small and an equality
+ * matcher is available, its result is used directly. Otherwise, values
+ * are compared using their indexed keys. Callers that need subtype or
+ * mapped-type comparison should supply a matcher that understands that
+ * relationship.
  * 
  * @param allowed The attribute whose values are allowed.
  * @param attr The attribute whose values are being checked.
@@ -506,9 +507,6 @@ export function checkIfAllValuesAreAllowed(
     attr: Attribute,
     getEqualityMatcher?: (attributeType: OBJECT_IDENTIFIER) => EqualityMatcher | undefined,
 ): boolean {
-    if (!allowed.type_.isEqualTo(attr.type_)) {
-        return false; // Values of a different attribute type are not allowed.
-    }
     const allowedValuesCount: number = (
         allowed.values.length
         + (allowed.valuesWithContext?.length ?? 0)
