@@ -1,4 +1,10 @@
-import { ObjectIdentifier, type ASN1Element } from "@wildboar/asn1";
+import {
+    ASN1Construction,
+    ASN1TagClass,
+    DERElement,
+    ObjectIdentifier,
+    type ASN1Element,
+} from "@wildboar/asn1";
 import { DER, _encodeUTF8String } from "@wildboar/asn1/functional";
 import {
     Attribute,
@@ -328,6 +334,66 @@ describe("applyMappingsToAttributes", () => {
         expect(localToRemoteResult.next().done).to.be.true;
         // We want to make sure that this code path is actually taken.
         expect(spiedIndexer).toHaveBeenCalled();
+    });
+
+    it("skips a malformed valuesWithContext value and continues mapping later values", () => {
+        const malformed = new DERElement(
+            ASN1TagClass.universal,
+            ASN1Construction.primitive,
+            1,
+            Uint8Array.of(0x00, 0x00),
+        );
+        const contexts = [new Context(contextType, [text("en")])];
+        const attributes: Attribute[] = [
+            new Attribute(
+                sourceType,
+                [malformed, text("team")],
+                [
+                    new Attribute_valuesWithContext_Item(malformed, contexts),
+                    new Attribute_valuesWithContext_Item(text("other"), contexts),
+                ],
+            ),
+            new Attribute(
+                sourceType,
+                [text("other")],
+            ),
+        ];
+        const attributesMap = new Map([[sourceType.toString(), attributes]]);
+        const indexer = (_type: AttributeType, value: ASN1Element): string => {
+            if (value.tagNumber === 1) {
+                return value.boolean ? "true" : "false";
+            }
+            return value.utf8String.toLowerCase();
+        };
+        const mapping = (from: string, toType: ObjectIdentifier, to: string) => ({
+            typeValueMappings: new AttributeMappings_Item_typeValueMappings(
+                new AttributeTypeAndValue(toType, text(to)),
+                new AttributeTypeAndValue(sourceType, text(from)),
+            ),
+        });
+        const mappings: AttributeMappings = [
+            mapping("team", firstTargetType, "alpha"),
+            mapping("other", secondTargetType, "beta"),
+        ];
+
+        const output = [...applyMappingsToAttributes(
+            attributesMap,
+            mappings,
+            indexer,
+            () => undefined,
+            true,
+        )];
+
+        expect(output.map((attr) => (
+            `${attr.type_.toString()}:${attr.values[0]?.utf8String ?? attr.valuesWithContext?.[0]?.value.utf8String}`
+        )).sort()).toEqual([
+            `${firstTargetType}:alpha`,
+            `${secondTargetType}:beta`,
+            `${secondTargetType}:beta`,
+        ].sort());
+        const contextual = output.filter((attr) => attr.valuesWithContext?.length);
+        expect(contextual).toHaveLength(1);
+        expect(contextual[0].valuesWithContext![0].contextList).toBe(contexts);
     });
 
     it("handles value matching errors gracefully", () => {
