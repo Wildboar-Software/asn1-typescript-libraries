@@ -158,7 +158,9 @@ function* getContextValueKeys(
             const opl = ldapAttributeOptionContext.decoderFor["&Type"]!(v)
                 .map((s) => s.toLowerCase());
             const set = new Set(opl);
-            const s = Array.from(set.values()).sort().join(";");
+            // JSON encoding keeps option boundaries unambiguous when an
+            // option string itself contains the old ";" delimiter.
+            const s = JSON.stringify(Array.from(set.values()).sort());
             yield s;
         }
         return;
@@ -337,7 +339,7 @@ function useMatcherToCompareValues(
     for (const value of attr.values) {
         const matched: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
+                return equalityMatcher(value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -349,7 +351,7 @@ function useMatcherToCompareValues(
     for (const vwc of attr.valuesWithContext ?? []) {
         const matchedContextless: boolean = allowed.values.some((v) => {
             try {
-                return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, v), getEqualityMatcher) === true;
+                return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, v), getEqualityMatcher) === true;
             } catch {
                 return false;
             }
@@ -361,7 +363,7 @@ function useMatcherToCompareValues(
         const allowedVWCs = (allowed.valuesWithContext ?? [])
             .filter((avwc) => {
                 try {
-                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(attr.type_, avwc.value), getEqualityMatcher) === true;
+                    return equalityMatcher(vwc.value, new AttributeTypeAndValue(allowed.type_, avwc.value), getEqualityMatcher) === true;
                 } catch {
                     return false;
                 }
@@ -485,9 +487,12 @@ function useIndexingToCompareValues(
  * supposed superset of allowed attribute assignments.
  * 
  * This function does not ensure that all allowed values are present.
- * When the number of value pairs is small and an equality matcher is
- * available, its result is used directly. Otherwise, values are compared
- * using their indexed keys.
+ * An empty presented value set is a subset of any allowed set, including
+ * an empty one. When the number of value pairs is small and an equality
+ * matcher is available, its result is used directly. Otherwise, values
+ * are compared using their indexed keys. Callers that need subtype or
+ * mapped-type comparison should supply a matcher that understands that
+ * relationship.
  * 
  * @param allowed The attribute whose values are allowed.
  * @param attr The attribute whose values are being checked.
@@ -506,13 +511,16 @@ export function checkIfAllValuesAreAllowed(
         allowed.values.length
         + (allowed.valuesWithContext?.length ?? 0)
     );
-    if (allowedValuesCount === 0) {
-        return false; // No allowed values.
-    }
     const attrValuesCount: number = (
         attr.values.length
         + (attr.valuesWithContext?.length ?? 0)
     );
+    if (attrValuesCount === 0) {
+        return true; // The empty set is a subset of every set.
+    }
+    if (allowedValuesCount === 0) {
+        return false; // No allowed values.
+    }
     // If `true`, comparing all values to all other values will run in O(n)
     // time or that there will not be too many where an O(n^2) time complexity
     // will not be a problem.
