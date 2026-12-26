@@ -547,6 +547,10 @@ export function checkIfAllValuesAreAllowed(
  * as keys in a `Set` and `Map`. This returned `Set` has the attribute types
  * that are allowed and the returned `Map` has the attribute values allowed
  * for each attribute type.
+ *
+ * `AllowedAttributeAssignments` is a union of allowances. A type-wide
+ * `attributeType` grant stays in force even when another allowance names
+ * specific values of the same type.
  * 
  * @param allowed The attribute whose values are allowed.
  * @returns A set of attribute types that are allowed and a map of attribute
@@ -568,9 +572,10 @@ function indexAAAItems(
         if ("attributeTypeandValues" in allowance) {
             const newAttr = allowance.attributeTypeandValues;
             const key = newAttr.type_.toString();
-            /* If only specific values are allowed, the whole type becomes
-            disallowed. */
-            allowedTypes.delete(key);
+            if (allowedTypes.has(key)) {
+                // The whole type is already allowed, so specific values add nothing.
+                continue;
+            }
             const existingAttr = allowedValues.get(key);
             if (existingAttr) {
                 /* There could be duplicate attribute values associated with
