@@ -15,15 +15,15 @@ import type { EntryInformation } from "../modules/DirectoryAbstractService/Entry
  * differ in this regard.
  *
  * If there is a tie in master-shadow status, this function prefers an entry
- * whose name was fully resolved (`partialName` false) over one whose name
- * was only partly resolved, then an entry that is complete relative to the
- * request (`incompleteEntry` false) over an incomplete one. Those flags
- * default to false when omitted (ITU-T Recommendation X.511). If those
- * flags also tie, this function prefers which ever entry has more attributes
- * or attribute types in the `information` field. These are arbitrary
- * tie-breaker behaviors not required in the X.500 specifications. Counting
- * which information items were full attributes (rather than attribute types)
- * and counting how many values or values with contexts were present was
+ * that is complete relative to the request (`incompleteEntry` false) over an
+ * incomplete one. `incompleteEntry` defaults to false when omitted (ITU-T
+ * Recommendation X.511). If that flag also ties, this function prefers which
+ * ever entry has more attributes or attribute types in the `information`
+ * field. `partialName` is not used: unless the entry is derived, a partial
+ * name still refers to the same entry. These are arbitrary tie-breaker
+ * behaviors not required in the X.500 specifications. Counting which
+ * information items were full attributes (rather than attribute types) and
+ * counting how many values or values with contexts were present was
  * considered, but this approach takes an indeterminate amount of time per
  * comparison, which is not acceptable for a highly performance-sensitive
  * ("hot path") function.
@@ -38,11 +38,6 @@ export function chooseEntry (a: EntryInformation, b: EntryInformation): EntryInf
     const bfe = b.fromEntry ?? TRUE;
     if (afe !== bfe) {
         return afe ? a : b;
-    }
-    const apn = a.partialName ?? false;
-    const bpn = b.partialName ?? false;
-    if (apn !== bpn) {
-        return apn ? b : a;
     }
     const aie = a.incompleteEntry ?? false;
     const bie = b.incompleteEntry ?? false;
