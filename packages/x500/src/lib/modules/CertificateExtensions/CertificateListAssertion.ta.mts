@@ -12,8 +12,6 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
-    type LDAPSyntaxDecoderOptions,
-    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 import {
     type Time,
@@ -189,16 +187,14 @@ export class CertificateListAssertion {
      * Uses the LDAP CertificateListAssertion encoder from
      * `@wildboar/ldap`. Unrecognized extensions are omitted.
      *
-     * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP certificate list assertion string
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toString(): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.certificateListAssertion,
             _encode_CertificateListAssertion(this, $.DER),
-            options,
         );
     }
 
@@ -210,21 +206,16 @@ export class CertificateListAssertion {
      * `@wildboar/ldap`.
      *
      * @param value The LDAP certificate list assertion string.
-     * @param options Optional schema lookups for the LDAP decoder.
      * @returns The parsed certificate list assertion
      * @function
      * @public
      * @static
      */
-    public static fromString(
-        value: string,
-        options?: LDAPSyntaxDecoderOptions,
-    ): CertificateListAssertion {
+    public static fromString(value: string): CertificateListAssertion {
         return _decode_CertificateListAssertion(
             ldapSyntaxStringToElement(
                 syntaxDecoders.certificateListAssertion,
                 value,
-                options,
             ),
         );
     }

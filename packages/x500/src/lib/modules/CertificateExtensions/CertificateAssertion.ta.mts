@@ -260,12 +260,30 @@ export class CertificateAssertion {
      * Uses the LDAP CertificateAssertion encoder from `@wildboar/ldap`.
      * Unrecognized extensions are omitted.
      *
+     * Object identifiers are written in dotted-decimal form.
+     *
+     * @returns The LDAP certificate assertion string
+     * @function
+     * @public
+     */
+    public toString(): string {
+        return this.toLdapString();
+    }
+
+    /**
+     * @summary RFC 4523 Certificate Assertion LDAP syntax, with optional schema names
+     * @description
+     *
+     * Same encoding as {@link CertificateAssertion.toString}, except
+     * `options.nameOID` may replace numeric OIDs with descriptors.
+     * Unrecognized extensions are omitted.
+     *
      * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP certificate assertion string
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.certificateAssertion,
             _encode_CertificateAssertion(this, $.DER),
@@ -278,6 +296,24 @@ export class CertificateAssertion {
      * @description
      *
      * Uses the LDAP CertificateAssertion decoder from `@wildboar/ldap`.
+     * Object identifiers must be dotted-decimal.
+     *
+     * @param value The LDAP certificate assertion string.
+     * @returns The parsed certificate assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): CertificateAssertion {
+        return CertificateAssertion.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate Assertion string, with optional schema names
+     * @description
+     *
+     * Same decoding as {@link CertificateAssertion.fromString}, except
+     * OID descriptors may be resolved with `options.resolveOID`.
      *
      * @param value The LDAP certificate assertion string.
      * @param options Optional schema lookups for the LDAP decoder.
@@ -286,7 +322,7 @@ export class CertificateAssertion {
      * @public
      * @static
      */
-    public static fromString(
+    public static fromLdapString(
         value: string,
         options?: LDAPSyntaxDecoderOptions,
     ): CertificateAssertion {

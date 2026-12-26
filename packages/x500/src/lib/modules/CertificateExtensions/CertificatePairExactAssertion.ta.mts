@@ -17,8 +17,6 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
-    type LDAPSyntaxDecoderOptions,
-    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 /**
  * @summary CertificatePairExactAssertion
@@ -101,16 +99,14 @@ export class CertificatePairExactAssertion {
      * Uses the LDAP CertificatePairExactAssertion encoder from
      * `@wildboar/ldap`. Unrecognized extensions are omitted.
      *
-     * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP certificate pair exact assertion string
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toString(): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.certificatePairExactAssertion,
             _encode_CertificatePairExactAssertion(this, $.DER),
-            options,
         );
     }
 
@@ -122,21 +118,16 @@ export class CertificatePairExactAssertion {
      * `@wildboar/ldap`.
      *
      * @param value The LDAP certificate pair exact assertion string.
-     * @param options Optional schema lookups for the LDAP decoder.
      * @returns The parsed certificate pair exact assertion
      * @function
      * @public
      * @static
      */
-    public static fromString(
-        value: string,
-        options?: LDAPSyntaxDecoderOptions,
-    ): CertificatePairExactAssertion {
+    public static fromString(value: string): CertificatePairExactAssertion {
         return _decode_CertificatePairExactAssertion(
             ldapSyntaxStringToElement(
                 syntaxDecoders.certificatePairExactAssertion,
                 value,
-                options,
             ),
         );
     }

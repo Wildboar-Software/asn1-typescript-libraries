@@ -27,8 +27,6 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
-    type LDAPSyntaxDecoderOptions,
-    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 
 /**
@@ -126,16 +124,14 @@ export class NameAndOptionalUID {
      * Unrecognized extensions cannot be represented and cause an
      * error.
      *
-     * @param options Optional schema lookups for the LDAP encoder.
      * @returns The name, optionally with a unique identifier
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toString(): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.nameAndOptionalUID,
             _encode_NameAndOptionalUID(this, $.DER),
-            options,
         );
     }
 
@@ -147,21 +143,16 @@ export class NameAndOptionalUID {
      * `@wildboar/ldap`. Distinguished names use RFC 4514 order.
      *
      * @param value The LDAP name and optional UID.
-     * @param options Optional schema lookups for the LDAP decoder.
      * @returns The parsed name and optional UID
      * @function
      * @public
      * @static
      */
-    public static fromString(
-        value: string,
-        options?: LDAPSyntaxDecoderOptions,
-    ): NameAndOptionalUID {
+    public static fromString(value: string): NameAndOptionalUID {
         return _decode_NameAndOptionalUID(
             ldapSyntaxStringToElement(
                 syntaxDecoders.nameAndOptionalUID,
                 value,
-                options,
             ),
         );
     }

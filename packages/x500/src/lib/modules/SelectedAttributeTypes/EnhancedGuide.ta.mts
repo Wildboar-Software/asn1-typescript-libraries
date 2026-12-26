@@ -136,15 +136,31 @@ export class EnhancedGuide {
      * @description
      *
      * Uses the LDAP Enhanced Guide encoder from `@wildboar/ldap`.
-     * Descriptors require `options.nameOID`. Unrecognized extensions
-     * cannot be represented and cause an error.
+     * Object classes and attribute types are written as numeric OIDs.
+     * Unrecognized extensions cannot be represented and cause an
+     * error.
+     *
+     * @returns The LDAP enhanced guide string
+     * @function
+     * @public
+     */
+    public toString(): string {
+        return this.toLdapString();
+    }
+
+    /**
+     * @summary RFC 4517 Enhanced Guide LDAP syntax, with optional schema names
+     * @description
+     *
+     * Same encoding as {@link EnhancedGuide.toString}, except
+     * `options.nameOID` may replace numeric OIDs with descriptors.
      *
      * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP enhanced guide string
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.enhancedGuide,
             _encode_EnhancedGuide(this, $.DER),
@@ -157,7 +173,24 @@ export class EnhancedGuide {
      * @description
      *
      * Uses the LDAP Enhanced Guide decoder from `@wildboar/ldap`.
-     * Descriptors require `options.resolveOID`.
+     * Object classes and attribute types must be numeric OIDs.
+     *
+     * @param value The LDAP enhanced guide string.
+     * @returns The parsed enhanced guide
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): EnhancedGuide {
+        return EnhancedGuide.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Enhanced Guide string, with optional schema names
+     * @description
+     *
+     * Same decoding as {@link EnhancedGuide.fromString}, except
+     * descriptors may be resolved with `options.resolveOID`.
      *
      * @param value The LDAP enhanced guide string.
      * @param options Optional schema lookups for the LDAP decoder.
@@ -166,7 +199,7 @@ export class EnhancedGuide {
      * @public
      * @static
      */
-    public static fromString(
+    public static fromLdapString(
         value: string,
         options?: LDAPSyntaxDecoderOptions,
     ): EnhancedGuide {

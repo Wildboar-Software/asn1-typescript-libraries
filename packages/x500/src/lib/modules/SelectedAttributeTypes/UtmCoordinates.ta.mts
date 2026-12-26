@@ -14,8 +14,6 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
-    type LDAPSyntaxDecoderOptions,
-    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 
 /**
@@ -101,16 +99,14 @@ export class UtmCoordinates {
      *
      * Uses the LDAP UTM coordinates encoder from `@wildboar/ldap`.
      *
-     * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP UTM coordinates string
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toString(): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.utmCoords,
             _encode_UtmCoordinates(this, $.DER),
-            options,
         );
     }
 
@@ -121,21 +117,16 @@ export class UtmCoordinates {
      * Uses the LDAP UTM coordinates decoder from `@wildboar/ldap`.
      *
      * @param value The LDAP UTM coordinates string.
-     * @param options Optional schema lookups for the LDAP decoder.
      * @returns The parsed UTM coordinates
      * @function
      * @public
      * @static
      */
-    public static fromString(
-        value: string,
-        options?: LDAPSyntaxDecoderOptions,
-    ): UtmCoordinates {
+    public static fromString(value: string): UtmCoordinates {
         return _decode_UtmCoordinates(
             ldapSyntaxStringToElement(
                 syntaxDecoders.utmCoords,
                 value,
-                options,
             ),
         );
     }

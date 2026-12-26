@@ -23,8 +23,6 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
-    type LDAPSyntaxDecoderOptions,
-    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 
 /**
@@ -126,16 +124,14 @@ export class FacsimileTelephoneNumber {
      * those bits are set. Other G3 bits and unrecognized extensions
      * are omitted.
      *
-     * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP facsimile telephone number
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toString(): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.facsimileTelephoneNumber,
             _encode_FacsimileTelephoneNumber(this, $.DER),
-            options,
         );
     }
 
@@ -147,21 +143,16 @@ export class FacsimileTelephoneNumber {
      * `@wildboar/ldap`.
      *
      * @param value The LDAP facsimile telephone number.
-     * @param options Optional schema lookups for the LDAP decoder.
      * @returns The parsed facsimile telephone number
      * @function
      * @public
      * @static
      */
-    public static fromString(
-        value: string,
-        options?: LDAPSyntaxDecoderOptions,
-    ): FacsimileTelephoneNumber {
+    public static fromString(value: string): FacsimileTelephoneNumber {
         return _decode_FacsimileTelephoneNumber(
             ldapSyntaxStringToElement(
                 syntaxDecoders.facsimileTelephoneNumber,
                 value,
-                options,
             ),
         );
     }

@@ -32,6 +32,13 @@ const encoderOptions: LDAPSyntaxEncoderOptions = {
 };
 
 describe("LDAP syntax toString() / fromString()", () => {
+    it("keeps toString() and fromString() free of schema options", () => {
+        expect(Guide.fromString.length).toBe(1);
+        expect(EnhancedGuide.fromString.length).toBe(1);
+        expect(SubtreeSpecification.fromString.length).toBe(1);
+        expect(Guide.fromString("2.5.4.4$EQ").toString.length).toBe(0);
+    });
+
     it("round-trips FacsimileTelephoneNumber", () => {
         const input = "+1 234$twoDimensional$fineResolution";
         const value = FacsimileTelephoneNumber.fromString(input);
@@ -72,9 +79,11 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(numeric.objectClass?.toString()).toBe("2.5.6.6");
         expect(numeric.toString()).toBe("2.5.6.6#2.5.4.4$EQ");
 
-        const named = Guide.fromString("person#sn$EQ", decoderOptions);
+        expect(() => Guide.fromString("person#sn$EQ")).toThrow();
+        const named = Guide.fromLdapString("person#sn$EQ", decoderOptions);
         expect(named.objectClass?.toString()).toBe("2.5.6.6");
-        expect(named.toString(encoderOptions)).toBe("person#sn$EQ");
+        expect(named.toLdapString(encoderOptions)).toBe("person#sn$EQ");
+        expect(named.toString()).toBe("2.5.6.6#2.5.4.4$EQ");
     });
 
     it("round-trips EnhancedGuide", () => {
@@ -83,8 +92,10 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(value.objectClass.toString()).toBe("2.5.6.6");
         expect(value.toString()).toBe(input);
 
-        const named = EnhancedGuide.fromString("person#sn$EQ#oneLevel", decoderOptions);
-        expect(named.toString(encoderOptions)).toBe("person#sn$EQ#oneLevel");
+        expect(() => EnhancedGuide.fromString("person#sn$EQ#oneLevel")).toThrow();
+        const named = EnhancedGuide.fromLdapString("person#sn$EQ#oneLevel", decoderOptions);
+        expect(named.toLdapString(encoderOptions)).toBe("person#sn$EQ#oneLevel");
+        expect(named.toString()).toBe("2.5.6.6#2.5.4.4$EQ#oneLevel");
     });
 
     it("round-trips CertificateExactAssertion", () => {
@@ -101,6 +112,29 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(Number(value.serialNumber)).toBe(5);
         expect(CertificateAssertion.fromString(value.toString()).toString())
             .toBe(value.toString());
+
+        const oidDecoder: LDAPSyntaxDecoderOptions = {
+            resolveOID: (name: string) => name.toLowerCase() === "sha256withrsaencryption"
+                ? ObjectIdentifier.fromString("1.2.840.113549.1.1.11")
+                : undefined,
+        };
+        const oidEncoder: LDAPSyntaxEncoderOptions = {
+            nameOID: (oid) => oid.toString() === "1.2.840.113549.1.1.11"
+                ? "sha256WithRSAEncryption"
+                : undefined,
+        };
+        expect(() => CertificateAssertion.fromString(
+            "{ subjectPublicKeyAlgID sha256WithRSAEncryption }",
+        )).toThrow();
+        const named = CertificateAssertion.fromLdapString(
+            "{ subjectPublicKeyAlgID sha256WithRSAEncryption }",
+            oidDecoder,
+        );
+        expect(named.subjectPublicKeyAlgID?.toString()).toBe("1.2.840.113549.1.1.11");
+        expect(named.toString()).toBe("{ subjectPublicKeyAlgID 1.2.840.113549.1.1.11 }");
+        expect(named.toLdapString(oidEncoder)).toBe(
+            "{ subjectPublicKeyAlgID sha256WithRSAEncryption }",
+        );
     });
 
     it("round-trips CertificatePairExactAssertion", () => {
@@ -117,6 +151,24 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(Number(value.issuedToThisCAAssertion?.serialNumber)).toBe(5);
         expect(CertificatePairAssertion.fromString(value.toString()).toString())
             .toBe(value.toString());
+
+        const oidDecoder: LDAPSyntaxDecoderOptions = {
+            resolveOID: (name: string) => name.toLowerCase() === "sha256withrsaencryption"
+                ? ObjectIdentifier.fromString("1.2.840.113549.1.1.11")
+                : undefined,
+        };
+        expect(() => CertificatePairAssertion.fromString(
+            "{ issuedToThisCAAssertion { subjectPublicKeyAlgID sha256WithRSAEncryption } }",
+        )).toThrow();
+        const named = CertificatePairAssertion.fromLdapString(
+            "{ issuedToThisCAAssertion { subjectPublicKeyAlgID sha256WithRSAEncryption } }",
+            oidDecoder,
+        );
+        expect(named.issuedToThisCAAssertion?.subjectPublicKeyAlgID?.toString())
+            .toBe("1.2.840.113549.1.1.11");
+        expect(named.toString()).toBe(
+            "{ issuedToThisCAAssertion { subjectPublicKeyAlgID 1.2.840.113549.1.1.11 } }",
+        );
     });
 
     it("round-trips CertificateListExactAssertion", () => {
@@ -137,7 +189,10 @@ describe("LDAP syntax toString() / fromString()", () => {
     it("parses SubtreeSpecification LDAP syntax", () => {
         const value = SubtreeSpecification.fromString("{ minimum 3 }");
         expect(Number(value.minimum)).toBe(3);
-        const named = SubtreeSpecification.fromString(
+        expect(() => SubtreeSpecification.fromString(
+            '{ specificationFilter item:person }',
+        )).toThrow();
+        const named = SubtreeSpecification.fromLdapString(
             '{ base "cn=admin,ou=people", specificationFilter item:person }',
             decoderOptions,
         );
@@ -145,6 +200,12 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(named.specificationFilter).toEqual({
             item: ObjectIdentifier.fromString("2.5.6.6"),
         });
+        expect(named.toLdapString()).toBe(
+            '{ base "cn=admin,ou=people", specificationFilter item:2.5.6.6 }',
+        );
+        expect(named.toLdapString(encoderOptions)).toBe(
+            '{ base "cn=admin,ou=people", specificationFilter item:person }',
+        );
     });
 
     it("rejects malformed LDAP syntax strings", () => {

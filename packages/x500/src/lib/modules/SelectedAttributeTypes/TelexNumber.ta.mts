@@ -13,8 +13,6 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
-    type LDAPSyntaxDecoderOptions,
-    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 
 /**
@@ -124,16 +122,14 @@ export class TelexNumber {
      * `telexNumber$countryCode$answerback`. Unrecognized extensions
      * are omitted.
      *
-     * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP telex number
      * @function
      * @public
      */
-    public toString(options?: LDAPSyntaxEncoderOptions): string {
+    public toString(): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.telexNumber,
             _encode_TelexNumber(this, $.DER),
-            options,
         );
     }
 
@@ -144,21 +140,16 @@ export class TelexNumber {
      * Uses the LDAP Telex Number decoder from `@wildboar/ldap`.
      *
      * @param value The LDAP telex number.
-     * @param options Optional schema lookups for the LDAP decoder.
      * @returns The parsed telex number
      * @function
      * @public
      * @static
      */
-    public static fromString(
-        value: string,
-        options?: LDAPSyntaxDecoderOptions,
-    ): TelexNumber {
+    public static fromString(value: string): TelexNumber {
         return _decode_TelexNumber(
             ldapSyntaxStringToElement(
                 syntaxDecoders.telexNumber,
                 value,
-                options,
             ),
         );
     }
