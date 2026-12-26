@@ -13,11 +13,9 @@ import { nameToKey, type StringifyAttributeTypeAndValue } from "@wildboar/dn";
  * are converted to strings and added to a `Map` to deduplicate them, which is
  * liable to being imperfect.
  *
- * Entries with `derivedEntry` TRUE are joined results. ITU-T Recommendation
- * X.511 (2019), Section 7.7.1, allows `name` on such an entry to be any
- * related entry or alias, so those entries are stored under a decimal index
- * instead. `nameToKey` always returns a key beginning with `rdnSequence:`,
- * so an index cannot collide with a directory name.
+ * Entries with `derivedEntry` `TRUE` are not counted as duplicate just for
+ * having the same name as other entries; this is expected when an entry is
+ * derived from one or more others.
  *
  * @param entries The entries to be deduplicated
  * @param stringifyAtav A function that converts an attribute type and value to
@@ -40,8 +38,10 @@ export function dedupeEntries (
             if (refs.has(entry)) {
                 continue;
             }
-            // Joined entries may share a name. A decimal index cannot be a
-            // nameToKey result, which always begins with "rdnSequence:".
+            // Derived entries may share a name. A decimal index cannot be a
+            // nameToKey result, which always begins with "rdnSequence:", so we
+            // use the entry index to ensure that these derived entries always
+            // get returned (unless they are duplicate by reference).
             const dn = entry.derivedEntry
                 ? i.toString()
                 : nameToKey(entry.name, stringifyAtav);
@@ -60,6 +60,7 @@ export function dedupeEntries (
                 i++;
                 continue;
             }
+            // See comment above for the rationale.
             const dn = entry.derivedEntry
                 ? i.toString()
                 : nameToKey(entry.name, stringifyAtav);
