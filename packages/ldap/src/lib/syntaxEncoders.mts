@@ -1605,14 +1605,12 @@ const nameAndOptionalUID: LDAPSyntaxEncoder = (desc, value, options = {}): Uint8
         "NameAndOptionalUID dn",
     );
     const name = dn(desc, components[0], options);
-    if (components.length === 1) {
-        return name;
-    }
     if (
-        components[1].tagClass !== ASN1TagClass.universal
+        components.length === 1
+        || components[1].tagClass !== ASN1TagClass.universal
         || components[1].tagNumber !== ASN1UniversalType.bitString
     ) {
-        throw new Error("Invalid LDAP NameAndOptionalUID uid.");
+        return name;
     }
     const uid = bitString(desc, components[1], options);
     const encoded = new Uint8Array(name.length + 1 + uid.length);
