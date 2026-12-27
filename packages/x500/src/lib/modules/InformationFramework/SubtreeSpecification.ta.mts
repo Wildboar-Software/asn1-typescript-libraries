@@ -362,7 +362,8 @@ export class SubtreeSpecification implements ChopSpecification {
      *
      * Same decoding as {@link SubtreeSpecification.fromString}, except
      * object-class descriptors may be resolved with
-     * `options.resolveOID`.
+     * `options.resolveOID`. Local names can also use the decoder
+     * options.
      *
      * @param value The LDAP subtree specification string.
      * @param options Optional schema lookups for the LDAP decoder.
@@ -389,9 +390,9 @@ export class SubtreeSpecification implements ChopSpecification {
      * @description
      *
      * Uses the LDAP subtree specification encoder from
-     * `@wildboar/ldap`. Local names use LDAP DN order. Object
-     * classes are written as numeric OIDs unless `options.nameOID`
-     * supplies a descriptor.
+     * `@wildboar/ldap`. Local names use LDAP DN order and can use
+     * the encoder options. Object classes are written as numeric
+     * OIDs unless `options.nameOID` supplies a descriptor.
      *
      * This differs from {@link SubtreeSpecification.toString}, which
      * prints local names in X.500 order.

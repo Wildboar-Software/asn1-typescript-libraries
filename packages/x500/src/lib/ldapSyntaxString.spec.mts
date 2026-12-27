@@ -56,6 +56,8 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(value.uid).toBeDefined();
         expect(value.toString()).toBe(input);
         expect(NameAndOptionalUID.fromString("cn=Alice").uid).toBeUndefined();
+        expect(value.toLdapString(encoderOptions)).toBe(input);
+        expect(NameAndOptionalUID.fromLdapString(input, decoderOptions).toString()).toBe(input);
     });
 
     it("round-trips UtmCoordinates", () => {
@@ -97,6 +99,9 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(Number(value.serialNumber)).toBe(5);
         expect(CertificateExactAssertion.fromString(value.toString()).toString())
             .toBe(value.toString());
+        expect(value.toLdapString(encoderOptions)).toBe(value.toString());
+        expect(CertificateExactAssertion.fromLdapString(input, decoderOptions).toString())
+            .toBe(value.toString());
     });
 
     it("round-trips CertificateAssertion", () => {
@@ -104,6 +109,9 @@ describe("LDAP syntax toString() / fromString()", () => {
         const value = CertificateAssertion.fromString(input);
         expect(Number(value.serialNumber)).toBe(5);
         expect(CertificateAssertion.fromString(value.toString()).toString())
+            .toBe(value.toString());
+        expect(value.toLdapString(encoderOptions)).toBe(value.toString());
+        expect(CertificateAssertion.fromLdapString(input, decoderOptions).toString())
             .toBe(value.toString());
 
         const oidDecoder: LDAPSyntaxDecoderOptions = {
@@ -136,6 +144,9 @@ describe("LDAP syntax toString() / fromString()", () => {
         expect(Number(value.issuedToThisCAAssertion?.serialNumber)).toBe(5);
         expect(CertificatePairExactAssertion.fromString(value.toString()).toString())
             .toBe(value.toString());
+        expect(value.toLdapString(encoderOptions)).toBe(value.toString());
+        expect(CertificatePairExactAssertion.fromLdapString(input, decoderOptions).toString())
+            .toBe(value.toString());
     });
 
     it("round-trips CertificatePairAssertion", () => {
@@ -143,6 +154,9 @@ describe("LDAP syntax toString() / fromString()", () => {
         const value = CertificatePairAssertion.fromString(input);
         expect(Number(value.issuedToThisCAAssertion?.serialNumber)).toBe(5);
         expect(CertificatePairAssertion.fromString(value.toString()).toString())
+            .toBe(value.toString());
+        expect(value.toLdapString(encoderOptions)).toBe(value.toString());
+        expect(CertificatePairAssertion.fromLdapString(input, decoderOptions).toString())
             .toBe(value.toString());
 
         const oidDecoder: LDAPSyntaxDecoderOptions = {
@@ -169,6 +183,9 @@ describe("LDAP syntax toString() / fromString()", () => {
         const value = CertificateListExactAssertion.fromString(input);
         expect(CertificateListExactAssertion.fromString(value.toString()).toString())
             .toBe(value.toString());
+        expect(value.toLdapString(encoderOptions)).toBe(value.toString());
+        expect(CertificateListExactAssertion.fromLdapString(input, decoderOptions).toString())
+            .toBe(value.toString());
     });
 
     it("round-trips CertificateListAssertion", () => {
@@ -176,6 +193,9 @@ describe("LDAP syntax toString() / fromString()", () => {
         const value = CertificateListAssertion.fromString(input);
         expect(Number(value.minCRLNumber)).toBe(1);
         expect(CertificateListAssertion.fromString(value.toString()).toString())
+            .toBe(value.toString());
+        expect(value.toLdapString(encoderOptions)).toBe(value.toString());
+        expect(CertificateListAssertion.fromLdapString(input, decoderOptions).toString())
             .toBe(value.toString());
     });
 
