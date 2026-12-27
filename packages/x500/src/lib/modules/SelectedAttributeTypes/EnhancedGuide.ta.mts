@@ -17,6 +17,16 @@ import {
     _decode_EnhancedGuide_subset,
     _encode_EnhancedGuide_subset,
 } from "../SelectedAttributeTypes/EnhancedGuide-subset.ta.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 /**
  * @summary EnhancedGuide
  * @description
@@ -119,6 +129,87 @@ export class EnhancedGuide {
      */
     public static get _default_value_for_subset(): EnhancedGuide_subset {
         return oneLevel;
+    }
+
+    /**
+     * @summary RFC 4517 Enhanced Guide LDAP syntax
+     * @description
+     *
+     * Uses the LDAP Enhanced Guide encoder from `@wildboar/ldap`.
+     * Object classes and attribute types are written as numeric OIDs.
+     * Unrecognized extensions cannot be represented and cause an
+     * error.
+     *
+     * @returns The LDAP enhanced guide string
+     * @function
+     * @public
+     */
+    public toString(): string {
+        return this.toLdapString();
+    }
+
+    /**
+     * @summary RFC 4517 Enhanced Guide LDAP syntax, with optional schema names
+     * @description
+     *
+     * Same encoding as {@link EnhancedGuide.toString}, except
+     * `options.nameOID` may replace numeric OIDs with descriptors.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP enhanced guide string
+     * @function
+     * @public
+     */
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.enhancedGuide,
+            _encode_EnhancedGuide(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Enhanced Guide string
+     * @description
+     *
+     * Uses the LDAP Enhanced Guide decoder from `@wildboar/ldap`.
+     * Object classes and attribute types must be numeric OIDs.
+     *
+     * @param value The LDAP enhanced guide string.
+     * @returns The parsed enhanced guide
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): EnhancedGuide {
+        return EnhancedGuide.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Enhanced Guide string, with optional schema names
+     * @description
+     *
+     * Same decoding as {@link EnhancedGuide.fromString}, except
+     * descriptors may be resolved with `options.resolveOID`.
+     *
+     * @param value The LDAP enhanced guide string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed enhanced guide
+     * @function
+     * @public
+     * @static
+     */
+    public static fromLdapString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): EnhancedGuide {
+        return _decode_EnhancedGuide(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.enhancedGuide,
+                value,
+                options,
+            ),
+        );
     }
 }
 

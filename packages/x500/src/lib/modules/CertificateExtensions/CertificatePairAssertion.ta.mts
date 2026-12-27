@@ -10,6 +10,16 @@ import {
     _decode_CertificateAssertion,
     _encode_CertificateAssertion,
 } from "../CertificateExtensions/CertificateAssertion.ta.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 /**
  * @summary CertificatePairAssertion
  * @description
@@ -81,6 +91,89 @@ export class CertificatePairAssertion {
             _o.issuedToThisCAAssertion,
             _o.issuedByThisCAAssertion,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary RFC 4523 Certificate Pair Assertion LDAP syntax
+     * @description
+     *
+     * Uses the LDAP CertificatePairAssertion encoder from
+     * `@wildboar/ldap`. Unrecognized extensions are omitted.
+     *
+     * Object identifiers are written in dotted-decimal form.
+     *
+     * @returns The LDAP certificate pair assertion string
+     * @function
+     * @public
+     */
+    public toString(): string {
+        return this.toLdapString();
+    }
+
+    /**
+     * @summary RFC 4523 Certificate Pair Assertion LDAP syntax, with optional schema names
+     * @description
+     *
+     * Same encoding as {@link CertificatePairAssertion.toString},
+     * except `options.nameOID` may replace numeric OIDs with
+     * descriptors. Unrecognized extensions are omitted.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP certificate pair assertion string
+     * @function
+     * @public
+     */
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.certificatePairAssertion,
+            _encode_CertificatePairAssertion(this, $.DER),
+            options,
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate Pair Assertion string
+     * @description
+     *
+     * Uses the LDAP CertificatePairAssertion decoder from
+     * `@wildboar/ldap`. Object identifiers must be dotted-decimal.
+     *
+     * @param value The LDAP certificate pair assertion string.
+     * @returns The parsed certificate pair assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): CertificatePairAssertion {
+        return CertificatePairAssertion.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate Pair Assertion string, with optional schema names
+     * @description
+     *
+     * Same decoding as {@link CertificatePairAssertion.fromString},
+     * except OID descriptors may be resolved with
+     * `options.resolveOID`.
+     *
+     * @param value The LDAP certificate pair assertion string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed certificate pair assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromLdapString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): CertificatePairAssertion {
+        return _decode_CertificatePairAssertion(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.certificatePairAssertion,
+                value,
+                options,
+            ),
         );
     }
 

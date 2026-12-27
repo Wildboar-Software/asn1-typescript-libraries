@@ -6,6 +6,12 @@ import {
     type PrintableString,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
+import {
+    ldapSyntaxStringToElement,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+} from "@wildboar/ldap";
 
 /**
  * JSON Encoding Rules encoding of {@link TelexNumber}.
@@ -120,6 +126,27 @@ export class TelexNumber {
      */
     public toString(): string {
         return `${this.telexNumber}$${this.countryCode}$${this.answerback}`;
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Telex Number string
+     * @description
+     *
+     * Uses the LDAP Telex Number decoder from `@wildboar/ldap`.
+     *
+     * @param value The LDAP telex number.
+     * @returns The parsed telex number
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): TelexNumber {
+        return _decode_TelexNumber(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.telexNumber,
+                value,
+            ),
+        );
     }
 
     /**

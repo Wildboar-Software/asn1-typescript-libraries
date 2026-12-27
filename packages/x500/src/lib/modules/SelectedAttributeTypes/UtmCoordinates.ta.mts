@@ -7,6 +7,14 @@ import {
     type PrintableString,
 } from "@wildboar/asn1";
 import * as $ from "@wildboar/asn1/functional";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+} from "@wildboar/ldap";
 
 /**
  * @summary UtmCoordinates
@@ -83,6 +91,44 @@ export class UtmCoordinates {
         _o: { [_K in keyof UtmCoordinates]: UtmCoordinates[_K] }
     ): UtmCoordinates {
         return new UtmCoordinates(_o.zone, _o.easting, _o.northing);
+    }
+
+    /**
+     * @summary UTM coordinates LDAP syntax
+     * @description
+     *
+     * Uses the LDAP UTM coordinates encoder from `@wildboar/ldap`.
+     *
+     * @returns The LDAP UTM coordinates string
+     * @function
+     * @public
+     */
+    public toString(): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.utmCoords,
+            _encode_UtmCoordinates(this, $.DER),
+        );
+    }
+
+    /**
+     * @summary Parse a UTM coordinates LDAP syntax string
+     * @description
+     *
+     * Uses the LDAP UTM coordinates decoder from `@wildboar/ldap`.
+     *
+     * @param value The LDAP UTM coordinates string.
+     * @returns The parsed UTM coordinates
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): UtmCoordinates {
+        return _decode_UtmCoordinates(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.utmCoords,
+                value,
+            ),
+        );
     }
 }
 

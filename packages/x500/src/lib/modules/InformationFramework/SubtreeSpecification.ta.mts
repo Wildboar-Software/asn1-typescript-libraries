@@ -38,6 +38,16 @@ import {
     type RDNSequenceJSON,
 } from "@wildboar/dn";
 import type { EqualityMatcher } from "../../types/matching.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
+} from "@wildboar/ldap";
 import { integerToJSON, integerToString } from "../../json.mjs";
 import { subtreeIntersection } from "../../utils/subtreeIntersection.mjs";
 
@@ -325,6 +335,77 @@ export class SubtreeSpecification implements ChopSpecification {
             _o.maximum,
             _o.specificationFilter,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 3672 Subtree Specification string
+     * @description
+     *
+     * Uses the LDAP subtree specification decoder from
+     * `@wildboar/ldap`. Local names in the input use LDAP DN order.
+     * Object classes must be numeric OIDs.
+     *
+     * @param value The LDAP subtree specification string.
+     * @returns The parsed subtree specification
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): SubtreeSpecification {
+        return SubtreeSpecification.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 3672 Subtree Specification string, with optional schema names
+     * @description
+     *
+     * Same decoding as {@link SubtreeSpecification.fromString}, except
+     * object-class descriptors may be resolved with
+     * `options.resolveOID`.
+     *
+     * @param value The LDAP subtree specification string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed subtree specification
+     * @function
+     * @public
+     * @static
+     */
+    public static fromLdapString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): SubtreeSpecification {
+        return _decode_SubtreeSpecification(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.subtreeSpec,
+                value,
+                options,
+            ),
+        );
+    }
+
+    /**
+     * @summary RFC 3672 Subtree Specification LDAP syntax
+     * @description
+     *
+     * Uses the LDAP subtree specification encoder from
+     * `@wildboar/ldap`. Local names use LDAP DN order. Object
+     * classes are written as numeric OIDs unless `options.nameOID`
+     * supplies a descriptor.
+     *
+     * This differs from {@link SubtreeSpecification.toString}, which
+     * prints local names in X.500 order.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP subtree specification string
+     * @function
+     * @public
+     */
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.subtreeSpec,
+            _encode_SubtreeSpecification(this, $.DER),
+            options,
         );
     }
 

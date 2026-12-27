@@ -15,6 +15,14 @@ import {
     _decode_Name,
     _encode_Name,
 } from "../InformationFramework/Name.ta.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+} from "@wildboar/ldap";
 /**
  * @summary CertificateExactAssertion
  * @description
@@ -94,6 +102,46 @@ export class CertificateExactAssertion {
             _o.serialNumber,
             _o.issuer,
             _o._unrecognizedExtensionsList
+        );
+    }
+
+    /**
+     * @summary RFC 4523 Certificate Exact Assertion LDAP syntax
+     * @description
+     *
+     * Uses the LDAP CertificateExactAssertion encoder from
+     * `@wildboar/ldap`. Unrecognized extensions are omitted.
+     *
+     * @returns The LDAP certificate exact assertion string
+     * @function
+     * @public
+     */
+    public toString(): string {
+        return ldapSyntaxValueToString(
+            syntaxEncoders.certificateExactAssertion,
+            _encode_CertificateExactAssertion(this, $.DER),
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate Exact Assertion string
+     * @description
+     *
+     * Uses the LDAP CertificateExactAssertion decoder from
+     * `@wildboar/ldap`.
+     *
+     * @param value The LDAP certificate exact assertion string.
+     * @returns The parsed certificate exact assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): CertificateExactAssertion {
+        return _decode_CertificateExactAssertion(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.certificateExactAssertion,
+                value,
+            ),
         );
     }
 }

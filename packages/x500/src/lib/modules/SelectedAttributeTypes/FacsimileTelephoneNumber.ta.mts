@@ -7,13 +7,6 @@ import {
 import * as $ from "@wildboar/asn1/functional";
 import {
     type G3FacsimileNonBasicParameters,
-    two_dimensional,
-    fine_resolution,
-    unlimited_length,
-    b4_length,
-    a3_width,
-    b4_width,
-    uncompressed,
     _decode_G3FacsimileNonBasicParameters,
     _encode_G3FacsimileNonBasicParameters,
 } from "../PkiPmiExternalDataTypes/G3FacsimileNonBasicParameters.ta.mjs";
@@ -23,6 +16,14 @@ import {
     _encode_TelephoneNumber,
 } from "../SelectedAttributeTypes/TelephoneNumber.ta.mjs";
 import { bitStringToJSON, type BitStringJSON } from "../../json.mjs";
+import {
+    ldapSyntaxStringToElement,
+    ldapSyntaxValueToString,
+} from "../../ldapSyntaxString.mjs";
+import {
+    syntaxDecoders,
+    syntaxEncoders,
+} from "@wildboar/ldap";
 
 /**
  * JSON Encoding Rules encoding of {@link FacsimileTelephoneNumber}.
@@ -32,15 +33,6 @@ export type FacsimileTelephoneNumberJSON = {
     parameters?: BitStringJSON;
 };
 
-const RFC_4517_FAX_PARAMETERS: ReadonlyArray<[number, string]> = [
-    [ two_dimensional, "twoDimensional" ],
-    [ fine_resolution, "fineResolution" ],
-    [ unlimited_length, "unlimitedLength" ],
-    [ b4_length, "b4Length" ],
-    [ a3_width, "a3Width" ],
-    [ b4_width, "b4Width" ],
-    [ uncompressed, "uncompressed" ],
-];
 /**
  * @summary FacsimileTelephoneNumber
  * @description
@@ -137,15 +129,32 @@ export class FacsimileTelephoneNumber {
      * @public
      */
     public toString(): string {
-        const parts: string[] = [ this.telephoneNumber ];
-        if (this.parameters) {
-            for (const [ bit, name ] of RFC_4517_FAX_PARAMETERS) {
-                if (this.parameters[bit]) {
-                    parts.push(name);
-                }
-            }
-        }
-        return parts.join("$");
+        return ldapSyntaxValueToString(
+            syntaxEncoders.facsimileTelephoneNumber,
+            _encode_FacsimileTelephoneNumber(this, $.DER),
+        );
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Facsimile Telephone Number string
+     * @description
+     *
+     * Uses the LDAP Facsimile Telephone Number decoder from
+     * `@wildboar/ldap`.
+     *
+     * @param value The LDAP facsimile telephone number.
+     * @returns The parsed facsimile telephone number
+     * @function
+     * @public
+     * @static
+     */
+    public static fromString(value: string): FacsimileTelephoneNumber {
+        return _decode_FacsimileTelephoneNumber(
+            ldapSyntaxStringToElement(
+                syntaxDecoders.facsimileTelephoneNumber,
+                value,
+            ),
+        );
     }
 
     /**
