@@ -1,4 +1,6 @@
-import { PartialOutcomeQualifier } from "@wildboar/x500/DirectoryAbstractService";
+import {
+    PartialOutcomeQualifier,
+} from "../modules/DirectoryAbstractService/PartialOutcomeQualifier.ta.mjs";
 
 /**
  * @summary Merge two partial outcome qualifiers
