@@ -117,7 +117,8 @@ export class CertificatePairAssertion {
      *
      * Same encoding as {@link CertificatePairAssertion.toString},
      * except `options.nameOID` may replace numeric OIDs with
-     * descriptors. Unrecognized extensions are omitted.
+     * descriptors. Distinguished names in the assertion can also
+     * use the encoder options. Unrecognized extensions are omitted.
      *
      * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP certificate pair assertion string
@@ -155,7 +156,8 @@ export class CertificatePairAssertion {
      *
      * Same decoding as {@link CertificatePairAssertion.fromString},
      * except OID descriptors may be resolved with
-     * `options.resolveOID`.
+     * `options.resolveOID`. Distinguished names in the assertion
+     * can also use the decoder options.
      *
      * @param value The LDAP certificate pair assertion string.
      * @param options Optional schema lookups for the LDAP decoder.

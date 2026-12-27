@@ -27,6 +27,8 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 
 /**
@@ -129,9 +131,27 @@ export class NameAndOptionalUID {
      * @public
      */
     public toString(): string {
+        return this.toLdapString();
+    }
+
+    /**
+     * @summary RFC 4517 Name And Optional UID LDAP syntax, with optional schema lookups
+     * @description
+     *
+     * Same encoding as {@link NameAndOptionalUID.toString}. Options are
+     * forwarded to the LDAP codec so distinguished-name attribute types
+     * and values can use schema lookups.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The name, optionally with a unique identifier
+     * @function
+     * @public
+     */
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.nameAndOptionalUID,
             _encode_NameAndOptionalUID(this, $.DER),
+            options,
         );
     }
 
@@ -149,10 +169,33 @@ export class NameAndOptionalUID {
      * @static
      */
     public static fromString(value: string): NameAndOptionalUID {
+        return NameAndOptionalUID.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 4517 Name and Optional UID string, with optional schema lookups
+     * @description
+     *
+     * Same decoding as {@link NameAndOptionalUID.fromString}. Options
+     * are forwarded to the LDAP codec so distinguished-name attribute
+     * types and values can use schema lookups.
+     *
+     * @param value The LDAP name and optional UID.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed name and optional UID
+     * @function
+     * @public
+     * @static
+     */
+    public static fromLdapString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): NameAndOptionalUID {
         return _decode_NameAndOptionalUID(
             ldapSyntaxStringToElement(
                 syntaxDecoders.nameAndOptionalUID,
                 value,
+                options,
             ),
         );
     }

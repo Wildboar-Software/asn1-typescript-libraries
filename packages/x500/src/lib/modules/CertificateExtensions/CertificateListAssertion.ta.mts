@@ -12,6 +12,8 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 import {
     type Time,
@@ -192,9 +194,28 @@ export class CertificateListAssertion {
      * @public
      */
     public toString(): string {
+        return this.toLdapString();
+    }
+
+    /**
+     * @summary RFC 4523 Certificate List Assertion LDAP syntax, with optional schema lookups
+     * @description
+     *
+     * Same encoding as {@link CertificateListAssertion.toString}.
+     * Options are forwarded to the LDAP codec so the issuer
+     * distinguished name can use schema lookups. Unrecognized
+     * extensions are omitted.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP certificate list assertion string
+     * @function
+     * @public
+     */
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.certificateListAssertion,
             _encode_CertificateListAssertion(this, $.DER),
+            options,
         );
     }
 
@@ -212,10 +233,33 @@ export class CertificateListAssertion {
      * @static
      */
     public static fromString(value: string): CertificateListAssertion {
+        return CertificateListAssertion.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate List Assertion string, with optional schema lookups
+     * @description
+     *
+     * Same decoding as {@link CertificateListAssertion.fromString}.
+     * Options are forwarded to the LDAP codec so the issuer
+     * distinguished name can use schema lookups.
+     *
+     * @param value The LDAP certificate list assertion string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed certificate list assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromLdapString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): CertificateListAssertion {
         return _decode_CertificateListAssertion(
             ldapSyntaxStringToElement(
                 syntaxDecoders.certificateListAssertion,
                 value,
+                options,
             ),
         );
     }

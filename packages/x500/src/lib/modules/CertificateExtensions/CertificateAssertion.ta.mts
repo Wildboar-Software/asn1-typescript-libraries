@@ -276,7 +276,8 @@ export class CertificateAssertion {
      *
      * Same encoding as {@link CertificateAssertion.toString}, except
      * `options.nameOID` may replace numeric OIDs with descriptors.
-     * Unrecognized extensions are omitted.
+     * Distinguished names in the assertion can also use the encoder
+     * options. Unrecognized extensions are omitted.
      *
      * @param options Optional schema lookups for the LDAP encoder.
      * @returns The LDAP certificate assertion string
@@ -314,6 +315,8 @@ export class CertificateAssertion {
      *
      * Same decoding as {@link CertificateAssertion.fromString}, except
      * OID descriptors may be resolved with `options.resolveOID`.
+     * Distinguished names in the assertion can also use the decoder
+     * options.
      *
      * @param value The LDAP certificate assertion string.
      * @param options Optional schema lookups for the LDAP decoder.

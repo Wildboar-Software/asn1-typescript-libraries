@@ -17,6 +17,8 @@ import {
 import {
     syntaxDecoders,
     syntaxEncoders,
+    type LDAPSyntaxDecoderOptions,
+    type LDAPSyntaxEncoderOptions,
 } from "@wildboar/ldap";
 /**
  * @summary CertificatePairExactAssertion
@@ -104,9 +106,27 @@ export class CertificatePairExactAssertion {
      * @public
      */
     public toString(): string {
+        return this.toLdapString();
+    }
+
+    /**
+     * @summary RFC 4523 Certificate Pair Exact Assertion LDAP syntax, with optional schema lookups
+     * @description
+     *
+     * Same encoding as {@link CertificatePairExactAssertion.toString}.
+     * Options are forwarded to the LDAP codec so issuer distinguished
+     * names can use schema lookups. Unrecognized extensions are omitted.
+     *
+     * @param options Optional schema lookups for the LDAP encoder.
+     * @returns The LDAP certificate pair exact assertion string
+     * @function
+     * @public
+     */
+    public toLdapString(options?: LDAPSyntaxEncoderOptions): string {
         return ldapSyntaxValueToString(
             syntaxEncoders.certificatePairExactAssertion,
             _encode_CertificatePairExactAssertion(this, $.DER),
+            options,
         );
     }
 
@@ -124,10 +144,33 @@ export class CertificatePairExactAssertion {
      * @static
      */
     public static fromString(value: string): CertificatePairExactAssertion {
+        return CertificatePairExactAssertion.fromLdapString(value);
+    }
+
+    /**
+     * @summary Parse an RFC 4523 Certificate Pair Exact Assertion string, with optional schema lookups
+     * @description
+     *
+     * Same decoding as {@link CertificatePairExactAssertion.fromString}.
+     * Options are forwarded to the LDAP codec so issuer distinguished
+     * names can use schema lookups.
+     *
+     * @param value The LDAP certificate pair exact assertion string.
+     * @param options Optional schema lookups for the LDAP decoder.
+     * @returns The parsed certificate pair exact assertion
+     * @function
+     * @public
+     * @static
+     */
+    public static fromLdapString(
+        value: string,
+        options?: LDAPSyntaxDecoderOptions,
+    ): CertificatePairExactAssertion {
         return _decode_CertificatePairExactAssertion(
             ldapSyntaxStringToElement(
                 syntaxDecoders.certificatePairExactAssertion,
                 value,
+                options,
             ),
         );
     }
