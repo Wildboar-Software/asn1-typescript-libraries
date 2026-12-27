@@ -9,10 +9,10 @@ jobs:
       fail-fast: false
       matrix:
         package:
-          # - "dn"
+          - "dn"
           # - "gn"
           - "presentation-address"
-          # - "or-address"
+          - "or-address"
     permissions:
       contents: read
       id-token: write
