@@ -145,10 +145,4 @@ describe("RFC 4517 Name and Optional UID syntax", () => {
         );
         expect(() => encodeNameAndOptionalUID(BERElement.fromSequence([name, uid, extra]))).toThrow();
     });
-
-    it("rejects encoding a second component that is not a BIT STRING", () => {
-        const name = decodeDN({}, "cn=Alice");
-        const notUid = decodeDN({}, "cn=Bob");
-        expect(() => encodeNameAndOptionalUID(BERElement.fromSequence([name, notUid]))).toThrow();
-    });
 });

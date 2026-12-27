@@ -68,7 +68,7 @@ const REASON_FLAG_BITS: Record<string, number> = Object.fromEntries(
     REASON_FLAG_NAMES.map((name, bit) => [ name, bit ]),
 );
 
-const BUILTIN_ALT_NAMES = [
+const BUILTIN_ALT_NAMES: [undefined, ...string[]] = [
     undefined,
     "rfc822Name",
     "dNSName",
