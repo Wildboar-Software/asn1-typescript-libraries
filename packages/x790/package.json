@@ -28,9 +28,9 @@
     "main": "./src/index.mjs",
     "dependencies": {
         "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
-        "@wildboar/acse": "^2.0.2",
-        "@wildboar/attribute-asn1module": "^2.0.3",
-        "@wildboar/cmip": "^2.0.3"
+        "@wildboar/acse": "npm:@jsr/wildboar__acse@3.x.x",
+        "@wildboar/attribute-asn1module": "npm:@jsr/wildboar__attribute-asn1module@2.x.x",
+        "@wildboar/cmip": "npm:@jsr/wildboar__cmip@2.x.x"
     },
     "exports": {
         ".": "./src/index.mts",
