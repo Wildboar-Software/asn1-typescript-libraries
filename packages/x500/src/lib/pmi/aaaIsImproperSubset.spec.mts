@@ -180,6 +180,49 @@ describe("checkIfAllValuesAreAllowed", () => {
         expect(checkIfAllValuesAreAllowed(allowed, presented, undefined, indexer)).toBe(true);
     });
 
+    it("uses supplied index keys without bypassing context restrictions", () => {
+        const allowed = new Attribute(nameType, [value("Viewer")], [withContext("ReadOnly", "en")]);
+        const indexer = (_type: ObjectIdentifier, el: ASN1Element): string => el.utf8String.toLowerCase();
+        const presented = new Attribute(nameType, [value("VIEWER")], [withContext("READONLY", "en")]);
+
+        expect(checkIfAllValuesAreAllowed(allowed, presented, undefined, indexer)).toBe(true);
+        expect(checkIfAllValuesAreAllowed(
+            allowed,
+            new Attribute(nameType, [value("READONLY")]),
+            undefined,
+            indexer,
+        )).toBe(false);
+        expect(checkIfAllValuesAreAllowed(
+            allowed,
+            new Attribute(nameType, [], [withContext("READONLY", "fr")]),
+            undefined,
+            indexer,
+        )).toBe(false);
+        expect(checkIfAllValuesAreAllowed(
+            allowed,
+            new Attribute(nameType, [], [withContext("VIEWER", "fr")]),
+            undefined,
+            indexer,
+        )).toBe(true);
+    });
+
+    it("ignores unindexable allowed values and rejects unindexable presented values", () => {
+        const indexer = (_type: ObjectIdentifier, el: ASN1Element): string => {
+            if (el.utf8String === "bad") {
+                throw new Error("unindexable");
+            }
+            return el.utf8String;
+        };
+        const allowed = new Attribute(nameType, [value("bad"), value("good")]);
+
+        expect(checkIfAllValuesAreAllowed(
+            allowed, new Attribute(nameType, [value("good")]), undefined, indexer,
+        )).toBe(true);
+        expect(checkIfAllValuesAreAllowed(
+            allowed, new Attribute(nameType, [value("bad")]), undefined, indexer,
+        )).toBe(false);
+    });
+
     it("lets a supplied matcher decide whether values of different attribute types are allowed", () => {
         const allowed = new Attribute(surname["&id"], [value("Alice")]);
         const presented = new Attribute(commonName["&id"], [value("Alice")]);
@@ -999,6 +1042,11 @@ describe("aaaIsImproperSubset", () => {
         expect(aaaIsImproperSubset(oneToOneSuperset, oneToOneSubset).isSubset).toBe(false);
         expect(aaaIsImproperSubset(oneToOneSuperset, oneToOneSubset, () => matcher).isSubset).toBe(true);
         expect(matcher).toHaveBeenCalledOnce();
+        expect(checkAttributeAssignments(
+            oneToOneSuperset[0].attributes,
+            [new Attribute(valueType, [value("alias")])],
+            () => matcher,
+        )).toBe(true);
 
         matcher.mockClear();
         const manySuperset: AllowedAttributeAssignments = [
