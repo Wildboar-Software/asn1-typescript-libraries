@@ -1,7 +1,8 @@
 
-import type { AttributeCombination } from "@wildboar/x500/ServiceAdministration";
+import type { AttributeCombination } from "../modules/ServiceAdministration/AttributeCombination.ta.mjs";
 import type { DotDelimitedOidString, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import type { Filter, FilterItem } from "@wildboar/x500/DirectoryAbstractService";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import type { FilterItem } from "../modules/DirectoryAbstractService/FilterItem.ta.mjs";
 
 /**
  * Sentinel returned by {@link getFilterItemAttributeType} when a `FilterItem`

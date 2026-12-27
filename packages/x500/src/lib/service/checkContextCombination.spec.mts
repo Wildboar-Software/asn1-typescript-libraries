@@ -1,8 +1,13 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import { ContextAssertion } from "@wildboar/x500/InformationFramework";
-import type { ContextCombination } from "@wildboar/x500/ServiceAdministration";
+import { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
+import type { ContextCombination } from "../modules/ServiceAdministration/ContextCombination.ta.mjs";
 import { checkContextCombination } from "./checkContextCombination.mjs";
-import { languageContext, localeContext } from "@wildboar/x500/SelectedAttributeTypes";
+import {
+    languageContext,
+} from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
+import {
+    localeContext,
+} from "../modules/SelectedAttributeTypes/localeContext.oa.mjs";
 import { BER } from "@wildboar/asn1/functional";
 
 describe("checkContextCombination", () => {

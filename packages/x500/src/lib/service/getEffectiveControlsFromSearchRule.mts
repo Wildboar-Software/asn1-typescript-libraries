@@ -1,13 +1,9 @@
 import { type BIT_STRING, FALSE_BIT, TRUE_BIT } from "@wildboar/asn1";
-import type {
-    SearchRule,
-} from "@wildboar/x500/ServiceAdministration";
-import { ControlOptions } from "@wildboar/x500/ServiceAdministration";
-import {
-    type HierarchySelections,
-    type SearchControlOptions,
-    type ServiceControlOptions,
-} from "@wildboar/x500/DirectoryAbstractService";
+import type { SearchRule } from "../modules/ServiceAdministration/SearchRule.ta.mjs";
+import { ControlOptions } from "../modules/ServiceAdministration/ControlOptions.ta.mjs";
+import { type HierarchySelections } from "../modules/DirectoryAbstractService/HierarchySelections.ta.mjs";
+import { type SearchControlOptions } from "../modules/DirectoryAbstractService/SearchControlOptions.ta.mjs";
+import { type ServiceControlOptions } from "../modules/DirectoryAbstractService/ServiceControlOptions.ta.mjs";
 
 export
 interface EffectiveControls {

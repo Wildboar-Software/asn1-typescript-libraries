@@ -21,26 +21,22 @@ import {
     type AAASubsetFailureReason,
     type AAASubsetResult,
 } from "./aaaIsImproperSubset.mjs";
-import {
-    type AllowedAttributeAssignments,
-} from "@wildboar/x500/AttributeCertificateDefinitions";
-import {
-    commonName,
-    surname,
-    telephoneNumber,
-    serialNumber,
-    languageContext,
-    localeContext,
-    ldapAttributeOptionContext,
-    temporalContext,
-    localityName,
-    facsimileTelephoneNumber,
-    TimeSpecification,
-    TimeSpecification_time_absolute,
-    Period,
-    DayTime,
-    DayTimeBand,
-} from "@wildboar/x500/SelectedAttributeTypes";
+import { type AllowedAttributeAssignments } from "../modules/AttributeCertificateDefinitions/AllowedAttributeAssignments.ta.mjs";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { surname } from "../modules/SelectedAttributeTypes/surname.oa.mjs";
+import { telephoneNumber } from "../modules/SelectedAttributeTypes/telephoneNumber.oa.mjs";
+import { serialNumber } from "../modules/SelectedAttributeTypes/serialNumber.oa.mjs";
+import { languageContext } from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
+import { localeContext } from "../modules/SelectedAttributeTypes/localeContext.oa.mjs";
+import { ldapAttributeOptionContext } from "../modules/SelectedAttributeTypes/ldapAttributeOptionContext.oa.mjs";
+import { temporalContext } from "../modules/SelectedAttributeTypes/temporalContext.oa.mjs";
+import { localityName } from "../modules/SelectedAttributeTypes/localityName.oa.mjs";
+import { facsimileTelephoneNumber } from "../modules/SelectedAttributeTypes/facsimileTelephoneNumber.oa.mjs";
+import { TimeSpecification } from "../modules/SelectedAttributeTypes/TimeSpecification.ta.mjs";
+import { TimeSpecification_time_absolute } from "../modules/SelectedAttributeTypes/TimeSpecification-time-absolute.ta.mjs";
+import { Period } from "../modules/SelectedAttributeTypes/Period.ta.mjs";
+import { DayTime } from "../modules/SelectedAttributeTypes/DayTime.ta.mjs";
+import { DayTimeBand } from "../modules/SelectedAttributeTypes/DayTimeBand.ta.mjs";
 
 
 const nameType = ObjectIdentifier.fromString("2.5.4.3");

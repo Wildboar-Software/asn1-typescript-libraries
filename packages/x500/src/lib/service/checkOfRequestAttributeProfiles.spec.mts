@@ -1,23 +1,27 @@
-import { ContextProfile, SearchRule } from "@wildboar/x500/ServiceAdministration";
-import { FilterItem_substrings, SearchArgumentData } from "@wildboar/x500/DirectoryAbstractService";
-import { RequestAttribute } from "@wildboar/x500/ServiceAdministration";
+import { ContextProfile } from "../modules/ServiceAdministration/ContextProfile.ta.mjs";
+import { SearchRule } from "../modules/ServiceAdministration/SearchRule.ta.mjs";
+import { FilterItem_substrings } from "../modules/DirectoryAbstractService/FilterItem-substrings.ta.mjs";
+import { SearchArgumentData } from "../modules/DirectoryAbstractService/SearchArgumentData.ta.mjs";
+import { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
 import { type ASN1Element, ObjectIdentifier } from "@wildboar/asn1";
-import {
-    name,
-    commonName,
-    surname,
-    streetAddress,
-    languageContext,
-    localeContext,
-    id_pr_attributeNegationViolation,
-} from "@wildboar/x500/SelectedAttributeTypes";
-import type { Filter, FilterItem, FilterItem_substrings_strings_Item } from "@wildboar/x500/DirectoryAbstractService";
-import { type AttributeType, AttributeValueAssertion, ContextAssertion } from "@wildboar/x500/InformationFramework";
+import { name } from "../modules/SelectedAttributeTypes/name.oa.mjs";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { surname } from "../modules/SelectedAttributeTypes/surname.oa.mjs";
+import { streetAddress } from "../modules/SelectedAttributeTypes/streetAddress.oa.mjs";
+import { languageContext } from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
+import { localeContext } from "../modules/SelectedAttributeTypes/localeContext.oa.mjs";
+import { id_pr_attributeNegationViolation } from "../modules/SelectedAttributeTypes/id-pr-attributeNegationViolation.va.mjs";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import type { FilterItem } from "../modules/DirectoryAbstractService/FilterItem.ta.mjs";
+import type { FilterItem_substrings_strings_Item } from "../modules/DirectoryAbstractService/FilterItem-substrings-strings-Item.ta.mjs";
+import { type AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
+import { AttributeValueAssertion } from "../modules/InformationFramework/AttributeValueAssertion.ta.mjs";
+import { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
 import { checkOfRequestAttributeProfiles } from "./checkOfRequestAttributeProfiles.mjs";
 import { BER } from "@wildboar/asn1/functional";
-import type { ContextMatcher, Matcher } from "@wildboar/x500";
+import type { ContextMatcher, Matcher } from "../types/matching.mjs";
 import { generalCheckOfSearchFilter } from "./generalCheckOfSearchFilter.mjs";
-import { caseIgnoreSubstringsMatch } from "@wildboar/x500/matching/substring";
+import { caseIgnoreSubstringsMatch } from "../matching/substring/caseIgnoreSubstringsMatch.mjs";
 
 const rule_oid = ObjectIdentifier.fromString("1.2.3.4");
 

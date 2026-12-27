@@ -1,17 +1,15 @@
-import type { AttributeCombination } from "@wildboar/x500/ServiceAdministration";
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
+import type { AttributeCombination } from "../modules/ServiceAdministration/AttributeCombination.ta.mjs";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
 import { checkAttributeCombination } from "./checkAttributeCombination.mjs";
-import {
-    commonName,
-    countryName,
-    localityName,
-    organizationName,
-    organizationalUnitName,
-    stateOrProvinceName,
-    streetAddress,
-    surname,
-} from "@wildboar/x500/SelectedAttributeTypes";
-import { AttributeValueAssertion } from "@wildboar/x500/InformationFramework";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { countryName } from "../modules/SelectedAttributeTypes/countryName.oa.mjs";
+import { localityName } from "../modules/SelectedAttributeTypes/localityName.oa.mjs";
+import { organizationName } from "../modules/SelectedAttributeTypes/organizationName.oa.mjs";
+import { organizationalUnitName } from "../modules/SelectedAttributeTypes/organizationalUnitName.oa.mjs";
+import { stateOrProvinceName } from "../modules/SelectedAttributeTypes/stateOrProvinceName.oa.mjs";
+import { streetAddress } from "../modules/SelectedAttributeTypes/streetAddress.oa.mjs";
+import { surname } from "../modules/SelectedAttributeTypes/surname.oa.mjs";
+import { AttributeValueAssertion } from "../modules/InformationFramework/AttributeValueAssertion.ta.mjs";
 import { BER } from "@wildboar/asn1/functional";
 import { ASN1TagClass, BERElement, ObjectIdentifier } from "@wildboar/asn1";
 

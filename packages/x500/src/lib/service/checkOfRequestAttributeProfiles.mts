@@ -1,29 +1,32 @@
-import {
-    SearchRule
-} from "@wildboar/x500/ServiceAdministration";
-import { SearchArgumentData } from "@wildboar/x500/DirectoryAbstractService";
-import { RequestAttribute } from "@wildboar/x500/ServiceAdministration";
-import { compareElements, type ContextMatcher, type Matcher } from "@wildboar/x500";
+import type { SearchRule } from "../modules/ServiceAdministration/SearchRule.ta.mjs";
+import type { SearchArgumentData } from "../modules/DirectoryAbstractService/SearchArgumentData.ta.mjs";
+import type { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
+import { compareElements } from "../comparators/compareElements.mjs";
+import { type ContextMatcher, type Matcher } from "../types/matching.mjs";
 import {
     ASN1Element,
     ObjectIdentifier,
     type OBJECT_IDENTIFIER,
     type DotDelimitedOidString
 } from "@wildboar/asn1";
-import { id_pr_administratorImposedLimit } from "@wildboar/x500/SelectedAttributeTypes";
-import { id_pr_attributeNegationViolation } from "@wildboar/x500/SelectedAttributeTypes";
-import { id_pr_missingSearchContext } from "@wildboar/x500/SelectedAttributeTypes";
-import { id_pr_searchContextViolation } from "@wildboar/x500/SelectedAttributeTypes";
-import { id_pr_searchContextCombinationViolation } from "@wildboar/x500/SelectedAttributeTypes";
-import { type Filter } from "@wildboar/x500/DirectoryAbstractService";
-import { ContextProfile } from "@wildboar/x500/ServiceAdministration";
+import { id_pr_administratorImposedLimit } from "../modules/SelectedAttributeTypes/id-pr-administratorImposedLimit.va.mjs";
+import { id_pr_attributeNegationViolation } from "../modules/SelectedAttributeTypes/id-pr-attributeNegationViolation.va.mjs";
+import { id_pr_missingSearchContext } from "../modules/SelectedAttributeTypes/id-pr-missingSearchContext.va.mjs";
+import { id_pr_searchContextViolation } from "../modules/SelectedAttributeTypes/id-pr-searchContextViolation.va.mjs";
+import { id_pr_searchContextCombinationViolation } from "../modules/SelectedAttributeTypes/id-pr-searchContextCombinationViolation.va.mjs";
+import { type Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import type { ContextProfile } from "../modules/ServiceAdministration/ContextProfile.ta.mjs";
 import { getRequiredAttributesFromAttributeCombination } from "./getRequiredAttributesFromAttributeCombination.mjs";
 import { getRequiredContextsFromContextCombination } from "./getRequiredContextsFromContextCombination.mjs";
 import { checkContextCombination } from "./checkContextCombination.mjs";
-import type { FilterItem, FilterItem_substrings_strings_Item } from "@wildboar/x500/DirectoryAbstractService";
-import { AttributeTypeAndValue, ContextAssertion, type CONTEXT } from "@wildboar/x500/InformationFramework";
-import { type AttributeCombination, type ContextCombination } from "@wildboar/x500/ServiceAdministration";
-import { type AttributeType } from "@wildboar/x500/InformationFramework";
+import type { FilterItem } from "../modules/DirectoryAbstractService/FilterItem.ta.mjs";
+import type { FilterItem_substrings_strings_Item } from "../modules/DirectoryAbstractService/FilterItem-substrings-strings-Item.ta.mjs";
+import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
+import { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
+import { type CONTEXT } from "../modules/InformationFramework/CONTEXT.oca.mjs";
+import { type AttributeCombination } from "../modules/ServiceAdministration/AttributeCombination.ta.mjs";
+import { type ContextCombination } from "../modules/ServiceAdministration/ContextCombination.ta.mjs";
+import { type AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
 import anyTypeMatch from "../matching/anyTypeMatch.mjs";
 import { getRequestAttributeProfile } from "./getRequestAttributeProfile.mjs";
 

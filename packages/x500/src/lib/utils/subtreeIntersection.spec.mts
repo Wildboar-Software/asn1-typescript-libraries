@@ -1,16 +1,11 @@
-import type { ASN1Element } from "@wildboar/asn1";
-import {
-    type DistinguishedName,
-    AttributeTypeAndValue,
-    SubtreeSpecification,
-    type AttributeType,
-} from "@wildboar/x500/InformationFramework";
-import { dnStartsWith, type RDNSequenceDescending, asDITDescending, compareRDNSequence } from "@wildboar/dn";
+import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
+import { SubtreeSpecification } from "../modules/InformationFramework/SubtreeSpecification.ta.mjs";
+import { type AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
+import { type RDNSequenceDescending, asDITDescending, compareRDNSequence } from "@wildboar/dn";
 import { subtreeIntersection } from "./subtreeIntersection.mjs";
 import { commonName } from "../modules/SelectedAttributeTypes/index.mjs";
 import { BER } from "@wildboar/asn1/functional";
 import { strict as assert, strictEqual as assertEqual } from "node:assert";
-import type { FilterItem_substrings_strings_Item } from "../modules/DirectoryAbstractService/index.mjs";
 import type { EqualityMatcher } from "../types/matching.mjs";
 import { caseIgnoreMatch } from "../matching/equality/caseIgnoreMatch.mjs";
 import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";

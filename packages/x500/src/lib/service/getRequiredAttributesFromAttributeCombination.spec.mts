@@ -1,8 +1,9 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
 import { ObjectIdentifier } from "@wildboar/asn1";
-import type { AttributeCombination } from "@wildboar/x500/ServiceAdministration";
+import type { AttributeCombination } from "../modules/ServiceAdministration/AttributeCombination.ta.mjs";
 import { getRequiredAttributesFromAttributeCombination } from "./getRequiredAttributesFromAttributeCombination.mjs";
-import { commonName, streetAddress } from "@wildboar/x500/SelectedAttributeTypes";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { streetAddress } from "../modules/SelectedAttributeTypes/streetAddress.oa.mjs";
 
 describe("getRequiredAttributesFromAttributeCombination", () => {
     const cn_oid = commonName["&id"].toString();

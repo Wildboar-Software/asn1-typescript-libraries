@@ -1,6 +1,6 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import type { AttributeType } from "@wildboar/x500/InformationFramework";
-import type { RequestAttribute } from "@wildboar/x500/ServiceAdministration";
+import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
+import type { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
 
 /**
  * Resolve the request attribute profile that governs a filter item's type.

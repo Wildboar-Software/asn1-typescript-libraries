@@ -1,7 +1,8 @@
 import { ObjectIdentifier } from "@wildboar/asn1";
-import type { AttributeType } from "@wildboar/x500/InformationFramework";
-import { commonName, name } from "@wildboar/x500/SelectedAttributeTypes";
-import { RequestAttribute } from "@wildboar/x500/ServiceAdministration";
+import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { name } from "../modules/SelectedAttributeTypes/name.oa.mjs";
+import { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
 import { getRequestAttributeProfile } from "./getRequestAttributeProfile.mjs";
 
 describe("getRequestAttributeProfile", () => {

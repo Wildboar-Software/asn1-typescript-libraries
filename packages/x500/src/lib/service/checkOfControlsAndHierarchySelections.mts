@@ -1,12 +1,10 @@
-import type { SearchRule } from "@wildboar/x500/ServiceAdministration";
+import type { SearchRule } from "../modules/ServiceAdministration/SearchRule.ta.mjs";
 import { FALSE_BIT, TRUE_BIT, type BIT_STRING } from "@wildboar/asn1";
-import { HierarchySelections_self } from "@wildboar/x500/DirectoryAbstractService";
-import { ControlOptions } from "@wildboar/x500/ServiceAdministration";
-import type {
-    HierarchySelections,
-    SearchControlOptions,
-    ServiceControlOptions,
-} from "@wildboar/x500/DirectoryAbstractService";
+import { HierarchySelections_self } from "../modules/DirectoryAbstractService/HierarchySelections.ta.mjs";
+import { ControlOptions } from "../modules/ServiceAdministration/ControlOptions.ta.mjs";
+import type { HierarchySelections } from "../modules/DirectoryAbstractService/HierarchySelections.ta.mjs";
+import type { SearchControlOptions } from "../modules/DirectoryAbstractService/SearchControlOptions.ta.mjs";
+import type { ServiceControlOptions } from "../modules/DirectoryAbstractService/ServiceControlOptions.ta.mjs";
 
 /**
  * Operations whose arguments can be validated against a search-rule's

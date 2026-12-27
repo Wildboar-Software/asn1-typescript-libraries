@@ -1,11 +1,9 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
 import { ObjectIdentifier } from "@wildboar/asn1";
-import type { ContextCombination } from "@wildboar/x500/ServiceAdministration";
+import type { ContextCombination } from "../modules/ServiceAdministration/ContextCombination.ta.mjs";
 import { getRequiredContextsFromContextCombination } from "./getRequiredContextsFromContextCombination.mjs";
-import {
-    languageContext,
-    localeContext,
-} from "@wildboar/x500/SelectedAttributeTypes";
+import { languageContext } from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
+import { localeContext } from "../modules/SelectedAttributeTypes/localeContext.oa.mjs";
 
 describe("getRequiredContextsFromContextCombination", () => {
     const lang_oid = languageContext["&id"].toString();

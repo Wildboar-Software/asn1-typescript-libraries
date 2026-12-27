@@ -1,5 +1,5 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import type { ContextCombination } from "@wildboar/x500/ServiceAdministration";
+import type { ContextCombination } from "../modules/ServiceAdministration/ContextCombination.ta.mjs";
 
 /**
  * @summary Extract the required context types from a context combination

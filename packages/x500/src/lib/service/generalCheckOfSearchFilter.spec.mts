@@ -1,29 +1,22 @@
-import {
-    ControlOptions,
-    ImposedSubset_baseObject,
-    ImposedSubset_oneLevel,
-    ImposedSubset_wholeSubtree,
-    ResultAttribute,
-    SearchRule,
-} from "@wildboar/x500/ServiceAdministration";
-import {
-    RequestAttribute,
-} from "@wildboar/x500/ServiceAdministration";
-import {
-    type Filter,
-    SearchArgumentData,
-    SearchArgumentData_subset_baseObject,
-    SearchArgumentData_subset_oneLevel,
-    SearchArgumentData_subset_wholeSubtree,
-    SearchControlOptions_searchAliases,
-    SearchControlOptions_useSubset,
-} from "@wildboar/x500/DirectoryAbstractService";
+import { ControlOptions } from "../modules/ServiceAdministration/ControlOptions.ta.mjs";
+import { ImposedSubset_baseObject, ImposedSubset_oneLevel, ImposedSubset_wholeSubtree } from "../modules/ServiceAdministration/ImposedSubset.ta.mjs";
+import { ResultAttribute } from "../modules/ServiceAdministration/ResultAttribute.ta.mjs";
+import { SearchRule } from "../modules/ServiceAdministration/SearchRule.ta.mjs";
+import { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
+import { type Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import { SearchArgumentData } from "../modules/DirectoryAbstractService/SearchArgumentData.ta.mjs";
+import { SearchArgumentData_subset_baseObject, SearchArgumentData_subset_oneLevel, SearchArgumentData_subset_wholeSubtree } from "../modules/DirectoryAbstractService/SearchArgumentData-subset.ta.mjs";
+import { SearchControlOptions_searchAliases, SearchControlOptions_useSubset } from "../modules/DirectoryAbstractService/SearchControlOptions.ta.mjs";
 import { type BIT_STRING, FALSE_BIT, ObjectIdentifier, TRUE_BIT } from "@wildboar/asn1";
-import { ContextProfile } from "@wildboar/x500/ServiceAdministration";
-import type { AttributeCombination } from "@wildboar/x500/ServiceAdministration";
-import { type AttributeType, AttributeValueAssertion, ContextAssertion } from "@wildboar/x500/InformationFramework";
+import { ContextProfile } from "../modules/ServiceAdministration/ContextProfile.ta.mjs";
+import type { AttributeCombination } from "../modules/ServiceAdministration/AttributeCombination.ta.mjs";
+import { type AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
+import { AttributeValueAssertion } from "../modules/InformationFramework/AttributeValueAssertion.ta.mjs";
+import { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
 import { generalCheckOfSearchFilter } from "./generalCheckOfSearchFilter.mjs";
-import { commonName, languageContext, streetAddress } from "@wildboar/x500/SelectedAttributeTypes";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { languageContext } from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
+import { streetAddress } from "../modules/SelectedAttributeTypes/streetAddress.oa.mjs";
 import { BER } from "@wildboar/asn1/functional";
 
 const rule_oid = ObjectIdentifier.fromString("1.2.3.4");

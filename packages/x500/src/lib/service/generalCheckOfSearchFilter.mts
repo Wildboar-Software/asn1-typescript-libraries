@@ -1,24 +1,18 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import {
-    SearchRule,
-} from "@wildboar/x500/ServiceAdministration";
-import {
-    RequestAttribute,
-} from "@wildboar/x500/ServiceAdministration";
-import {
-    SearchArgumentData,
-    SearchControlOptions_useSubset,
-} from "@wildboar/x500/DirectoryAbstractService";
+import type { SearchRule } from "../modules/ServiceAdministration/SearchRule.ta.mjs";
+import type { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
+import { SearchArgumentData } from "../modules/DirectoryAbstractService/SearchArgumentData.ta.mjs";
+import { SearchControlOptions_useSubset } from "../modules/DirectoryAbstractService/SearchControlOptions.ta.mjs";
 import { ObjectIdentifier, TRUE_BIT } from "@wildboar/asn1";
-import { ContextProfile } from "@wildboar/x500/ServiceAdministration";
+import type { ContextProfile } from "../modules/ServiceAdministration/ContextProfile.ta.mjs";
 import { getAttributeTypeNegationFromFilter } from "./getAttributeTypeNegationFromFilter.mjs";
 import { getRequiredAttributesFromAttributeCombination } from "./getRequiredAttributesFromAttributeCombination.mjs";
 import { checkAttributeCombination } from "./checkAttributeCombination.mjs";
 import { checkForDisallowedSearchValues } from "./checkForDisallowedSearchValues.mjs";
 import { checkForDisallowedContexts } from "./checkForDisallowedContexts.mjs";
-import { type AttributeCombination } from "@wildboar/x500/ServiceAdministration";
-import { type FilterItem } from "@wildboar/x500/DirectoryAbstractService";
-import type { AttributeType } from "@wildboar/x500/InformationFramework";
+import { type AttributeCombination } from "../modules/ServiceAdministration/AttributeCombination.ta.mjs";
+import { type FilterItem } from "../modules/DirectoryAbstractService/FilterItem.ta.mjs";
+import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
 import { getRequestAttributeProfile } from "./getRequestAttributeProfile.mjs";
 import { getEffectiveControlsFromSearchRule } from "./getEffectiveControlsFromSearchRule.mjs";
 import { normalizeFilter } from "./normalizeFilter.mjs";

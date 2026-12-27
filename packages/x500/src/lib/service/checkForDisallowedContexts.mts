@@ -1,7 +1,7 @@
 import type { OBJECT_IDENTIFIER, DotDelimitedOidString } from "@wildboar/asn1";
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
-import type { ContextProfile } from "@wildboar/x500/ServiceAdministration";
-import type { ContextAssertion } from "@wildboar/x500/InformationFramework";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import type { ContextProfile } from "../modules/ServiceAdministration/ContextProfile.ta.mjs";
+import type { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
 
 /**
  * @summary Identify any disallowed context types in a search filter

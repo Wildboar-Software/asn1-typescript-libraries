@@ -1,7 +1,7 @@
 
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
 import type { OBJECT_IDENTIFIER, DotDelimitedOidString } from "@wildboar/asn1";
-import type { FilterItem } from "@wildboar/x500/DirectoryAbstractService";
+import type { FilterItem } from "../modules/DirectoryAbstractService/FilterItem.ta.mjs";
 
 /**
  * @summary Extract the attribute type from a filter and whether it was present in a non-negated filter item.

@@ -1,5 +1,5 @@
 import { ObjectIdentifier } from "@wildboar/asn1";
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
 import { normalizeFilter } from "./normalizeFilter.mjs";
 
 // Presence items stand in for the leaves in the LDAP normalizeFilter spec.

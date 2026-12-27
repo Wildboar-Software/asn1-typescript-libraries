@@ -1,5 +1,5 @@
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
-import { objectClass } from "@wildboar/x500/InformationFramework";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import { objectClass } from "../modules/InformationFramework/objectClass.oa.mjs";
 
 type RecursionFlag = { recursionLimitReached: boolean };
 

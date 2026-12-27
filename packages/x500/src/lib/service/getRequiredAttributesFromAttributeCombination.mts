@@ -1,5 +1,5 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import { type AttributeCombination } from "@wildboar/x500/ServiceAdministration";
+import { type AttributeCombination } from "../modules/ServiceAdministration/AttributeCombination.ta.mjs";
 
 /**
  * @summary Extract the required attribute types from a attribute combination

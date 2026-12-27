@@ -1,6 +1,6 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import type { ContextAssertion } from "@wildboar/x500/InformationFramework";
-import type { ContextCombination } from "@wildboar/x500/ServiceAdministration";
+import { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
+import type { ContextCombination } from "../modules/ServiceAdministration/ContextCombination.ta.mjs";
 
 /**
  * @summary Validate context combinations

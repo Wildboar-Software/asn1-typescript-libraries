@@ -6,12 +6,10 @@ import {
     rdnSequenceToString,
     type RDNSequenceDescending,
 } from "@wildboar/dn";
-import {
-    AttributeTypeAndValue,
-    SubtreeSpecification,
-    type AttributeType,
-    type LocalName,
-} from "@wildboar/x500/InformationFramework";
+import { AttributeTypeAndValue } from "./AttributeTypeAndValue.ta.mjs";
+import { SubtreeSpecification } from "./SubtreeSpecification.ta.mjs";
+import { type AttributeType } from "./AttributeType.ta.mjs";
+import { type LocalName } from "./LocalName.ta.mjs";
 import { commonName } from "../SelectedAttributeTypes/commonName.oa.mjs";
 import { organizationalUnitName } from "../SelectedAttributeTypes/organizationalUnitName.oa.mjs";
 import type { EqualityMatcher } from "../../types/matching.mjs";

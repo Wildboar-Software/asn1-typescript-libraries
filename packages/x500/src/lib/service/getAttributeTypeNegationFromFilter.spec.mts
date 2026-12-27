@@ -1,8 +1,8 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
 import { getAttributeTypeNegationFromFilter } from "./getAttributeTypeNegationFromFilter.mjs";
-import { commonName } from "@wildboar/x500/SelectedAttributeTypes";
-import { AttributeValueAssertion } from "@wildboar/x500/InformationFramework";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { AttributeValueAssertion } from "../modules/InformationFramework/AttributeValueAssertion.ta.mjs";
 import { BER } from "@wildboar/asn1/functional";
 
 describe("getAttributeTypeNegationFromFilter()", () => {

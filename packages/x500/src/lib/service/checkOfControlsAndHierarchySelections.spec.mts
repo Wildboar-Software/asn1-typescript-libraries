@@ -1,16 +1,9 @@
-import { SearchRule } from "@wildboar/x500/ServiceAdministration";
+import { SearchRule } from "../modules/ServiceAdministration/SearchRule.ta.mjs";
 import { TRUE_BIT, type BIT_STRING, ObjectIdentifier, FALSE_BIT } from "@wildboar/asn1";
-import {
-    HierarchySelections_children,
-    HierarchySelections_self,
-    HierarchySelections_top,
-    SearchControlOptions_checkOverspecified, // 2
-    SearchControlOptions_dnAttribute, // 6
-    ServiceControlOptions_allowWriteableCopy, // 14
-    ServiceControlOptions_manageDSAIT, // 8
-    ServiceControlOptions_dontDereferenceAliases, // 4
-} from "@wildboar/x500/DirectoryAbstractService";
-import { ControlOptions } from "@wildboar/x500/ServiceAdministration";
+import { HierarchySelections_children, HierarchySelections_self, HierarchySelections_top } from "../modules/DirectoryAbstractService/HierarchySelections.ta.mjs";
+import { SearchControlOptions_checkOverspecified, SearchControlOptions_dnAttribute } from "../modules/DirectoryAbstractService/SearchControlOptions.ta.mjs";
+import { ServiceControlOptions_allowWriteableCopy, ServiceControlOptions_manageDSAIT, ServiceControlOptions_dontDereferenceAliases } from "../modules/DirectoryAbstractService/ServiceControlOptions.ta.mjs";
+import { ControlOptions } from "../modules/ServiceAdministration/ControlOptions.ta.mjs";
 import { checkOfControlsAndHierarchySelections } from "./checkOfControlsAndHierarchySelections.mjs";
 
 const rule_oid = ObjectIdentifier.fromString("1.2.3.4");

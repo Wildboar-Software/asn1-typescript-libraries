@@ -2,7 +2,7 @@ import type { Refinement } from "../modules/InformationFramework/Refinement.ta.m
 import { SubtreeSpecification } from "../modules/InformationFramework/SubtreeSpecification.ta.mjs";
 import { dnStartsWith, type RDNSequenceDescending, asDITDescending } from "@wildboar/dn";
 import type { EqualityMatcher } from "../types/matching.mjs";
-import type { AttributeType } from "@wildboar/x500/InformationFramework";
+import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
 import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
 
 /**

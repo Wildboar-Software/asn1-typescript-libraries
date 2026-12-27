@@ -1,5 +1,5 @@
 import type { OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import type { AttributeType } from "@wildboar/x500/InformationFramework";
+import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
 
 export interface CheckMatchingUseReturn {
     problem?: OBJECT_IDENTIFIER,

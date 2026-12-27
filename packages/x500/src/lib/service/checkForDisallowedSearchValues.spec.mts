@@ -1,9 +1,12 @@
 import type { DotDelimitedOidString } from "@wildboar/asn1";
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
-import type { FilterItem } from "@wildboar/x500/DirectoryAbstractService";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import type { FilterItem } from "../modules/DirectoryAbstractService/FilterItem.ta.mjs";
 import { BER } from "@wildboar/asn1/functional";
-import { commonName, languageContext } from "@wildboar/x500/SelectedAttributeTypes";
-import { AttributeTypeAssertion, AttributeValueAssertion, Context, ContextAssertion } from "@wildboar/x500/InformationFramework";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { languageContext } from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
+import { AttributeTypeAssertion } from "../modules/InformationFramework/AttributeTypeAssertion.ta.mjs";
+import { AttributeValueAssertion } from "../modules/InformationFramework/AttributeValueAssertion.ta.mjs";
+import { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
 import { checkForDisallowedSearchValues } from "./checkForDisallowedSearchValues.mjs";
 
 describe("checkForDisallowedSearchValues", () => {

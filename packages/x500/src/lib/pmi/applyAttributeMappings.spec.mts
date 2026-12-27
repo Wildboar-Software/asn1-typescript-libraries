@@ -15,26 +15,20 @@ import {
 } from "../modules/AttributeCertificateDefinitions/AttributeMappings-Item-typeValueMappings.ta.mjs";
 import { applyMappingsToAttributes } from "./applyAttributeMappings.mjs";
 import { vi } from "vitest";
-import {
-    AttributeMappings_Item_typeMappings,
-    type AttributeMappings,
-} from "@wildboar/x500/AttributeCertificateDefinitions";
-import {
-    compareElements,
-    groupByOID,
-    type EqualityMatcher,
-} from "@wildboar/x500";
+import { AttributeMappings_Item_typeMappings } from "../modules/AttributeCertificateDefinitions/AttributeMappings-Item-typeMappings.ta.mjs";
+import { type AttributeMappings } from "../modules/AttributeCertificateDefinitions/AttributeMappings.ta.mjs";
+import { compareElements } from "../comparators/compareElements.mjs";
+import { groupByOID } from "../utils/groupByOID.mjs";
+import { type EqualityMatcher } from "../types/matching.mjs";
 import type { AttributeType } from "../modules/InformationFramework/AttributeType.ta.mjs";
 import { createEqualityMatcher } from "../types/matching.mjs";
-import {
-    commonName,
-    localityName,
-    telephoneNumber,
-    pseudonym,
-    organizationIdentifier,
-    organizationName,
-    dmdName,
-} from "@wildboar/x500/SelectedAttributeTypes";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { localityName } from "../modules/SelectedAttributeTypes/localityName.oa.mjs";
+import { telephoneNumber } from "../modules/SelectedAttributeTypes/telephoneNumber.oa.mjs";
+import { pseudonym } from "../modules/SelectedAttributeTypes/pseudonym.oa.mjs";
+import { organizationIdentifier } from "../modules/SelectedAttributeTypes/organizationIdentifier.oa.mjs";
+import { organizationName } from "../modules/SelectedAttributeTypes/organizationName.oa.mjs";
+import { dmdName } from "../modules/SelectedAttributeTypes/dmdName.oa.mjs";
 
 const sourceType = ObjectIdentifier.fromString("1.2.3.1");
 const firstTargetType = ObjectIdentifier.fromString("1.2.3.2");

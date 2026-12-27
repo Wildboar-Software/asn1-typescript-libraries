@@ -1,7 +1,7 @@
 import type { DotDelimitedOidString, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
-import type { FilterItem } from "@wildboar/x500/DirectoryAbstractService";
-import { id_pr_administratorImposedLimit } from "@wildboar/x500/SelectedAttributeTypes";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import type { FilterItem } from "../modules/DirectoryAbstractService/FilterItem.ta.mjs";
+import { id_pr_administratorImposedLimit } from "../modules/SelectedAttributeTypes/id-pr-administratorImposedLimit.va.mjs";
 
 /**
  * @summary Check a filter for filter items that assert values when prohibited

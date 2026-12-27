@@ -1,10 +1,11 @@
-import type { DotDelimitedOidString, OBJECT_IDENTIFIER } from "@wildboar/asn1";
-import type { Filter } from "@wildboar/x500/DirectoryAbstractService";
-import { ContextProfile } from "@wildboar/x500/ServiceAdministration";
-import { ContextAssertion } from "@wildboar/x500/InformationFramework";
+import type { DotDelimitedOidString } from "@wildboar/asn1";
+import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
+import { ContextProfile } from "../modules/ServiceAdministration/ContextProfile.ta.mjs";
+import { ContextAssertion } from "../modules/InformationFramework/ContextAssertion.ta.mjs";
 import { BER } from "@wildboar/asn1/functional";
-import { commonName, languageContext } from "@wildboar/x500/SelectedAttributeTypes";
-import { AttributeValueAssertion } from "@wildboar/x500/InformationFramework";
+import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
+import { languageContext } from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
+import { AttributeValueAssertion } from "../modules/InformationFramework/AttributeValueAssertion.ta.mjs";
 import { checkForDisallowedContexts } from "./checkForDisallowedContexts.mjs";
 
 describe("checkForDisallowedContexts", () => {
