@@ -10,9 +10,10 @@ jobs:
       matrix:
         package:
           - "dn"
-          # - "gn"
           - "presentation-address"
           - "or-address"
+          - "gn"
+          - "acse"
     permissions:
       contents: read
       id-token: write
