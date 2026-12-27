@@ -34,6 +34,6 @@
         "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
         "@wildboar/pki-stub": "npm:@jsr/wildboar__pki-stub@3.x.x",
         "@wildboar/sgp22": "npm:@jsr/wildboar__sgp22@^1.0.0",
-        "@wildboar/x500": "npm:@jsr/wildboar__x500@^2.0.9"
+        "@wildboar/x500": "npm:@jsr/wildboar__x500@3.x.x"
     }
 }

@@ -36,7 +36,7 @@
     "main": "./src/index.mjs",
     "dependencies": {
         "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
-        "@wildboar/x500": "npm:@jsr/wildboar__x500@>=2.0.9"
+        "@wildboar/x500": "npm:@jsr/wildboar__x500@3.x.x"
     },
     "exports": {
         ".": "./src/index.mts",

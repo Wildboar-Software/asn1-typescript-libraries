@@ -17,6 +17,7 @@ jobs:
           - "copp"
           - "ldap"
           - "pki-stub"
+          - "x500"
     permissions:
       contents: read
       id-token: write

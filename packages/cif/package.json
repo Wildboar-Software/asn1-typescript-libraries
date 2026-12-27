@@ -32,7 +32,7 @@
         "@wildboar/ansi-x9-42": "npm:@jsr/wildboar__ansi-x9-42@^2.0.3",
         "@wildboar/ansi-x9-62": "npm:@jsr/wildboar__ansi-x9-62@^2.0.2",
         "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
-        "@wildboar/x500": "npm:@jsr/wildboar__x500@^2.0.9"
+        "@wildboar/x500": "npm:@jsr/wildboar__x500@3.x.x"
     },
     "exports": {
         ".": "./src/index.mts",

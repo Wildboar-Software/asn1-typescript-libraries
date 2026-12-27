@@ -32,7 +32,7 @@
         "@wildboar/acbio": "npm:@jsr/wildboar__acbio@>=2.0.2",
         "@wildboar/bip": "npm:@jsr/wildboar__bip@>=2.0.3",
         "@wildboar/tai": "npm:@jsr/wildboar__tai@>=1.0.2",
-        "@wildboar/x500": "npm:@jsr/wildboar__x500@>=2.0.9"
+        "@wildboar/x500": "npm:@jsr/wildboar__x500@3.x.x"
     },
     "exports": {
         ".": "./src/index.mts",

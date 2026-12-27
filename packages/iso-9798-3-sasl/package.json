@@ -39,6 +39,6 @@
     "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
     "@wildboar/dn": "npm:@jsr/wildboar__dn@3.x.x",
     "@wildboar/gn": "npm:@jsr/wildboar__gn@2.x.x",
-    "@wildboar/x500": "npm:@jsr/wildboar__x500@2.x.x"
+    "@wildboar/x500": "npm:@jsr/wildboar__x500@3.x.x"
   }
 }

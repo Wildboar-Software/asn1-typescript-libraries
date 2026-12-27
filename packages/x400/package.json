@@ -41,7 +41,7 @@
         "@wildboar/rose": "npm:@jsr/wildboar__rose@2.x.x",
         "@wildboar/acse": "npm:@jsr/wildboar__acse@3.x.x",
         "@wildboar/rtse": "npm:@jsr/wildboar__rtse@2.x.x",
-        "@wildboar/x500": "npm:@jsr/wildboar__x500@2.x.x",
+        "@wildboar/x500": "npm:@jsr/wildboar__x500@3.x.x",
         "@wildboar/ftam": "npm:@jsr/wildboar__ftam@2.x.x",
         "@wildboar/cmip": "npm:@jsr/wildboar__cmip@2.x.x",
         "@wildboar/cms": "npm:@jsr/wildboar__cms@2.x.x",
