@@ -18,6 +18,7 @@ jobs:
           - "ldap"
           - "pki-stub"
           - "x500"
+          - "x400"
     permissions:
       contents: read
       id-token: write
