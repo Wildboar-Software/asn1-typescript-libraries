@@ -3,8 +3,8 @@ import * as $ from "@wildboar/asn1/functional";
 import { DER } from "@wildboar/asn1/functional";
 import { MATCH_FLAG_USED_FOR_NAME } from "@wildboar/x500";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
-import { _encode_MessageGroupName } from "@wildboar/x400/MSAbstractService";
-import { _encode_MSString, type MSString } from "@wildboar/x400/MSMatchingRules";
+import { _encode_MessageGroupName } from "../../modules/MSAbstractService/MessageGroupName.ta.mjs";
+import { _encode_MSString, type MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
 import mSStringListElementsMatch from "./msStringListElementsMatch.mjs";
 import mSSingleSubstringListElementsMatch from "./mSSingleSubstringListElementsMatch.mjs";
 
@@ -16,11 +16,11 @@ function stored(el: DERElement): AttributeTypeAndValue {
 }
 
 function assertionSeq(parts: string[]): DERElement {
-    return encodeMSStringSeq(parts.map((printable) => ({ printable })), DER);
+    return encodeMSStringSeq(parts.map((printable) => ({ printable })), DER) as DERElement;
 }
 
 function groupValue(parts: string[]): DERElement {
-    return _encode_MessageGroupName(parts, DER);
+    return _encode_MessageGroupName(parts, DER) as DERElement;
 }
 
 describe("mSStringListElementsMatch and mSSingleSubstringListElementsMatch", () => {

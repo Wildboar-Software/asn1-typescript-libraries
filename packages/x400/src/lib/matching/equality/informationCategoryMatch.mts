@@ -5,10 +5,7 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { ctBytesEqual, ctStringsEqual } from "../constantTime.mjs";
-import {
-    type InformationCategory,
-    _decode_InformationCategory,
-} from "@wildboar/x400/IPMSHeadingExtensions";
+import { type InformationCategory, _decode_InformationCategory } from "../../modules/IPMSHeadingExtensions/InformationCategory.ta.mjs";
 import {
     normalizeMSString,
     prepareMSStringValue,

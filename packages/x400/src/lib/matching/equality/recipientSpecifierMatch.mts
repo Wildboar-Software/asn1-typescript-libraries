@@ -11,11 +11,8 @@ import {
     MATCH_FLAG_CONSTANT_TIME,
     type Matcher,
 } from "@wildboar/x500";
-import {
-    _decode_ORDescriptor,
-    _decode_RecipientSpecifier,
-    type RecipientSpecifier,
-} from "@wildboar/x400/IPMSInformationObjects";
+import { _decode_ORDescriptor } from "../../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
+import { _decode_RecipientSpecifier, type RecipientSpecifier } from "../../modules/IPMSInformationObjects/RecipientSpecifier.ta.mjs";
 import {
     matchPreparedORDescriptor,
     normalizePreparedORDescriptor,

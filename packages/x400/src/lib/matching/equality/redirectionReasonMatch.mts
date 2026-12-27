@@ -10,7 +10,7 @@ import {
     MATCH_FLAG_CONSTANT_TIME,
     type Matcher,
 } from "@wildboar/x500";
-import { _decode_RedirectionReason } from "@wildboar/x400/MTSAbstractService";
+import { _decode_RedirectionReason } from "../../modules/MTSAbstractService/RedirectionReason.ta.mjs";
 
 function readRedirectionReasonFromElement (redirectionEl: BERElement): number | bigint {
     if (

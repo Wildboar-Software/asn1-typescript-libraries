@@ -3,9 +3,7 @@ import {
     createEqualityMatcher,
     type Matcher,
 } from "@wildboar/x500";
-import {
-    type ORName,
-} from "@wildboar/x400/MTSAbstractService";
+import { type ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
 import {
     decodePreparedORNameAssertion,
     MATCH_FLAG_SUBSTRING_MATCH,

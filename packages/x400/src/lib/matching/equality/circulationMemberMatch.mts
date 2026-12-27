@@ -12,11 +12,8 @@ import {
     MATCH_FLAG_CONSTANT_TIME,
     type Matcher,
 } from "@wildboar/x500";
-import {
-    _decode_CirculationMember,
-    type CirculationMember,
-} from "@wildboar/x400/IPMSHeadingExtensions";
-import { _decode_ORDescriptor } from "@wildboar/x400/IPMSInformationObjects";
+import { _decode_CirculationMember, type CirculationMember } from "../../modules/IPMSHeadingExtensions/CirculationMember.ta.mjs";
+import { _decode_ORDescriptor } from "../../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
 import {
     matchPreparedORDescriptor,
     normalizePreparedORDescriptor,

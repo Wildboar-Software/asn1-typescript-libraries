@@ -12,61 +12,36 @@ import {
     MATCH_FLAG_VALUE_NORMALIZED,
     type Matcher,
 } from "@wildboar/x500";
-import {
-    AddressCapabilities,
-    Capability,
-    _encode_AddressCapabilities,
-    _encode_Capability,
-} from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
-import {
-    BuiltInDomainDefinedAttribute,
-    BuiltInStandardAttributes,
-    DLExpansion,
-    ExtensionAttribute,
-    GlobalDomainIdentifier,
-    IntendedRecipientName,
-    MTSIdentifier,
-    ORAddress,
-    ORName,
-    PersonalName,
-    Redirection,
-    RedirectionReason_recipient_assigned_alternate_recipient,
-    RedirectionReason_originator_requested_alternate_recipient,
-    SecurityLabel,
-    UniversalOrBMPString,
-    _encode_ContentCorrelator,
-    _encode_ContentIdentifier,
-    _encode_DLExpansion,
-    _encode_MTSIdentifier,
-    _encode_ORAddress,
-    _encode_ORName,
-    _encode_Redirection,
-    _encode_RedirectionReason,
-    common_name,
-    pds_name,
-} from "@wildboar/x400/MTSAbstractService";
-import {
-    IPMIdentifier,
-    ORDescriptor,
-    RecipientSpecifier,
-    _encode_IPMIdentifier,
-    _encode_ORDescriptor,
-    _encode_RecipientSpecifier,
-} from "@wildboar/x400/IPMSInformationObjects";
-import {
-    CirculationMember,
-    DistributionCode,
-    InformationCategory,
-    _encode_CirculationMember,
-    _encode_DistributionCode,
-    _encode_InformationCategory,
-} from "@wildboar/x400/IPMSHeadingExtensions";
-import { _encode_IPMLocation } from "@wildboar/x400/IPMSMessageStoreAttributes";
-import { _encode_SequenceNumber } from "@wildboar/x400/MSAbstractService";
-import {
-    _encode_MSString,
-    _encode_SubstringAssertion,
-} from "@wildboar/x400/MSMatchingRules";
+import { AddressCapabilities, _encode_AddressCapabilities } from "../modules/MHSDirectoryObjectsAndAttributes/AddressCapabilities.ta.mjs";
+import { Capability, _encode_Capability } from "../modules/MHSDirectoryObjectsAndAttributes/Capability.ta.mjs";
+import { BuiltInDomainDefinedAttribute } from "../modules/MTSAbstractService/BuiltInDomainDefinedAttribute.ta.mjs";
+import { BuiltInStandardAttributes } from "../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { DLExpansion, _encode_DLExpansion } from "../modules/MTSAbstractService/DLExpansion.ta.mjs";
+import { ExtensionAttribute } from "../modules/MTSAbstractService/ExtensionAttribute.ta.mjs";
+import { GlobalDomainIdentifier } from "../modules/MTSAbstractService/GlobalDomainIdentifier.ta.mjs";
+import { IntendedRecipientName } from "../modules/MTSAbstractService/IntendedRecipientName.ta.mjs";
+import { MTSIdentifier, _encode_MTSIdentifier } from "../modules/MTSAbstractService/MTSIdentifier.ta.mjs";
+import { ORAddress, _encode_ORAddress } from "../modules/MTSAbstractService/ORAddress.ta.mjs";
+import { ORName, _encode_ORName } from "../modules/MTSAbstractService/ORName.ta.mjs";
+import { PersonalName } from "../modules/MTSAbstractService/PersonalName.ta.mjs";
+import { Redirection, _encode_Redirection } from "../modules/MTSAbstractService/Redirection.ta.mjs";
+import { RedirectionReason_recipient_assigned_alternate_recipient, RedirectionReason_originator_requested_alternate_recipient, _encode_RedirectionReason } from "../modules/MTSAbstractService/RedirectionReason.ta.mjs";
+import { SecurityLabel } from "../modules/MTSAbstractService/SecurityLabel.ta.mjs";
+import { UniversalOrBMPString } from "../modules/MTSAbstractService/UniversalOrBMPString.ta.mjs";
+import { _encode_ContentCorrelator } from "../modules/MTSAbstractService/ContentCorrelator.ta.mjs";
+import { _encode_ContentIdentifier } from "../modules/MTSAbstractService/ContentIdentifier.ta.mjs";
+import { common_name } from "../modules/MTSAbstractService/common-name.oa.mjs";
+import { pds_name } from "../modules/MTSAbstractService/pds-name.oa.mjs";
+import { IPMIdentifier, _encode_IPMIdentifier } from "../modules/IPMSInformationObjects/IPMIdentifier.ta.mjs";
+import { ORDescriptor, _encode_ORDescriptor } from "../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
+import { RecipientSpecifier, _encode_RecipientSpecifier } from "../modules/IPMSInformationObjects/RecipientSpecifier.ta.mjs";
+import { CirculationMember, _encode_CirculationMember } from "../modules/IPMSHeadingExtensions/CirculationMember.ta.mjs";
+import { DistributionCode, _encode_DistributionCode } from "../modules/IPMSHeadingExtensions/DistributionCode.ta.mjs";
+import { InformationCategory, _encode_InformationCategory } from "../modules/IPMSHeadingExtensions/InformationCategory.ta.mjs";
+import { _encode_IPMLocation } from "../modules/IPMSMessageStoreAttributes/IPMLocation.ta.mjs";
+import { _encode_SequenceNumber } from "../modules/MSAbstractService/SequenceNumber.ta.mjs";
+import { _encode_MSString } from "../modules/MSMatchingRules/MSString.ta.mjs";
+import { _encode_SubstringAssertion } from "../modules/MSMatchingRules/SubstringAssertion.ta.mjs";
 import {
     bytesEqual,
     ctBytesEqual,

@@ -3,7 +3,7 @@ import {
     createEqualityMatcher,
     type Matcher,
 } from "@wildboar/x500";
-import type { RecipientSpecifier } from "@wildboar/x400/IPMSInformationObjects";
+import type { RecipientSpecifier } from "../../modules/IPMSInformationObjects/RecipientSpecifier.ta.mjs";
 import { normalizePreparedORDescriptor } from "./oRDescriptorMatch.mjs";
 import { oRDescriptorSubstringElementsMatchTyped } from "./oRDescriptorSubstringElementsMatch.mjs";
 import { MATCH_FLAG_SUBSTRING_MATCH } from "./oRNameMatch.mjs";

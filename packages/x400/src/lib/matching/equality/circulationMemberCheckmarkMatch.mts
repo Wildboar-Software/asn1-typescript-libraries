@@ -10,7 +10,7 @@ import {
     MATCH_FLAG_CONSTANT_TIME,
     type Matcher,
 } from "@wildboar/x500";
-import { _decode_CirculationMember } from "@wildboar/x400/IPMSHeadingExtensions";
+import { _decode_CirculationMember } from "../../modules/IPMSHeadingExtensions/CirculationMember.ta.mjs";
 
 // Matches `@wildboar/asn1` `_parse_set`'s `components.length + 100` DoS cap
 // (`CirculationMember` has 2 root SET components).

@@ -4,10 +4,7 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { bytesEqual, stringsEqual } from "../constantTime.mjs";
-import {
-    type ContentCorrelator,
-    _decode_ContentCorrelator,
-} from "@wildboar/x400/MTSAbstractService";
+import { type ContentCorrelator, _decode_ContentCorrelator } from "../../modules/MTSAbstractService/ContentCorrelator.ta.mjs";
 import { normalizeMSString, prepareMSStringValue } from "./orAddressUtilities.mjs";
 
 function normalizeContentCorrelator (assertion: ContentCorrelator): ContentCorrelator {

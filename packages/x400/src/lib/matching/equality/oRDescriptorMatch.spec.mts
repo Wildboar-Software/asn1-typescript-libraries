@@ -15,23 +15,13 @@ import {
 } from "@wildboar/x500";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import { caseIgnoreMatch } from "@wildboar/x500/matching/equality";
-import {
-    BuiltInStandardAttributes,
-    ExtensionAttribute,
-    ORName,
-    PersonalName,
-    _encode_ORName,
-} from "@wildboar/x400/MTSAbstractService";
-import {
-    ORDescriptor,
-    RecipientSpecifier,
-    _encode_ORDescriptor,
-    _encode_RecipientSpecifier,
-} from "@wildboar/x400/IPMSInformationObjects";
-import {
-    CirculationMember,
-    _encode_CirculationMember,
-} from "@wildboar/x400/IPMSHeadingExtensions";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { ExtensionAttribute } from "../../modules/MTSAbstractService/ExtensionAttribute.ta.mjs";
+import { ORName, _encode_ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
+import { PersonalName } from "../../modules/MTSAbstractService/PersonalName.ta.mjs";
+import { ORDescriptor, _encode_ORDescriptor } from "../../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
+import { RecipientSpecifier, _encode_RecipientSpecifier } from "../../modules/IPMSInformationObjects/RecipientSpecifier.ta.mjs";
+import { CirculationMember, _encode_CirculationMember } from "../../modules/IPMSHeadingExtensions/CirculationMember.ta.mjs";
 import oRNameMatch from "./oRNameMatch.mjs";
 import oRNameExactMatch from "./oRNameExactMatch.mjs";
 import oRDescriptorMatch from "./oRDescriptorMatch.mjs";

@@ -16,11 +16,8 @@ import {
     MATCH_FLAG_VALUE_NORMALIZED,
     type Matcher,
 } from "@wildboar/x500";
-import {
-    type ORAddress,
-    type ORName,
-    _decode_ORName,
-} from "@wildboar/x400/MTSAbstractService";
+import { type ORAddress } from "../../modules/MTSAbstractService/ORAddress.ta.mjs";
+import { type ORName, _decode_ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
 import {
     compareORAddressInfo,
     normalizeORAddressInfo,

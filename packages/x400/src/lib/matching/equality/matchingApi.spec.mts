@@ -12,50 +12,29 @@ import {
     AttributeTypeAndValue,
     Attribute_valuesWithContext_Item,
 } from "@wildboar/x500/InformationFramework";
-import {
-    BuiltInStandardAttributes,
-    DLExpansion,
-    ExtensionAttribute,
-    GlobalDomainIdentifier,
-    MTSIdentifier,
-    ORAddress,
-    ORName,
-    PDSParameter,
-    TeletexPersonalName,
-    UniversalOrBMPString,
-    _encode_ContentCorrelator,
-    _encode_ContentIdentifier,
-    _encode_DLExpansion,
-    _encode_MTSIdentifier,
-    _encode_ORAddress,
-    _encode_ORName,
-    _encode_PDSParameter,
-    _encode_TeletexPersonalName,
-    _encode_UniversalOrBMPString,
-    street_address,
-    teletex_common_name,
-    teletex_personal_name,
-} from "@wildboar/x400/MTSAbstractService";
-import {
-    IPMIdentifier,
-    ORDescriptor,
-    RecipientSpecifier,
-    _encode_IPMIdentifier,
-    _encode_ORDescriptor,
-    _encode_RecipientSpecifier,
-} from "@wildboar/x400/IPMSInformationObjects";
-import {
-    CirculationMember,
-    _encode_CirculationMember,
-} from "@wildboar/x400/IPMSHeadingExtensions";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { DLExpansion, _encode_DLExpansion } from "../../modules/MTSAbstractService/DLExpansion.ta.mjs";
+import { ExtensionAttribute } from "../../modules/MTSAbstractService/ExtensionAttribute.ta.mjs";
+import { GlobalDomainIdentifier } from "../../modules/MTSAbstractService/GlobalDomainIdentifier.ta.mjs";
+import { MTSIdentifier, _encode_MTSIdentifier } from "../../modules/MTSAbstractService/MTSIdentifier.ta.mjs";
+import { ORAddress, _encode_ORAddress } from "../../modules/MTSAbstractService/ORAddress.ta.mjs";
+import { ORName, _encode_ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
+import { PDSParameter, _encode_PDSParameter } from "../../modules/MTSAbstractService/PDSParameter.ta.mjs";
+import { TeletexPersonalName, _encode_TeletexPersonalName } from "../../modules/MTSAbstractService/TeletexPersonalName.ta.mjs";
+import { UniversalOrBMPString, _encode_UniversalOrBMPString } from "../../modules/MTSAbstractService/UniversalOrBMPString.ta.mjs";
+import { _encode_ContentCorrelator } from "../../modules/MTSAbstractService/ContentCorrelator.ta.mjs";
+import { _encode_ContentIdentifier } from "../../modules/MTSAbstractService/ContentIdentifier.ta.mjs";
+import { street_address } from "../../modules/MTSAbstractService/street-address.oa.mjs";
+import { teletex_common_name } from "../../modules/MTSAbstractService/teletex-common-name.oa.mjs";
+import { teletex_personal_name } from "../../modules/MTSAbstractService/teletex-personal-name.oa.mjs";
+import { IPMIdentifier, _encode_IPMIdentifier } from "../../modules/IPMSInformationObjects/IPMIdentifier.ta.mjs";
+import { ORDescriptor, _encode_ORDescriptor } from "../../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
+import { RecipientSpecifier, _encode_RecipientSpecifier } from "../../modules/IPMSInformationObjects/RecipientSpecifier.ta.mjs";
+import { CirculationMember, _encode_CirculationMember } from "../../modules/IPMSHeadingExtensions/CirculationMember.ta.mjs";
 import { AttributeTypeAndValue as DNAtav } from "@wildboar/dn";
-import {
-    _encode_MSString,
-    _encode_SubstringAssertion,
-} from "@wildboar/x400/MSMatchingRules";
-import {
-    _encode_IPMLocation,
-} from "@wildboar/x400/IPMSMessageStoreAttributes";
+import { _encode_MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
+import { _encode_SubstringAssertion } from "../../modules/MSMatchingRules/SubstringAssertion.ta.mjs";
+import { _encode_IPMLocation } from "../../modules/IPMSMessageStoreAttributes/IPMLocation.ta.mjs";
 import contentCorrelatorMatch from "./contentCorrelatorMatch.mjs";
 import contentIdentifierMatch from "./contentIdentifierMatch.mjs";
 import iPMIdentifierMatch from "./iPMIdentifierMatch.mjs";
@@ -86,11 +65,8 @@ import circulationMemberElementsMatch from "./circulationMemberElementsMatch.mjs
 import circulationMemberSubstringElementsMatch from "./circulationMemberSubstringElementsMatch.mjs";
 import circulationMemberCheckmarkMatch from "./circulationMemberCheckmarkMatch.mjs";
 import capabilityMatch from "./capabilityMatch.mjs";
-import {
-    Capability,
-    _encode_Capability,
-} from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
-import { SecurityLabel } from "@wildboar/x400/MTSAbstractService";
+import { Capability, _encode_Capability } from "../../modules/MHSDirectoryObjectsAndAttributes/Capability.ta.mjs";
+import { SecurityLabel } from "../../modules/MTSAbstractService/SecurityLabel.ta.mjs";
 import redirectionOrDLExpansionMatch from "./redirectionOrDLExpansionMatch.mjs";
 import redirectionOrDLExpansionElementsMatch from "./redirectionOrDLExpansionElementsMatch.mjs";
 import redirectionOrDLExpansionSubstringElementsMatch from "./redirectionOrDLExpansionSubstringElementsMatch.mjs";

@@ -4,19 +4,15 @@ import { DER } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue as DNAtav, type Name } from "@wildboar/dn";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import { PresentationAddress } from "@wildboar/x500/SelectedAttributeTypes";
-import {
-    BuiltInStandardAttributes,
-    ExtendedNetworkAddress_e163_4_address,
-    ExtensionAttribute,
-    ORName,
-    TerminalType_g3_facsimile,
-    _encode_ExtendedNetworkAddress,
-    _encode_ORName,
-    _encode_TerminalType,
-    extended_network_address,
-    terminal_type,
-} from "@wildboar/x400/MTSAbstractService";
-import { _encode_MSString } from "@wildboar/x400/MSMatchingRules";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { ExtendedNetworkAddress_e163_4_address } from "../../modules/MTSAbstractService/ExtendedNetworkAddress-e163-4-address.ta.mjs";
+import { ExtensionAttribute } from "../../modules/MTSAbstractService/ExtensionAttribute.ta.mjs";
+import { ORName, _encode_ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
+import { TerminalType_g3_facsimile, _encode_TerminalType } from "../../modules/MTSAbstractService/TerminalType.ta.mjs";
+import { _encode_ExtendedNetworkAddress } from "../../modules/MTSAbstractService/ExtendedNetworkAddress.ta.mjs";
+import { extended_network_address } from "../../modules/MTSAbstractService/extended-network-address.oa.mjs";
+import { terminal_type } from "../../modules/MTSAbstractService/terminal-type.oa.mjs";
+import { _encode_MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
 import oRNameSingleElementMatch from "./oRNameSingleElementMatch.mjs";
 
 const testAttrType = ObjectIdentifier.fromString("2.6.4.3.51");

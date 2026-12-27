@@ -9,19 +9,13 @@ import {
 } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
-import {
-    AddressCapabilities,
-    Capability,
-    _encode_AddressCapabilities,
-    _encode_Capability,
-} from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
-import {
-    BuiltInStandardAttributes,
-    EncodedInformationTypesConstraints,
-    ORAddress,
-    SecurityCategory,
-    SecurityLabel,
-} from "@wildboar/x400/MTSAbstractService";
+import { AddressCapabilities, _encode_AddressCapabilities } from "../../modules/MHSDirectoryObjectsAndAttributes/AddressCapabilities.ta.mjs";
+import { Capability, _encode_Capability } from "../../modules/MHSDirectoryObjectsAndAttributes/Capability.ta.mjs";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { EncodedInformationTypesConstraints } from "../../modules/MTSAbstractService/EncodedInformationTypesConstraints.ta.mjs";
+import { ORAddress } from "../../modules/MTSAbstractService/ORAddress.ta.mjs";
+import { SecurityCategory } from "../../modules/MTSAbstractService/SecurityCategory.ta.mjs";
+import { SecurityLabel } from "../../modules/MTSAbstractService/SecurityLabel.ta.mjs";
 import capabilityMatch from "./capabilityMatch.mjs";
 import addressCapabilitiesMatch from "./addressCapabilitiesMatch.mjs";
 

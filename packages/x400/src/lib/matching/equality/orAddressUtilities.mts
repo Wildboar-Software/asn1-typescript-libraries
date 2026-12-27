@@ -20,7 +20,7 @@ import {
     MATCH_FLAG_CONSTANT_TIME,
     MATCH_FLAG_VALUE_NORMALIZED,
 } from "@wildboar/x500";
-import type { MSString } from "@wildboar/x400/MSMatchingRules";
+import type { MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
 import { compareORAddressInfoConstantTime } from "./orAddressConstantTime.mjs";
 
 // Preserve the X.400 utility exports while sharing their implementation.

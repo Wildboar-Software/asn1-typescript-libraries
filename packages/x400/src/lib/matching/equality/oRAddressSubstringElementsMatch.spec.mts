@@ -5,15 +5,12 @@ import {
     PresentationAddress,
     _encode_PresentationAddress,
 } from "@wildboar/x500/SelectedAttributeTypes";
-import {
-    BuiltInStandardAttributes,
-    ExtensionAttribute,
-    ORAddress,
-    PersonalName,
-    _encode_ExtendedNetworkAddress,
-    _encode_ORAddress,
-    extended_network_address,
-} from "@wildboar/x400/MTSAbstractService";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { ExtensionAttribute } from "../../modules/MTSAbstractService/ExtensionAttribute.ta.mjs";
+import { ORAddress, _encode_ORAddress } from "../../modules/MTSAbstractService/ORAddress.ta.mjs";
+import { PersonalName } from "../../modules/MTSAbstractService/PersonalName.ta.mjs";
+import { _encode_ExtendedNetworkAddress } from "../../modules/MTSAbstractService/ExtendedNetworkAddress.ta.mjs";
+import { extended_network_address } from "../../modules/MTSAbstractService/extended-network-address.oa.mjs";
 import oRAddressSubstringElementsMatch from "./oRAddressSubstringElementsMatch.mjs";
 
 const attrType = ObjectIdentifier.fromString("2.5.4.3");
@@ -54,7 +51,7 @@ describe("oRAddressSubstringElementsMatch()", () => {
                 ),
             ),
             DER,
-        );
+        ) as DERElement;
         expect(oRAddressSubstringElementsMatch(assertion, stored(value))).toBe(true);
 
         const missingOrg = _encode_ORAddress(
@@ -94,7 +91,7 @@ describe("oRAddressSubstringElementsMatch()", () => {
                     ],
                 ),
                 DER,
-            );
+            ) as DERElement;
 
         expect(
             oRAddressSubstringElementsMatch(

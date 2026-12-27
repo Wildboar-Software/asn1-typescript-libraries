@@ -6,13 +6,10 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { ctStringsEqual } from "../constantTime.mjs";
-import {
-    type AdministrationDomainName,
-    type CountryName,
-    type MTSIdentifier,
-    type PrivateDomainIdentifier,
-    _decode_MTSIdentifier,
-} from "@wildboar/x400/MTSAbstractService";
+import { type AdministrationDomainName } from "../../modules/MTSAbstractService/AdministrationDomainName.ta.mjs";
+import { type CountryName } from "../../modules/MTSAbstractService/CountryName.ta.mjs";
+import { type MTSIdentifier, _decode_MTSIdentifier } from "../../modules/MTSAbstractService/MTSIdentifier.ta.mjs";
+import { type PrivateDomainIdentifier } from "../../modules/MTSAbstractService/PrivateDomainIdentifier.ta.mjs";
 import {
     normalizeCountryChoice,
     normalizeMSString,

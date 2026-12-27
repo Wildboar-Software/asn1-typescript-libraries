@@ -3,37 +3,32 @@ import { ASN1Element, DERElement, ObjectIdentifier } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import { PresentationAddress } from "@wildboar/x500/SelectedAttributeTypes";
-import {
-    BuiltInDomainDefinedAttribute,
-    BuiltInStandardAttributes,
-    ExtendedNetworkAddress_e163_4_address,
-    ExtensionAttribute,
-    ORAddress,
-    PDSParameter,
-    PersonalName,
-    UniversalDomainDefinedAttribute,
-    UniversalOrBMPString,
-    UniversalPersonalName,
-    _encode_ExtendedNetworkAddress,
-    _encode_ORAddress,
-    _encode_PDSParameter,
-    _encode_PhysicalDeliveryCountryName,
-    _encode_PostalCode,
-    _encode_TeletexCommonName,
-    _encode_UniversalCommonName,
-    _encode_UniversalDomainDefinedAttributes,
-    _encode_UniversalOrganizationName,
-    _encode_UniversalPersonalName,
-    extended_network_address,
-    physical_delivery_country_name,
-    postal_code,
-    street_address,
-    teletex_common_name,
-    universal_common_name,
-    universal_domain_defined_attributes,
-    universal_organization_name,
-    universal_personal_name,
-} from "@wildboar/x400/MTSAbstractService";
+import { BuiltInDomainDefinedAttribute } from "../../modules/MTSAbstractService/BuiltInDomainDefinedAttribute.ta.mjs";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { ExtendedNetworkAddress_e163_4_address } from "../../modules/MTSAbstractService/ExtendedNetworkAddress-e163-4-address.ta.mjs";
+import { ExtensionAttribute } from "../../modules/MTSAbstractService/ExtensionAttribute.ta.mjs";
+import { ORAddress, _encode_ORAddress } from "../../modules/MTSAbstractService/ORAddress.ta.mjs";
+import { PDSParameter, _encode_PDSParameter } from "../../modules/MTSAbstractService/PDSParameter.ta.mjs";
+import { PersonalName } from "../../modules/MTSAbstractService/PersonalName.ta.mjs";
+import { UniversalDomainDefinedAttribute } from "../../modules/MTSAbstractService/UniversalDomainDefinedAttribute.ta.mjs";
+import { UniversalOrBMPString } from "../../modules/MTSAbstractService/UniversalOrBMPString.ta.mjs";
+import { UniversalPersonalName, _encode_UniversalPersonalName } from "../../modules/MTSAbstractService/UniversalPersonalName.ta.mjs";
+import { _encode_ExtendedNetworkAddress } from "../../modules/MTSAbstractService/ExtendedNetworkAddress.ta.mjs";
+import { _encode_PhysicalDeliveryCountryName } from "../../modules/MTSAbstractService/PhysicalDeliveryCountryName.ta.mjs";
+import { _encode_PostalCode } from "../../modules/MTSAbstractService/PostalCode.ta.mjs";
+import { _encode_TeletexCommonName } from "../../modules/MTSAbstractService/TeletexCommonName.ta.mjs";
+import { _encode_UniversalCommonName } from "../../modules/MTSAbstractService/UniversalCommonName.ta.mjs";
+import { _encode_UniversalDomainDefinedAttributes } from "../../modules/MTSAbstractService/UniversalDomainDefinedAttributes.ta.mjs";
+import { _encode_UniversalOrganizationName } from "../../modules/MTSAbstractService/UniversalOrganizationName.ta.mjs";
+import { extended_network_address } from "../../modules/MTSAbstractService/extended-network-address.oa.mjs";
+import { physical_delivery_country_name } from "../../modules/MTSAbstractService/physical-delivery-country-name.oa.mjs";
+import { postal_code } from "../../modules/MTSAbstractService/postal-code.oa.mjs";
+import { street_address } from "../../modules/MTSAbstractService/street-address.oa.mjs";
+import { teletex_common_name } from "../../modules/MTSAbstractService/teletex-common-name.oa.mjs";
+import { universal_common_name } from "../../modules/MTSAbstractService/universal-common-name.oa.mjs";
+import { universal_domain_defined_attributes } from "../../modules/MTSAbstractService/universal-domain-defined-attributes.oa.mjs";
+import { universal_organization_name } from "../../modules/MTSAbstractService/universal-organization-name.oa.mjs";
+import { universal_personal_name } from "../../modules/MTSAbstractService/universal-personal-name.oa.mjs";
 import oRAddressMatch from "./oRAddressMatch.mjs";
 import oRAddressElementsMatch from "./oRAddressElementsMatch.mjs";
 import {

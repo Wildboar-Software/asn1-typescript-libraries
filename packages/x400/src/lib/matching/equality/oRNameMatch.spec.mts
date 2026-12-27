@@ -2,11 +2,8 @@ import { ASN1Element, DERElement, ObjectIdentifier } from "@wildboar/asn1";
 import { DER } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue as DNAtav, type Name } from "@wildboar/dn";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
-import {
-    BuiltInStandardAttributes,
-    ORName,
-    _encode_ORName,
-} from "@wildboar/x400/MTSAbstractService";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { ORName, _encode_ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
 import oRNameExactMatch from "./oRNameExactMatch.mjs";
 import oRNameMatch from "./oRNameMatch.mjs";
 import oRNameElementsMatch from "./oRNameElementsMatch.mjs";

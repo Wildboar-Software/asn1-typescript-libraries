@@ -7,10 +7,7 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { ctStringsEqual } from "../constantTime.mjs";
-import {
-    _decode_ORDescriptor,
-    type ORDescriptor,
-} from "@wildboar/x400/IPMSInformationObjects";
+import { _decode_ORDescriptor, type ORDescriptor } from "../../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
 import {
     MATCH_FLAG_SUBSTRING_MATCH,
     matchPreparedORNames,

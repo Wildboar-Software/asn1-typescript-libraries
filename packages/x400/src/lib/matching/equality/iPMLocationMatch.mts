@@ -10,7 +10,7 @@ import {
     MATCH_FLAG_CONSTANT_TIME,
     type Matcher,
 } from "@wildboar/x500";
-import { _decode_SequenceNumber } from "@wildboar/x400/MSAbstractService";
+import { _decode_SequenceNumber } from "../../modules/MSAbstractService/SequenceNumber.ta.mjs";
 
 // IPMLocation ::= CHOICE {
 //     stored  SET OF SequenceNumber,

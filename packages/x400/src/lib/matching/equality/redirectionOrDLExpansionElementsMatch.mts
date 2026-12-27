@@ -3,7 +3,7 @@ import {
     type Matcher,
     type TypedEquationFunction,
 } from "@wildboar/x500";
-import type { ORAddressAndOptionalDirectoryName } from "@wildboar/x400/MTSAbstractService";
+import type { ORAddressAndOptionalDirectoryName } from "../../modules/MTSAbstractService/ORAddressAndOptionalDirectoryName.ta.mjs";
 import {
     decodePreparedORNameAssertion,
     MATCH_FLAG_ELEMENTS_MATCH,

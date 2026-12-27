@@ -5,11 +5,8 @@ import {
     MATCH_FLAG_USED_FOR_NAME,
 } from "@wildboar/x500";
 import { Attribute, AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
-import {
-    _encode_MSString,
-    _encode_SubstringAssertion,
-    type SubstringAssertion,
-} from "@wildboar/x400/MSMatchingRules";
+import { _encode_MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
+import { _encode_SubstringAssertion, type SubstringAssertion } from "../../modules/MSMatchingRules/SubstringAssertion.ta.mjs";
 import mSSubstringsMatch from "./mSSubstringsMatch.mjs";
 import mSSingleSubstringMatch from "../substring/mSSingleSubstringMatch.mjs";
 

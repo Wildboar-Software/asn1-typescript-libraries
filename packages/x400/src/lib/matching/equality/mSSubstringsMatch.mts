@@ -22,7 +22,7 @@ import {
     validateAnchors,
     type StringPreparer,
 } from "@wildboar/x500/matching/substring";
-import { _decode_SubstringAssertion } from "@wildboar/x400/MSMatchingRules";
+import { _decode_SubstringAssertion } from "../../modules/MSMatchingRules/SubstringAssertion.ta.mjs";
 import {
     decodeMSStringElement,
     msStringToString,

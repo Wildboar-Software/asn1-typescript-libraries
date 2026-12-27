@@ -5,10 +5,7 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { ctBytesEqual, ctStringsEqual } from "../constantTime.mjs";
-import {
-    type DistributionCode,
-    _decode_DistributionCode,
-} from "@wildboar/x400/IPMSHeadingExtensions";
+import { type DistributionCode, _decode_DistributionCode } from "../../modules/IPMSHeadingExtensions/DistributionCode.ta.mjs";
 import {
     normalizeMSString,
     prepareMSStringValue,

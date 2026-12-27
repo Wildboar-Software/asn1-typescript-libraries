@@ -5,10 +5,7 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { ctStringsEqual } from "../constantTime.mjs";
-import {
-    type IPMIdentifier,
-    _decode_IPMIdentifier,
-} from "@wildboar/x400/IPMSInformationObjects";
+import { type IPMIdentifier, _decode_IPMIdentifier } from "../../modules/IPMSInformationObjects/IPMIdentifier.ta.mjs";
 import { strict as assert } from "node:assert";
 import {
     matchPreparedORNames,
@@ -17,7 +14,8 @@ import {
     preparedORNameFrom,
 } from "./oRNameMatch.mjs";
 import { normalizeMSString, prepareMSStringValue } from "./orAddressUtilities.mjs";
-import { BuiltInStandardAttributes, ORName } from "@wildboar/x400/MTSAbstractService";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
 
 const DUMMY_OR_NAME = new ORName(
     new BuiltInStandardAttributes({ iso_3166_alpha2_code: "XX" }),

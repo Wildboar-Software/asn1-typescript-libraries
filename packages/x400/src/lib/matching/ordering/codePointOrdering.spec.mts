@@ -3,7 +3,7 @@ import { DER } from "@wildboar/asn1/functional";
 import { compareCodePoints } from "@wildboar/dn";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
 import { MATCH_FLAG_CONSTANT_TIME } from "@wildboar/x500";
-import { _encode_MSString } from "@wildboar/x400/MSMatchingRules";
+import { _encode_MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
 import { ctCompareCodePoints } from "../constantTime.mjs";
 import mSStringOrderingMatch from "./mSStringOrderingMatch.mjs";
 

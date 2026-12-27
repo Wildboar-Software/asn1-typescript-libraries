@@ -14,10 +14,7 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { ctStringsEqual } from "../constantTime.mjs";
-import {
-    _decode_ORName,
-    type ORName,
-} from "@wildboar/x400/MTSAbstractService";
+import { _decode_ORName, type ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
 import {
     decodeMSStringElement,
     normalizeCountryString,

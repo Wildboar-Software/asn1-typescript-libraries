@@ -3,7 +3,7 @@ import {
     createEqualityMatcher,
     type Matcher,
 } from "@wildboar/x500";
-import type { CirculationMember } from "@wildboar/x400/IPMSHeadingExtensions";
+import type { CirculationMember } from "../../modules/IPMSHeadingExtensions/CirculationMember.ta.mjs";
 import { normalizePreparedORDescriptor } from "./oRDescriptorMatch.mjs";
 import { oRDescriptorSubstringElementsMatchTyped } from "./oRDescriptorSubstringElementsMatch.mjs";
 import { MATCH_FLAG_SUBSTRING_MATCH } from "./oRNameMatch.mjs";

@@ -6,22 +6,13 @@ import {
     MATCH_FLAG_USED_FOR_NAME,
 } from "@wildboar/x500";
 import { AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
-import {
-    BuiltInStandardAttributes,
-    ORName,
-    PersonalName,
-} from "@wildboar/x400/MTSAbstractService";
-import { _encode_MSString } from "@wildboar/x400/MSMatchingRules";
-import {
-    ORDescriptor,
-    RecipientSpecifier,
-    _encode_ORDescriptor,
-    _encode_RecipientSpecifier,
-} from "@wildboar/x400/IPMSInformationObjects";
-import {
-    CirculationMember,
-    _encode_CirculationMember,
-} from "@wildboar/x400/IPMSHeadingExtensions";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
+import { PersonalName } from "../../modules/MTSAbstractService/PersonalName.ta.mjs";
+import { _encode_MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
+import { ORDescriptor, _encode_ORDescriptor } from "../../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
+import { RecipientSpecifier, _encode_RecipientSpecifier } from "../../modules/IPMSInformationObjects/RecipientSpecifier.ta.mjs";
+import { CirculationMember, _encode_CirculationMember } from "../../modules/IPMSHeadingExtensions/CirculationMember.ta.mjs";
 import oRDescriptorSingleElementMatch from "./oRDescriptorSingleElementMatch.mjs";
 import recipientSpecifierSingleElementMatch from "./recipientSpecifierSingleElementMatch.mjs";
 import circulationMemberSingleElementMatch from "./circulationMemberSingleElementMatch.mjs";

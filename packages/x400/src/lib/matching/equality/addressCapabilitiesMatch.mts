@@ -6,11 +6,8 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { ctStringsEqual } from "../constantTime.mjs";
-import {
-    type AddressCapabilities,
-    type Capability,
-    _decode_AddressCapabilities,
-} from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
+import { type AddressCapabilities, _decode_AddressCapabilities } from "../../modules/MHSDirectoryObjectsAndAttributes/AddressCapabilities.ta.mjs";
+import { type Capability } from "../../modules/MHSDirectoryObjectsAndAttributes/Capability.ta.mjs";
 import { capabilityToCanonicalKey } from "./capabilityMatch.mjs";
 import {
     compareORAddressInfo,

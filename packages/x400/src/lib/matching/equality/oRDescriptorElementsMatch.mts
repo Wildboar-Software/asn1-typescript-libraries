@@ -1,9 +1,6 @@
 import type { ASN1Element, OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import { createEqualityMatcher, type Matcher } from "@wildboar/x500";
-import {
-    _decode_ORDescriptor,
-    type ORDescriptor,
-} from "@wildboar/x400/IPMSInformationObjects";
+import { _decode_ORDescriptor, type ORDescriptor } from "../../modules/IPMSInformationObjects/ORDescriptor.ta.mjs";
 import { MATCH_FLAG_ELEMENTS_MATCH } from "./oRNameMatch.mjs";
 import {
     decodePreparedORDescriptorAssertion,

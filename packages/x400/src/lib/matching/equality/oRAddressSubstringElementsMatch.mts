@@ -5,10 +5,7 @@ import {
     MATCH_FLAG_VALUE_NORMALIZED,
     type Matcher,
 } from "@wildboar/x500";
-import {
-    ORAddress,
-    _decode_ORAddress,
-} from "@wildboar/x400/MTSAbstractService";
+import { type ORAddress, _decode_ORAddress } from "../../modules/MTSAbstractService/ORAddress.ta.mjs";
 import {
     compareORAddressInfo,
     normalizeORAddressInfo,

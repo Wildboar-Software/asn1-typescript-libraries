@@ -14,16 +14,11 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { stringsEqual } from "../constantTime.mjs";
-import {
-    type Capability,
-    _decode_Capability,
-} from "@wildboar/x400/MHSDirectoryObjectsAndAttributes";
-import type {
-    EncodedInformationTypesConstraints,
-    ExtendedEncodedInformationTypes,
-    SecurityCategory,
-    SecurityLabel,
-} from "@wildboar/x400/MTSAbstractService";
+import { type Capability, _decode_Capability } from "../../modules/MHSDirectoryObjectsAndAttributes/Capability.ta.mjs";
+import type { EncodedInformationTypesConstraints } from "../../modules/MTSAbstractService/EncodedInformationTypesConstraints.ta.mjs";
+import type { ExtendedEncodedInformationTypes } from "../../modules/MTSAbstractService/ExtendedEncodedInformationTypes.ta.mjs";
+import type { SecurityCategory } from "../../modules/MTSAbstractService/SecurityCategory.ta.mjs";
+import type { SecurityLabel } from "../../modules/MTSAbstractService/SecurityLabel.ta.mjs";
 import { normalizeMSString } from "./orAddressUtilities.mjs";
 
 const DECONSTRUCTABLE_UNIVERSAL_TYPES = new Set<number>([

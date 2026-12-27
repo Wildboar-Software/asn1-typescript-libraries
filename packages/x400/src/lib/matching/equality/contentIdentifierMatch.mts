@@ -5,7 +5,7 @@ import {
     type Matcher,
 } from "@wildboar/x500";
 import { stringsEqual } from "../constantTime.mjs";
-import { _decode_ContentIdentifier } from "@wildboar/x400/MTSAbstractService";
+import { _decode_ContentIdentifier } from "../../modules/MTSAbstractService/ContentIdentifier.ta.mjs";
 import { normalizeMSString, prepareMSStringValue } from "./orAddressUtilities.mjs";
 
 function normalizeContentIdentifier (assertion: string): string {

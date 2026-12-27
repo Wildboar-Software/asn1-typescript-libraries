@@ -3,23 +3,15 @@ import { DER } from "@wildboar/asn1/functional";
 import { AttributeTypeAndValue as DNAtav, type Name } from "@wildboar/dn";
 import { MATCH_FLAG_USED_FOR_NAME } from "@wildboar/x500";
 import { Attribute, AttributeTypeAndValue } from "@wildboar/x500/InformationFramework";
-import {
-    BuiltInStandardAttributes,
-    DLExpansion,
-    IntendedRecipientName,
-    ORName,
-    Redirection,
-    RedirectionReason_alias,
-    RedirectionReason_directory_look_up,
-    RedirectionReason_recipient_assigned_alternate_recipient,
-    _encode_DLExpansion,
-    _encode_DLExpansionHistory,
-    _encode_ORName,
-    _encode_Redirection,
-    _encode_RedirectionHistory,
-    _encode_RedirectionReason,
-} from "@wildboar/x400/MTSAbstractService";
-import { _encode_MSString } from "@wildboar/x400/MSMatchingRules";
+import { BuiltInStandardAttributes } from "../../modules/MTSAbstractService/BuiltInStandardAttributes.ta.mjs";
+import { DLExpansion, _encode_DLExpansion } from "../../modules/MTSAbstractService/DLExpansion.ta.mjs";
+import { IntendedRecipientName } from "../../modules/MTSAbstractService/IntendedRecipientName.ta.mjs";
+import { ORName, _encode_ORName } from "../../modules/MTSAbstractService/ORName.ta.mjs";
+import { Redirection, _encode_Redirection } from "../../modules/MTSAbstractService/Redirection.ta.mjs";
+import { RedirectionReason_alias, RedirectionReason_directory_look_up, RedirectionReason_recipient_assigned_alternate_recipient, _encode_RedirectionReason } from "../../modules/MTSAbstractService/RedirectionReason.ta.mjs";
+import { _encode_DLExpansionHistory } from "../../modules/MTSAbstractService/DLExpansionHistory.ta.mjs";
+import { _encode_RedirectionHistory } from "../../modules/MTSAbstractService/RedirectionHistory.ta.mjs";
+import { _encode_MSString } from "../../modules/MSMatchingRules/MSString.ta.mjs";
 import redirectionOrDLExpansionMatch from "./redirectionOrDLExpansionMatch.mjs";
 import redirectionOrDLExpansionElementsMatch from "./redirectionOrDLExpansionElementsMatch.mjs";
 import redirectionOrDLExpansionSubstringElementsMatch from "./redirectionOrDLExpansionSubstringElementsMatch.mjs";

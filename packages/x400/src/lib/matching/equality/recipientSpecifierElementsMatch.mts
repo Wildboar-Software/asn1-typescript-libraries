@@ -1,6 +1,6 @@
 import type { ASN1Element, OBJECT_IDENTIFIER } from "@wildboar/asn1";
 import { createEqualityMatcher, type Matcher } from "@wildboar/x500";
-import type { RecipientSpecifier } from "@wildboar/x400/IPMSInformationObjects";
+import type { RecipientSpecifier } from "../../modules/IPMSInformationObjects/RecipientSpecifier.ta.mjs";
 import { oRDescriptorElementsMatchTyped } from "./oRDescriptorElementsMatch.mjs";
 import { normalizePreparedORDescriptor } from "./oRDescriptorMatch.mjs";
 import { MATCH_FLAG_ELEMENTS_MATCH } from "./oRNameMatch.mjs";
