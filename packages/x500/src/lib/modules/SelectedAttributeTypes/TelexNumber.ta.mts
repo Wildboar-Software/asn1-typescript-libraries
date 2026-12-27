@@ -8,11 +8,9 @@ import {
 import * as $ from "@wildboar/asn1/functional";
 import {
     ldapSyntaxStringToElement,
-    ldapSyntaxValueToString,
 } from "../../ldapSyntaxString.mjs";
 import {
     syntaxDecoders,
-    syntaxEncoders,
 } from "@wildboar/ldap";
 
 /**
@@ -127,10 +125,7 @@ export class TelexNumber {
      * @public
      */
     public toString(): string {
-        return ldapSyntaxValueToString(
-            syntaxEncoders.telexNumber,
-            _encode_TelexNumber(this, $.DER),
-        );
+        return `${this.telexNumber}$${this.countryCode}$${this.answerback}`;
     }
 
     /**
