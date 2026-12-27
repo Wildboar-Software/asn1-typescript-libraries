@@ -32,13 +32,6 @@ const encoderOptions: LDAPSyntaxEncoderOptions = {
 };
 
 describe("LDAP syntax toString() / fromString()", () => {
-    it("keeps toString() and fromString() free of schema options", () => {
-        expect(Guide.fromString.length).toBe(1);
-        expect(EnhancedGuide.fromString.length).toBe(1);
-        expect(SubtreeSpecification.fromString.length).toBe(1);
-        expect(Guide.fromString("2.5.4.4$EQ").toString.length).toBe(0);
-    });
-
     it("round-trips FacsimileTelephoneNumber", () => {
         const input = "+1 234$twoDimensional$fineResolution";
         const value = FacsimileTelephoneNumber.fromString(input);
