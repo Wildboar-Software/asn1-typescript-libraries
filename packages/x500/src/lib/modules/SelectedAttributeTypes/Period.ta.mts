@@ -28,6 +28,7 @@ import {
 } from "../SelectedAttributeTypes/Period-weeks.ta.mjs";
 import isPositionalInt from "../../utils/isPositionalInt.mjs";
 import { occurrences } from "../../time/period.mjs";
+import normalizePeriod from "../../utils/normalizePeriod.mjs";
 
 const MAX_GENERALIZED_TIME = new Date(9999, 11, 31, 23, 59, 59, 999);
 
@@ -311,6 +312,45 @@ export class Period {
      */
     public occurrences(startInstant: Date, endInstant: Date = MAX_GENERALIZED_TIME, coalesce: boolean = true): IterableIterator<[Date, Date]> {
         return occurrences(this, startInstant, endInstant, coalesce);
+    }
+
+    /**
+     * @summary Canonicalize a `Period` for equality comparison
+     * @description
+     *
+     * Applies the equivalences in
+     * [ITU-T X.520 (10/2019)](https://www.itu.int/rec/T-REC-X.520/en)
+     * clause 10.2 so two `Period` values that denote the same times compare equal.
+     *
+     * In particular:
+     *
+     * - `intDay` / `bitDay` are unified only where INTEGER days denote weekdays.
+     *   With months/years but no weeks, `bitDay` is retained to avoid changing
+     *   weekdays into ordinal dates. `intWeek` / `bitWeek`, `intMonth` / `bitMonth`,
+     *   and `intNamedDays` / `bitNamedDays` (when a single named day is set)
+     *   are reduced to INTEGER / ENUMERATED form. Named-bit trailing zeros are dropped.
+     * - `SET OF INTEGER` members are sorted and de-duplicated.
+     * - A complete set of days, weeks, or months is treated as "all of that
+     *   unit", which X.520 says is the meaning of an omitted component (or of
+     *   `allWeeks` / `allMonths`).
+     * - `allWeeks` and `allMonths` are omitted only when dropping them would
+     *   not change how a preceding `days` or `weeks` component is interpreted.
+     *   `allWeeks` must be kept when `days` is days-of-week and `months` or
+     *   `years` follows; `allMonths` must be kept when `days` is days-of-month
+     *   (example e) or `weeks` is weeks-of-month.
+     * - If `dayOf` is used, `weeks` is dropped (X.520: not meaningful, ignored).
+     * - `DayTime` / `DayTimeBand` DEFAULT values are omitted; a band covering
+     *   the whole day is treated as omitted `timesOfDay`.
+     * - `timesOfDay` bands are sorted (it is a SET).
+     *
+     * This does **not** rewrite week 5 / 53 or `fifth` NamedDay; those are
+     * "last of that month/year" at evaluation time, not alternate encodings.
+     *
+     * @returns {Period} A new `Period` with the same temporal meaning.
+     * @function
+     */
+    public normalized(): Period {
+        return normalizePeriod(this);
     }
 }
 
