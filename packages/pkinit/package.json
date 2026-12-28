@@ -40,7 +40,7 @@
     },
     "dependencies": {
         "@wildboar/asn1": "npm:@jsr/wildboar__asn1@11.x.x",
-        "@wildboar/cms": "npm:@jsr/wildboar__cms@^2.0.2",
+        "@wildboar/cms": "npm:@jsr/wildboar__cms@2.x.x",
         "@wildboar/kerberos5": "npm:@jsr/wildboar__kerberos5@^2.0.2",
         "@wildboar/pki-stub": "npm:@jsr/wildboar__pki-stub@3.x.x"
     }
