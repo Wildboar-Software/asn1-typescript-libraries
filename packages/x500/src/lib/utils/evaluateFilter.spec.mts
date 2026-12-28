@@ -35,6 +35,7 @@ import { MatchingRuleAssertion } from "../modules/DirectoryAbstractService/Match
 import { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
 import { RequestAttribute_defaultValues_Item } from "../modules/ServiceAdministration/RequestAttribute-defaultValues-Item.ta.mjs";
 import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const TYPE = ObjectIdentifier.fromString("2.5.4.3");
 const RULE = ObjectIdentifier.fromString("1.2.3.4");
@@ -54,7 +55,7 @@ function leaf (kind: Kind = "equality", assertedContexts?: AttributeValueAsserti
 }
 
 function family (values: string[], contextual: string[] = []): [EntryInformation] {
-    return [new EntryInformation({ rdnSequence: [] }, true, [{
+    return [new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{
         attribute: new Attribute(TYPE, values.map(value), contextual.map((text) => (
             new Attribute_valuesWithContext_Item(value(text), [new Context(RULE, [value("context")])])
         ))),
@@ -184,7 +185,7 @@ describe("attribute-level filter matching", () => {
                 new RequestAttribute_defaultValues_Item(undefined, [value("false"), value("unknown")]),
                 new RequestAttribute_defaultValues_Item(undefined, [value("true"), value("throw")]),
             ]);
-            const result = evaluateFilter(leaf(kind), [new EntryInformation({ rdnSequence: [] })], {
+            const result = evaluateFilter(leaf(kind), [new EntryInformation({ rdnSequence: asDITDescending([]) })], {
                 ...options,
                 requestAttributes: new Map([[TYPE.toString(), profile]]),
             });
@@ -205,7 +206,7 @@ describe("attribute-level filter matching", () => {
                     new RequestAttribute_defaultValues_Item(undefined, [value(defaultText)]),
                 ]);
                 const withDefaults = { ...options, requestAttributes: new Map([[TYPE.toString(), profile]]) };
-                const entries = [new EntryInformation({ rdnSequence: [] })];
+                const entries = [new EntryInformation({ rdnSequence: asDITDescending([]) })];
                 const result = evaluateFilter(leaf(kind), entries, withDefaults);
                 expect(result.matched).toBe(expected);
                 expect(result.matchedValues).toEqual([]);
@@ -323,7 +324,7 @@ describe("attribute-level filter matching", () => {
             const profile = new RequestAttribute(TYPE, undefined, undefined, [
                 new RequestAttribute_defaultValues_Item(undefined, [defaultValue]),
             ]);
-            const entry = new EntryInformation({ rdnSequence: [] }, true, [
+            const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(TYPE, [value("false")]) },
                 { attribute: new Attribute(friend, [storedValue]) },
             ]);
@@ -360,7 +361,7 @@ describe("attribute-level filter matching", () => {
         };
 
         function contextualFamily (items: [string, string][], plain: string[] = []): EntryInformation[] {
-            return [new EntryInformation({ rdnSequence: [] }, true, [{ attribute: new Attribute(TYPE, plain.map(value), items.map(([text, context]) => (
+            return [new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{ attribute: new Attribute(TYPE, plain.map(value), items.map(([text, context]) => (
                 new Attribute_valuesWithContext_Item(value(text), [new Context(RULE, [value(context)])])
             ))) }])];
         }
@@ -537,7 +538,7 @@ describe("attribute-level filter matching", () => {
             isAttributeSubtype: (a: typeof TYPE, b: typeof TYPE) => a.isEqualTo(b) || (a.isEqualTo(subtype) && b.isEqualTo(TYPE)),
             dnAttribute: true,
         };
-        const entry = new EntryInformation({ rdnSequence: [[new AttributeTypeAndValue(subtype, value("true"))]] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([[new AttributeTypeAndValue(subtype, value("true"))]]) }, true, [
             { attribute: new Attribute(TYPE, [value("false"), value("false")]) },
             { attribute: new Attribute(friend, [value("unknown"), value("false")]) },
         ]);
@@ -582,7 +583,7 @@ describe("indeterminate filter evaluation (H8)", () => {
                 new RequestAttribute_defaultValues_Item(undefined, [value("unknown")]),
             ]);
             const options = { ...settings(kind), requestAttributes: new Map([[TYPE.toString(), defaults]]) };
-            const entries = [new EntryInformation({ rdnSequence: [] })];
+            const entries = [new EntryInformation({ rdnSequence: asDITDescending([]) })];
             expect(evaluateFilter(leaf(kind), entries, options).matched).toBeUndefined();
             expect(evaluateFilter({ not: leaf(kind) }, entries, options).matched).toBeUndefined();
         });
@@ -673,7 +674,7 @@ describe("indeterminate filter evaluation (H8)", () => {
         };
         const contextual = (text: string) => new Attribute_valuesWithContext_Item(value("true"), [new Context(RULE, [value(text)])]);
         for (const contexts of [["bad", "good"], ["good", "bad"]]) {
-            const entries = [new EntryInformation({ rdnSequence: [] }, true, [{ attribute: new Attribute(TYPE, [], contexts.map(contextual)) }])];
+            const entries = [new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{ attribute: new Attribute(TYPE, [], contexts.map(contextual)) }])];
             expect(evaluateFilter(filter, entries, options).matched).toBe(true);
         }
     });
@@ -801,7 +802,7 @@ describe("unavailable filter matching rules (M2)", () => {
                     getSubstringsMatcher: () => undefined,
                     requestAttributes: new Map([[TYPE.toString(), profile]]),
                 };
-                const entries = [new EntryInformation({ rdnSequence: [] })];
+                const entries = [new EntryInformation({ rdnSequence: asDITDescending([]) })];
                 expect(evaluateFilter(leaf(kind), entries, options).matched).toBeUndefined();
                 expect(evaluateFilter({ not: leaf(kind) }, entries, options).matched).toBeUndefined();
             }
@@ -901,7 +902,7 @@ describe("extensible matching-rule applicability (M4)", () => {
     }
 
     function entry(type: typeof TYPE, text = "true", contextual = false): EntryInformation {
-        return new EntryInformation({ rdnSequence: [] }, true, [{ attribute: new Attribute(
+        return new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{ attribute: new Attribute(
             type,
             contextual ? [] : [value(text)],
             contextual ? [new Attribute_valuesWithContext_Item(value(text), [new Context(RULE, [value("context")])])] : undefined,
@@ -910,7 +911,7 @@ describe("extensible matching-rule applicability (M4)", () => {
 
     it.each([false, true])("rejects an incompatible explicitly asserted type even with no stored attribute, performExactly=%s", (performExactly) => {
         const options = applicabilitySettings([subtype, friend], performExactly);
-        for (const entries of [[entry(TYPE)], [entry(subtype)], [new EntryInformation({ rdnSequence: [] })]]) {
+        for (const entries of [[entry(TYPE)], [entry(subtype)], [new EntryInformation({ rdnSequence: asDITDescending([]) })]]) {
             if (performExactly) {
                 expect(() => evaluateFilter(extensible(), entries, options)).toThrow(CannotPerformExactly);
             } else {
@@ -950,7 +951,7 @@ describe("extensible matching-rule applicability (M4)", () => {
         it("checks default-profile compatibility on includeSubtypes supertypes and untyped profiles, including empty default-value sets", () => {
             const subtypeExtensible: Filter = { item: { extensibleMatch: new MatchingRuleAssertion([RULE], subtype, value("assertion")) } };
             const untypedExtensible: Filter = { item: { extensibleMatch: new MatchingRuleAssertion([RULE], undefined, value("assertion")) } };
-            const entries = [new EntryInformation({ rdnSequence: [] })];
+            const entries = [new EntryInformation({ rdnSequence: asDITDescending([]) })];
             for (const defaultValues of [[], [new RequestAttribute_defaultValues_Item(undefined, [value("true")])]]) {
                 const supertypeOptions = {
                     ...applicabilitySettings([subtype], performExactly),
@@ -973,7 +974,7 @@ describe("extensible matching-rule applicability (M4)", () => {
         });
 
         it("checks selected distinguished-name attributes too", () => {
-            const namedEntry = new EntryInformation({ rdnSequence: [[new AttributeTypeAndValue(subtype, value("true"))]] });
+            const namedEntry = new EntryInformation({ rdnSequence: asDITDescending([[new AttributeTypeAndValue(subtype, value("true"))]]) });
             const options = applicabilitySettings([TYPE], performExactly);
             if (performExactly) {
                 expect(() => evaluateFilter(extensible(true), [namedEntry], options)).toThrow(CannotPerformExactly);
@@ -988,7 +989,7 @@ describe("extensible matching-rule applicability (M4)", () => {
             const options = applicabilitySettings([TYPE], performExactly, matchedValuesOnly);
             for (const reverse of [false, true]) {
                 const attributes = [entry(TYPE, "false").information![0], entry(friend, "true").information![0]];
-                const mixedEntry = new EntryInformation({ rdnSequence: [] }, true, reverse ? attributes.reverse() : attributes);
+                const mixedEntry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, reverse ? attributes.reverse() : attributes);
                 expect(evaluateFilter(extensible(), [mixedEntry], options).matched).toBe(false);
             }
         }
@@ -1005,7 +1006,7 @@ describe("extensible matching-rule applicability (M4)", () => {
 
     it("permits compatible direct and includeSubtypes supertype default profiles, but ignores friend profiles", () => {
         const subtypeExtensible: Filter = { item: { extensibleMatch: new MatchingRuleAssertion([RULE], subtype, value("assertion")) } };
-        const entries = [new EntryInformation({ rdnSequence: [] })];
+        const entries = [new EntryInformation({ rdnSequence: asDITDescending([]) })];
         const supertypeDefaults = {
             ...applicabilitySettings(selectedTypes, true),
             requestAttributes: new Map([[TYPE.toString(), new RequestAttribute(TYPE, true, undefined, [
@@ -1047,11 +1048,11 @@ describe("extensible matching-rule applicability (M4)", () => {
             ]),
         };
         // Skips incompatible `friend` and default-less `TYPE` to match `subtype` defaults.
-        expect(evaluateFilter(untypedExtensible, [new EntryInformation({ rdnSequence: [] })], options).matched).toBe(true);
+        expect(evaluateFilter(untypedExtensible, [new EntryInformation({ rdnSequence: asDITDescending([]) })], options).matched).toBe(true);
         // Stored `TYPE` = "false" does not block absent `subtype`'s defaults from matching.
         expect(evaluateFilter(untypedExtensible, [entry(TYPE, "false")], options).matched).toBe(true);
         // Stored `subtype` = "false" prevents `subtype` defaults from being used, and unprofiled attributes are ignored (X.501 §16.6).
-        const nonMatchingEntry = new EntryInformation({ rdnSequence: [] }, true, [
+        const nonMatchingEntry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             entry(subtype, "false").information![0],
             entry(unprofiled, "true").information![0],
         ]);
@@ -1074,7 +1075,7 @@ describe("contextPresent with matchedValuesOnly (X.511 §11.2.2.a)", () => {
         const matchVwc = new Attribute_valuesWithContext_Item(value("hello"), [new Context(RULE, [en])]);
         const nonMatchVwc = new Attribute_valuesWithContext_Item(value("bonjour"), [new Context(RULE, [fr])]);
         const subMatchVwc = new Attribute_valuesWithContext_Item(value("hi"), [new Context(RULE, [en])]);
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [value("plain")], [matchVwc, nonMatchVwc]) },
             { attribute: new Attribute(subtype, [], [nonMatchVwc]) },
             { attribute: new Attribute(ObjectIdentifier.fromString("1.2.3.13"), [], [subMatchVwc]) },
@@ -1112,7 +1113,7 @@ describe("contextPresent with matchedValuesOnly (X.511 §11.2.2.a)", () => {
         }
 
         // Negated contextPresent has no matchedValues effect (X.511 §11.2.2.a bullet 3)
-        const nonMatchingEntry = new EntryInformation({ rdnSequence: [] }, true, [
+        const nonMatchingEntry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [], [nonMatchVwc]) },
         ]);
         const negResult = evaluateFilter({ not: filter }, [nonMatchingEntry], options);
@@ -1125,7 +1126,7 @@ describe("requestAttributes profile lookup (X.501 §8.7, §16.6, §16.10.2)", ()
     const grandparent = ObjectIdentifier.fromString("1.2.3.10");
     const parent = ObjectIdentifier.fromString("1.2.3.11");
     const friend = ObjectIdentifier.fromString("1.2.3.12");
-    const emptyEntries = [new EntryInformation({ rdnSequence: [] })];
+    const emptyEntries = [new EntryInformation({ rdnSequence: asDITDescending([]) })];
 
     const hierarchySubtype: EvaluateFilterSettings["isAttributeSubtype"] = (a, b) => (
         a.isEqualTo(b)
@@ -1197,17 +1198,17 @@ describe("requestAttributes profile lookup (X.501 §8.7, §16.6, §16.10.2)", ()
                 isAttributeSubtype: (a, b) => a.isEqualTo(b) || (a.isEqualTo(subtype) && b.isEqualTo(TYPE)),
                 requestAttributes: new Map([[TYPE.toString(), profile]]),
             };
-            const emptyMember = new EntryInformation({ rdnSequence: [] });
-            const nonMatchingMember = new EntryInformation({ rdnSequence: [] }, true, [
+            const emptyMember = new EntryInformation({ rdnSequence: asDITDescending([]) });
+            const nonMatchingMember = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(TYPE, [value("false")]) },
             ]);
-            const nonMatchingSubtypeMember = new EntryInformation({ rdnSequence: [] }, true, [
+            const nonMatchingSubtypeMember = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(subtype, [value("false")]) },
             ]);
-            const nonMatchingFriendMember = new EntryInformation({ rdnSequence: [] }, true, [
+            const nonMatchingFriendMember = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(friend, [value("false")]) },
             ]);
-            const matchingFriendMember = new EntryInformation({ rdnSequence: [] }, true, [
+            const matchingFriendMember = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(friend, [value("true")]) },
             ]);
 
@@ -1237,7 +1238,7 @@ describe("requestAttributes profile lookup (X.501 §8.7, §16.6, §16.10.2)", ()
             expect(friendMatchRes.matchedValues![0].attributes[0].type_.isEqualTo(friend)).toBe(true);
 
             // When NO member holds TYPE, defaults match without marking non-holding members as contributing.
-            const otherMember = new EntryInformation({ rdnSequence: [] }, true, [
+            const otherMember = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(otherType, [value("true")]) },
             ]);
             const compoundFilter: Filter = {
@@ -1257,8 +1258,8 @@ describe("requestAttributes profile lookup (X.501 §8.7, §16.6, §16.10.2)", ()
         const typeB = ObjectIdentifier.fromString("1.2.3.22");
         const typeC = ObjectIdentifier.fromString("1.2.3.23");
         const untyped: Filter = { item: { extensibleMatch: new MatchingRuleAssertion([RULE], undefined, value("assertion")) } };
-        const memberA = new EntryInformation({ rdnSequence: [] }, true, [{ attribute: new Attribute(typeA, [value("false")]) }]);
-        const memberB = new EntryInformation({ rdnSequence: [] }, true, [{ attribute: new Attribute(typeB, [value("false")]) }]);
+        const memberA = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{ attribute: new Attribute(typeA, [value("false")]) }]);
+        const memberB = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{ attribute: new Attribute(typeB, [value("false")]) }]);
         const defaultTrue = [new RequestAttribute_defaultValues_Item(undefined, [value("true")])];
 
         const bothPresent: EvaluateFilterSettings = {
@@ -1290,7 +1291,7 @@ describe("matchedValues deduplication by reference", () => {
         const plainNonMatch = value("false");
         const vwcMatch = new Attribute_valuesWithContext_Item(value("true"), [new Context(RULE, [value("en")])]);
         const vwcNonMatch = new Attribute_valuesWithContext_Item(value("false"), [new Context(RULE, [value("fr")])]);
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [plainMatch, plainNonMatch], [vwcMatch, vwcNonMatch]) },
         ]);
         const subfilters: Filter[] = [leaf("equality"), leaf("substrings"), leaf("extensibleMatch")];
@@ -1324,7 +1325,7 @@ describe("matchedValues deduplication by reference", () => {
         };
 
         // Plain-only merge keeps valuesWithContext undefined.
-        const plainEntry = new EntryInformation({ rdnSequence: [] }, true, [
+        const plainEntry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [v1, v2, v3]) },
         ]);
         const filter: Filter = {
@@ -1345,7 +1346,7 @@ describe("matchedValues deduplication by reference", () => {
         expect(plainAttr.valuesWithContext).toBeUndefined();
 
         // Merging a plain-only branch with a contextual branch preserves both and deduplicates vwc1.
-        const mixedEntry = new EntryInformation({ rdnSequence: [] }, true, [
+        const mixedEntry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [v1], [vwc1]) },
         ]);
         const mixedRes = evaluateFilter(
@@ -1374,7 +1375,7 @@ describe("matchedValues deduplication by reference", () => {
         const v2 = value("true");
         const vwc1 = new Attribute_valuesWithContext_Item(v1, [new Context(RULE, [value("en")])]);
         const vwc2 = new Attribute_valuesWithContext_Item(v1, [new Context(RULE, [value("fr")])]);
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [v1, v2, v1], [vwc1, vwc2, vwc1]) },
         ]);
 
@@ -1393,11 +1394,11 @@ describe("matchedValues deduplication by reference", () => {
     it("keeps shared value references separate across distinct attribute types and family members", () => {
         const otherType = ObjectIdentifier.fromString("2.5.4.4");
         const shared = value("true");
-        const entry0 = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry0 = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [shared]) },
             { attribute: new Attribute(otherType, [shared]) },
         ]);
-        const entry1 = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry1 = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(TYPE, [shared]) },
         ]);
         const filter: Filter = {
@@ -1428,7 +1429,7 @@ describe("matchedValues deduplication by reference", () => {
         const vwc = new Attribute_valuesWithContext_Item(shared, [new Context(RULE, [value("ctx")])]);
         const sameOidDifferentInstance = ObjectIdentifier.fromString(TYPE.toString());
         const entry = new EntryInformation(
-            { rdnSequence: [[new AttributeTypeAndValue(sameOidDifferentInstance, shared)]] },
+            { rdnSequence: asDITDescending([[new AttributeTypeAndValue(sameOidDifferentInstance, shared)]]) },
             true,
             [
                 { attribute: new Attribute(TYPE, [shared, shared], [vwc, vwc]) },
@@ -1483,7 +1484,7 @@ describe("matchedValues deduplication by reference", () => {
         const typeD = ObjectIdentifier.fromString("1.2.3.34");
         const valA = value("true");
         const valC = value("true");
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(typeA, [valA]) },
             { attribute: new Attribute(typeB, [value("false")]) },
             { attribute: new Attribute(typeC, [valC]) },
@@ -1557,7 +1558,7 @@ describe("requestAttributes defaultValues entryType", () => {
                 getSubstringsMatcher: () => matcher,
                 requestAttributes: new Map([[TYPE.toString(), profile]]),
             };
-            const emptyEntry = new EntryInformation({ rdnSequence: [] });
+            const emptyEntry = new EntryInformation({ rdnSequence: asDITDescending([]) });
 
             // Entry with ocPerson matches ocPerson default and ignores ocOrg's throwing default.
             const matchRes = evaluateFilter(leaf(kind), [emptyEntry], {
@@ -1603,7 +1604,7 @@ describe("requestAttributes defaultValues entryType", () => {
                 requestAttributes: new Map([[TYPE.toString(), profile]]),
                 entryHasObjectClass: (oc) => oc.isEqualTo(ocPerson),
             };
-            const emptyEntry = new EntryInformation({ rdnSequence: [] });
+            const emptyEntry = new EntryInformation({ rdnSequence: asDITDescending([]) });
             const res = evaluateFilter(leaf(kind), [emptyEntry], options);
             expect(res.matched).toBe(true);
             expect(matcher).toHaveBeenCalledTimes(1);
@@ -1621,7 +1622,7 @@ describe("requestAttributes defaultValues entryType", () => {
         });
 
         it("preserves three-valued logic when entryHasObjectClass is omitted, returns undefined, or throws", () => {
-            const emptyEntry = new EntryInformation({ rdnSequence: [] });
+            const emptyEntry = new EntryInformation({ rdnSequence: asDITDescending([]) });
             const unknownCallbacks: Array<EvaluateFilterSettings["entryHasObjectClass"]> = [
                 undefined,
                 () => undefined,
@@ -1698,10 +1699,10 @@ describe("requestAttributes defaultValues entryType", () => {
             const profile = new RequestAttribute(TYPE, undefined, undefined, [
                 new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
             ]);
-            const entryWithOcAttr = new EntryInformation({ rdnSequence: [] }, true, [
+            const entryWithOcAttr = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(objectClassAttrType, [_encodeObjectIdentifier(ocPerson, DER)]) },
             ]);
-            const entryWithoutOcAttr = new EntryInformation({ rdnSequence: [] });
+            const entryWithoutOcAttr = new EntryInformation({ rdnSequence: asDITDescending([]) });
 
             // Presence of objectClass attribute in EntryInformation does not override entryHasObjectClass.
             expect(evaluateFilter(leaf(kind), [entryWithOcAttr], {
@@ -1719,9 +1720,9 @@ describe("requestAttributes defaultValues entryType", () => {
         });
 
         it("evaluates entryType across multi-member family groupings with each member's entry and index", () => {
-            const member0 = new EntryInformation({ rdnSequence: [] });
-            const member1 = new EntryInformation({ rdnSequence: [] });
-            const member0WithType = new EntryInformation({ rdnSequence: [] }, true, [
+            const member0 = new EntryInformation({ rdnSequence: asDITDescending([]) });
+            const member1 = new EntryInformation({ rdnSequence: asDITDescending([]) });
+            const member0WithType = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
                 { attribute: new Attribute(TYPE, [value("false")]) },
             ]);
             const profile = new RequestAttribute(TYPE, undefined, undefined, [
@@ -1780,7 +1781,7 @@ describe("requestAttributes defaultValues entryType", () => {
         const untyped: Filter = {
             item: { extensibleMatch: new MatchingRuleAssertion([RULE], undefined, value("assertion")) },
         };
-        const emptyEntry = new EntryInformation({ rdnSequence: [] });
+        const emptyEntry = new EntryInformation({ rdnSequence: asDITDescending([]) });
         const options: EvaluateFilterSettings = {
             ...settings("extensibleMatch"),
             requestAttributes: new Map([
@@ -1807,7 +1808,7 @@ describe("requestAttributes defaultValues entryType", () => {
     });
 
     it("supports entryType in direct item-level evaluators", () => {
-        const entry = new EntryInformation({ rdnSequence: [] });
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) });
         const profile = new RequestAttribute(TYPE, undefined, undefined, [
             new RequestAttribute_defaultValues_Item(ocPerson, [value("true")]),
         ]);
@@ -1858,7 +1859,7 @@ describe("overspecFilter / matchedFilters", () => {
 
     function makeEntry (attrs: Array<[ObjectIdentifier, string[]]>): EntryInformation {
         return new EntryInformation(
-            { rdnSequence: [] },
+            { rdnSequence: asDITDescending([]) },
             true,
             attrs.map(([oid, vals]) => ({
                 attribute: new Attribute(oid, vals.map(value)),
@@ -2328,7 +2329,7 @@ describe("matchFlags", () => {
         const profile = new RequestAttribute(TYPE, undefined, undefined, [
             new RequestAttribute_defaultValues_Item(undefined, [value("true")]),
         ]);
-        const emptyEntry = new EntryInformation({ rdnSequence: [] });
+        const emptyEntry = new EntryInformation({ rdnSequence: asDITDescending([]) });
         expect(evaluateFilter(leaf("equality"), [emptyEntry], {
             ...options,
             requestAttributes: new Map([[TYPE.toString(), profile]]),

@@ -74,6 +74,7 @@ import uniqueMemberMatch from "./equality/uniqueMemberMatch.mjs";
 import uriMatch, { uriMatchTyped } from "./equality/uriMatch.mjs";
 import uTCTimeMatch, { uTCTimeMatchTyped } from "./equality/uTCTimeMatch.mjs";
 import { wordMatch, wordMatchTyped } from "./equality/wordMatch.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const attrType = ObjectIdentifier.fromParts([ 2, 5, 4, 3 ]);
 
@@ -323,8 +324,8 @@ describe("MATCH_FLAG_APPROXIMATE", () => {
             const uidA = new Uint8ClampedArray([ TRUE_BIT, FALSE_BIT ]);
             const uidB = new Uint8ClampedArray([ TRUE_BIT, TRUE_BIT ]);
 
-            const memA = _encode_NameAndOptionalUID(new NameAndOptionalUID(dnA, uidA), DER);
-            const memB = _encode_NameAndOptionalUID(new NameAndOptionalUID(dnB, uidB), DER);
+            const memA = _encode_NameAndOptionalUID(new NameAndOptionalUID(asDITDescending(dnA), uidA), DER);
+            const memB = _encode_NameAndOptionalUID(new NameAndOptionalUID(asDITDescending(dnB), uidB), DER);
 
             expect(uniqueMemberMatch(memA, atav(memB), getMatcher)).toBe(false);
             expect(uniqueMemberMatch(memA, atav(memB), getMatcher, MATCH_FLAG_APPROXIMATE)).toBe(true);

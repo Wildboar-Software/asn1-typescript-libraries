@@ -14,10 +14,11 @@ import { IssuingDistPointSyntax, _encode_IssuingDistPointSyntax } from "../../mo
 import { AttributeTypeAndValue } from "../../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
 import { MATCH_FLAG_APPROXIMATE, MATCH_FLAG_CONSTANT_TIME } from "../../types/matching.mjs";
 import { certificateListExactMatch, certificateListExactMatchTyped } from "./certificateListExactMatch.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const algorithm = new AlgorithmIdentifier(ObjectIdentifier.fromString("1.2.840.113549.1.1.11"));
 const commonName = ObjectIdentifier.fromString("2.5.4.3");
-const issuer = { rdnSequence: [[new AttributeTypeAndValue(commonName, _encodeUTF8String("CRL issuer", DER))]] };
+const issuer = { rdnSequence: asDITDescending([[new AttributeTypeAndValue(commonName, _encodeUTF8String("CRL issuer", DER))]]) };
 const instant = new Date("2026-01-01T12:00:00Z");
 const thisUpdate: Time = { utcTime: instant };
 const relativeName = [new AttributeTypeAndValue(commonName, _encodeUTF8String("Distribution point", DER))];
@@ -160,7 +161,7 @@ describe.each([
     });
 
     it("still requires the asserted issuer to match", () => {
-        const otherIssuer = { rdnSequence: [[new AttributeTypeAndValue(commonName, _encodeUTF8String("Other issuer", DER))]] };
+        const otherIssuer = { rdnSequence: asDITDescending([[new AttributeTypeAndValue(commonName, _encodeUTF8String("Other issuer", DER))]]) };
         expectMatch(new CertificateListExactAssertion(otherIssuer, thisUpdate), makeCRL(), false, flags);
     });
 

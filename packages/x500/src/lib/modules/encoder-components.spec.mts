@@ -40,11 +40,12 @@ import {
 } from "./DSAOperationalAttributeTypes/supplierOrConsumerInformationMatch-AssertionType.ta.mjs";
 import { AttributeTypeAndValue } from "./InformationFramework/AttributeTypeAndValue.ta.mjs";
 import { id_ce_cRLNumber } from "./CertificateExtensions/id-ce-cRLNumber.va.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const hash = new AlgorithmIdentifier(ObjectIdentifier.fromString("1.2.840.113549.1.1.11"));
 const commonName = ObjectIdentifier.fromString("2.5.4.3");
 const issuer = {
-    rdnSequence: [[new AttributeTypeAndValue(commonName, _encodeUTF8String("CRL issuer", DER))]],
+    rdnSequence: asDITDescending([[new AttributeTypeAndValue(commonName, _encodeUTF8String("CRL issuer", DER))]]),
 };
 
 function contextExtension(tagNumber: number, content: number): DERElement {

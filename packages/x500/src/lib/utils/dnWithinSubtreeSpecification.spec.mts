@@ -29,7 +29,7 @@ function rdn(index: number): RelativeDistinguishedName {
 }
 
 const baseTest = (use_scope: boolean) => () => {
-    const sts = new SubtreeSpecification([]);
+    const sts = new SubtreeSpecification(asDITDescending([]));
     const dn = asDITDescending(use_scope
         ? [rdn(9)]
         : []);
@@ -75,7 +75,7 @@ const baseTest = (use_scope: boolean) => () => {
 };
 
 const minimumAndMaximumTest = (use_scope: boolean) => () => {
-    const sts = new SubtreeSpecification([], undefined, 1, 3);
+    const sts = new SubtreeSpecification(asDITDescending([]), undefined, 1, 3);
     const dn = asDITDescending(use_scope
         ? [rdn(9)]
         : []);
@@ -105,13 +105,13 @@ const minimumAndMaximumTest = (use_scope: boolean) => () => {
 };
 
 const specificExclusionsTest = (use_scope: boolean, before: boolean) => () => {
-    const sts = new SubtreeSpecification([], [
+    const sts = new SubtreeSpecification(asDITDescending([]), [
         before
             ? {
-                chopBefore: [rdn(0), rdn(1)],
+                chopBefore: asDITDescending([rdn(0), rdn(1)]),
             }
             : {
-                chopAfter: [rdn(0), rdn(1)],
+                chopAfter: asDITDescending([rdn(0), rdn(1)]),
             },
     ]);
     const dn = asDITDescending(use_scope
@@ -146,7 +146,7 @@ const specificExclusionsTest = (use_scope: boolean, before: boolean) => () => {
 describe("dnWithinSubtreeSpecification", () => {
     it.each([0, 0n])("limits maximum %s to the base, including under an administrative scope", (maximum) => {
         const scope = asDITDescending([rdn(9)]);
-        const subtree = new SubtreeSpecification([rdn(0)], undefined, 0, maximum);
+        const subtree = new SubtreeSpecification(asDITDescending([rdn(0)]), undefined, 0, maximum);
         expect(withinSubtree(asDITDescending([...scope, rdn(0)]), [], subtree, scope)).toBe(true);
         expect(withinSubtree(asDITDescending([...scope, rdn(0), rdn(1)]), [], subtree, scope)).toBe(false);
     });

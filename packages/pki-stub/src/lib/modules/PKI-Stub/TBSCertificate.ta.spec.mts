@@ -8,6 +8,7 @@ vi.mock("./AlgorithmIdentifier.ta.mjs", () => ({
 }));
 
 import { TBSCertificate } from "./TBSCertificate.ta.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const notBefore = new Date("2020-01-01T00:00:00.000Z");
 const notAfter = new Date("2021-01-01T00:00:00.000Z");
@@ -17,12 +18,12 @@ function tbsCertificate(): TBSCertificate {
         undefined,
         new Uint8Array([1]),
         {} as TBSCertificate["signature"],
-        { rdnSequence: [] },
+        { rdnSequence: asDITDescending([]) },
         new Validity(
             { utcTime: notBefore },
             { generalizedTime: notAfter },
         ),
-        { rdnSequence: [] },
+        { rdnSequence: asDITDescending([]) },
         {} as TBSCertificate["subjectPublicKeyInfo"],
     );
 }

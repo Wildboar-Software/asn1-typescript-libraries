@@ -43,6 +43,7 @@ import {
     type ContextMatcher,
 } from "../../src/lib/types/matching.mjs";
 import { type OBJECT_IDENTIFIER, type ASN1Element } from "@wildboar/asn1";
+import { asDITDescending } from "@wildboar/dn";
 
 const TRUE_ELEMENT = new asn1.DERElement(
     asn1.ASN1TagClass.universal,
@@ -80,7 +81,7 @@ const HELLO_WORLD_STRING = new asn1.DERElement(
 );
 
 const FILLER_NAME: Name = {
-    rdnSequence: [],
+    rdnSequence: asDITDescending([]),
 };
 
 const FILLER_ATTRIBUTE_TYPE_1 = asn1.ObjectIdentifier.fromParts([1, 1, 1, 1]);

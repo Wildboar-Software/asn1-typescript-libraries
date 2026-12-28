@@ -19,6 +19,7 @@ import { FamilyEntry } from "../modules/DirectoryAbstractService/FamilyEntry.ta.
 import { AttributeTypeAndValue } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
 import { family_information } from "../modules/DirectoryAbstractService/family-information.oa.mjs";
 import { selectFromEntry } from "./selectFromEntry.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const commonName = ObjectIdentifier.fromString("2.5.4.3");
 const description = ObjectIdentifier.fromString("2.5.4.13");
@@ -43,7 +44,7 @@ describe.skip("contextual family-information selection (M25)", () => {
         const value = _encode_FamilyEntries(family, DER);
         const original = value.toBytes();
         const contexts = [new Context(languageContext, [_encodeUTF8String("en", DER)])];
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [{ attribute: new Attribute(
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{ attribute: new Attribute(
             family_information["&id"], [value], [new Attribute_valuesWithContext_Item(value, contexts)],
         ) }]);
         const result = selectFromEntry(
@@ -68,7 +69,7 @@ describe.skip("contextual family-information selection (M25)", () => {
 
 describe("selectFromEntry defaults (M24)", () => {
     it("returns types and values when infoTypes is omitted, without modifying the input", () => {
-        const name: Name = { rdnSequence: [] };
+        const name: Name = { rdnSequence: asDITDescending([]) };
         const value = _encodeUTF8String("Alice", DER);
         const attribute = new Attribute(commonName, [value]);
         const entry = new EntryInformation(name, false, [{ attribute }], true, true, true);
@@ -88,7 +89,7 @@ describe("selectFromEntry defaults (M24)", () => {
     });
 
     it("treats omitted, explicitly defaulted, and decoded selections identically", () => {
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(commonName, [_encodeUTF8String("Alice", DER)]) },
         ]);
         const omitted = new EntryInformationSelection();
@@ -102,7 +103,7 @@ describe("selectFromEntry defaults (M24)", () => {
     });
 
     it("does not replace an explicit attributeTypesOnly value of zero with the default", () => {
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(commonName, [_encodeUTF8String("Alice", DER)]) },
         ]);
         const result = selectFromEntry(
@@ -114,7 +115,7 @@ describe("selectFromEntry defaults (M24)", () => {
 
     it("still applies attribute selection and excludes unrequested operational attributes", () => {
         const alice = new Attribute(commonName, [_encodeUTF8String("Alice", DER)]);
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: alice },
             { attribute: new Attribute(description, [_encodeUTF8String("Not selected", DER)]) },
             { attribute: new Attribute(createTimestamp, [_encodeGeneralizedTime(new Date("2026-01-01T00:00:00Z"), DER)]) },
@@ -136,7 +137,7 @@ describe("selectFromEntry defaults (M24)", () => {
         const contextualValue = _encodeUTF8String("Alicia", DER);
         const context = new Context(languageContext, [_encodeUTF8String("es", DER)]);
         const contextual = new Attribute_valuesWithContext_Item(contextualValue, [context]);
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(commonName, [plainValue], [contextual]) },
         ]);
         const result = selectFromEntry(

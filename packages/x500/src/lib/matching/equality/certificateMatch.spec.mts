@@ -40,6 +40,7 @@ import { id_ce_keyUsage } from "../../modules/CertificateExtensions/id-ce-keyUsa
 import { AltName } from "../../modules/CertificateExtensions/AltName.ta.mjs";
 import { AltNameType_builtinNameForm_registeredId } from "../../modules/CertificateExtensions/AltNameType-builtinNameForm.ta.mjs";
 import { MATCH_FLAG_CONSTANT_TIME } from "../../types/matching.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const ALG = new AlgorithmIdentifier(ObjectIdentifier.fromString("1.2.840.113549.1.1.11"));
 const POLICY_A = ObjectIdentifier.fromString("1.2.3.4.5");
@@ -55,7 +56,7 @@ function rdn (label: string): AttributeTypeAndValue[] {
 }
 
 function name (...labels: string[]): Name {
-    return { rdnSequence: labels.map(rdn) };
+    return { rdnSequence: asDITDescending(labels.map(rdn)) };
 }
 
 function certificate (extensions: Extension[], subject: Name = name("subject")): Certificate {

@@ -94,6 +94,7 @@ import octetStringOrderingMatch from "./ordering/octetStringOrderingMatch.mjs";
 import integerOrderingMatch from "./ordering/integerOrderingMatch.mjs";
 import { evaluateLDAPAttributeOptionContextTyped } from "./context/ldapAttributeOptionContext.mjs";
 import { evaluateLocaleContext } from "./context/localeContext.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const attrType = ObjectIdentifier.fromParts([ 1, 1, 1, 1 ]);
 
@@ -309,7 +310,7 @@ describe("matching rules with MATCH_FLAG_CONSTANT_TIME", () => {
             ),
         ]];
         const memberEl = _encode_NameAndOptionalUID(
-            new NameAndOptionalUID(rdn, new Uint8ClampedArray([ TRUE_BIT, FALSE_BIT ])),
+            new NameAndOptionalUID(asDITDescending(rdn), new Uint8ClampedArray([ TRUE_BIT, FALSE_BIT ])),
             DER,
         );
         expect(uniqueMemberMatch(

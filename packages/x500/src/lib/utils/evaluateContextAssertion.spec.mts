@@ -15,6 +15,7 @@ import { AttributeValueAssertion } from "../modules/InformationFramework/Attribu
 import type { Filter } from "../modules/DirectoryAbstractService/Filter.ta.mjs";
 import type { Name } from "../modules/InformationFramework/Name.ta.mjs";
 import { createEqualityMatcher, type ContextMatcher } from "../types/matching.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const CONTEXT_TYPE = ObjectIdentifier.fromString("1.2.3.4.5");
 const ATTR_TYPE = ObjectIdentifier.fromString("2.5.4.3");
@@ -121,7 +122,7 @@ describe("evaluateContextAssertion", () => {
 });
 
 describe("evaluateFilter context fallback", () => {
-    const name: Name = { rdnSequence: [] };
+    const name: Name = { rdnSequence: asDITDescending([]) };
     const options: EvaluateFilterSettings = {
         getEqualityMatcher: () => stringEquality,
         getOrderingMatcher: () => undefined,

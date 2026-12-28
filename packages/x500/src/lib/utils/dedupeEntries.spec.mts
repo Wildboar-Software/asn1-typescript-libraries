@@ -6,16 +6,17 @@ import type { Name } from "../modules/InformationFramework/Name.ta.mjs";
 import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
 import { description } from "../modules/SelectedAttributeTypes/description.oa.mjs";
 import { dedupeEntries } from "./dedupeEntries.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const alice: Name = {
-    rdnSequence: [
+    rdnSequence: asDITDescending([
         [
             new AttributeTypeAndValue(
                 commonName["&id"],
                 _encodeUTF8String("Alice", DER),
             ),
         ],
-    ],
+    ]),
 };
 
 function entry (

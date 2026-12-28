@@ -10,7 +10,11 @@ import {
     _decode_CertificateSerialNumber,
     _encode_CertificateSerialNumber,
 } from "@wildboar/pki-stub";
-import { type Name, _decode_Name, _encode_Name } from "@wildboar/dn";
+import {
+    type Name,
+    _decode_Name,
+    _encode_Name,
+} from "../InformationFramework/Name.ta.mjs";
 /**
  * @summary CertUpdateOK_Item_ok
  * @description

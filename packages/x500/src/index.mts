@@ -20,7 +20,7 @@
  * ```typescript
  * const reqData = new CompareArgumentData(
  *     {
- *         rdnSequence: dn, // The DN to compare: defined outside of this example
+ *         rdnSequence: dn, // DIT-descending DN: defined outside of this example
  *     },
  *     new AttributeValueAssertion(
  *         commonName["&id"],

@@ -39,6 +39,7 @@ import { OperationProgress_nameResolutionPhase_notStarted } from "./OperationPro
 import { PresentationAddress } from "../SelectedAttributeTypes/PresentationAddress.ta.mjs";
 import {
     asDITAscending,
+    asDITDescending,
     atavFromStringX520,
     rdnSequenceFromStringX520,
     toDITDescending,
@@ -367,7 +368,7 @@ export class ContinuationReference {
                 new AccessPointInformation(
                     {
                         // "the ae-title component shall be an empty distinguished name;"
-                        rdnSequence: [], 
+                        rdnSequence: asDITDescending([]), 
                     },
                     /*
                     "the address component shall have the pSelector, sSelector

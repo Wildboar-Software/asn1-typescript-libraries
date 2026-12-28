@@ -91,7 +91,7 @@ function subtreeIntersection (
             const withinInner = dnStartsWith(chop_fqdn, inner_fqdn, matcher);
             if (withinInner === undefined) return undefined;
             if (withinInner) {
-                const adjusted_chop = chop_fqdn.slice(inner_fqdn.length);
+                const adjusted_chop = asDITDescending(chop_fqdn.slice(inner_fqdn.length));
                 if (adjusted_chop.length === 0) {
                     return null; // The whole intersection is excluded by a chop.
                 }
@@ -110,7 +110,7 @@ function subtreeIntersection (
             const withinInner = dnStartsWith(chop_fqdn, inner_fqdn, matcher);
             if (withinInner === undefined) return undefined;
             if (withinInner) {
-                const adjusted_chop = chop_fqdn.slice(inner_fqdn.length);
+                const adjusted_chop = asDITDescending(chop_fqdn.slice(inner_fqdn.length));
                 prefix_specific_exclusions.push({ chopAfter: adjusted_chop });
             }
         }

@@ -77,6 +77,7 @@ import type { EvaluateFilterSettings } from "../../../src/lib/utils/evaluateFilt
 import {
     NameAndOptionalUID,
 } from "../../../src/lib/modules/SelectedAttributeTypes/NameAndOptionalUID.ta.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const ALL_GRANTS: GrantsAndDenials = new Uint8ClampedArray([
     // Add
@@ -314,7 +315,7 @@ function getSettings (
 }
 
 const requester = new NameAndOptionalUID(
-    [],
+    asDITDescending([]),
     undefined,
 );
 
@@ -410,7 +411,7 @@ describe("itemIsProtected()", () => {
             | 0x80000000;
         const expectedBase = MATCH_FLAG_CONSTANT_TIME | MATCH_FLAG_HIGH_WORK_BUDGET;
 
-        const namedRequester = new NameAndOptionalUID([[ORG_NAME], [COMMON_NAME]], undefined);
+        const namedRequester = new NameAndOptionalUID(asDITDescending([[ORG_NAME], [COMMON_NAME]]), undefined);
         const memberType = ObjectIdentifier.fromParts([2, 5, 4, 31]);
         const encodedRequesterDn = _encode_DistinguishedName(namedRequester.dn, DER);
         const valueAtav = new AttributeTypeAndValue(memberType, encodedRequesterDn);

@@ -14,10 +14,11 @@ import { IssuingDistPointSyntax, _encode_IssuingDistPointSyntax } from "../../mo
 import { AttributeTypeAndValue } from "../../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
 import { MATCH_FLAG_APPROXIMATE, MATCH_FLAG_CONSTANT_TIME } from "../../types/matching.mjs";
 import { certificateListMatch, certificateListMatchTyped } from "./certificateListMatch.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const algorithm = new AlgorithmIdentifier(ObjectIdentifier.fromString("1.2.840.113549.1.1.11"));
 const commonName = ObjectIdentifier.fromString("2.5.4.3");
-const issuer = { rdnSequence: [[new AttributeTypeAndValue(commonName, _encodeUTF8String("CRL issuer", DER))]] };
+const issuer = { rdnSequence: asDITDescending([[new AttributeTypeAndValue(commonName, _encodeUTF8String("CRL issuer", DER))]]) };
 const relative = { nameRelativeToCRLIssuer: [new AttributeTypeAndValue(commonName, _encodeUTF8String("Point", DER))] };
 const otherRelative = { nameRelativeToCRLIssuer: [new AttributeTypeAndValue(commonName, _encodeUTF8String("Other point", DER))] };
 const full = { fullName: [{ dNSName: "point.example" }] };

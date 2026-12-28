@@ -46,9 +46,10 @@ import {
 import {
     id_at_family_information,
 } from "../../src/lib/modules/DirectoryAbstractService/id-at-family-information.va.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const EMPTY_NAME: Name = {
-    rdnSequence: [],
+    rdnSequence: asDITDescending([]),
 };
 
 const ID_ALL_ATTRIBUTE_TYPES: OBJECT_IDENTIFIER = id_oa_allAttributeTypes;

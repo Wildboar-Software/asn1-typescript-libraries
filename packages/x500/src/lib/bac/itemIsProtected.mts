@@ -15,7 +15,7 @@ import {
     type DistinguishedName,
     _decode_DistinguishedName,
 } from "../modules/InformationFramework/DistinguishedName.ta.mjs";
-import { compareRDNSequence } from "@wildboar/dn";
+import { asDITDescending, compareRDNSequence } from "@wildboar/dn";
 import { valueEqualityMatcher } from "../matching/valueEqualityMatcher.mjs";
 import {
     evaluateFilter,
@@ -178,7 +178,7 @@ function itemIsProtected (
                 [
                     new EntryInformation(
                         {
-                            rdnSequence: [],
+                            rdnSequence: asDITDescending([]),
                         },
                         undefined,
                         [

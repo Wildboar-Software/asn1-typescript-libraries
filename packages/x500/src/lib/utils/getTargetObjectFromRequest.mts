@@ -6,6 +6,7 @@ import type {
     ChainingArguments,
 } from "../modules/DistributedOperations/ChainingArguments.ta.mjs";
 import { getOptionallyProtectedValue } from "./getOptionallyProtectedValue.mjs";
+import { asDITDescending } from "@wildboar/dn";
 import { compareCode } from "./compareCode.mjs";
 import { abandon } from "../modules/DirectoryAbstractService/abandon.oa.mjs";
 import { administerPassword } from "../modules/DirectoryAbstractService/administerPassword.oa.mjs";
@@ -57,7 +58,7 @@ function getTargetObjectFromRequest (
     else if (compareCode(addEntry["&operationCode"]!, req.opCode)) {
         const arg = addEntry.decoderFor["&ArgumentType"]!(req.argument);
         const data = getOptionallyProtectedValue(arg);
-        return data.object.rdnSequence.slice(0, -1);
+        return asDITDescending(data.object.rdnSequence.slice(0, -1));
     }
     else if (compareCode(changePassword["&operationCode"]!, req.opCode)) {
         const arg = changePassword.decoderFor["&ArgumentType"]!(req.argument);
@@ -83,7 +84,7 @@ function getTargetObjectFromRequest (
         const arg = ldapTransport.decoderFor["&ArgumentType"]!(req.argument);
         const data = getOptionallyProtectedValue(arg);
         if ("addRequest" in data.ldapMessage.protocolOp) {
-            return data.object.slice(0, -1);
+            return asDITDescending(data.object.slice(0, -1));
         }
         return data.object;
     }

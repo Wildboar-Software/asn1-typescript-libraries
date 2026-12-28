@@ -28,6 +28,7 @@ import {
 } from "../../types/matching.mjs";
 import caseExactMatch, { caseExactMatchTyped, decodeCaseExactMatchAssertion, normalizeCaseExactMatchAssertion } from "./caseExactMatch.mjs";
 import caseIgnoreMatch, { caseIgnoreMatchTyped, decodeCaseIgnoreMatchAssertion, normalizeCaseIgnoreMatchAssertion } from "./caseIgnoreMatch.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const type = ObjectIdentifier.fromString("2.5.4.3");
 const atav = (value: ASN1Element) => new AttributeTypeAndValue(type, value);
@@ -258,7 +259,7 @@ describe.each(matchers)("%s printable fast path", (_name, matcher, ordinary, typ
 
     it("optimizes values reached through search filter evaluation", () => {
         const stored = [_encodePrintableString("Nobody", BER), constructed(["Al", "ice"])];
-        const entry = new EntryInformation({ rdnSequence: [] }, true, [{
+        const entry = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [{
             attribute: new Attribute(type, stored),
         }]);
         const options: EvaluateFilterSettings = {

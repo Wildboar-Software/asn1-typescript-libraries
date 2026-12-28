@@ -238,6 +238,8 @@ are either deprecated or not intended for external use:
 Where one of these functions takes a distinguished name, that name is in
 X.500 DIT-descending order: the first RDN is immediately below the root, and
 the last RDN is the entry named. The parameter type is `RDNSequenceDescending`.
+The package types `Name`, `DistinguishedName`, `RDNSequence`, and `LocalName`
+are that same branded type, including `SubtreeSpecification.base` and chops.
 Brand a sequence that is already in that order with `asDITDescending`, or
 reverse an LDAP (DIT-ascending) sequence with `toDITDescending`. The entry's
 own RDN is the last one: `getRDNFromDITDescending` from `@wildboar/dn`, also

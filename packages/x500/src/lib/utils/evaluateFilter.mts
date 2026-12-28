@@ -56,6 +56,7 @@ import { id_mr_approximateStringMatch } from "../modules/SelectedAttributeTypes/
 import { CannotPerformExactly } from "../errors.mjs";
 import type { Context } from "../modules/InformationFramework/Context.ta.mjs";
 import getAttributeTypesFromFilterItem from "./getAttributeTypesFromFilterItem.mjs";
+import { asDITDescending } from "@wildboar/dn";
 import { RequestAttribute } from "../modules/ServiceAdministration/RequestAttribute.ta.mjs";
 
 /**
@@ -2249,7 +2250,7 @@ function evaluateFilterAtDepth (
             const pooledFamily = family.length === 1
                 ? family[0]
                 : new EntryInformation(
-                    { rdnSequence: family.flatMap((m) => m.name.rdnSequence) },
+                    { rdnSequence: asDITDescending(family.flatMap((m) => m.name.rdnSequence)) },
                     true,
                     family.flatMap((m) => m.information ?? []),
                 );

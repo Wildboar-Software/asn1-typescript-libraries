@@ -62,7 +62,7 @@ const base2: RDNSequenceDescending = asDITDescending([
 describe("subtreeIntersection", () => {
     it("two match-everything subtrees should return a match-everything subtree", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             undefined,
             undefined,
@@ -70,7 +70,7 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             undefined,
             undefined,
@@ -90,7 +90,7 @@ describe("subtreeIntersection", () => {
 
     it("two match-everything subtrees under different roots should return no match", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             undefined,
             undefined,
@@ -98,7 +98,7 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             undefined,
             undefined,
@@ -137,7 +137,7 @@ describe("subtreeIntersection", () => {
 
     it("two subtrees with non-overlapping minimums and maximums should return no match", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             2,
             undefined,
@@ -145,7 +145,7 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             undefined,
             1,
@@ -158,7 +158,7 @@ describe("subtreeIntersection", () => {
 
     it("two subtrees with equal minimums and maximums should return a match", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             1,
             undefined,
@@ -166,7 +166,7 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             undefined,
             undefined,
             1,
@@ -228,7 +228,7 @@ describe("subtreeIntersection", () => {
 
     it("combines chops correctly", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             [
                 {
                     chopBefore: root1,
@@ -240,7 +240,7 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             [
                 {
                     chopBefore: root2,
@@ -273,7 +273,7 @@ describe("subtreeIntersection", () => {
 
     it("combines chopAfters correctly", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             [
                 {
                     chopBefore: root1,
@@ -285,13 +285,13 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             [
                 {
-                    chopAfter: [
+                    chopAfter: asDITDescending([
                         root2[0],
                         root1[0],
-                    ],
+                    ]),
                 },
             ],
             undefined,
@@ -324,7 +324,7 @@ describe("subtreeIntersection", () => {
 
     it("combines two complex subtrees that match correctly", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             [
                 {
                     chopBefore: root2,
@@ -336,15 +336,15 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [
+            asDITDescending([
                 root3[1],
-            ],
+            ]),
             [
                 {
-                    chopAfter: [
+                    chopAfter: asDITDescending([
                         root2[0],
                         root1[0],
-                    ],
+                    ]),
                 },
             ],
             0, // Still should match.
@@ -377,10 +377,10 @@ describe("subtreeIntersection", () => {
 
     it("does not combine subtrees when one of the chops rules out the whole intersection", () => {
         const subtree_a = new SubtreeSpecification(
-            [],
+            asDITDescending([]),
             [
                 { // This should exclude the whole intersection.
-                    chopBefore: [ root3[1] ],
+                    chopBefore: asDITDescending([ root3[1] ]),
                 },
             ],
             undefined,
@@ -389,10 +389,10 @@ describe("subtreeIntersection", () => {
             undefined,
         );
         const subtree_b = new SubtreeSpecification(
-            [
+            asDITDescending([
                 root3[1],
                 root3[1],
-            ],
+            ]),
             undefined,
             undefined,
             undefined,

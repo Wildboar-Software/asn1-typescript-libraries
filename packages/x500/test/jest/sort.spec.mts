@@ -23,9 +23,10 @@ import type {
 import {
     Attribute,
 } from "../../src/lib/modules/InformationFramework/Attribute.ta.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const EMPTY_NAME: Name = {
-    rdnSequence: [],
+    rdnSequence: asDITDescending([]),
 };
 
 function createTestEntry (

@@ -7,7 +7,7 @@ import {
     TRUE_BIT,
     type BIT_STRING,
 } from "@wildboar/asn1";
-import { AttributeTypeAndValue } from "@wildboar/dn";
+import { AttributeTypeAndValue, asDITDescending } from "@wildboar/dn";
 import { DSS_Parms } from "./modules/AlgorithmObjectIdentifiers/DSS-Parms.ta.mjs";
 import { DualStringSyntax } from "./modules/AttributeCertificateDefinitions/DualStringSyntax.ta.mjs";
 import { NoticeReference } from "./modules/AttributeCertificateDefinitions/NoticeReference.ta.mjs";
@@ -197,10 +197,10 @@ describe("FacsimileTelephoneNumber toString / toJSON", () => {
 describe("NameAndOptionalUID toString / toJSON", () => {
     it("prints the DN and an optional RFC 4517 bitstring uid", () => {
         const dn = [[ new AttributeTypeAndValue(commonName, utf8Element("Alice")) ]];
-        expect(new NameAndOptionalUID(dn).toString()).toBe("cn=Alice");
+        expect(new NameAndOptionalUID(asDITDescending(dn)).toString()).toBe("cn=Alice");
         const uid = new Uint8ClampedArray([ 1, 0, 1 ]);
-        expect(new NameAndOptionalUID(dn, uid).toString()).toBe("cn=Alice#'101'B");
-        expect(new NameAndOptionalUID(dn).toJSON()).toEqual({
+        expect(new NameAndOptionalUID(asDITDescending(dn), uid).toString()).toBe("cn=Alice#'101'B");
+        expect(new NameAndOptionalUID(asDITDescending(dn)).toJSON()).toEqual({
             dn: [[{ type: "2.5.4.3", value: "#0c05416c696365" }]],
         });
     });

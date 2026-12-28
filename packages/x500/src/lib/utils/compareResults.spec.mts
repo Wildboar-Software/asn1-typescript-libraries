@@ -8,6 +8,7 @@ import { integerOrderingMatch } from "../matching/ordering/integerOrderingMatch.
 import { compareEntries } from "./compareEntries.mjs";
 import { compareSubordinates } from "./compareSubordinates.mjs";
 import { createEqualityMatcher, createOrderingMatcher, type Matcher } from "../types/matching.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const type = ObjectIdentifier.fromString("1.2.3.4");
 const rule = ObjectIdentifier.fromString("1.2.3.5");
@@ -15,7 +16,7 @@ const otherType = ObjectIdentifier.fromString("1.2.3.6");
 const unavailableRule = ObjectIdentifier.fromString("1.2.3.7");
 const integer = (n: number) => _encodeInteger(n, DER);
 const entry = (...values: number[]) => new EntryInformation(
-    { rdnSequence: [] },
+    { rdnSequence: asDITDescending([]) },
     true,
     [{ attribute: new Attribute(type, values.map(integer)) }],
 );
@@ -138,7 +139,7 @@ describe("ordering results with Matcher", () => {
 
     it("does not ignore a key when only one result lacks its value", () => {
         const sortKeys = [new SortKey(otherType, rule), ...keys];
-        const a = new EntryInformation({ rdnSequence: [] }, true, [
+        const a = new EntryInformation({ rdnSequence: asDITDescending([]) }, true, [
             { attribute: new Attribute(otherType, [integer(1)]) },
             { attribute: new Attribute(type, [integer(2)]) },
         ]);

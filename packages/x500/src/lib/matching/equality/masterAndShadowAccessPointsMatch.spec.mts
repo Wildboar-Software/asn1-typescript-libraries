@@ -28,6 +28,7 @@ import masterAndShadowAccessPointsMatch_, {
     masterAndShadowAccessPointsMatchTyped,
 } from "./masterAndShadowAccessPointsMatch.mjs";
 import { onStoredValue } from "./onStoredValue.spec.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const masterAndShadowAccessPointsMatch = onStoredValue(masterAndShadowAccessPointsMatch_);
 
@@ -48,7 +49,7 @@ function country (label: string): AttributeTypeAndValue {
 }
 
 function name (...rdns: AttributeTypeAndValue[][]): Name {
-    return { rdnSequence: rdns };
+    return { rdnSequence: asDITDescending(rdns) };
 }
 
 function points (

@@ -11,16 +11,17 @@ import {
 import { MATCH_FLAG_USED_FOR_NAME } from "../../types/matching.mjs";
 import uniqueMemberMatch_ from "./uniqueMemberMatch.mjs";
 import { onStoredValue } from "./onStoredValue.spec.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const uniqueMemberMatch = onStoredValue(uniqueMemberMatch_);
 
 function dn (label: string): NameAndOptionalUID["dn"] {
-    return [[
+    return asDITDescending([[
         new AttributeTypeAndValue(
             commonName["&id"],
             commonName.encoderFor["&Type"]!({ printableString: label }, DER),
         ),
-    ]];
+    ]]);
 }
 
 function member (label: string, uid?: Uint8ClampedArray) {

@@ -53,23 +53,23 @@ const ENTRY_DN = asDITDescending([
     ],
 ]);
 
-const NAMED_USER = new NameAndOptionalUID([
+const NAMED_USER = new NameAndOptionalUID(asDITDescending([
     [
         new AttributeTypeAndValue(
             commonName["&id"],
             commonName.encoderFor["&Type"]!({ printableString: "alice" }, DER),
         ),
     ],
-]);
+]));
 
-const GROUP_NAME = new NameAndOptionalUID([
+const GROUP_NAME = new NameAndOptionalUID(asDITDescending([
     [
         new AttributeTypeAndValue(
             commonName["&id"],
             commonName.encoderFor["&Type"]!({ printableString: "admins" }, DER),
         ),
     ],
-]);
+]));
 
 const PROTECTED_ENTRY = new ProtectedItems(null);
 
@@ -101,7 +101,7 @@ describe("userWithinACIUserClass", () => {
     });
 
     it("looks up each necessary group once and stops at the first confirmed membership (M26)", async () => {
-        const secondGroup = new NameAndOptionalUID([]);
+        const secondGroup = new NameAndOptionalUID(asDITDescending([]));
         const groupTuple = new ACDFTuple(
             new UserClasses(undefined, undefined, undefined, [GROUP_NAME, secondGroup, GROUP_NAME]),
             AUTH_NONE, PROTECTED_ENTRY, ALL_GRANTS, 100,
@@ -203,7 +203,7 @@ describe("userWithinACIUserClass", () => {
     });
 
     it("does not treat an empty DN as a missing user", async () => {
-        const emptyDnUser = new NameAndOptionalUID([]);
+        const emptyDnUser = new NameAndOptionalUID(asDITDescending([]));
         const specificity = await userWithinACIUserClass(
             tuple(new UserClasses(undefined, undefined, [ NAMED_USER ]), AUTH_SIMPLE, ALL_DENIALS),
             emptyDnUser,

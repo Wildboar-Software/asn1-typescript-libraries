@@ -12,10 +12,11 @@ import { OperationalBindingID } from "../../modules/OperationalBindingManagement
 import { PresentationAddress } from "../../modules/SelectedAttributeTypes/PresentationAddress.ta.mjs";
 import { MATCH_FLAG_APPROXIMATE, MATCH_FLAG_CONSTANT_TIME } from "../../types/matching.mjs";
 import { supplierOrConsumerInformationMatch, supplierOrConsumerInformationMatchTyped } from "./supplierOrConsumerInformationMatch.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const commonName = ObjectIdentifier.fromString("2.5.4.3");
-const name = { rdnSequence: [[new AttributeTypeAndValue(commonName, _encodeUTF8String("Shadow consumer", DER))]] };
-const otherName = { rdnSequence: [[new AttributeTypeAndValue(commonName, _encodeUTF8String("Other consumer", DER))]] };
+const name = { rdnSequence: asDITDescending([[new AttributeTypeAndValue(commonName, _encodeUTF8String("Shadow consumer", DER))]]) };
+const otherName = { rdnSequence: asDITDescending([[new AttributeTypeAndValue(commonName, _encodeUTF8String("Other consumer", DER))]]) };
 const address = new PresentationAddress(undefined, undefined, undefined, [new Uint8Array([0x49, 0x01])]);
 
 describe.each([

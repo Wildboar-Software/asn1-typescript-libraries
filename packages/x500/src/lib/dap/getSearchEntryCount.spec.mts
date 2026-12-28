@@ -11,10 +11,11 @@ import {
 } from "../modules/InformationFramework/AttributeTypeAndValue.ta.mjs";
 import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs";
 import { getSearchEntryCount } from "./getSearchEntryCount.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 function entry (label: string): EntryInformation {
     return new EntryInformation({
-        rdnSequence: [
+        rdnSequence: asDITDescending([
             [
                 new AttributeTypeAndValue(
                     commonName["&id"],
@@ -23,7 +24,7 @@ function entry (label: string): EntryInformation {
                     }, DER),
                 ),
             ],
-        ],
+        ]),
     });
 }
 

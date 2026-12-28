@@ -41,31 +41,31 @@ function ou (text: string) {
     return named(organizationalUnitName, text);
 }
 
-const people: LocalName = [ ou("people"), cn("admin") ];
+const people: LocalName = asDITDescending([ ou("people"), cn("admin") ]);
 
 describe("SubtreeSpecification.toString()", () => {
     it("prints an empty specification as {}", () => {
         expect(new SubtreeSpecification().toString()).toBe("{}");
-        expect(new SubtreeSpecification([], undefined, 0).toString()).toBe("{}");
+        expect(new SubtreeSpecification(asDITDescending([]), undefined, 0).toString()).toBe("{}");
         expect(new SubtreeSpecification(undefined, []).toString()).toBe("{}");
     });
 
     it("prints a local name in X.500 order, superior first", () => {
-        const spec = new SubtreeSpecification(people, undefined, 2);
+        const spec = new SubtreeSpecification(asDITDescending(people), undefined, 2);
         expect(spec.toString()).toBe('{ base "ou=people,cn=admin", minimum 2 }');
     });
 
     it("doubles a quotation mark inside the LDAP DN", () => {
-        const spec = new SubtreeSpecification([ cn('a"b') ]);
+        const spec = new SubtreeSpecification(asDITDescending([ cn('a"b') ]));
         expect(spec.toString()).toBe('{ base "cn=a\\""b" }');
     });
 
     it("prints chops, bounds, and a nested refinement in definition order", () => {
         const spec = new SubtreeSpecification(
-            people,
+            asDITDescending(people),
             [
-                { chopBefore: [ cn("secret") ] },
-                { chopAfter: [ cn("keep") ] },
+                { chopBefore: asDITDescending([ cn("secret") ]) },
+                { chopAfter: asDITDescending([ cn("keep") ]) },
             ],
             1,
             4,
@@ -103,7 +103,7 @@ describe("SubtreeSpecification.toString()", () => {
     });
 
     it("prints the local name with rdnSequenceToString, without reversing it", () => {
-        const spec = new SubtreeSpecification(people);
+        const spec = new SubtreeSpecification(asDITDescending(people));
         expect(spec.toString()).toBe(`{ base "${rdnSequenceToString(people)}" }`);
     });
 });
@@ -111,13 +111,13 @@ describe("SubtreeSpecification.toString()", () => {
 describe("SubtreeSpecification.toJSON()", () => {
     it("omits defaults and absent components", () => {
         expect(new SubtreeSpecification().toJSON()).toEqual({});
-        expect(new SubtreeSpecification([], undefined, 0).toJSON()).toEqual({});
+        expect(new SubtreeSpecification(asDITDescending([]), undefined, 0).toJSON()).toEqual({});
     });
 
     it("keeps local names in X.500 order", () => {
         const spec = new SubtreeSpecification(
-            people,
-            [ { chopBefore: [ cn("secret") ] } ],
+            asDITDescending(people),
+            [ { chopBefore: asDITDescending([ cn("secret") ]) } ],
             1,
             4,
             { or: [ { item: person }, { not: { item: top } } ] },
@@ -150,7 +150,7 @@ describe("SubtreeSpecification.toJSON()", () => {
         const element = new BERElement();
         const spec = new SubtreeSpecification(
             undefined,
-            [ element, { chopBefore: [ cn("secret") ] } ],
+            [ element, { chopBefore: asDITDescending([ cn("secret") ]) } ],
             undefined,
             undefined,
             element,

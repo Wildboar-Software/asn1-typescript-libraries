@@ -417,7 +417,7 @@ export class SubtreeSpecification implements ChopSpecification {
      * @method
      */
     public static get _default_value_for_base(): LocalName {
-        return [];
+        return asDITDescending([]);
     }
     /**
      * @summary Getter that returns the default value for `minimum`.

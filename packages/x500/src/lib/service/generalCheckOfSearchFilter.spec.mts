@@ -18,6 +18,7 @@ import { commonName } from "../modules/SelectedAttributeTypes/commonName.oa.mjs"
 import { languageContext } from "../modules/SelectedAttributeTypes/languageContext.oa.mjs";
 import { streetAddress } from "../modules/SelectedAttributeTypes/streetAddress.oa.mjs";
 import { BER } from "@wildboar/asn1/functional";
+import { asDITDescending } from "@wildboar/dn";
 
 const rule_oid = ObjectIdentifier.fromString("1.2.3.4");
 
@@ -29,7 +30,7 @@ describe("generalCheckOfSearchFilter", () => {
     it("should return 0 for an empty search if the search rule is empty", () => {
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
         );
         const rule = new SearchRule(
@@ -43,7 +44,7 @@ describe("generalCheckOfSearchFilter", () => {
     it("should return non-zero for an empty search if the search rule requires an attribute", () => {
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
             undefined,
             // A filter using an attribute type not whitelisted.
@@ -75,7 +76,7 @@ describe("generalCheckOfSearchFilter", () => {
     it("evaluates attribute combinations correctly", () => {
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
             undefined,
             {
@@ -190,7 +191,7 @@ describe("generalCheckOfSearchFilter", () => {
             ],
         };
         const combo: AttributeCombination = { attribute: commonName["&id"] };
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, [
             new RequestAttribute(commonName["&id"]),
             new RequestAttribute(streetAddress["&id"]),
@@ -229,7 +230,7 @@ describe("generalCheckOfSearchFilter", () => {
                 { attribute: streetAddress["&id"] },
             ],
         };
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, [
             new RequestAttribute(commonName["&id"]),
             new RequestAttribute(streetAddress["&id"]),
@@ -248,7 +249,7 @@ describe("generalCheckOfSearchFilter", () => {
                 ],
             },
         };
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, [
             new RequestAttribute(commonName["&id"]),
             new RequestAttribute(streetAddress["&id"]),
@@ -267,7 +268,7 @@ describe("generalCheckOfSearchFilter", () => {
             filter = { not: filter };
         }
         const combo: AttributeCombination = { attribute: commonName["&id"] };
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, [
             new RequestAttribute(commonName["&id"]),
             new RequestAttribute(streetAddress["&id"]),
@@ -292,7 +293,7 @@ describe("generalCheckOfSearchFilter", () => {
                 { attribute: streetAddress["&id"] },
             ],
         };
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, [
             new RequestAttribute(commonName["&id"]),
             new RequestAttribute(streetAddress["&id"]),
@@ -303,7 +304,7 @@ describe("generalCheckOfSearchFilter", () => {
     });
 
     it("rejects a search-rule with duplicate request attribute types", () => {
-        const search = new SearchArgumentData({ rdnSequence: [] });
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) });
         const rule = new SearchRule(1, rule_oid, undefined, undefined, [
             new RequestAttribute(commonName["&id"]),
             new RequestAttribute(streetAddress["&id"]),
@@ -318,7 +319,7 @@ describe("generalCheckOfSearchFilter", () => {
     });
 
     it("rejects a non-default filter when inputAttributeTypes is empty", () => {
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
             item: { present: commonName["&id"] },
         });
         const rule = new SearchRule(1, rule_oid, undefined, undefined, []);
@@ -330,7 +331,7 @@ describe("generalCheckOfSearchFilter", () => {
         ["omitted filter", undefined],
         ["and:{}", { and: [] } as Filter],
     ] as const)("accepts the syntactic default filter when inputAttributeTypes is empty (%s)", (_label, filter) => {
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, []);
         const [step] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
         expect(step).toBe(0);
@@ -342,7 +343,7 @@ describe("generalCheckOfSearchFilter", () => {
         ["not{or:{}}", { not: { or: [] } } as Filter],
         ["not{not{and:{}}}", { not: { not: { and: [] } } } as Filter],
     ] as const)("does not treat a tautological default as and:{} when inputAttributeTypes is empty (%s)", (_label, filter) => {
-        const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+        const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
         const rule = new SearchRule(1, rule_oid, undefined, undefined, []);
         const [step] = generalCheckOfSearchFilter(search, rule, getAttributeParentTypes);
         expect(step).toBe(16102);
@@ -351,7 +352,7 @@ describe("generalCheckOfSearchFilter", () => {
     it("is not impacted by outputAttributeTypes", () => {
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
             undefined,
             {
@@ -386,7 +387,7 @@ describe("generalCheckOfSearchFilter", () => {
     it.skip("restricts what individual attribute values may be used", () => {
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
             undefined,
             {
@@ -428,7 +429,7 @@ describe("generalCheckOfSearchFilter", () => {
     it("restricts what context types may be used in a search filter", () => {
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
             undefined,
             {
@@ -520,7 +521,7 @@ describe("generalCheckOfSearchFilter", () => {
             searchControlOptions?: BIT_STRING;
         } = {}): SearchArgumentData {
             return SearchArgumentData._from_object({
-                baseObject: { rdnSequence: [] },
+                baseObject: { rdnSequence: asDITDescending([]) },
                 subset: opts.subset,
                 filter: opts.filter,
                 searchControlOptions: opts.searchControlOptions,

@@ -22,6 +22,7 @@ import { BER } from "@wildboar/asn1/functional";
 import type { ContextMatcher, Matcher } from "../types/matching.mjs";
 import { generalCheckOfSearchFilter } from "./generalCheckOfSearchFilter.mjs";
 import { caseIgnoreSubstringsMatch } from "../matching/substring/caseIgnoreSubstringsMatch.mjs";
+import { asDITDescending } from "@wildboar/dn";
 
 const rule_oid = ObjectIdentifier.fromString("1.2.3.4");
 
@@ -44,7 +45,7 @@ describe("checkOfRequestAttributeProfiles", () => {
         };
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
             undefined,
             filter,
@@ -79,7 +80,7 @@ describe("checkOfRequestAttributeProfiles", () => {
         };
         const search = new SearchArgumentData(
             {
-                rdnSequence: [],
+                rdnSequence: asDITDescending([]),
             },
             undefined,
             filter,
@@ -135,7 +136,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -161,7 +162,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -221,7 +222,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -255,7 +256,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -315,7 +316,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -349,7 +350,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -447,7 +448,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -481,7 +482,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             };
             const search = new SearchArgumentData(
                 {
-                    rdnSequence: [],
+                    rdnSequence: asDITDescending([]),
                 },
                 undefined,
                 filter,
@@ -512,7 +513,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             getSubstringsMatcher?: (attributeType: AttributeType) => Matcher | undefined,
             profile_type: AttributeType = commonName["&id"],
         ): ReturnType<typeof checkOfRequestAttributeProfiles> {
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(profile_type, true, selected_values),
             ]);
@@ -543,7 +544,7 @@ describe("checkOfRequestAttributeProfiles", () => {
         it("matches the presented substring assertion against each selected value", () => {
             const strings: FilterItem_substrings_strings_Item[] = [{ initial: encode("Bo") }];
             const filter = substringFilter(strings);
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(commonName["&id"], true, [alice, bob]),
             ]);
@@ -577,7 +578,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
         it("does not fall back to an equality matcher for restricted substrings", () => {
             const filter = substringFilter([{ initial: encode("Al") }]);
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(commonName["&id"], true, [alice]),
             ]);
@@ -633,7 +634,7 @@ describe("checkOfRequestAttributeProfiles", () => {
         it("also passes equality assertions before the selected stored value", () => {
             const assertion = encode("ALICE");
             const filter: Filter = { item: { equality: new AttributeValueAssertion(commonName["&id"], assertion) } };
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(commonName["&id"], true, [alice]),
             ]);
@@ -659,7 +660,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             getEqualityMatcher?: (attributeType: AttributeType) => Matcher | undefined,
             getContextMatcher?: (contextType: AttributeType) => ContextMatcher | undefined,
         ): ReturnType<typeof checkOfRequestAttributeProfiles> {
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, profiles);
             expect(generalCheckOfSearchFilter(search, rule, getAttributeParentTypes)[1].searchAttributeViolations).toEqual([]);
             return checkOfRequestAttributeProfiles(
@@ -714,7 +715,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
         it.each([undefined, false])("does not inherit a profile with includeSubtypes=%s", (include_subtypes) => {
             const filter: Filter = { item: { equality: new AttributeValueAssertion(commonName["&id"], bob) } };
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(name["&id"], include_subtypes, [alice]),
             ]);
@@ -742,7 +743,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
         it("applies inherited presence-only restrictions in the general check", () => {
             const filter: Filter = { item: { equality: new AttributeValueAssertion(commonName["&id"], bob) } };
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(name["&id"], true, []),
             ]);
@@ -759,7 +760,7 @@ describe("checkOfRequestAttributeProfiles", () => {
                     }),
                 },
             };
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, filter);
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, filter);
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(name["&id"], true, undefined, undefined, []),
             ]);
@@ -834,7 +835,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             ["complying first", [cn_eq(allowed), cn_eq(other)]],
             ["complying second", [cn_eq(other), cn_eq(allowed)]],
         ] as const)("passes (&(cn=...)(cn=...)) when at least one assertion complies (%s)", (_label, items) => {
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, { and: items });
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, { and: items });
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(commonName["&id"], true, [allowed]),
             ]);
@@ -847,7 +848,7 @@ describe("checkOfRequestAttributeProfiles", () => {
         it("reports a single failing item for an attribute when none complies in a subfilter", () => {
             const first = cn_eq(other);
             const second = cn_eq(other_2);
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, { and: [first, second] });
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, { and: [first, second] });
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(commonName["&id"], true, [allowed]),
             ]);
@@ -866,7 +867,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             ]);
 
             for (const items of [[present_cn, good_eq], [good_eq, present_cn]]) {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, { and: items });
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, { and: items });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
                 expect(step).toBe(0);
                 expect(state.searchValuesRequired).toEqual([]);
@@ -874,7 +875,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             }
 
             for (const items of [[present_cn, bad_eq], [bad_eq, present_cn]]) {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, { and: items });
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, { and: items });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
                 expect([1, 2]).toContain(step);
                 if (step === 1) {
@@ -898,7 +899,7 @@ describe("checkOfRequestAttributeProfiles", () => {
                     }),
                 },
             }));
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, { and: items });
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, { and: items });
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
                 new RequestAttribute(commonName["&id"], true, undefined, undefined, [
                     new ContextProfile(languageContext["&id"], [english]),
@@ -917,7 +918,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             ]);
 
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     or: [cn_eq(allowed), bad],
                 });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -926,7 +927,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             }
 
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     or: [
                         { and: [cn_eq(allowed), cn_eq(other)] },
                         { and: [cn_eq(other_2), cn_eq(allowed)] },
@@ -937,7 +938,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             }
 
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     or: [cn_eq(allowed), street_eq("123 Main St")],
                 });
                 const [step] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -955,7 +956,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // Both expanded subfilters contain cn=allowed2, so both comply.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     and: [{ or: [cn_eq(allowed), bad] }, cn_eq(allowed_2)],
                 });
                 const [step] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -964,7 +965,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // Expanded subfilter (street=123 Main St) & (cn=other) lacks a complying cn item.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     and: [{ or: [cn_eq(allowed), street_eq("123 Main St")] }, bad],
                 });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -974,7 +975,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // Expanded subfilter (cn=other) & (cn=other2) lacks a complying cn item.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     and: [
                         { or: [cn_eq(allowed), bad] },
                         { or: [bad_2, cn_eq(allowed)] },
@@ -991,12 +992,12 @@ describe("checkOfRequestAttributeProfiles", () => {
                 or: [cn_eq(allowed), street_eq(`${i} Main St`)],
             }));
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, { and: clauses });
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, { and: clauses });
                 const [step] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
                 expect(step).toBe(0);
             }
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, { and: [...clauses, bad] });
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, { and: [...clauses, bad] });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
                 expect(step).toBe(2);
                 expect(state.invalidSearchValues).toEqual([bad.item]);
@@ -1011,7 +1012,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // (&(cn=allowed)(!(cn=other))) passes because cn=allowed complies.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     and: [cn_eq(allowed), { not: bad }],
                 });
                 const [step] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -1020,7 +1021,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // (&(!(cn=allowed))(cn=other)) fails because !(cn=allowed) is negated.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     and: [{ not: cn_eq(allowed) }, bad],
                 });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -1030,7 +1031,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // (|(cn=allowed)(!(cn=other))) fails because the second subfilter only negates cn.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     or: [cn_eq(allowed), { not: bad }],
                 });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -1040,7 +1041,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // !((!(cn=allowed)) | (!(cn=other))) == (&(cn=allowed)(cn=other)) -> passes.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     not: { or: [{ not: cn_eq(allowed) }, { not: bad }] },
                 });
                 const [step] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -1049,7 +1050,7 @@ describe("checkOfRequestAttributeProfiles", () => {
 
             // !((!(cn=allowed)) & (!(cn=other))) == (|(cn=allowed)(cn=other)) -> fails on cn=other.
             {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     not: { and: [{ not: cn_eq(allowed) }, { not: bad }] },
                 });
                 const [step, state] = checkOfRequestAttributeProfiles(search, rule, getAttributeParentTypes);
@@ -1062,7 +1063,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             const sn_bad: { item: FilterItem } = {
                 item: { equality: new AttributeValueAssertion(surname["&id"], encode_sn("other")) },
             };
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                 and: [cn_eq(allowed), sn_bad],
             });
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
@@ -1076,7 +1077,7 @@ describe("checkOfRequestAttributeProfiles", () => {
         it("checks unconditionally required attributes before remaining attributes per X.511 Section 15.2", () => {
             const street_bad = street_eq("wrong");
             const cn_bad = cn_eq(other);
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                 and: [street_bad, cn_bad],
             });
             const rule = new SearchRule(
@@ -1096,7 +1097,7 @@ describe("checkOfRequestAttributeProfiles", () => {
         });
 
         it("treats an AND containing an empty OR (FALSE) as having no subfilters", () => {
-            const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+            const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                 and: [cn_eq(other), { or: [] }],
             });
             const rule = new SearchRule(1, rule_oid, undefined, undefined, [
@@ -1133,7 +1134,7 @@ describe("checkOfRequestAttributeProfiles", () => {
                 [new ContextAssertion(languageContext["&id"], [english])],
                 [new ContextAssertion(localeContext["&id"], [locale_en])],
             ]) {
-                const search = new SearchArgumentData({ rdnSequence: [] }, undefined, {
+                const search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, {
                     item: {
                         equality: new AttributeValueAssertion(commonName["&id"], allowed, {
                             selectedContexts,
@@ -1148,7 +1149,7 @@ describe("checkOfRequestAttributeProfiles", () => {
             }
 
             // Asserting neither context fails the combination check rather than missingSearchContext.
-            const empty_search = new SearchArgumentData({ rdnSequence: [] }, undefined, cn_eq(allowed));
+            const empty_search = new SearchArgumentData({ rdnSequence: asDITDescending([]) }, undefined, cn_eq(allowed));
             const [empty_step, empty_state] = checkOfRequestAttributeProfiles(
                 empty_search,
                 rule,
