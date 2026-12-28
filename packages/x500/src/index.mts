@@ -240,6 +240,7 @@ export { compareSubordinates } from "./lib/utils/compareSubordinates.mjs";
 export { dedupeEntries } from "./lib/utils/dedupeEntries.mjs";
 export { dedupeSubordinates } from "./lib/utils/dedupeSubordinate.mjs";
 export { getTargetObjectFromRequest } from "./lib/utils/getTargetObjectFromRequest.mjs";
+export { normalizePeriod } from "./lib/utils/normalizePeriod.mjs";
 export * from './lib/errors.mjs';
 
 export {
